@@ -88,6 +88,7 @@ const TIPOS = ["string", "number", "boolean", "null", "timestamp"];
 const ETQ = {
   plan: "Tu plan",
   fecha_fin: "Vence el",
+  timestamp_fin: "Vence (fecha exacta)",
   creditos_ia500: "Créditos de IA",
   creditos_ia: "Créditos de IA",
   roles_max: "Trabajadores / roles permitidos",
@@ -105,20 +106,31 @@ const ETQ = {
   mis_productos: "Mis productos",
   perfil: "Perfil del negocio",
   review: "Reseñas",
+  capturador_datos: "Capturador de datos",
   mis_usuarios: "Mis usuarios",
+  campa: "Campañas",
+  chats: "Chats",
+  entrega_costos: "Entrega de costos",
+  formulario: "Formularios",
+  creacion_campa: "Crear campañas",
+  creacion_formulario: "Crear formularios",
   publicidad_ofertas: "Publicidad y ofertas",
   mis_publicaciones: "Mis publicaciones",
   ofertas: "Ofertas",
   baner: "Banner",
   cantidad_ofertas: "Máximo de ofertas",
   publicidad: "Publicidad",
+  youtuve: "YouTube",
   fanpage: "Fan page",
+  instagram: "Instagram",
   comprobantes: "Comprobantes",
   legal: "Legal",
   politicas: "Políticas de privacidad",
   terminos: "Términos y condiciones",
   mis_trabajadores: "Mis trabajadores",
   historial_ventas: "Historial de ventas",
+  historial_gastos: "Historial de gastos",
+  insumos: "Insumos",
   pedidos_vivos: "Pedidos en vivo",
   activo: "Activado",
   auto_off: "Apagado automático",
@@ -150,6 +162,11 @@ const ETQ = {
   cantidad_adicionales: "Máximo de adicionales",
   reservas: "Reservas",
   footer_cabezero: "Cabezote y pie de página",
+  cabezero_geinz: "Cabezote GEINZ",
+  columnaexplora_soporte_registra_geinz: "Columna explora / soporte / registra",
+  derechos_autor_geinz: "Derechos de autor GEINZ",
+  footer_geinz: "Pie de página GEINZ",
+  baner_descuble_mas_negocios_geinz: "Banner descubre más negocios",
   tipo_tienda: "Tipo de tienda",
   negocio: "Negocio",
 };
@@ -214,11 +231,11 @@ function resaltar(texto) {
   const b = consulta.trim();
   const s = esc(texto);
   if (!b) return s;
-  const re = new RegExp(
-    b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[<>&"']/g, ""),
-    "gi",
-  );
   try {
+    const re = new RegExp(
+      b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[<>&"']/g, ""),
+      "gi",
+    );
     return s.replace(re, (m) => `<mark>${m}</mark>`);
   } catch {
     return s;
@@ -569,7 +586,7 @@ async function cargar() {
       (r.faltantes?.length
         ? `<br>No existen en el doc: ${r.faltantes.join(", ")}`
         : "") +
-      `<br>Ignorados (a mano): ${r.ignorados.join(", ") || "(ninguno)"}`;
+      `<br>Ignorados (a mano): ${(r.ignorados || []).join(", ") || "(ninguno)"}`;
     $barra.style.display = "flex";
     render();
     pintarPlanes();
@@ -804,6 +821,8 @@ const PLANES_INICIALES = {
 };
 
 // [límite del plan, padre (null = cualquier lugar), clave real en Firestore]
+// Calza con la estructura: miqr.mesas.cantidad_max, carrito.mis_delivery.maximo_delivery,
+// cupones_puntos.maximo_cupones, carta.colecciones, config_avanzado.max_colecciones / max_productos_por_colecciones
 const LIM_MAP = [
   ["mesas", "mesas", "cantidad_max"],
   ["repartidores", "mis_delivery", "maximo_delivery"],
@@ -834,85 +853,135 @@ const MOD_MAP = {
 const VALOR_ILIMITADO = 999999;
 
 // ═════════════════════════════════════════════════════════════
-//  ESTRUCTURA BASE DEL NEGOCIO
+//  ESTRUCTURA BASE DEL NEGOCIO (idéntica a la de una tienda real)
 //  Es el esqueleto que se CREA en el negocio cuando no existe.
 //  Si algo ya existe, la base no lo pisa (solo la plantilla del plan
-//  y los límites/módulos del plan lo reemplazan).
-//  >>> AJUSTA los nombres/jerarquía aquí para que calcen con tu Firestore real. <<<
+//  y los límites del plan lo reemplazan).
+//  Los números 999999 = ilimitado; el límite del plan los sobrescribe.
+//  panel_admin: plan, fecha_fin, timestamp_fin, roles_max, creditos_ia,
+//  creditos_ia500 y tipo_tienda los pone "Asignar plan".
 // ═════════════════════════════════════════════════════════════
 const ESQUEMA_BASE = {
   cliente_y_fidelizacion: {
+    publicidad_ofertas: {
+      publicidad: {
+        youtuve: false,
+        fanpage: true,
+        instagram: false,
+        review: true,
+      },
+      mis_publicaciones: true,
+      ofertas: {
+        cantidad_ofertas: 5,
+        baner: true,
+      },
+    },
+    mis_usuarios: {
+      campa: true,
+      mis_usuarios: true,
+      chats: true,
+      entrega_costos: true,
+    },
+    formulario: {
+      creacion_campa: false,
+      creacion_formulario: false,
+      activo: false,
+    },
     cupones_puntos: {
-      activo: true,
+      maximo_cupones: 999999,
       creacion_cupones: true,
-      maximo_cupones: 20,
+      activo: true,
     },
     miqr: {
-      carta: true,
-      libro_reclamaciones: true,
-      mesas: { activo: true, cantidad_max: 5 },
-      mis_productos: true,
+      mesas: {
+        cantidad_max: 999999,
+        activo: false,
+      },
       perfil: true,
+      libro_reclamaciones: true,
+      mis_productos: true,
+      carta: true,
       review: true,
     },
-    mis_usuarios: true,
-    publicidad_ofertas: {
-      mis_publicaciones: true,
-      ofertas: { baner: true, cantidad_ofertas: 5 },
-      publicidad: { fanpage: true, review: true },
+    review: {
+      activo: true,
+      capturador_datos: true,
     },
   },
   mi_negocio: {
-    comprobantes: true,
-    legal: { libro_reclamaciones: true, politicas: true, terminos: true },
-    mis_trabajadores: true,
-    perfil: true,
     negocio: true,
+    perfil: true,
+    mis_trabajadores: true,
+    comprobantes: true,
+    legal: {
+      terminos: true,
+      politicas: true,
+      libro_reclamaciones: true,
+    },
   },
   operacion_ventas: {
-    historial_ventas: true,
-    pedidos_vivos: {
-      carrito: {
-        activo: true,
-        auto_off: true,
-        auto_reserva: true,
-        delivery_config: true,
-        estado_pedidos: true,
-        mis_delivery: { activo: true, maximo_delivery: 10 },
-        tiempos: true,
-      },
-      mesa: { activo: true, config_mesas: true, mozos: true, reservas: true },
-      nuevo_pedido: {
-        activo: true,
-        uso_camara_scaner: true,
-        uso_celular_scaner: true,
-      },
-    },
     produtos: {
-      adicionales: { activo: true, cantidad_adicionales: 20 },
-      carta: {
-        activo: true,
-        cantidad_imagenes_colecciones: 10,
-        colecciones: 10,
-        config_avanzado: {
-          variantes_maximas: 10,
-          max_colecciones: 20,
-          max_productos_por_colecciones: 10,
-        },
-        modo_avanzado: true,
-        modo_basico: true,
-      },
       uso_camara_scaner: true,
       uso_celular_scaner: true,
+      carta: {
+        modo_avanzado: true,
+        colecciones: 999999,
+        modo_basico: true,
+        activo: true,
+        cantidad_imagenes_colecciones: 10,
+        config_avanzado: {
+          variantes_maximas: 10,
+          max_colecciones: 999999,
+          max_productos_por_colecciones: 999999,
+        },
+      },
+      adicionales: {
+        cantidad_adicionales: 20,
+        activo: true,
+      },
+    },
+    historial_gastos: {
+      activo: true,
+    },
+    historial_ventas: {
+      activo: true,
+    },
+    insumos: {
+      activo: true,
+    },
+    pedidos_vivos: {
+      mesa: {
+        config_mesas: true,
+        activo: false,
+        reservas: true,
+        mozos: true,
+      },
+      carrito: {
+        tiempos: true,
+        activo: true,
+        auto_reserva: true,
+        delivery_config: true,
+        auto_off: true,
+        mis_delivery: {
+          maximo_delivery: 999999,
+          activo: true,
+        },
+        estado_pedidos: true,
+      },
+      nuevo_pedido: {
+        activo: true,
+        uso_celular_scaner: true,
+        uso_camara_scaner: true,
+      },
     },
   },
   panel_admin: {
     footer_cabezero: {
-      baner_descuble_mas_negocios_geinz: false,
       cabezero_geinz: false,
       columnaexplora_soporte_registra_geinz: true,
       derechos_autor_geinz: true,
       footer_geinz: true,
+      baner_descuble_mas_negocios_geinz: false,
     },
   },
 };
@@ -1197,8 +1266,9 @@ function volcar(dest, tpl, raiz, log, raices, sobrescribir = true) {
     const r = raiz ?? k;
     if (esMapa(v)) {
       if (!esMapa(dest[k])) {
+        // existe y no es mapa (ej. un boolean viejo): solo se convierte a mapa si es boolean o si se sobrescribe
         if (k in dest && !sobrescribir && typeof dest[k] !== "boolean")
-          continue; // un boolean viejo sí se convierte en mapa      // existe y no es mapa: no lo piso
+          continue;
         dest[k] = {};
         raices.add(r);
         log.push(`${k} (creado)`);
@@ -1230,6 +1300,38 @@ function mezclar(a, b) {
   rec(out, b);
   return out;
 }
+
+// ── Completar estructura: crea los campos que le faltan a la tienda, sin tocar los existentes ──
+function completarEstructura() {
+  if (!datos) return alert("Carga un negocio primero");
+  const log = [],
+    raices = new Set();
+  const base = structuredClone(ESQUEMA_BASE);
+  for (const k of Object.keys(base)) {
+    if (!esMapa(datos[k])) {
+      if (k in datos && !esMapa(datos[k]) && datos[k] !== null) {
+        // existe pero con otro tipo: no lo piso
+        delete base[k];
+        continue;
+      }
+      datos[k] = {};
+      raices.add(k);
+      log.push(`${k} (creado)`);
+    }
+  }
+  volcar(datos, base, null, log, raices, false);
+  if (!raices.size) {
+    $estado.className = "ok";
+    $estado.textContent = "✔ La estructura ya está completa, no faltaba nada.";
+    return;
+  }
+  raices.forEach((r) => dirty.add(r));
+  render();
+  console.log("Estructura completada:", log);
+  $estado.className = "ok";
+  $estado.textContent = `Se crearon ${log.length} campos faltantes (secciones: ${[...raices].join(", ")}). Revisa y guarda.`;
+}
+document.getElementById("completar")?.addEventListener("click", completarEstructura);
 
 // ── Barra "Asignar plan" (visible al cargar un negocio) ──
 const $a = document.createElement("div");
@@ -1314,7 +1416,7 @@ function pintarAsignar() {
           <option value="completar" ${asg.modo === "completar" ? "selected" : ""}>Crear lo que falta y reemplazar lo del plan</option>
           <option value="reemplazar" ${asg.modo === "reemplazar" ? "selected" : ""}>Reemplazar secciones completas (borra lo demás)</option></select></label>
         <label>Tipo de tienda <input data-as="tipo" list="tiposTienda" value="${esc(asg.tipo ?? datos.panel_admin?.tipo_tienda ?? "")}" placeholder="virtual" style="width:120px"><datalist id="tiposTienda"><option value="virtual"><option value="fisica"><option value="mixta"></datalist></label>
-                <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-as="sumar" ${asg.sumar ? "checked" : ""}> Sumar al vencimiento vigente</label>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-as="sumar" ${asg.sumar ? "checked" : ""}> Sumar al vencimiento vigente</label>
       </div>
       <div style="font-size:12px;margin:8px 0;color:var(--mut)">${esc(tipoCambio(asg.plan))} · nuevo vencimiento <b style="color:var(--tx)">${esc(fmtFecha(Timestamp.fromDate(calcFin(asg))))}</b> · créditos quedan en <b style="color:var(--tx)">${credNuevo}</b> · cobro <b style="color:var(--tx)">${esc(precio)}</b> · estructura: ${pl.plantilla ? "plantilla del plan sobre la base" : "base (sin plantilla propia)"}</div>
       <button type="button" class="btn" data-as="aplicar">Aplicar plan al negocio</button>`;
@@ -1344,7 +1446,7 @@ $a.addEventListener("click", (e) => {
     });
 });
 
-// ── Aplicar plan: crea lo que falta + reemplaza con la plantilla/límites/módulos + créditos + fecha_fin ──
+// ── Aplicar plan: crea lo que falta + reemplaza con la plantilla/límites + créditos + fecha_fin ──
 function aplicarPlan(id, o) {
   const plan = planes?.[id];
   if (!plan || !datos) return alert("Carga un negocio y los planes primero");
@@ -1443,7 +1545,7 @@ function aplicarPlan(id, o) {
     raices.add("creditos_ia500");
   }
 
-  // 3) límites y módulos del plan (ahora existen en el negocio, así que siempre se escriben)
+  // 3) límites del plan (ahora existen en el negocio, así que siempre se escriben)
   recorrer((c, k, padre, raiz) => {
     for (const [lim, par, clave] of LIM_MAP) {
       if (
@@ -1458,8 +1560,6 @@ function aplicarPlan(id, o) {
       marcar(raiz, `${clave} = ${c[k]}`);
     }
   });
-
-
 
   raices.forEach((r) => dirty.add(r));
   render();
@@ -1536,8 +1636,13 @@ $pb.addEventListener("click", (e) => {
   if (a === "capturar") {
     if (!datos) return alert("Carga primero el negocio modelo");
     const base = extraer(datos);
- ["plan", "fecha_fin", "creditos_ia500", "creditos_ia", "roles_max"].forEach((x) => delete base[x]);
-if (base.panel_admin) ["creditos_ia", "creditos_ia500", "roles_max"].forEach((x) => delete base.panel_admin[x]);
+    ["plan", "fecha_fin", "creditos_ia500", "creditos_ia", "roles_max"].forEach(
+      (x) => delete base[x],
+    );
+    if (base.panel_admin)
+      ["creditos_ia", "creditos_ia500", "roles_max"].forEach(
+        (x) => delete base.panel_admin[x],
+      );
     if (
       !confirm(
         `Guardar ${contar(base)} campos (booleanos y números) del negocio cargado como plantilla de "${planes[id].nombre}"?\nReemplaza la plantilla anterior.`,

@@ -1,7 +1,7 @@
 const fs = require("fs");
 
-// Caja solo de Barranca ciudad (sur, oeste, norte, este)
-const bbox = "-10.78,-77.78,-10.72,-77.72";
+// Caja de Huarmey ciudad (sur, oeste, norte, este)
+const bbox = "-10.09,-78.18,-10.04,-78.13";
 
 const query = `
 [out:json][timeout:30];
@@ -25,7 +25,7 @@ async function pedirDatos() {
         signal: AbortSignal.timeout(45000),
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": "calles-barranca-script/1.0",
+          "User-Agent": "calles-huarmey-script/1.0",
         },
         body: "data=" + encodeURIComponent(query),
       });
@@ -60,7 +60,7 @@ async function main() {
   const calles = [...unicas.values()].sort((a, b) =>
     a.nombre.localeCompare(b.nombre)
   );
-  fs.writeFileSync("calles-barranca.json", JSON.stringify(calles, null, 2));
+  fs.writeFileSync("calles-huarmey.json", JSON.stringify(calles, null, 2));
   console.log(`Se guardaron ${calles.length} calles`);
 }
 
