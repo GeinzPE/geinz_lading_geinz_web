@@ -2,6 +2,10 @@
 <html lang="es">
 
 <head>
+  <link rel="stylesheet" href="../style/desing/reset-tap.css">
+  <script src="../style/desing/reset-tap.js" defer></script>
+  <link rel="stylesheet" href="../style/desing/native-app.css">
+  <script src="../style/desing/native-app.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel del negocio</title>
@@ -347,18 +351,6 @@
             }
         }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at 15% -10%, rgba(124, 77, 255, 0.16), transparent 45%),
-                radial-gradient(circle at 100% 0%, rgba(124, 77, 255, 0.08), transparent 40%),
-                var(--bg);
-            color: var(--text);
-            font-family: 'Inter', system-ui, sans-serif;
-            padding: 28px 16px 60px;
-        }
-
         .display {
             font-family: 'Space Grotesk', sans-serif;
         }
@@ -378,15 +370,6 @@
         }
 
         /* ── Sesión / auth cards ── */
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 20px 22px;
-            margin-bottom: 16px;
-            box-shadow: none;
-        }
-
         h1.auth-title {
             font-size: 20px;
             margin: 0 0 6px;
@@ -1034,10 +1017,6 @@
             display: none;
         }
 
-        .action-btn.hidden-plan {
-            display: none;
-        }
-
         /* ── Detalle del plan ── */
         .pl-grupo {
             margin-bottom: 22px;
@@ -1140,12 +1119,312 @@
             letter-spacing: .06em;
             color: var(--purple);
         }
+
+        /* ── Instalar + Cerrar sesión (dentro de la grilla) ── */
+        .install-pill {
+            background: var(--purple-dim);
+            border-color: var(--purple-soft);
+            color: #c3b3ff;
+        }
+
+        .logout-red {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+
+        .logout-red:hover {
+            background: var(--red);
+            border-color: var(--red);
+            filter: brightness(1.1);
+        }
+
+        /* ── Diálogo estilo Android (Material 3, oscuro) ── */
+        .dlg-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 1000;
+            animation: modalBgFade .18s ease both;
+        }
+
+        .dlg-box {
+            background: #2b2930;
+            color: #e6e0e9;
+            width: 100%;
+            max-width: 312px;
+            border-radius: 28px;
+            padding: 24px 24px 18px;
+            text-align: left;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+            animation: modalCardIn .25s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .dlg-icon {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+            color: #d0bcff;
+        }
+
+        .dlg-box h2 {
+            margin: 0 0 12px;
+            font-family: 'Inter', system-ui, sans-serif;
+            font-size: 22px;
+            font-weight: 500;
+            text-align: center;
+            color: #e6e0e9;
+        }
+
+        .dlg-box p {
+            margin: 0 0 24px;
+            font-size: 14px;
+            line-height: 1.45;
+            color: #cac4d0;
+            text-align: center;
+        }
+
+        .dlg-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .dlg-btns button {
+            background: transparent;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: .01em;
+            cursor: pointer;
+            color: #d0bcff;
+            transition: background .15s ease;
+        }
+
+        .dlg-btns button:active {
+            background: rgba(208, 188, 255, .16);
+        }
+
+        .dlg-btns .dlg-ok {
+            color: #ffb4ab;
+        }
+
+        .dlg-btns .dlg-ok:active {
+            background: rgba(255, 180, 171, .16);
+        }
+
+        .action-btn .icon img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* ── Buscador de apartados ── */
+        .search-wrap {
+            margin: 0 0 18px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 0 14px;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 4px var(--purple-dim);
+            background: var(--surface-2);
+        }
+
+        .search-box>svg {
+            flex-shrink: 0;
+            color: var(--muted);
+            transition: color .2s ease;
+        }
+
+        .search-box:focus-within>svg {
+            color: var(--purple);
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            width: auto;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 15px 0;
+            font-size: 16px;
+            /* 16px evita el zoom automático en iPhone */
+            color: var(--text);
+            border-radius: 0;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .search-box input:focus {
+            border: none;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: var(--muted);
+        }
+
+        .search-box input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .search-clear {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-clear:hover {
+            color: var(--text);
+            background: var(--purple-dim);
+        }
+
+        .search-results {
+            margin-top: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 6px;
+            animation: riseIn .22s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .search-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            padding: 11px 12px;
+            border-radius: 12px;
+            font-family: inherit;
+            transition: background .15s ease;
+        }
+
+        .search-item:hover,
+        .search-item.active {
+            background: var(--purple-dim);
+        }
+
+        .search-item:active {
+            transform: scale(.98);
+        }
+
+        .search-ico {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .search-ico img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .search-ico svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .search-txt {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-name {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .search-desc {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-grp {
+            flex-shrink: 0;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: var(--purple-dim);
+            color: #c3b3ff;
+            border: 1px solid var(--border);
+        }
+
+        .search-empty {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 20px 12px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        @media (max-width: 480px) {
+            .search-grp {
+                display: none;
+            }
+
+            .search-desc {
+                white-space: normal;
+            }
+        }
     </style>
+    <script src="../js/helper/modal_back.js"></script>
 </head>
 
 <body>
 
-    <!-- ═══════════════════ VISTA: cargando ═══════════════════ -->
     <!-- ═══════════════════ VISTA: cargando (skeleton) ═══════════════════ -->
     <div class="wrap hidden" id="view-loading">
         <div class="skeleton-session-bar">
@@ -1210,6 +1489,7 @@
             </form>
             <p class="footer-note">El rol activo se guarda en esta sesión del navegador y se sincroniza con Firebase.
             </p>
+            <p class="footer-note"><a href="#" id="bootToLoginLink" style="color:var(--muted);">Ya tengo cuenta, iniciar sesión</a></p>
         </div>
     </div>
 
@@ -1222,7 +1502,7 @@
             <p class="subtitle">Si algún día olvidas tu contraseña de administrador, es la única forma de recuperarla.
                 No se volverá a mostrar. Guárdalo en un lugar seguro (una nota, tu correo, etc).</p>
             <div class="card" style="background:var(--surface-2);text-align:center;margin-bottom:16px;">
-                <p class="display" id="recoveryCodeText"
+                <p class="display selectable" id="recoveryCodeText"
                     style="font-size:20px;font-weight:700;letter-spacing:.05em;margin:0;">----</p>
             </div>
             <button class="primary-btn" id="recoveryContinueBtn">Ya lo guardé, continuar</button>
@@ -1281,11 +1561,10 @@
         <div class="session-bar">
             <span class="session-user">Conectado como <b id="sessionNombre">—</b><span class="role-badge"
                     id="sessionRoleBadge">ROL</span></span>
-            <button class="logout-btn" id="logoutBtn">Cerrar sesión</button>
         </div>
 
         <div class="card header-card">
-            <div class="logo-wrap"><img id="logoImg" alt="Logo"><span class="logo-fallback" id="logoFallback">🏬</span>
+            <div class="logo-wrap"><img id="logoImg" alt="Logo"><span class="logo-fallback" id="logoFallback"><img src="../img/iconos_dasboard/mi_negocio.png" alt="" style="width:28px;height:28px"></span>
             </div>
             <div class="biz-info">
                 <p class="biz-name display" id="bizName">Cargando…</p>
@@ -1294,7 +1573,21 @@
             </div>
         </div>
 
-
+        <!-- ── Buscador de apartados ── -->
+        <div class="search-wrap" id="searchWrap">
+            <div class="search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input id="buscadorInput" type="search" autocomplete="off" autocorrect="off" spellcheck="false"
+                    enterkeyhint="search" aria-label="Buscar apartado"
+                    placeholder="Buscar apartado… (stock, cupones, horario)">
+                <button type="button" class="search-clear hidden" id="buscadorClear"
+                    aria-label="Limpiar búsqueda">×</button>
+            </div>
+            <div class="search-results hidden" id="buscadorRes" role="listbox"></div>
+        </div>
 
         <div class="stats-grid">
             <div class="stat-card">
@@ -1313,29 +1606,43 @@
 
         <p class="section-title">Acciones rápidas</p>
         <div class="actions-grid" id="actionsGrid">
-            <button class="action-btn" data-perm="perfil"><span class="icon">🏪</span> Perfil</button>
-            <button class="action-btn" data-perm="comprobantes"><span class="icon">🧾</span> Comprobante</button>
-            <button class="action-btn" data-perm="trabajadores"><span class="icon">👥</span> Mis trabajadores</button>
-            <button class="action-btn" data-perm="legal"><span class="icon">⚖️</span> Legal</button>
+            <button class="action-btn" data-perm="perfil"><span class="icon"><img src="../img/iconos_dasboard/perfil_tienda.png" alt=""></span>  Perfil</button>
+            <button class="action-btn" data-perm="comprobantes"><span class="icon"><img src="../img/iconos_dasboard/comprobantes.png" alt=""></span> Comprobante</button>
+            <button class="action-btn" data-perm="trabajadores"><span class="icon"><img src="../img/iconos_dasboard/trabajadores.png" alt=""></span> Mis trabajadores</button>
+            <button class="action-btn" data-perm="legal"><span class="icon"><img src="../img/iconos_dasboard/legal.png" alt=""></span> Legal</button>
 
-            <button class="action-btn" data-perm="pedidos"><span class="icon">🟢</span> Pedidos en vivo</button>
-            <button class="action-btn" data-perm="productos"><span class="icon">🛍️</span> Productos</button>
-            <button class="action-btn" data-perm="historial"><span class="icon">📊</span> Historial de ventas</button>
-            <button class="action-btn" data-perm="historialgasto"><span class="icon">📊</span> Historial de
+            <button class="action-btn" data-perm="pedidos"><span class="icon"><img src="../img/iconos_dasboard/en_vivo.png" alt=""></span> Pedidos en vivo</button>
+            <button class="action-btn" data-perm="productos"><span class="icon"><img src="../img/iconos_dasboard/productos.png" alt=""></span> Productos</button>
+            <button class="action-btn" data-perm="historial"><span class="icon"><img src="../img/iconos_dasboard/historial_ventas.png" alt=""></span> Historial de ventas</button>
+            <button class="action-btn" data-perm="historialgasto"><span class="icon"><img src="../img/iconos_dasboard/caja_gastos.png" alt=""></span> Historial de
                 gastos</button>
-            <button class="action-btn" data-perm="avisoinsumo"><span class="icon">🧺</span> Aviso insumo</button>
+            <button class="action-btn" data-perm="avisoinsumo"><span class="icon"><img src="../img/iconos_perfil/campana_icon.png" alt=""></span> Aviso insumo</button>
 
-            <button class="action-btn" data-perm="usuarios"><span class="icon">🪪</span> Mis usuarios</button>
-            <button class="action-btn" data-perm="fidelizacion"><span class="icon">💳</span> Cupones y Puntos</button>
-            <button class="action-btn" data-perm="publicidad"><span class="icon">📢</span> Publicidad/Ofertas</button>
-            <button class="action-btn" data-perm="mispublicaciones"><span class="icon">⭐</span> Reseñas</button>
-            <button class="action-btn" data-perm="qr"><span class="icon">🔲</span> Mi QR</button>
+            <button class="action-btn" data-perm="usuarios"><span class="icon"><img src="../img/iconos_dasboard/mis_usuarios.png" alt=""></span> Mis usuarios</button>
+            <button class="action-btn" data-perm="fidelizacion"><span class="icon"><img src="../img/iconos_dasboard/cupones_y_punto.png" alt=""></span> Cupones y Puntos</button>
+            <button class="action-btn" data-perm="publicidad"><span class="icon"><img src="../img/iconos_dasboard/publicidad.png" alt=""></span> Publicidad/Ofertas</button>
+            <button class="action-btn" data-perm="mispublicaciones"><span class="icon"><img src="../img/iconos_perfil/estrella_icon.webp" alt=""></span> Reseñas</button>
+            <button class="action-btn" data-perm="qr"><span class="icon"><img src="../img/iconos_dasboard/miqr.png" alt=""></span> Mi QR</button>
             <button class="action-btn" data-perm="formularios"><span class="icon">📁</span> Formularios</button>
 
             <button class="action-btn" id="btnRoles" data-perm="__admin__"><span class="icon">🛡️</span> Gestionar
                 roles</button>
-            <button class="action-btn" id="btnAjustes" data-perm="__ajustes__"><span class="icon">⚙️</span>
+            <button class="action-btn" id="btnAjustes" data-perm="__ajustes__"><span class="icon"><img src="../img/iconos_dasboard/ajustes.png" alt=""></span>
                 Ajustes</button>
+
+            <button id="installBtn" class="action-btn install-pill hidden">
+                <span class="icon"><img src="../img/iconos_dasboard/instalar_app.png" alt=""></span> Instalar app
+            </button>
+
+            <button id="logoutBtn" class="action-btn logout-red">
+                <span class="icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </span> Cerrar sesión
+            </button>
         </div>
     </div>
 
@@ -1359,6 +1666,12 @@
                             placeholder="juan_ventas" autocomplete="off"></div>
                     <div class="field"><label>Contraseña</label><input type="password" id="fPassword" required
                             minlength="4" autocomplete="new-password"></div>
+                    <div class="field">
+                        <label class="perm-chip" for="fEsAdmin">
+                            <input type="checkbox" id="fEsAdmin">
+                            <span>Administrador (acceso total)</span>
+                        </label>
+                    </div>
                     <label>Secciones permitidas</label>
                     <div class="perm-grid" id="permGrid"></div>
                     <button type="submit" class="submit-btn" id="formSubmit">Crear rol</button>
@@ -1454,6 +1767,25 @@
                 <button type="submit" class="submit-btn" id="epSubmit">Guardar permisos</button>
             </form>
             <button class="back-btn" id="epCancel" style="width:100%;margin-top:10px;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ DIÁLOGO: cerrar sesión ═══════════════════ -->
+    <div class="dlg-bg hidden" id="dlgLogout">
+        <div class="dlg-box" role="alertdialog" aria-modal="true">
+            <div class="dlg-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </div>
+            <h2>Cerrar sesión</h2>
+            <p>¿Seguro que quieres cerrar sesión?</p>
+            <div class="dlg-btns">
+                <button type="button" class="dlg-cancel" id="dlgNo">Cancelar</button>
+                <button type="button" class="dlg-ok" id="dlgSi">Aceptar</button>
+            </div>
         </div>
     </div>
 

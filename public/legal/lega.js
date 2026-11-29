@@ -9,7 +9,8 @@ import {
   tiendaDoc,
   libroReclamacionesConfigDoc,
   reclamacionesCol,
-} from "../js/rutas/rutas.js"; // ruta real de tu módulo de rutas Firestore
+  setUbicacion,
+} from "../js/rutas/rutas.js";
 import { setFaviconCircular } from "../js/favicon/favicon.js"; // ══════════════════════════════════════════
 import {
   cargarColoresNegocio,
@@ -153,24 +154,32 @@ const DOC_TIPO_VALIDATORS = {
 // ══════════════════════════════════════════
 //  RESOLVER ALIAS → { id, localidad }
 // ══════════════════════════════════════════
+
+function conUbicacion(d) {
+  setUbicacion({ departamento: d.departamento, provincia: d.provincia });
+  return { id: d.id, localidad: d.localidad.trim().toLowerCase() };
+}
+
 async function resolverNegocio() {
   if (window.__NEGOCIO_ID__ && window.__NEGOCIO_LOCALIDAD__) {
+    setUbicacion({
+      departamento: window.__NEGOCIO_DEPARTAMENTO__,
+      provincia: window.__NEGOCIO_PROVINCIA__,
+    });
     return {
       id: window.__NEGOCIO_ID__,
       localidad: window.__NEGOCIO_LOCALIDAD__.trim().toLowerCase(),
     };
   }
 
-  // Dominio propio (geinz.es): se resuelve por dominio_web_tiendas
+  // Dominio propio: se resuelve por dominio_web_tiendas
   const host = window.location.hostname.replace(/^www\./, "");
   const esDominioPropio = host !== "geinztech.com";
   if (esDominioPropio) {
     const domSnap = await getDoc(doc(db, "dominio_web_tiendas", host));
     if (domSnap.exists()) {
       const d = domSnap.data();
-      if (d.id && d.localidad) {
-        return { id: d.id, localidad: d.localidad.trim().toLowerCase() };
-      }
+      if (d.id && d.localidad) return conUbicacion(d);
     }
   }
 
@@ -196,16 +205,19 @@ async function resolverNegocio() {
       .trim()
       .toLowerCase();
     if (!id) throw new Error("No se especificó el negocio.");
+    setUbicacion({
+      departamento: params.get("departamento"),
+      provincia: params.get("provincia"),
+    });
     return { id, localidad };
   }
 
   const aliasSnap = await getDoc(aliasTiendaDoc(alias));
   if (!aliasSnap.exists()) throw new Error("Perfil no encontrado.");
 
-  const { id, localidad } = aliasSnap.data();
-  if (!id || !localidad) throw new Error("Alias mal configurado.");
-
-  return { id, localidad: localidad.trim().toLowerCase() };
+  const d = aliasSnap.data();
+  if (!d.id || !d.localidad) throw new Error("Alias mal configurado.");
+  return conUbicacion(d);
 }
 
 // ══════════════════════════════════════════
@@ -258,10 +270,20 @@ function buildFieldMarkup(key, def, opcionesMap) {
     inputHtml = `<input class="field-input" data-field="${key}" type="${def.type}" placeholder="${def.placeholder || ""}" />`;
   }
 
+  // Definiciones de Reclamo / Queja (solo para el campo "Tipo de pedido")
+  const infoHtml =
+    key === "pedido_consumidor"
+      ? `<div class="info-tipo">
+          <p data-t="reclamo"><strong>Reclamo:</strong> disconformidad relacionada con el producto o servicio (por ejemplo, un cobro incorrecto o un servicio que no funciona).</p>
+          <p data-t="queja"><strong>Queja:</strong> malestar o descontento por la atención al público, no relacionado directamente con el producto o servicio.</p>
+        </div>`
+      : "";
+
   return `
     <div class="field-group ${colClass}" data-field-wrap="${key}">
       <label class="field-label"><i class="fa-solid ${def.icon || "fa-pen"} field-label-icon"></i>${def.label}${def.required ? " *" : ""}</label>
       ${inputHtml}
+      ${infoHtml}
       <p class="field-error" data-field-error="${key}"></p>
     </div>`;
 }
@@ -306,6 +328,17 @@ function renderFields(camposConfig, opcionesMap) {
       clearFieldError(el.dataset.field.replace(/_tipo$/, "")),
     );
   });
+    // Resalta la definición que corresponde a lo elegido (Reclamo / Queja)
+  const selTipo = wrap.querySelector('[data-field="pedido_consumidor"]');
+  if (selTipo) {
+    const cajaInfo = selTipo.closest(".field-group")?.querySelector(".info-tipo");
+    selTipo.addEventListener("change", () => {
+      if (!cajaInfo) return;
+      const esQueja = /queja/i.test(selTipo.value);
+      cajaInfo.querySelector('[data-t="queja"]').classList.toggle("activo", esQueja);
+      cajaInfo.querySelector('[data-t="reclamo"]').classList.toggle("activo", !esQueja);
+    });
+  }
 }
 
 function clearFieldError(key) {
@@ -498,7 +531,16 @@ function generarCodigoSeguimiento() {
       opciones_pedido: libroData.opciones_pedido,
     };
     renderFields(campos, opcionesMap);
-
+    // Aviso legal INDECOPI (una sola vez, antes del botón de enviar)
+    if (!document.getElementById("avisoLegal")) {
+      document.getElementById("submitBtn").insertAdjacentHTML(
+        "beforebegin",
+        `<div id="avisoLegal" class="aviso-legal">
+          <p><span class="aviso-punto"></span>La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.</p>
+          <p><span class="aviso-punto"></span>El proveedor deberá dar respuesta al reclamo en un plazo no mayor a quince (15) días hábiles.</p>
+        </div>`,
+      );
+    }
     // Espera a que el color del logo termine de aplicarse antes de quitar el loader
     await colorReady;
 

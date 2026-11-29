@@ -1,0 +1,30 @@
+/* Sin selección de texto, como app nativa */
+*:not(input):not(textarea):not(select):not([contenteditable]):not(.selectable):not(.selectable *) {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* Donde SÍ se debe poder escribir/seleccionar */
+input,
+textarea,
+select,
+[contenteditable=""],
+[contenteditable="true"],
+.selectable,
+.selectable * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Imágenes e iconos: sin arrastrar */
+img,
+svg {
+  -webkit-user-drag: none;
+  user-drag: none;
+}

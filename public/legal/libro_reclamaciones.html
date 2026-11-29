@@ -2,11 +2,13 @@
 <html lang="es">
 
 <head>
+  <link rel="stylesheet" href="../style/desing/reset-tap.css">
+  <script src="../style/desing/reset-tap.js" defer></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Libro de Reclamaciones</title>
     <!-- <script src="https://cdn.tailwindcss.com"></script> -->
-  <link rel="stylesheet" href="../../style/tailwind.css">
+    <link rel="stylesheet" href="../../style/tailwind.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
@@ -434,50 +436,172 @@
             opacity: .5;
             filter: blur(1px);
         }
+
         /* ── Skeleton loader ── */
-.loader-wrap{
-  position:fixed; inset:0; z-index:50; background:#030303;
-  display:flex; align-items:center; justify-content:center;
-  overflow-y:auto; padding:40px 0;
-}
-.skeleton-page{
-  width:100%; max-width:720px; padding:0 24px;
-}
-.skel{
-  position:relative; overflow:hidden; border-radius:10px;
-  background:#111114;
-}
-.skel::after{
-  content:""; position:absolute; inset:0;
-  background:linear-gradient(
-    90deg,
-    transparent,
-    rgba(var(--dr),var(--dg),var(--db),.14),
-    transparent
-  );
-  transform:translateX(-100%);
-  animation: shimmer 1.5s ease-in-out infinite;
-}
-@keyframes shimmer{
-  100%{ transform:translateX(100%); }
-}
+        .loader-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: #030303;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 40px 0;
+        }
 
-.skeleton-header{ display:flex; align-items:center; gap:16px; margin-bottom:28px; }
-.skel-logo{ width:56px; height:56px; border-radius:16px; flex-shrink:0; }
-.skel-header-lines{ flex:1; }
-.skel-line{ border-radius:6px; }
+        .skeleton-page {
+            width: 100%;
+            max-width: 720px;
+            padding: 0 24px;
+        }
 
-.skeleton-card{
-  background: rgba(255,255,255,.03);
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:24px; padding:28px; margin-bottom:24px;
-}
-.skeleton-chips{ display:flex; gap:10px; margin-top:20px; }
-.skel-chip{ width:150px; height:30px; border-radius:999px; }
+        .skel {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #111114;
+        }
 
-.skeleton-grid{ display:grid; grid-template-columns:1fr; gap:18px; }
-@media (min-width:768px){ .skeleton-grid{ grid-template-columns:1fr 1fr; } }
-.skel-field{ height:48px; border-radius:14px; }
+        .skel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(var(--dr), var(--dg), var(--db), .14),
+                    transparent);
+            transform: translateX(-100%);
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .skeleton-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .skel-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            flex-shrink: 0;
+        }
+
+        .skel-header-lines {
+            flex: 1;
+        }
+
+        .skel-line {
+            border-radius: 6px;
+        }
+
+        .skeleton-card {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .skeleton-chips {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .skel-chip {
+            width: 150px;
+            height: 30px;
+            border-radius: 999px;
+        }
+
+        .skeleton-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        @media (min-width:768px) {
+            .skeleton-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .skel-field {
+            height: 48px;
+            border-radius: 14px;
+        }
+
+        /* ── Aviso Reclamo / Queja ── */
+        .info-tipo {
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #6b6b72;
+        }
+
+        .info-tipo p {
+            margin: 5px 0 0;
+            padding: 8px 12px;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            transition: all .2s ease;
+        }
+
+        .info-tipo p strong {
+            color: #9c9ca3;
+        }
+
+        .info-tipo p.activo {
+            color: #d4d4d8;
+            background: rgba(var(--dr), var(--dg), var(--db), .10);
+            border-left-color: rgb(var(--dr), var(--dg), var(--db));
+        }
+
+        .info-tipo p.activo strong {
+            color: #fff;
+        }
+
+        /* ── Aviso legal (INDECOPI) ── */
+        .aviso-legal {
+            margin-top: 26px;
+            padding: 14px 16px;
+            border-left: 3px solid rgb(var(--dr), var(--dg), var(--db));
+            border-radius: 0 12px 12px 0;
+            background: rgba(var(--dr), var(--dg), var(--db), .07);
+        }
+
+        .aviso-legal p {
+            position: relative;
+            margin: 0;
+            padding-left: 16px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #9c9ca3;
+        }
+
+        .aviso-legal p+p {
+            margin-top: 10px;
+        }
+
+        .aviso-punto {
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgb(var(--dr), var(--dg), var(--db));
+            opacity: .7;
+        }
     </style>
 </head>
 
@@ -535,8 +659,10 @@
 
         <!-- INFO CARD -->
         <div class="glass rounded-3xl p-6 md:p-8 mb-8 fade-in d1">
-            <h2 id="libroTitulo" class="text-2xl md:text-3xl font-black mb-3 leading-tight" style="overflow-wrap:break-word;word-break:break-word;"></h2>
-            <p id="libroDescripcion" class="text-gray-400 text-[15px] leading-relaxed mb-5" style="overflow-wrap:break-word;word-break:break-word;"></p>
+            <h2 id="libroTitulo" class="text-2xl md:text-3xl font-black mb-3 leading-tight"
+                style="overflow-wrap:break-word;word-break:break-word;"></h2>
+            <p id="libroDescripcion" class="text-gray-400 text-[15px] leading-relaxed mb-5"
+                style="overflow-wrap:break-word;word-break:break-word;"></p>
             <div id="legalBadges" class="flex flex-wrap gap-2" style="display:none;"></div>
         </div>
 

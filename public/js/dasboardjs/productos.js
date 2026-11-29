@@ -24,6 +24,52 @@ import { db, storage } from "../db/db.js";
 import { tiendaDoc, tiendaSubDoc, tiendaSubCol } from "../rutas/rutas.js";
 import { initImportador } from "../dasboardjs/import_producto.js";
 import { iniciarCamara } from "./scan_camara.js";
+import {
+  comprimirAWebp,
+  subirWebp,
+} from "../compresor_imagen/compresor_imagen.js";
+
+/* ══════════════════════════════════════════
+   RENDIMIENTO: CSS anti-lag y anti-parpadeo
+   (se inyecta solo, no tienes que tocar el HTML)
+══════════════════════════════════════════ */
+(() => {
+  if (document.getElementById("perf-fix")) return;
+  const st = document.createElement("style");
+  st.id = "perf-fix";
+  st.textContent = `
+  /* Sin blur: es lo más pesado en celulares */
+  .backdrop-blur-sm,.backdrop-blur-md,.backdrop-blur-xl,#overlay-producto{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  header.sticky{background:#000!important}
+
+  /* Modales sin parpadeo: el fondo aparece de golpe, solo se anima la ventana */
+  .overlay,#overlay-producto{
+    opacity:1!important;visibility:hidden;transition:none!important;
+    background:rgba(0,0,0,.9)!important}
+  .overlay.show,#overlay-producto.show{visibility:visible}
+  body.modal-abierto{overflow:hidden}
+
+  /* Tarjetas: ocultar = display:none directo, sin animaciones */
+  .producto-card,.categoria{transition:none!important;animation:none!important}
+  .producto-card.oculto,.categoria.oculta{display:none!important}
+  .producto-card{content-visibility:auto;contain-intrinsic-size:auto 400px}
+  body[data-vista="mediano"] .producto-card{contain-intrinsic-size:auto 270px}
+  body[data-vista="pequeno"] .producto-card{contain-intrinsic-size:auto 180px}
+
+  /* En táctil no hay hover */
+  @media (hover:none){
+    .producto-card img{transform:none!important;transition:opacity .25s!important}
+  }
+  /* Puntitos que laten sin parar = repintado constante */
+  .filtros-scroll .animate-pulse{animation:none}
+  `;
+  document.head.appendChild(st);
+})();
+
+// Marca que llegaron tarjetas nuevas (para re-pintar el resaltado del buscador)
+let _hayCardsNuevas = false;
+
 /* ---------------- Adaptación de textos según categoría de negocio ---------------- */
 // ══════════════════════════════════════════
 //  PLAN: límites y apartados de Productos
@@ -51,11 +97,6 @@ const _flag = (s, ruta, def = false) => _on(_nodo(s, ruta), def);
 const _num = (v, def) => (typeof v === "number" && v >= 0 ? v : def);
 const _ocultar = (el, cond) => el?.classList.toggle("plan-oculto", cond);
 
-import {
-  comprimirAWebp,
-  subirWebp,
-} from "../compresor_imagen/compresor_imagen.js";
-
 const tabInicialProducto = () =>
   PLAN_PRODUCTOS.modoBasico
     ? "tab-basico"
@@ -67,32 +108,56 @@ const tabInicialProducto = () =>
 function aplicarPlanProductos(s) {
   if (!s) return;
   const P = PLAN_PRODUCTOS;
-  const r = (k) => _nodo(s, `${RAIZ_PRODUCTOS}.${k}`);
 
+  // Busca en produtos.carta.<k> y, si no existe, en produtos.<k>
+  const r = (k) => {
+    const a = _nodo(s, `${RAIZ_PRODUCTOS}.carta.${k}`);
+    return a !== undefined ? a : _nodo(s, `${RAIZ_PRODUCTOS}.${k}`);
+  };
+  // 999999 o más = "sin límite"
+  const lim = (v, def) => {
+    const n = _num(v, def);
+    return n >= 999999 ? Infinity : n;
+  };
+
+  // Escáneres
   P.camara = _flag(s, `${RAIZ_PRODUCTOS}.uso_camara_scaner`, true);
   P.celular = _flag(s, `${RAIZ_PRODUCTOS}.uso_celular_scaner`, true);
-  P.modoBasico = _flag(s, `${RAIZ_PRODUCTOS}.modo_basico`, true);
-  P.modoAvanzado = _flag(s, `${RAIZ_PRODUCTOS}.modo_avanzado`, true);
-  P.superAvanzado = _flag(s, `${RAIZ_PRODUCTOS}.modo_super_avanzado`, true);
+
+  // Modos (aceptan ambos nombres del super avanzado)
+  P.modoBasico = _on(r("modo_basico"), true);
+  P.modoAvanzado = _on(r("modo_avanzado"), true);
+  P.superAvanzado = _on(r("super_avanzado") ?? r("modo_super_avanzado"), true);
+
+  // Límites
   P.carta = _flag(s, `${RAIZ_PRODUCTOS}.carta.activo`, false);
-  P.maxColecciones = _num(r("max_colecciones"), Infinity);
-  P.maxProductosPorColeccion = _num(
-    r("max_productos_por_colecciones"),
+  P.maxColecciones = lim(
+    r("config_avanzado.max_colecciones") ?? r("max_colecciones"),
+    Infinity,
+  );
+  P.maxProductosPorColeccion = lim(
+    r("config_avanzado.max_productos_por_colecciones") ??
+      r("max_productos_por_colecciones"),
     Infinity,
   );
   P.maxVariantes = _num(r("config_avanzado.variantes_maximas"), 5);
-  CARTA_MAX_COLECCIONES = _num(r("carta.colecciones"), 5);
-  CARTA_MAX_FOTOS = _num(r("carta.cantidad_imagenes_colecciones"), 5);
+
+  // Carta digital (se queda en número para que el texto no diga "Infinity")
+  CARTA_MAX_COLECCIONES = lim(r("colecciones"), 5);
+  CARTA_MAX_FOTOS = Math.min(_num(r("cantidad_imagenes_colecciones"), 5), 20);
+
+  // Adicionales
   P.adicionales = _flag(s, `${RAIZ_PRODUCTOS}.adicionales.activo`, false);
-  ADIC_MAX = _num(r("adicionales.cantidad_adicionales"), 5);
+
   actualizarVisibilidadAdicionales();
   if (typeof renderAdicionales === "function") renderAdicionales();
-  // Escáneres
+
+  // Escáneres (visibilidad de botones)
   _ocultar(document.getElementById("btn-celular-scanner"), !P.celular);
   _ocultar(document.getElementById("btn-prod-scan-cam"), !P.camara);
   _ocultar(document.getElementById("scan-btn-cam"), !P.camara);
 
-  // Modo básico / avanzado / súper avanzado
+  // Pestañas Básico / Avanzado / Súper avanzado
   const verBasico = P.modoBasico || (!P.modoAvanzado && !P.superAvanzado);
   const verAvanzado = P.modoAvanzado;
   const verSuper = P.superAvanzado;
@@ -117,7 +182,11 @@ function aplicarPlanProductos(s) {
   aplicarTextosPorCategoria();
   const ayuda = document.getElementById("carta-ayuda");
   if (ayuda)
-    ayuda.textContent = `Crea colecciones para tu carta digital (ej: Platos fuertes, Bebidas, Combos, Postres). Hasta ${CARTA_MAX_COLECCIONES} colecciones, con hasta ${CARTA_MAX_FOTOS} fotos cada una.`;
+    ayuda.textContent = `Crea colecciones para tu carta digital (ej: Platos fuertes, Bebidas, Combos, Postres). ${
+      Number.isFinite(CARTA_MAX_COLECCIONES)
+        ? `Hasta ${CARTA_MAX_COLECCIONES} colecciones`
+        : "Colecciones ilimitadas"
+    }, con hasta ${CARTA_MAX_FOTOS} fotos cada una.`;
 
   // Carta: solo si es restaurante Y el plan la tiene activa
   actualizarVisibilidadCarta();
@@ -137,9 +206,7 @@ window.parent.postMessage(
   window.location.origin,
 );
 // Esto NO cambia la estructura de datos ni los campos: solo adapta los textos de
-// ejemplo/placeholder para que el panel se sienta natural en cualquier rubro
-// (licorerías, supermercados, panaderías, pastelerías, cafeterías, moda, tecnología,
-// jardinería, mascotas, hogar, ferretería, belleza, etc.), no solo restaurantes.
+// ejemplo/placeholder para que el panel se sienta natural en cualquier rubro.
 const DIAS_DESCUENTO = [
   "domingo",
   "lunes",
@@ -231,8 +298,7 @@ const TEXTOS_RESTAURANTE = {
   opcionPlaceholder: "Ej. Pecho",
 };
 
-// Textos genéricos: sirven para cualquier tipo de negocio (bodega, panadería,
-// pastelería, cafetería, licorería, moda, tecnología, mascotas, hogar, belleza, etc.)
+// Textos genéricos: sirven para cualquier tipo de negocio
 const TEXTOS_GENERAL = {
   catEjemplo: "Ejemplo: Ofertas, Nuevos, Más vendidos, Combos.",
   catPlaceholder: "Ej. Nombre de la categoría",
@@ -284,9 +350,9 @@ window.addEventListener("message", (e) => {
   }
 
   actualizarVisibilidadCarta();
-  (window.requestIdleCallback
+  window.requestIdleCallback
     ? requestIdleCallback(iniciarInsumos, { timeout: 2500 })
-    : setTimeout(iniciarInsumos, 1200));
+    : setTimeout(iniciarInsumos, 1200);
 });
 const TIENDA_ID_STORAGE = tiendaId;
 const tiendaDocRef = tiendaDoc(localidad, "tiendas", tiendaId);
@@ -299,7 +365,7 @@ function storagePathProducto(productoId) {
   return `tiendas/${TIENDA_ID_STORAGE}/productos/${productoId}`;
 }
 /* ---------------- Compresión de imágenes (WebP ligero) ---------------- */
-// Cuadrada para productos: 600x600, ~40 KB máx. Se ve nítida en tarjetas.
+// Cuadrada para productos: 600x600, ~40 KB máx.
 const OPC_PRODUCTO = {
   w: 600,
   h: 600,
@@ -308,7 +374,7 @@ const OPC_PRODUCTO = {
   maxBytes: 40 * 1024,
   modo: "cover",
 };
-// Carta: imagen completa sin recortar (menús/fotos de carta), ~90 KB máx.
+// Carta: imagen completa sin recortar, ~90 KB máx.
 const OPC_CARTA = {
   w: 800,
   h: 800,
@@ -550,7 +616,6 @@ const VASOS_OZ = [4, 6, 8, 10, 12, 14, 16, 20, 24];
 const fmtCosto = (n) =>
   n >= 0.1 ? n.toFixed(2) : n >= 0.01 ? n.toFixed(3) : n.toFixed(4);
 
-// "S/ 0.0080 x ml · S/ 0.237 x oz líquida · S/ 8.00 x litro"
 function textoPrecios(ing) {
   const e = entradaVigenteInsumo(ing);
   if (!e) return "";
@@ -560,7 +625,6 @@ function textoPrecios(ing) {
     .join(" · ");
 }
 
-// "12 oz líquida = 354.9 ml · 0.35 litro"
 function textoEquiv(it) {
   const ing = insumosMap.get(it.id);
   const q = numR(it.qty);
@@ -642,7 +706,6 @@ function calcRecetaUI() {
   if (!rinde) return;
   const r = leerReceta();
   const c = calcReceta(r);
-  const div = Math.max(0.0001, numR(r.rinde) || 1);
 
   const main = document.getElementById("input-prod-precio");
   const mirror = document.getElementById("input-rec-precio");
@@ -789,9 +852,9 @@ document.getElementById("btn-rec-usar-precio").addEventListener("click", () => {
   toast("Precio sugerido aplicado.");
 });
 
-(window.requestIdleCallback
+window.requestIdleCallback
   ? requestIdleCallback(iniciarInsumos, { timeout: 2500 })
-  : setTimeout(iniciarInsumos, 1200));
+  : setTimeout(iniciarInsumos, 1200);
 /* ---------------- Súper avanzado: costo por variante ---------------- */
 const CLS_VAR_INPUT =
   "rounded-lg bg-[#05040a] border border-purple-900/30 px-2 py-1.5 text-xs text-purple-100 outline-none focus:border-violet-600";
@@ -880,7 +943,6 @@ function calcCombos({
     const g = venta - costo;
     return { label, venta, costo, g, pct: venta > 0 ? (g / venta) * 100 : 0 };
   };
-  // Config por grupo, con respaldo a los flags viejos
   const esMulti = (c) => (c.tipo ? c.tipo === "multiple" : multiples === true);
   const esObl = (c) =>
     c.obligatoria !== undefined
@@ -1058,11 +1120,11 @@ const toastWrap = document.getElementById("toast-wrap");
 function toast(msg, type = "") {
   const isError = type === "error";
   const el = document.createElement("div");
-  el.className = `pointer-events-auto animate-toastIn w-full sm:w-auto sm:min-w-[220px] rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-md transition-all
+  el.className = `pointer-events-auto animate-toastIn w-full sm:w-auto sm:min-w-[220px] rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl transition-all
     ${
       isError
-        ? "bg-rose-950/90 border-rose-500/40 text-rose-200"
-        : "bg-[#0d0a17]/90 border-violet-500/40 text-purple-100"
+        ? "bg-rose-950 border-rose-500/40 text-rose-200"
+        : "bg-[#0d0a17] border-violet-500/40 text-purple-100"
     }`;
   el.textContent = msg;
   toastWrap.appendChild(el);
@@ -1073,7 +1135,6 @@ function toast(msg, type = "") {
   }, 3000);
 }
 
-/* ---------------- Modal Controls ---------------- */
 /* ---------------- Código numérico / escáner ---------------- */
 const categoriasLista = new Map(); // id -> nombre
 let scanModo = "nuevo"; // "nuevo" (desde el menú) | "campo" (desde el modal de producto)
@@ -1087,10 +1148,8 @@ async function buscarProductoPorCodigo(codigo) {
   const cats = await getDocs(categoriasRef);
   const res = await Promise.all(
     cats.docs.map(async (c) => {
-      // 1) por ID del documento
       const s = await getDoc(doc(productosRef(c.id), codigo));
       if (s.exists()) return { categoriaId: c.id, id: s.id, data: s.data() };
-      // 2) por el campo codigo_barras (productos antiguos)
       const q2 = await getDocs(
         query(
           productosRef(c.id),
@@ -1185,7 +1244,6 @@ async function manejarCodigoEscaneado(raw) {
       return;
     }
 
-    // modo "nuevo"
     const catId = document.getElementById("scan-categoria").value;
     closeOverlay("overlay-scan");
     if (ya) {
@@ -1260,17 +1318,22 @@ document.addEventListener(
       return;
     }
     if (e.key.length !== 1) return;
-    if (ahora - _wLast > 60) _wBuf = ""; // una persona escribe más lento que 60ms
+    if (ahora - _wLast > 60) _wBuf = "";
     _wBuf += e.key;
     _wLast = ahora;
   },
   true,
 );
+
+/* ---------------- Modales ---------------- */
 function openOverlay(id) {
+  document.body.classList.add("modal-abierto");
   document.getElementById(id).classList.add("show");
 }
 function closeOverlay(id) {
   document.getElementById(id).classList.remove("show");
+  if (!document.querySelector(".overlay.show"))
+    document.body.classList.remove("modal-abierto");
   if (id === "overlay-scan") detenerCamaraScan();
   if (id === "overlay-producto") {
     modoMasivoCat = null;
@@ -1287,7 +1350,7 @@ document.querySelectorAll(".overlay").forEach((ov) => {
   });
 });
 
-/* ---------------- Tabs del modal de producto (Básico / Avanzado) ---------------- */
+/* ---------------- Tabs del modal de producto ---------------- */
 function activarTabProducto(targetId) {
   document
     .querySelectorAll(".tab-btn-form")
@@ -1316,7 +1379,6 @@ function askConfirm(title, body, onConfirm) {
   openOverlay("overlay-confirm");
 }
 
-// El botón de confirmar muestra spinner mientras elimina y se re-habilita siempre.
 document
   .getElementById("btn-confirm-action")
   .addEventListener("click", async () => {
@@ -1347,9 +1409,9 @@ function updateSplashAndCheckDismiss() {
   quitarSkeletonInicial();
 }
 
-/* ---------------- Estado de Filtros (Todos, Activos, Agotados, Stock bajo, Categorias) ---------------- */
-let filtroEstadoActual = "todos"; // 'todos' | 'activos' | 'agotados' | 'stockbajo' | 'categorias'
-const STOCK_BAJO_UMBRAL = 5; // productos con stock definido y menor a este número se consideran "stock bajo"
+/* ---------------- Estado de Filtros ---------------- */
+let filtroEstadoActual = "todos";
+const STOCK_BAJO_UMBRAL = 5;
 
 const btnTodos = document.getElementById("btn-filter-todos");
 const btnActivos = document.getElementById("btn-filter-activos");
@@ -1387,6 +1449,7 @@ function setFiltroEstado(nuevoEstado) {
   );
   const m = mapa[nuevoEstado];
   if (m) m[0].classList.add("active-filter", "ring-2", m[1]);
+  _hayCardsNuevas = true;
   aplicarFiltroYMetricas();
 }
 
@@ -1399,7 +1462,7 @@ btnAgotadoHoy.addEventListener("click", () => setFiltroEstado("agotadohoy"));
 btnCategorias.addEventListener("click", () => setFiltroEstado("categorias"));
 btnDescuento.addEventListener("click", () => setFiltroEstado("descuento"));
 
-/* ---------------- Tamaño de vista (Grande / Mediano / Pequeño) ---------------- */
+/* ---------------- Tamaño de vista ---------------- */
 function setVista(v) {
   document.body.dataset.vista = v;
   try {
@@ -1414,7 +1477,9 @@ document
   .forEach((b) => b.addEventListener("click", () => setVista(b.dataset.vista)));
 let vistaGuardada = "grande";
 try {
-  vistaGuardada = localStorage.getItem("vistaProductos") || "grande";
+  vistaGuardada =
+    localStorage.getItem("vistaProductos") ||
+    (matchMedia("(max-width:640px)").matches ? "mediano" : "grande");
 } catch {}
 setVista(vistaGuardada);
 
@@ -1452,10 +1517,8 @@ document
   .getElementById("btn-nueva-categoria-empty")
   ?.addEventListener("click", () => openOverlay("overlay-categoria"));
 
-// El ID del documento de la categoría es exactamente el nombre que escribes.
-// Se valida que no exista ya una categoría con ese nombre y se muestra spinner mientras guarda.
 const formProducto = document.getElementById("form-producto");
-formProducto.noValidate = true; // sin esto, un campo oculto con required/min/step cancela el guardado sin error
+formProducto.noValidate = true;
 formProducto.addEventListener(
   "invalid",
   (e) =>
@@ -1528,7 +1591,7 @@ async function eliminarCategoria(categoriaId, nombre) {
   toast(`Categoría "${nombre}" eliminada.`);
 }
 
-/* ---------------- Carrito de Perfil → colección productos_perfil_carrito ---------------- */
+/* ---------------- Carrito de Perfil ---------------- */
 const CARRITO_PERFIL_MAX = 20;
 let carritoPerfilActual = [];
 
@@ -1569,6 +1632,7 @@ function datosParaPerfil(categoriaId, productoId, d) {
     sugerencias: Array.isArray(d.sugerencias) ? d.sugerencias : [],
     descuento: d.descuento || null,
     stock: typeof d.stock === "number" ? d.stock : null,
+    produccion: typeof d.produccion === "number" ? d.produccion : null,
     disponible: d.disponible !== false,
     actualizadoEn: serverTimestamp(),
   };
@@ -1599,7 +1663,7 @@ function actualizarBotonesCarritoPerfil() {
       if (badge) badge.style.display = enCarrito ? "flex" : "none";
     }
   });
-  aplicarFiltroYMetricas();
+  programarFiltro(); // antes: aplicarFiltroYMetricas();
 }
 
 async function toggleProductoEnCarritoPerfil(categoriaId, productoId, data) {
@@ -1628,7 +1692,6 @@ async function toggleProductoEnCarritoPerfil(categoriaId, productoId, data) {
   }
 }
 
-// Edición completa del producto → se refleja en el perfil
 async function sincronizarProductoEnCarritoPerfil(productoId, categoriaId, d) {
   if (!carritoPerfilActual.some((p) => p.productoId === productoId)) return;
   await setDoc(
@@ -1638,7 +1701,6 @@ async function sincronizarProductoEnCarritoPerfil(productoId, categoriaId, d) {
   );
 }
 
-// Cambios rápidos (ej. Disponible / Agotado)
 function parchePerfil(productoId, campos) {
   if (!carritoPerfilActual.some((p) => p.productoId === productoId)) return;
   updateDoc(perfilDoc(productoId), campos).catch(() => {});
@@ -1653,7 +1715,7 @@ let categoriaActivaParaProducto = null;
 let imagenesSeleccionadas = [null, null, null];
 let condicionesSeleccionadas = [];
 let modoMasivoCat = null;
-let casoProducto = "tal_cual"; // "tal_cual" | "mayus" | "minus"
+let casoProducto = "tal_cual";
 const aplicarCaso = (s) =>
   casoProducto === "mayus"
     ? String(s).toLocaleUpperCase("es")
@@ -1661,7 +1723,6 @@ const aplicarCaso = (s) =>
       ? String(s).toLocaleLowerCase("es")
       : String(s);
 
-// CSS para ver el cambio en vivo (se inyecta solo, no tocas ningún .css)
 (() => {
   const st = document.createElement("style");
   st.textContent = `
@@ -1710,18 +1771,15 @@ function renderImgDropSlots() {
   }
 }
 
-// Muestra una advertencia si el stock general no coincide con la suma de
-// los stocks de las variantes — el error más común al llenar el formulario.
 function validarConsistenciaStock() {
   const avisoAnterior = document.getElementById("aviso-stock-inconsistente");
   if (avisoAnterior) avisoAnterior.remove();
 
   const stockGeneralRaw = document.getElementById("input-prod-stock").value;
-  if (stockGeneralRaw === "") return; // sin control de stock general, no hay nada que comparar
+  if (stockGeneralRaw === "") return;
 
   const stockGeneral = Math.max(0, parseInt(stockGeneralRaw, 10) || 0);
 
-  // Suma el stock de todas las opciones que sí tengan un número puesto
   let sumaVariantes = 0;
   let hayVariantesConStock = false;
   condicionesSeleccionadas.forEach((cond) => {
@@ -1744,7 +1802,7 @@ function validarConsistenciaStock() {
 }
 let descuentoModoActivo = null;
 let descuentoDiasSeleccionados = [];
-let descuentoOriginalEditando = null; // el descuento del producto que se está editando
+let descuentoOriginalEditando = null;
 
 const DIAS_DESCUENTO_LABEL = {
   domingo: "Dom",
@@ -1864,7 +1922,6 @@ function textoReglaAdmin(c) {
     ? `El cliente verá: «${m ? `Elige de 1 a ${m}` : "Elige al menos 1"}» · Obligatorio`
     : `El cliente verá: «${m ? `Opcional · hasta ${m}` : "Opcional · las que quieras"}»`;
 }
-// Muestra las fotos del producto para que la opción elija una (no sube nada)
 function abrirSelectorImagenOpcion(op) {
   const fotos = imagenesSeleccionadas.filter(Boolean);
   if (!fotos.length) {
@@ -1907,7 +1964,6 @@ function abrirSelectorImagenOpcion(op) {
   document.body.appendChild(ov);
 }
 
-// Si se quita una foto del producto, las opciones que la usaban quedan sin foto
 function limpiarOpcionesConImagen(item) {
   if (!item) return;
   condicionesSeleccionadas.forEach((c) =>
@@ -1970,7 +2026,6 @@ function renderCondiciones() {
     box.className =
       "rounded-xl bg-[#05040a] border border-purple-900/30 p-2.5 sm:p-3 min-w-0";
 
-    /* ---- Cabecera: nombre del grupo + mover + borrar ---- */
     const head = document.createElement("div");
     head.className = "flex items-center gap-1.5 sm:gap-2 mb-2";
 
@@ -2025,7 +2080,6 @@ function renderCondiciones() {
     head.append(nombreInput, upBtn, downBtn, delCondBtn);
     box.appendChild(head);
 
-    /* ---- Configuración del grupo ---- */
     const cfg = document.createElement("div");
     cfg.className = "flex flex-wrap items-center gap-2 mb-1.5";
 
@@ -2099,7 +2153,6 @@ function renderCondiciones() {
     box.appendChild(cfg);
     box.appendChild(regla);
 
-    /* ---- Encabezados de columna (solo escritorio) ---- */
     const hCls =
       "text-[9px] font-mono uppercase tracking-wider text-purple-400/40 text-center";
     const colHeaders = document.createElement("div");
@@ -2114,7 +2167,6 @@ function renderCondiciones() {
       <span class="w-6"></span>`;
     box.appendChild(colHeaders);
 
-    /* ---- Opciones ---- */
     const opcionesWrap = document.createElement("div");
     opcionesWrap.className = "flex flex-col gap-3 sm:gap-2";
 
@@ -2140,7 +2192,6 @@ function renderCondiciones() {
       const numCls =
         "flex-1 min-w-0 sm:flex-none rounded-lg bg-[#0d0a17] border border-purple-900/20 px-2 py-1.5 text-xs text-purple-100 placeholder-purple-400/30 outline-none focus:border-violet-600 font-mono";
 
-      /* TOTAL (precio final) -> calcula el extra */
       const totalInput = document.createElement("input");
       totalInput.type = "number";
       totalInput.step = "0.01";
@@ -2224,7 +2275,6 @@ function renderCondiciones() {
         renderCondiciones();
       });
 
-      /* Miniatura: solo si el producto tiene fotos (o la opción ya tenía una) */
       const srcOp = op.archivo
         ? URL.createObjectURL(op.archivo)
         : op.imagen?.url;
@@ -2267,7 +2317,6 @@ function renderCondiciones() {
       hayWrap.append(hayTxt, toggleLabel);
 
       if (modoMasivoCat) {
-        // masivo: sin foto, sin Total (cada producto tiene otro precio base), sin stock
         r1.append(opInput, delOpBtn);
         r2.append(costInput, hayWrap);
       } else {
@@ -2403,7 +2452,42 @@ document.getElementById("btn-add-condicion").addEventListener("click", () => {
 document
   .getElementById("input-prod-stock")
   .addEventListener("input", validarConsistenciaStock);
+/* ---------------- Producción: stock + en producción ---------------- */
+function pintarResumenProduccion() {
+  const box = document.getElementById("produccion-resumen");
+  if (!box) return;
+  const sRaw = document.getElementById("input-prod-stock").value;
+  const pRaw = document.getElementById("input-prod-produccion").value;
+  if (sRaw === "" && pRaw === "") {
+    box.classList.add("hidden");
+    return;
+  }
+  const s = Math.max(0, parseInt(sRaw, 10) || 0);
+  const p = Math.max(0, parseInt(pRaw, 10) || 0);
+  box.innerHTML = `📦 En stock: <b>${s}</b> + 🏭 En producción: <b>${p}</b> = <b>${s + p}</b> en total`;
+  box.classList.remove("hidden");
+}
+["input-prod-stock", "input-prod-produccion"].forEach((id) =>
+  document
+    .getElementById(id)
+    .addEventListener("input", pintarResumenProduccion),
+);
 
+document.getElementById("btn-prod-mover").addEventListener("click", () => {
+  const prodIn = document.getElementById("input-prod-produccion");
+  const stockIn = document.getElementById("input-prod-stock");
+  const moverIn = document.getElementById("input-prod-mover");
+  const prod = parseInt(prodIn.value, 10) || 0;
+  const cant = parseInt(moverIn.value, 10) || 0;
+  if (cant <= 0) return toast("Escribe cuántas unidades salieron.", "error");
+  if (cant > prod) return toast(`Solo hay ${prod} en producción.`, "error");
+  prodIn.value = prod - cant;
+  stockIn.value = (parseInt(stockIn.value, 10) || 0) + cant;
+  moverIn.value = "";
+  validarConsistenciaStock();
+  pintarResumenProduccion();
+  toast(`${cant} pasaron a stock. Pulsa «Guardar cambios» para confirmar.`);
+});
 document.getElementById("input-prod-imgs").addEventListener("change", (e) => {
   const file = e.target.files[0];
   const slot = parseInt(e.target.dataset.targetSlot || "0", 10);
@@ -2439,7 +2523,6 @@ const IDS_SW_VARIANTES = [
   "input-prod-variantes-cantidad",
 ];
 
-// Switch global -> todos los grupos
 function aplicarSwitchesAGrupos() {
   const multiple = document.getElementById(
     "input-prod-variantes-multiples",
@@ -2468,7 +2551,6 @@ IDS_SW_VARIANTES.forEach((id) =>
     .addEventListener("change", aplicarSwitchesAGrupos),
 );
 
-// Grupos -> switch global
 function sincronizarSwitchesDesdeGrupos() {
   if (!condicionesSeleccionadas.length) return;
   document.getElementById("input-prod-variantes-multiples").checked =
@@ -2500,6 +2582,8 @@ function abrirModalMasivo(categoriaId, data) {
   renderCondiciones();
   actualizarVisibilidadCantidadPorOpcion();
   activarTabProducto("tab-avanzado");
+  cerrarSeccionesAvanzado();
+  document.getElementById("sec-opciones").open = true;
   openOverlay("overlay-producto");
 }
 
@@ -2686,13 +2770,16 @@ function abrirModalCasoMasivo(categoriaId, data) {
   casoMasivoAplicar.variantes = true;
   document.getElementById("caso-masivo-hint").textContent =
     `Se aplicará a todos los productos de "${data.nombre}".`;
-  document.querySelector(
-    'input[name="caso-masivo"][value="mayus"]',
-  ).checked = true;
+  document.querySelector('input[name="caso-masivo"][value="mayus"]').checked =
+    true;
   const chips = document.getElementById("caso-masivo-chips");
   chips.innerHTML = "";
   chips.append(
-    chipCheck("Nombre del producto", true, (v) => (casoMasivoAplicar.nombre = v)),
+    chipCheck(
+      "Nombre del producto",
+      true,
+      (v) => (casoMasivoAplicar.nombre = v),
+    ),
     chipCheck("Descripción", true, (v) => (casoMasivoAplicar.descripcion = v)),
     chipCheck(
       "Variantes (grupos y opciones)",
@@ -2767,6 +2854,27 @@ document
       label.textContent = original;
     }
   });
+function cerrarSeccionesAvanzado() {
+  document
+    .querySelectorAll("#tab-avanzado details.pm-sec")
+    .forEach((d) => (d.open = false));
+}
+// Abre Avanzado, despliega solo esa sección y enfoca el campo
+function irASeccion(secId, inputId) {
+  activarTabProducto(
+    PLAN_PRODUCTOS.modoAvanzado ? "tab-avanzado" : tabInicialProducto(),
+  );
+  cerrarSeccionesAvanzado();
+  const sec = document.getElementById(secId);
+  if (sec) sec.open = true;
+  setTimeout(() => {
+    const el = inputId && document.getElementById(inputId);
+    if (el) {
+      el.scrollIntoView({ block: "center" });
+      el.focus();
+    } else sec?.scrollIntoView({ block: "center" });
+  }, 80);
+}
 function abrirModalNuevoProducto(
   categoriaId,
   categoriaNombre,
@@ -2802,6 +2910,9 @@ function abrirModalNuevoProducto(
     "Déjalo vacío y se genera un número automático.";
   document.getElementById("input-prod-disponible").checked = true;
   document.getElementById("input-prod-stock").value = "";
+  document.getElementById("input-prod-produccion").value = "";
+  document.getElementById("input-prod-mover").value = "";
+  pintarResumenProduccion();
   document.getElementById("input-prod-auto-desactivar").checked = false;
   document.getElementById("input-prod-agotado-hoy").checked = false;
   document.getElementById("input-prod-unidad").value = "";
@@ -2834,10 +2945,11 @@ function abrirModalNuevoProducto(
   renderCondiciones();
   actualizarVisibilidadCantidadPorOpcion();
   activarTabProducto(tabInicialProducto());
+  cerrarSeccionesAvanzado();
   openOverlay("overlay-producto");
 }
 
-function abrirModalEditarProducto(categoriaId, productoId, data) {
+function abrirModalEditarProducto(categoriaId, productoId, data, destino = null) {
   categoriaActivaParaProducto = categoriaId;
   productoEditandoId = productoId;
   productoEditandoCategoriaId = categoriaId;
@@ -2904,6 +3016,10 @@ function abrirModalEditarProducto(categoriaId, productoId, data) {
   document.getElementById("input-prod-disponible").checked = !!data.disponible;
   document.getElementById("input-prod-stock").value =
     typeof data.stock === "number" ? data.stock : "";
+  document.getElementById("input-prod-produccion").value =
+    typeof data.produccion === "number" ? data.produccion : "";
+  document.getElementById("input-prod-mover").value = "";
+  pintarResumenProduccion();
   document.getElementById("input-prod-auto-desactivar").checked =
     !!data.autoDesactivar;
   document.getElementById("input-prod-agotado-hoy").checked = !!data.agotadoHoy;
@@ -2951,7 +3067,9 @@ function abrirModalEditarProducto(categoriaId, productoId, data) {
   renderCondiciones();
   actualizarVisibilidadCantidadPorOpcion();
   activarTabProducto(tabInicialProducto());
+  cerrarSeccionesAvanzado();
   openOverlay("overlay-producto");
+  if (destino) irASeccion(destino.sec, destino.input);
 }
 document
   .getElementById("form-producto")
@@ -2968,9 +3086,15 @@ document
     let disponible = document.getElementById("input-prod-disponible").checked;
 
     const stockRaw = document.getElementById("input-prod-stock").value;
-    // Si el campo está vacío, el producto queda "sin control de stock" (stock = null)
     const stock =
       stockRaw === "" ? null : Math.max(0, parseInt(stockRaw, 10) || 0);
+    const produccionRaw = document.getElementById(
+      "input-prod-produccion",
+    ).value;
+    const produccion =
+      produccionRaw === ""
+        ? null
+        : Math.max(0, parseInt(produccionRaw, 10) || 0);
     const autoDesactivar = document.getElementById(
       "input-prod-auto-desactivar",
     ).checked;
@@ -2985,8 +3109,8 @@ document
     const disponibleHasta =
       document.getElementById("input-prod-horario-hasta").value || null;
 
-    // Con auto-desactivar y stock 0, el producto pasa a Agotado sin importar el switch manual de "Disponible".
-    if (autoDesactivar && stock === 0) disponible = false;
+    // Solo se apaga si no queda nada ni en stock ni en producción
+    if (autoDesactivar && stock === 0 && !produccion) disponible = false;
     if (!nombre || isNaN(precio))
       return toast("Completa el nombre y el precio.", "error");
     if (!(await subirImagenesOpciones())) return;
@@ -2997,7 +3121,7 @@ document
       .map((c) => {
         const multiple = c.tipo === "multiple";
         return {
-          nombre: aplicarCaso(c.nombre.trim()), // <- cambio 1
+          nombre: aplicarCaso(c.nombre.trim()),
           tipo: multiple ? "multiple" : "unica",
           obligatoria: c.obligatoria !== false,
           conCantidad: multiple && c.conCantidad === true,
@@ -3006,15 +3130,14 @@ document
             .filter((o) => o.nombre.trim())
             .map((o) => {
               const obj = {
-                nombre: aplicarCaso(o.nombre.trim()), // <- cambio 2
+                nombre: aplicarCaso(o.nombre.trim()),
                 descripcion: aplicarCaso(
                   String(o.descripcion || "").trim(),
-                ).slice(0, 120), // <- cambio 3
+                ).slice(0, 120),
                 exclusiva: multiple && o.exclusiva === true,
                 todas: multiple && o.todas === true && o.exclusiva !== true,
                 imagen: o.imagen || null,
                 activo: !!o.activo,
-
                 costoAdicional: +(parseFloat(o.costoAdicional) || 0).toFixed(2),
                 stock: typeof o.stock === "number" ? o.stock : null,
                 receta: o.receta?.items?.length
@@ -3028,7 +3151,7 @@ document
                             unit: it.unit,
                           })),
                       }
-                    : o.receta // sin plan súper avanzado: se conserva la original
+                    : o.receta
                   : null,
               };
               if (o.archivo) pendientesImg.push({ ref: obj, file: o.archivo });
@@ -3038,9 +3161,6 @@ document
       })
       .filter((c) => c.opciones.length > 0);
 
-    // Compatibilidad con páginas antiguas que aún leen los flags globales
-    // Con grupos: manda lo configurado en cada grupo (ya está sincronizado con los switches).
-    // Sin grupos: manda el switch global.
     const swMulti = document.getElementById(
       "input-prod-variantes-multiples",
     ).checked;
@@ -3097,7 +3217,6 @@ document
         const unidad =
           document.getElementById("input-descuento-duracion-unidad").value ||
           "horas";
-        // Si es la MISMA ventana que ya estaba corriendo, no se reinicia el conteo al re-guardar el producto
         const seMantiene =
           descuentoOriginalEditando?.modo === "duracion" &&
           descuentoOriginalEditando?.activo &&
@@ -3150,7 +3269,6 @@ document
     const costoUnitarioGuardar = recetaGuardar
       ? +calcReceta(recetaGuardar).cost.toFixed(4)
       : null;
-    // Solo se guardan sugerencias que sigan siendo secciones existentes
     const sugerencias = sugerenciasSeleccionadas.filter((id) =>
       categoriasLista.has(id),
     );
@@ -3207,6 +3325,7 @@ document
           condiciones,
           caso: casoProducto,
           stock,
+          produccion,
           autoDesactivar,
           agotadoHoy,
           unidadMedida,
@@ -3233,6 +3352,7 @@ document
             condiciones,
             caso: casoProducto,
             stock,
+            produccion,
             descuento,
             sugerencias,
             imagenes: [...conservadas, ...subidas],
@@ -3367,9 +3487,11 @@ function textoVigenciaDescuento(d, info) {
 }
 /* ---------------- Render Tarjeta Producto ---------------- */
 function renderProductoCard(categoriaId, productoId, data) {
+  _hayCardsNuevas = true;
   const card = document.createElement("div");
   card.className =
-    "producto-card animate-fadeIn group relative flex flex-col rounded-2xl bg-[#0d0a17] border border-purple-900/20 overflow-hidden hover:border-purple-800/40 transition-colors duration-200 cursor-pointer";
+    "producto-card group relative flex flex-col rounded-2xl bg-[#0d0a17] border border-purple-900/20 overflow-hidden cursor-pointer";
+
   card.dataset.nombre = (
     data.nombre +
     " " +
@@ -3409,17 +3531,18 @@ function renderProductoCard(categoriaId, productoId, data) {
     </div>`;
   if (imagenes.length) {
     const imgEl = document.createElement("img");
-    imgEl.src = imagenes[0].url;
+    imgEl.src = imagenes[0].thumb?.url || imagenes[0].url;
     imgEl.loading = "lazy";
     imgEl.decoding = "async";
+    imgEl.fetchPriority = "low";
+    imgEl.width = 300;
+    imgEl.height = 300;
     imgEl.style.opacity = "0";
     imgEl.onload = () => (imgEl.style.opacity = "1");
-    imgEl.className =
-      "img-real-foto w-full h-full object-cover block group-hover:scale-105 transition-transform duration-300";
+    imgEl.className = "img-real-foto w-full h-full object-cover block";
     imgEl.onerror = () => imgEl.classList.add("is-broken");
     imgWrap.appendChild(imgEl);
   }
-  // El badge se agrega DESPUÉS del innerHTML (antes se borraba)
   if (descuentoInfo) {
     const badge = document.createElement("div");
     badge.className = "prod-descuento-badge-admin";
@@ -3502,7 +3625,6 @@ function renderProductoCard(categoriaId, productoId, data) {
   bottomSection.className =
     "pt-3 border-t border-purple-900/20 flex flex-col gap-2.5";
 
-  // Promo (solo el recuadro, sin chip repetido)
   if (descuentoInfo) {
     const promo = document.createElement("div");
     promo.className =
@@ -3518,9 +3640,8 @@ function renderProductoCard(categoriaId, productoId, data) {
     bottomSection.appendChild(prog);
   }
 
-  // FILA 1: precio (izquierda) + stock (derecha)
   const priceRow = document.createElement("div");
-  priceRow.className = "flex items-end justify-between gap-2";
+  priceRow.className = "flex flex-wrap items-end justify-between gap-2";
 
   const precioEl = document.createElement("div");
   precioEl.className =
@@ -3536,20 +3657,50 @@ function renderProductoCard(categoriaId, productoId, data) {
   }
   priceRow.appendChild(precioEl);
 
-  if (typeof data.stock === "number") {
-    const stockColor =
-      data.stock <= 0
-        ? "bg-rose-950/40 text-rose-400 border-rose-500/20"
-        : data.stock < STOCK_BAJO_UMBRAL
-          ? "bg-amber-950/40 text-amber-400 border-amber-500/20"
-          : "bg-emerald-950/40 text-emerald-400 border-emerald-500/20";
-    const stockEl = document.createElement("span");
-    stockEl.className = `font-mono text-[11px] px-2 py-1 rounded-lg border whitespace-nowrap ${stockColor}`;
-    stockEl.textContent = `Stock ${data.stock}`;
-    priceRow.appendChild(stockEl);
+  const hayStock = typeof data.stock === "number";
+  const hayProd = typeof data.produccion === "number" && data.produccion > 0;
+  if (hayStock || hayProd) {
+    const badges = document.createElement("div");
+    badges.className = "pc-badges";
+    if (hayStock) {
+      const stockColor =
+        data.stock <= 0
+          ? "bg-rose-950/40 text-rose-400 border-rose-500/20"
+          : data.stock < STOCK_BAJO_UMBRAL
+            ? "bg-amber-950/40 text-amber-400 border-amber-500/20"
+            : "bg-emerald-950/40 text-emerald-400 border-emerald-500/20";
+      const stockEl = document.createElement("span");
+      stockEl.className = `font-mono text-[11px] px-2 py-1 rounded-lg border whitespace-nowrap ${stockColor}`;
+      stockEl.textContent = `Stock ${data.stock}`;
+      stockEl.classList.add("cursor-pointer");
+      stockEl.title = "Editar inventario";
+      stockEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        abrirModalEditarProducto(categoriaId, productoId, data, {
+          sec: "sec-inventario",
+          input: "input-prod-stock",
+        });
+      });
+      badges.appendChild(stockEl);
+    }
+    if (hayProd) {
+      const prodEl = document.createElement("span");
+      prodEl.className = "pc-badge-prod";
+      prodEl.textContent = `🏭 Prod. ${data.produccion}`;
+      prodEl.title = `Total: ${(Number(data.stock) || 0) + data.produccion}`;
+      prodEl.classList.add("cursor-pointer");
+      prodEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        abrirModalEditarProducto(categoriaId, productoId, data, {
+          sec: "sec-produccion",
+          input: "input-prod-produccion",
+        });
+      });
+      badges.appendChild(prodEl);
+    }
+    priceRow.appendChild(badges);
   }
 
-  // MARGEN (si el producto tiene receta base o recetas en sus variantes)
   let margenEl = null;
   if (tieneReceta(data)) {
     card._data = data;
@@ -3560,20 +3711,18 @@ function renderProductoCard(categoriaId, productoId, data) {
     margenEl.innerHTML = htmlMargen(data, card._desc);
   }
 
-  // FILA 2: código (propia fila, ya no pelea con el precio)
   const codeEl = document.createElement("div");
   codeEl.className =
     "pc-code font-mono text-[10px] text-purple-400/40 truncate";
   codeEl.textContent = `#${data.codigo_barras || productoId.slice(0, 8)}`;
   codeEl.title = data.codigo_barras || productoId;
 
-  // FILA 3: acciones en UNA sola línea
   const actionRow = document.createElement("div");
   actionRow.className = "flex items-center gap-1.5 flex-wrap";
 
   const estadoBtn = document.createElement("button");
   estadoBtn.type = "button";
-  estadoBtn.className = `inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wide border transition-all ${
+  estadoBtn.className = `inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wide border ${
     data.disponible
       ? "bg-emerald-950/40 text-emerald-400 border-emerald-500/20 hover:bg-emerald-900/40"
       : "bg-rose-950/40 text-rose-400 border-rose-500/20 hover:bg-rose-900/40"
@@ -3601,29 +3750,21 @@ function renderProductoCard(categoriaId, productoId, data) {
   const agotadoHoyBtn = document.createElement("button");
   agotadoHoyBtn.type = "button";
   agotadoHoyBtn.title = "Marcar/quitar 'Agotado hoy' (mañana vuelve solo)";
-  agotadoHoyBtn.className = `pc-btn-agotadohoy inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wide border transition-all ${
+  agotadoHoyBtn.className = `pc-btn-agotadohoy inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wide border ${
     data.agotadoHoy
       ? "bg-orange-950/40 text-orange-400 border-orange-500/20 hover:bg-orange-900/40"
       : "bg-purple-950/30 text-purple-400/50 border-purple-800/20 hover:bg-purple-900/30"
   }`;
   agotadoHoyBtn.innerHTML = `<span>🔸</span><span class="pc-agotadohoy-txt">${data.agotadoHoy ? "Agotado hoy" : "Agotar hoy"}</span>`;
-  agotadoHoyBtn.addEventListener("click", async (e) => {
+  agotadoHoyBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    agotadoHoyBtn.disabled = true;
-    try {
-      await updateDoc(doc(productosRef(categoriaId), productoId), {
-        agotadoHoy: !data.agotadoHoy,
-      });
-    } catch (err) {
-      console.error(err);
-      toast("Error al actualizar 'Agotado hoy'.", "error");
-    } finally {
-      agotadoHoyBtn.disabled = false;
-    }
+    abrirModalEditarProducto(categoriaId, productoId, data, {
+      sec: "sec-disponibilidad",
+      input: "input-prod-agotado-hoy",
+    });
   });
-
   const iconBtnBase =
-    "w-7 h-7 flex items-center justify-center rounded-lg text-purple-400/50 transition-colors";
+    "w-7 h-7 flex items-center justify-center rounded-lg text-purple-400/50";
 
   const carritoBtn = document.createElement("button");
   carritoBtn.type = "button";
@@ -3636,8 +3777,7 @@ function renderProductoCard(categoriaId, productoId, data) {
     e.stopPropagation();
     toggleProductoEnCarritoPerfil(categoriaId, productoId, data);
   });
-  if (carritoPerfilActual.some((p) => p.productoId === productoId))
-    carritoBtn.classList.add("en-carrito");
+  if (enCarritoInicial) carritoBtn.classList.add("en-carrito");
 
   const editBtn = document.createElement("button");
   editBtn.type = "button";
@@ -3683,15 +3823,15 @@ const emptyGlobal = document.getElementById("empty-global");
 const emptySearch = document.getElementById("empty-search");
 const categoriaListeners = {};
 
-// Carga progresiva: se piden pocos productos al inicio y 12 más al llegar al final
-// de cada categoría. Al buscar o filtrar se carga todo (hasta LIMITE_TODO por categoría).
+// Carga progresiva: 12 al inicio y 12 más al llegar al final de cada categoría.
+// Al buscar o filtrar se carga todo (hasta LIMITE_TODO por categoría).
 const PRODUCTOS_INICIAL = 12;
 const PRODUCTOS_PASO = 12;
 const LIMITE_TODO = 1000;
 let modoCompleto = false;
-const categoriaLimite = {}; // categoriaId -> límite actual de productos cargados
+const categoriaLimite = {};
 
-const categoriaCardsMap = {}; // categoriaId -> Map(productoId -> elemento tarjeta)
+const categoriaCardsMap = {};
 
 let conteosGlobales = null;
 let conteosTimer = null;
@@ -3700,157 +3840,205 @@ async function cargarConteos() {
   if (!ids.length) return;
   const n = async (q) => (await getCountFromServer(q)).data().count;
   try {
-    const filas = await Promise.all(ids.map(async (id) => {
-      const c = productosRef(id);
-      const [t, a, h, b] = await Promise.all([
-        n(c),
-        n(query(c, where("disponible", "==", true))),
-        n(query(c, where("agotadoHoy", "==", true))),
-        n(query(c, where("stock", "<", STOCK_BAJO_UMBRAL))),
-      ]);
-      const sec = document.getElementById("cat-" + id);
-      if (sec) { sec.dataset.totalReal = String(t); pintarContadorCategoria(sec); }
-      return { t, a, h, b };
-    }));
+    const filas = await Promise.all(
+      ids.map(async (id) => {
+        const c = productosRef(id);
+        const [t, a, h, b] = await Promise.all([
+          n(c),
+          n(query(c, where("disponible", "==", true))),
+          n(query(c, where("agotadoHoy", "==", true))),
+          n(query(c, where("stock", "<", STOCK_BAJO_UMBRAL))),
+        ]);
+        const sec = document.getElementById("cat-" + id);
+        if (sec) {
+          sec.dataset.totalReal = String(t);
+          pintarContadorCategoria(sec);
+        }
+        return { t, a, h, b };
+      }),
+    );
     conteosGlobales = filas.reduce(
-      (s, f) => ({ total: s.total + f.t, activos: s.activos + f.a, agotadoHoy: s.agotadoHoy + f.h, stockBajo: s.stockBajo + f.b }),
+      (s, f) => ({
+        total: s.total + f.t,
+        activos: s.activos + f.a,
+        agotadoHoy: s.agotadoHoy + f.h,
+        stockBajo: s.stockBajo + f.b,
+      }),
       { total: 0, activos: 0, agotadoHoy: 0, stockBajo: 0 },
     );
-    aplicarFiltroYMetricas();
-  } catch (e) { console.warn("conteos:", e); }
+    programarFiltro();
+  } catch (e) {
+    console.warn("conteos:", e);
+  }
 }
 function programarConteos(ms = 800) {
   clearTimeout(conteosTimer);
   conteosTimer = setTimeout(cargarConteos, ms);
 }
 
+// Junta varias llamadas en un solo frame (evita recalcular 10 veces seguidas)
 let _filtroRaf = 0;
 function programarFiltro() {
   if (_filtroRaf) return;
-  _filtroRaf = requestAnimationFrame(() => { _filtroRaf = 0; aplicarFiltroYMetricas(); });
+  _filtroRaf = requestAnimationFrame(() => {
+    _filtroRaf = 0;
+    aplicarFiltroYMetricas();
+  });
 }
 
-// Observa cada categoría: solo carga sus productos cuando está cerca de la pantalla
-const obsCategorias = "IntersectionObserver" in window
-  ? new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const s = en.target;
-        obsCategorias.unobserve(s);
-        suscribirProductos(s.id.replace("cat-", ""), s.querySelector(".productos-grid"), s);
-      });
-    }, { rootMargin: "700px 0px" })
-  : null;
+const obsCategorias =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            const s = en.target;
+            obsCategorias.unobserve(s);
+            suscribirProductos(
+              s.id.replace("cat-", ""),
+              s.querySelector(".productos-grid"),
+              s,
+            );
+          });
+        },
+        { rootMargin: "700px 0px" },
+      )
+    : null;
 
-// Al llegar abajo de una categoría, trae 12 más
-const obsMas = "IntersectionObserver" in window
-  ? new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const el = en.target;
-        obsMas.unobserve(el);
-        const id = el.dataset.categoriaId;
-        const s = document.getElementById("cat-" + id);
-        if (!s) return;
-        categoriaLimite[id] = (categoriaLimite[id] || PRODUCTOS_INICIAL) + PRODUCTOS_PASO;
-        suscribirProductos(id, s.querySelector(".productos-grid"), s);
-      });
-    }, { rootMargin: "500px 0px" })
-  : null;
+const obsMas =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            const el = en.target;
+            obsMas.unobserve(el);
+            const id = el.dataset.categoriaId;
+            const s = document.getElementById("cat-" + id);
+            if (!s) return;
+            categoriaLimite[id] =
+              (categoriaLimite[id] || PRODUCTOS_INICIAL) + PRODUCTOS_PASO;
+            suscribirProductos(id, s.querySelector(".productos-grid"), s);
+          });
+        },
+        { rootMargin: "500px 0px" },
+      )
+    : null;
 
-// Búsqueda o filtro: ahora sí se carga todo, una categoría a la vez
 function cargarTodo() {
   if (modoCompleto) return;
   modoCompleto = true;
   document.querySelectorAll(".categoria").forEach((s, i) => {
     obsCategorias?.unobserve(s);
-    setTimeout(() => suscribirProductos(s.id.replace("cat-", ""), s.querySelector(".productos-grid"), s), i * 120);
+    setTimeout(
+      () =>
+        suscribirProductos(
+          s.id.replace("cat-", ""),
+          s.querySelector(".productos-grid"),
+          s,
+        ),
+      i * 120,
+    );
   });
 }
 
 function suscribirProductos(categoriaId, grid, seccion) {
   if (categoriaListeners[categoriaId]) categoriaListeners[categoriaId]();
   if (!seccion.dataset.cargado) renderSkeletons(grid, 4);
-  if (!categoriaCardsMap[categoriaId]) categoriaCardsMap[categoriaId] = new Map();
+  if (!categoriaCardsMap[categoriaId])
+    categoriaCardsMap[categoriaId] = new Map();
   const cardsMap = categoriaCardsMap[categoriaId];
 
-  const lim = modoCompleto ? LIMITE_TODO : categoriaLimite[categoriaId] || PRODUCTOS_INICIAL;
+  const lim = modoCompleto
+    ? LIMITE_TODO
+    : categoriaLimite[categoriaId] || PRODUCTOS_INICIAL;
   categoriaLimite[categoriaId] = lim;
-  const q = query(productosRef(categoriaId), orderBy("createdAt", "desc"), limit(lim));
+  const q = query(
+    productosRef(categoriaId),
+    orderBy("createdAt", "desc"),
+    limit(lim),
+  );
 
-  categoriaListeners[categoriaId] = onSnapshot(q, (snap) => {
-    const primeraCarga = !seccion.dataset.cargado;
-    seccion.dataset.cargado = "1";
+  categoriaListeners[categoriaId] = onSnapshot(
+    q,
+    (snap) => {
+      const primeraCarga = !seccion.dataset.cargado;
+      seccion.dataset.cargado = "1";
 
-    if (primeraCarga) {
-      grid.innerHTML = "";
-      cardsMap.clear();
-      const addCard = document.createElement("div");
-      addCard.className = "btn-card-add group flex flex-col items-center justify-center gap-2 min-h-[260px] rounded-2xl border border-dashed border-purple-900/30 hover:border-violet-600 hover:bg-violet-950/10 cursor-pointer transition-all text-purple-400/50 hover:text-purple-200";
-      addCard.innerHTML = `
-        <div class="w-10 h-10 rounded-full bg-violet-950/50 group-hover:bg-violet-900/50 flex items-center justify-center transition-colors">
+      if (primeraCarga) {
+        grid.innerHTML = "";
+        cardsMap.clear();
+        const addCard = document.createElement("div");
+        addCard.className =
+          "btn-card-add group flex flex-col items-center justify-center gap-2 min-h-[260px] rounded-2xl border border-dashed border-purple-900/30 hover:border-violet-600 hover:bg-violet-950/10 cursor-pointer text-purple-400/50 hover:text-purple-200";
+        addCard.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-violet-950/50 group-hover:bg-violet-900/50 flex items-center justify-center">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
         </div>
         <span class="text-xs font-medium">Nuevo Producto</span>`;
-      addCard.addEventListener("click", () => abrirModalNuevoProducto(categoriaId, seccion.dataset.catNombre));
-      grid.appendChild(addCard);
+        addCard.addEventListener("click", () =>
+          abrirModalNuevoProducto(categoriaId, seccion.dataset.catNombre),
+        );
+        grid.appendChild(addCard);
 
-      const frag = document.createDocumentFragment();
-      snap.forEach((prodDoc) => {
-        const d = prodDoc.data();
-        const card = renderProductoCard(categoriaId, prodDoc.id, d);
-        card._sig = JSON.stringify(d);
-        cardsMap.set(prodDoc.id, card);
-        frag.appendChild(card);
-      });
-      grid.appendChild(frag);
-    } else {
-      const sentinel = grid.querySelector(".sentinel-mas");
-      snap.docChanges().forEach((change) => {
-        const id = change.doc.id;
-        if (change.type === "removed") {
-          cardsMap.get(id)?.remove();
-          cardsMap.delete(id);
-          programarConteos();
-          return;
-        }
-        const d = change.doc.data();
-        const sig = JSON.stringify(d);
-        const anterior = cardsMap.get(id);
-        if (anterior && anterior._sig === sig) return; // sin cambios: no se redibuja
-        const nueva = renderProductoCard(categoriaId, id, d);
-        nueva._sig = sig;
-        if (anterior) {
-          anterior.replaceWith(nueva);
-          programarConteos();
-        } else {
-          const ref = grid.children[change.newIndex + 1];
-          if (ref && ref !== sentinel) grid.insertBefore(nueva, ref);
-          else grid.insertBefore(nueva, sentinel || null);
-        }
-        cardsMap.set(id, nueva);
-      });
-    }
+        const frag = document.createDocumentFragment();
+        snap.forEach((prodDoc) => {
+          const d = prodDoc.data();
+          const card = renderProductoCard(categoriaId, prodDoc.id, d);
+          card._sig = JSON.stringify(d);
+          cardsMap.set(prodDoc.id, card);
+          frag.appendChild(card);
+        });
+        grid.appendChild(frag);
+      } else {
+        const sentinel = grid.querySelector(".sentinel-mas");
+        snap.docChanges().forEach((change) => {
+          const id = change.doc.id;
+          if (change.type === "removed") {
+            cardsMap.get(id)?.remove();
+            cardsMap.delete(id);
+            programarConteos();
+            return;
+          }
+          const d = change.doc.data();
+          const sig = JSON.stringify(d);
+          const anterior = cardsMap.get(id);
+          if (anterior && anterior._sig === sig) return;
+          const nueva = renderProductoCard(categoriaId, id, d);
+          nueva._sig = sig;
+          if (anterior) {
+            anterior.replaceWith(nueva);
+            programarConteos();
+          } else {
+            const ref = grid.children[change.newIndex + 1];
+            if (ref && ref !== sentinel) grid.insertBefore(nueva, ref);
+            else grid.insertBefore(nueva, sentinel || null);
+          }
+          cardsMap.set(id, nueva);
+        });
+      }
 
-    grid.querySelector(".sentinel-mas")?.remove();
-    if (!modoCompleto && snap.size >= lim) {
-      const s = document.createElement("div");
-      s.className = "sentinel-mas col-span-full flex justify-center py-3";
-      s.dataset.categoriaId = categoriaId;
-      s.innerHTML = '<span class="spinner" style="opacity:.5"></span>';
-      grid.appendChild(s);
-      obsMas?.observe(s);
-    }
+      grid.querySelector(".sentinel-mas")?.remove();
+      if (!modoCompleto && snap.size >= lim) {
+        const s = document.createElement("div");
+        s.className = "sentinel-mas col-span-full flex justify-center py-3";
+        s.dataset.categoriaId = categoriaId;
+        s.innerHTML = '<span class="spinner" style="opacity:.5"></span>';
+        grid.appendChild(s);
+        obsMas?.observe(s);
+      }
 
-    seccion.dataset.total = String(snap.size);
-    seccion.dataset.hayMas = snap.size >= lim ? "1" : "0";
-    pintarContadorCategoria(seccion);
-    programarFiltro();
-    updateSplashAndCheckDismiss();
-  }, (err) => {
-    console.error(err);
-    toast("Error al cargar productos.", "error");
-  });
+      seccion.dataset.total = String(snap.size);
+      seccion.dataset.hayMas = snap.size >= lim ? "1" : "0";
+      pintarContadorCategoria(seccion);
+      programarFiltro();
+      updateSplashAndCheckDismiss();
+    },
+    (err) => {
+      console.error(err);
+      toast("Error al cargar productos.", "error");
+    },
+  );
 }
 
 function renderCategoriaShell(categoriaId, data) {
@@ -3858,12 +4046,12 @@ function renderCategoriaShell(categoriaId, data) {
   if (!seccion) {
     seccion = document.createElement("section");
     seccion.className =
-      "categoria animate-fadeIn rounded-2xl bg-[#0d0a17] border border-purple-900/20 p-4 sm:p-6 shadow-xl transition-all duration-300";
+      "categoria rounded-2xl bg-[#0d0a17] border border-purple-900/20 p-4 sm:p-6 shadow-xl";
     seccion.id = `cat-${categoriaId}`;
     seccion.dataset.catNombre = (data.nombre || "").toLowerCase();
 
     const B =
-      "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-center leading-tight border transition-all active:scale-95";
+      "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-center leading-tight border active:scale-95";
 
     seccion.innerHTML = `
       <div class="categoria-head flex flex-col gap-3 mb-5 border-b border-purple-900/20 pb-4 lg:flex-row lg:items-center lg:justify-between">
@@ -3888,7 +4076,13 @@ function renderCategoriaShell(categoriaId, data) {
       <div class="productos-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
     `;
     categoriasContainer.appendChild(seccion);
-
+    if (matchMedia("(max-width:640px)").matches)
+      seccion.classList.add("cat-cerrada");
+    seccion
+      .querySelector(".categoria-titulo")
+      .parentElement.addEventListener("click", () => {
+        seccion.classList.toggle("cat-cerrada");
+      });
     seccion
       .querySelector(".btn-add-producto")
       .addEventListener("click", () =>
@@ -3925,8 +4119,12 @@ function renderCategoriaShell(categoriaId, data) {
       });
 
     const grid = seccion.querySelector(".productos-grid");
-    if (modoCompleto || !obsCategorias) suscribirProductos(categoriaId, grid, seccion);
-    else { renderSkeletons(grid, 4); obsCategorias.observe(seccion); }
+    if (modoCompleto || !obsCategorias)
+      suscribirProductos(categoriaId, grid, seccion);
+    else {
+      renderSkeletons(grid, 4);
+      obsCategorias.observe(seccion);
+    }
   }
 
   seccion.dataset.catNombre = (data.nombre || "").toLowerCase();
@@ -3934,12 +4132,15 @@ function renderCategoriaShell(categoriaId, data) {
   seccion
     .querySelector(".categoria-horario-badge")
     ?.classList.toggle("hidden", !data.horario_categoria?.activo);
-  seccion.querySelector(".categoria-titulo").textContent = data.nombre;
+  const tituloEl = seccion.querySelector(".categoria-titulo");
+  if (tituloEl.textContent !== data.nombre) {
+    tituloEl.textContent = data.nombre;
+    _hayCardsNuevas = true;
+  }
   categoriasLista.set(categoriaId, data.nombre);
 }
 
-/* ---------------- Filtro Combinado Avanzado ---------------- */
-// "6 / 20 productos" (o "6 productos" si el plan no tiene límite)
+/* ---------------- Contadores ---------------- */
 function pintarContadorCategoria(seccion) {
   const total = Number(seccion.dataset.totalReal ?? seccion.dataset.total ?? 0);
   const max = PLAN_PRODUCTOS.maxProductosPorColeccion;
@@ -3952,7 +4153,6 @@ function pintarContadorCategoria(seccion) {
   el.style.color = finito && total >= max ? "#fda4af" : "";
 }
 
-// "Categorías: 3 / 10" y "Nueva categoría (3/10)"
 function pintarMaxCategorias() {
   const max = PLAN_PRODUCTOS.maxColecciones;
   const finito = Number.isFinite(max);
@@ -3964,170 +4164,204 @@ function pintarMaxCategorias() {
       ? `Nueva categoría (${categoriasLista.size}/${max})`
       : "Nueva categoría";
 }
+
+/* ---------------- Buscador ---------------- */
 const inputBusqueda = document.getElementById("input-busqueda");
 let debounceTimer = null;
+let _ultimaQInput = "";
 inputBusqueda.addEventListener("input", () => {
   clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => { if (inputBusqueda.value.trim()) cargarTodo(); aplicarFiltroYMetricas(); }, 180); // debounce para no recalcular en cada tecla con catálogos grandes
+  debounceTimer = setTimeout(() => {
+    const q = inputBusqueda.value.trim().toLowerCase();
+    if (q === _ultimaQInput) return;
+    _ultimaQInput = q;
+    if (q) cargarTodo();
+    aplicarFiltroYMetricas();
+  }, 220);
 });
-function mostrarCard(card) {
-  if (card.style.display === "none" || card.classList.contains("filtro-oculto")) {
-    card.style.display = "";
-    requestAnimationFrame(() => card.classList.remove("filtro-oculto"));
+
+/* ---------------- Mostrar / ocultar (sin animaciones ni timers) ---------------- */
+function mostrarCard(c) {
+  if (c._oculto !== false) {
+    c._oculto = false;
+    c.classList.remove("oculto");
   }
 }
-function ocultarCard(card) {
-  if (card.classList.contains("filtro-oculto")) return;
-  card.classList.add("filtro-oculto");
-  setTimeout(() => { if (card.classList.contains("filtro-oculto")) card.style.display = "none"; }, 220);
-}
-function animarContador(el, nuevoValor) {
-  if (!el) return;
-  const actual = parseInt(el.textContent, 10) || 0;
-  if (actual === nuevoValor) return;
-  const duracion = 260;
-  const inicio = performance.now();
-  el.classList.add("stat-bump");
-  function paso(t) {
-    const p = Math.min((t - inicio) / duracion, 1);
-    const val = Math.round(actual + (nuevoValor - actual) * p);
-    el.textContent = val;
-    if (p < 1) {
-      requestAnimationFrame(paso);
-    } else {
-      el.textContent = nuevoValor;
-      setTimeout(() => el.classList.remove("stat-bump"), 200);
-    }
-  }
-  requestAnimationFrame(paso);
-}
-
-function mostrarCategoria(cat) {
-  if (cat.style.display === "none" || cat.classList.contains("categoria-oculta")) {
-    cat.style.display = "";
-    requestAnimationFrame(() => cat.classList.remove("categoria-oculta"));
+function ocultarCard(c) {
+  if (c._oculto !== true) {
+    c._oculto = true;
+    c.classList.add("oculto");
   }
 }
-function ocultarCategoria(cat) {
-  if (cat.classList.contains("categoria-oculta")) return;
-  cat.classList.add("categoria-oculta");
-  setTimeout(() => { if (cat.classList.contains("categoria-oculta")) cat.style.display = "none"; }, 220);
+function mostrarCategoria(c) {
+  if (c._oculta !== false) {
+    c._oculta = false;
+    c.classList.remove("oculta");
+  }
 }
-function aplicarFiltroYMetricas() {
-  const queryText = inputBusqueda.value.trim().toLowerCase();
-  const categorias = document.querySelectorAll(".categoria");
+function ocultarCategoria(c) {
+  if (c._oculta !== true) {
+    c._oculta = true;
+    c.classList.add("oculta");
+  }
+}
+function ponerNumero(el, n) {
+  if (el && el.textContent !== String(n)) el.textContent = n;
+}
 
-  let totalActivos = 0;
-  let totalAgotados = 0;
-  let totalStockBajo = 0;
-  let totalAgotadoHoy = 0;
-  let totalCategoriasVisibles = 0;
-  let totalDescuento = 0;
-  let algunElementoVisibleTotal = false;
-  let totalProductosProcesados = 0;
-  let totalCarrito = 0;
+/* ---------------- Resaltar coincidencias: solo en lo visible ---------------- */
+const escRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+let _marcados = [];
+let _ultimaBusq = "";
 
-  categorias.forEach((cat) => {
-    const nombreCategoria = cat.dataset.catNombre || "";
-    const coincideCategoriaTexto =
-      queryText.length > 0 && nombreCategoria.includes(queryText);
+function resaltarBusqueda(q) {
+  const cambio = q !== _ultimaBusq;
+  if (!cambio && !_hayCardsNuevas) return;
+  _ultimaBusq = q;
+  _hayCardsNuevas = false;
 
-    const cards = cat.querySelectorAll(".producto-card");
-    const addCardBtn = cat.querySelector(".btn-card-add");
-    let productosVisiblesEnCat = 0;
+  // 1) limpia solo los que estaban pintados
+  for (const el of _marcados) if (el.isConnected) el.textContent = el._orig;
+  _marcados = [];
+  if (!q) return;
 
-    cards.forEach((card) => {
-      totalProductosProcesados++;
-      const nombreProducto = card.dataset.nombre || "";
-      const disponible = card.dataset.disponible === "true";
-      const stockValor = card.dataset.stock;
-      const tieneStockBajo =
-        stockValor !== "" && Number(stockValor) < STOCK_BAJO_UMBRAL;
-
-      const esAgotadoHoy = card.dataset.agotadoHoy === "true";
-      const tieneDescuento = card.dataset.descuento === "true";
-      const enCarrito = card.dataset.carrito === "true";
-      if (disponible) totalActivos++;
-      else totalAgotados++;
-      if (tieneStockBajo) totalStockBajo++;
-      if (esAgotadoHoy) totalAgotadoHoy++;
-      if (tieneDescuento) totalDescuento++;
-      if (enCarrito) totalCarrito++;
-      // Evaluar estado (Activo/Agotado/Stock bajo/Agotado hoy/Con descuento/Todos)
-      let cumpleEstado = true;
-      if (filtroEstadoActual === "activos") cumpleEstado = disponible;
-      if (filtroEstadoActual === "agotados") cumpleEstado = !disponible;
-      if (filtroEstadoActual === "stockbajo") cumpleEstado = tieneStockBajo;
-      if (filtroEstadoActual === "agotadohoy") cumpleEstado = esAgotadoHoy;
-      if (filtroEstadoActual === "descuento") cumpleEstado = tieneDescuento;
-      if (filtroEstadoActual === "carrito") cumpleEstado = enCarrito;
-      // Evaluar Búsqueda de texto
-      let cumpleTexto =
-        queryText === "" ||
-        coincideCategoriaTexto ||
-        nombreProducto.includes(queryText);
-
-      if (cumpleEstado && cumpleTexto && filtroEstadoActual !== "categorias") {
-        mostrarCard(card);
-        productosVisiblesEnCat++;
-      } else {
-        ocultarCard(card);
-      }
+  // 2) pinta solo en tarjetas y categorías visibles
+  const test = new RegExp(escRegex(q), "i");
+  const reG = new RegExp(escRegex(q), "gi");
+  document
+    .querySelectorAll(
+      ".categoria:not(.oculta) .categoria-titulo," +
+        ".producto-card:not(.oculto) .pc-nombre," +
+        ".producto-card:not(.oculto) .pc-desc," +
+        ".producto-card:not(.oculto) .pc-code",
+    )
+    .forEach((el) => {
+      const txt = el.textContent;
+      if (!test.test(txt)) return;
+      el._orig = txt;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      txt.replace(reG, (m, i) => {
+        if (i > last) frag.append(txt.slice(last, i));
+        const mk = document.createElement("mark");
+        mk.className = "buscar-hit";
+        mk.textContent = m;
+        frag.append(mk);
+        last = i + m.length;
+        return m;
+      });
+      if (last < txt.length) frag.append(txt.slice(last));
+      el.replaceChildren(frag);
+      _marcados.push(el);
     });
 
-    // Filtro rápido de 'Categorías': Muestra sólo las cabeceras de categorías sin productos estorbando
-    if (filtroEstadoActual === "categorias") {
-      if (addCardBtn) addCardBtn.style.display = "none";
-      const coincideCat =
-        queryText === "" || nombreCategoria.includes(queryText);
-      if (coincideCat) {
-        mostrarCategoria(cat);
-        algunElementoVisibleTotal = true;
-        totalCategoriasVisibles++;
-      } else {
-        ocultarCategoria(cat);
+  if (cambio) {
+    clearTimeout(resaltarBusqueda._t);
+    resaltarBusqueda._t = setTimeout(() => {
+      document
+        .querySelector("mark.buscar-hit")
+        ?.scrollIntoView({ block: "center" });
+    }, 120);
+  }
+}
+
+/* ---------------- Filtro + métricas ---------------- */
+function aplicarFiltroYMetricas() {
+  const q = inputBusqueda.value.trim().toLowerCase();
+  const estado = filtroEstadoActual;
+  const filtrando = q.length > 0 || estado !== "todos";
+  document.body.classList.toggle("filtrando", filtrando);
+
+  let activos = 0,
+    agotados = 0,
+    stockBajo = 0,
+    agotadoHoy = 0,
+    descuento = 0,
+    carrito = 0,
+    catsVisibles = 0,
+    algoVisible = false;
+  const categorias = document.querySelectorAll(".categoria");
+
+  categorias.forEach((cat) => {
+    const nombreCat = cat.dataset.catNombre || "";
+    const catCoincide = q.length > 0 && nombreCat.includes(q);
+    let visiblesEnCat = 0;
+
+    for (const card of cat.getElementsByClassName("producto-card")) {
+      const ds = card.dataset;
+      const disp = ds.disponible === "true";
+      const sb = ds.stock !== "" && Number(ds.stock) < STOCK_BAJO_UMBRAL;
+      const ah = ds.agotadoHoy === "true";
+      const dc = ds.descuento === "true";
+      const ca = ds.carrito === "true";
+      if (disp) activos++;
+      else agotados++;
+      if (sb) stockBajo++;
+      if (ah) agotadoHoy++;
+      if (dc) descuento++;
+      if (ca) carrito++;
+
+      let ok = estado !== "categorias";
+      if (ok) {
+        if (estado === "activos") ok = disp;
+        else if (estado === "agotados") ok = !disp;
+        else if (estado === "stockbajo") ok = sb;
+        else if (estado === "agotadohoy") ok = ah;
+        else if (estado === "descuento") ok = dc;
+        else if (estado === "carrito") ok = ca;
+        if (ok && q) ok = catCoincide || (ds.nombre || "").includes(q);
       }
-      return;
+      if (ok) {
+        mostrarCard(card);
+        visiblesEnCat++;
+      } else ocultarCard(card);
     }
 
-    // Reglas normales de visualización para categorías
-    if (queryText.length > 0 || filtroEstadoActual !== "todos") {
-      if (addCardBtn) addCardBtn.style.display = "none";
-      if (
-        productosVisiblesEnCat > 0 ||
-        (coincideCategoriaTexto && filtroEstadoActual === "todos")
-      ) {
-        mostrarCategoria(cat);
-        algunElementoVisibleTotal = true;
-        totalCategoriasVisibles++;
-      } else {
-        ocultarCategoria(cat);
-      }
-    } else {
-      if (addCardBtn) addCardBtn.style.display = "";
+    const addCard = cat.querySelector(".btn-card-add");
+    if (addCard) addCard.style.display = filtrando ? "none" : "";
+
+    let verCat;
+    if (estado === "categorias") verCat = !q || nombreCat.includes(q);
+    else if (filtrando)
+      verCat = visiblesEnCat > 0 || (catCoincide && estado === "todos");
+    else verCat = true;
+
+    if (verCat) {
       mostrarCategoria(cat);
-      algunElementoVisibleTotal = true;
-      totalCategoriasVisibles++;
-    }
+      algoVisible = true;
+      catsVisibles++;
+    } else ocultarCategoria(cat);
   });
 
-  // Métricas
   const G = conteosGlobales;
   const usarG = !!G && !modoCompleto;
-  animarContador(document.getElementById("stat-activos"), usarG ? G.activos : totalActivos);
-  animarContador(document.getElementById("stat-agotados"), usarG ? G.total - G.activos : totalAgotados);
-  animarContador(document.getElementById("stat-stockbajo"), usarG ? G.stockBajo : totalStockBajo);
-  animarContador(document.getElementById("stat-agotadohoy"), usarG ? G.agotadoHoy : totalAgotadoHoy);
-  animarContador(document.getElementById("stat-categorias"), totalCategoriasVisibles);
-  animarContador(document.getElementById("stat-descuento"), totalDescuento);
-  animarContador(document.getElementById("stat-carrito"), usarG ? carritoPerfilActual.length : totalCarrito);
+  ponerNumero(
+    document.getElementById("stat-activos"),
+    usarG ? G.activos : activos,
+  );
+  ponerNumero(
+    document.getElementById("stat-agotados"),
+    usarG ? G.total - G.activos : agotados,
+  );
+  ponerNumero(
+    document.getElementById("stat-stockbajo"),
+    usarG ? G.stockBajo : stockBajo,
+  );
+  ponerNumero(
+    document.getElementById("stat-agotadohoy"),
+    usarG ? G.agotadoHoy : agotadoHoy,
+  );
+  ponerNumero(document.getElementById("stat-categorias"), catsVisibles);
+  ponerNumero(document.getElementById("stat-descuento"), descuento);
+  ponerNumero(
+    document.getElementById("stat-carrito"),
+    usarG ? carritoPerfilActual.length : carrito,
+  );
   pintarMaxCategorias();
-  const hayCategorias = categorias.length > 0;
-  if (hayCategorias && !algunElementoVisibleTotal) {
-    emptySearch.style.display = "block";
-  } else {
-    emptySearch.style.display = "none";
-  }
+
+  emptySearch.style.display =
+    categorias.length && !algoVisible ? "block" : "none";
+  resaltarBusqueda(q); // al final, cuando ya se sabe qué es visible
 }
 
 /* ---------------- Suscripción General ---------------- */
@@ -4170,7 +4404,7 @@ onSnapshot(
       }
     });
 
-    aplicarFiltroYMetricas();
+    programarFiltro();
   },
   (err) => {
     console.error(err);
@@ -4178,35 +4412,57 @@ onSnapshot(
     updateSplashAndCheckDismiss();
   },
 );
-/* ---------------- Carta digital (solo Comida y Restaurantes) — versión liviana ---------------- */
+/* ---------------- Carta digital (solo Comida y Restaurantes) ---------------- */
 
 let cartaColecciones = {};
 let cartaLoaded = false;
-let cartaTotal = null, cartaAbierta = false, cartaUltimoDoc = null, cartaHayMas = false, cartaCargando = false;
+let cartaTotal = null,
+  cartaAbierta = false,
+  cartaUltimoDoc = null,
+  cartaHayMas = false,
+  cartaCargando = false;
 const CARTA_PAGINA = 20;
 const cartaCantidad = () => cartaTotal ?? Object.keys(cartaColecciones).length;
 const sentinelCartaHTML = `<div data-carta-mas class="flex justify-center py-3"><span class="spinner" style="opacity:.5"></span></div>`;
 
-const obsCartaMas = "IntersectionObserver" in window
-  ? new IntersectionObserver((es) => es.forEach((en) => {
-      if (en.isIntersecting) { obsCartaMas.unobserve(en.target); cargarCartaColecciones(); }
-    }), { rootMargin: "200px" })
-  : null;
+const obsCartaMas =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (es) =>
+          es.forEach((en) => {
+            if (en.isIntersecting) {
+              obsCartaMas.unobserve(en.target);
+              cargarCartaColecciones();
+            }
+          }),
+        { rootMargin: "200px" },
+      )
+    : null;
 
 function pintarSubCarta() {
   const sub = document.getElementById("carta-sub");
-  if (sub) sub.textContent = `${cartaCantidad()} de ${CARTA_MAX_COLECCIONES} colecciones`;
+  if (!sub) return;
+  sub.textContent = Number.isFinite(CARTA_MAX_COLECCIONES)
+    ? `${cartaCantidad()} de ${CARTA_MAX_COLECCIONES} colecciones`
+    : `${cartaCantidad()} colecciones`;
 }
 async function contarCarta() {
-  try { cartaTotal = (await getCountFromServer(cartaRef())).data().count; pintarSubCarta(); }
-  catch (e) { console.warn(e); }
+  try {
+    cartaTotal = (await getCountFromServer(cartaRef())).data().count;
+    pintarSubCarta();
+  } catch (e) {
+    console.warn(e);
+  }
 }
 function actualizarVisibilidadCarta() {
   const section = document.getElementById("carta-digital-section");
   if (!section) return;
   if (esRestaurante && PLAN_PRODUCTOS.carta) {
     section.classList.remove("hidden");
-    if (!cartaLoaded) { cartaLoaded = true; contarCarta(); }
+    if (!cartaLoaded) {
+      cartaLoaded = true;
+      contarCarta();
+    }
   } else section.classList.add("hidden");
 }
 async function cargarCartaColecciones() {
@@ -4214,7 +4470,12 @@ async function cargarCartaColecciones() {
   cartaCargando = true;
   try {
     const q = cartaUltimoDoc
-      ? query(cartaRef(), orderBy("nombre"), startAfter(cartaUltimoDoc), limit(CARTA_PAGINA))
+      ? query(
+          cartaRef(),
+          orderBy("nombre"),
+          startAfter(cartaUltimoDoc),
+          limit(CARTA_PAGINA),
+        )
       : query(cartaRef(), orderBy("nombre"), limit(CARTA_PAGINA));
     const snap = await getDocs(q);
     const nuevos = [];
@@ -4233,15 +4494,20 @@ async function cargarCartaColecciones() {
     if (!list.querySelector("[data-carta-id]")) renderCartaColecciones();
     else {
       list.querySelector("[data-carta-mas]")?.remove();
-      list.insertAdjacentHTML("beforeend",
-        nuevos.map((id) => htmlColeccion(id, cartaColecciones[id])).join("") + (cartaHayMas ? sentinelCartaHTML : ""));
+      list.insertAdjacentHTML(
+        "beforeend",
+        nuevos.map((id) => htmlColeccion(id, cartaColecciones[id])).join("") +
+          (cartaHayMas ? sentinelCartaHTML : ""),
+      );
       const mas = list.querySelector("[data-carta-mas]");
       if (mas) obsCartaMas?.observe(mas);
     }
   } catch (err) {
     console.error(err);
     toast("No se pudo cargar la carta digital.", "error");
-  } finally { cartaCargando = false; }
+  } finally {
+    cartaCargando = false;
+  }
 }
 
 function cartaRef() {
@@ -4251,8 +4517,6 @@ function cartaDocRef(id) {
   return tiendaSubDoc(localidad, "tiendas", tiendaId, "carta", id);
 }
 
-// Construye todo el HTML de una vez como string (mucho más rápido que crear
-// nodos uno por uno con createElement, sobre todo con varias colecciones/fotos)
 function htmlColeccion(id, coleccion) {
   const totalFotos = coleccion.imagenes.filter(Boolean).length;
   const tieneTexto = !!(coleccion.texto && coleccion.texto.trim());
@@ -4260,8 +4524,8 @@ function htmlColeccion(id, coleccion) {
     <div class="carta-coleccion-card" data-carta-id="${id}">
       <div class="carta-coleccion-head" data-carta-toggle>
         <div style="min-width:0;flex:1;">
-          <p class="carta-coleccion-name">${coleccion.nombre}</p>
-          <p class="carta-coleccion-preview ${tieneTexto ? "" : "empty"}">${tieneTexto ? coleccion.texto : "Sin descripción"}</p>
+          <p class="carta-coleccion-name">${escR(coleccion.nombre)}</p>
+          <p class="carta-coleccion-preview ${tieneTexto ? "" : "empty"}">${tieneTexto ? escR(coleccion.texto) : "Sin descripción"}</p>
         </div>
         <span class="carta-coleccion-count">${totalFotos}/${CARTA_MAX_FOTOS}</span>
         <button type="button" class="carta-del-btn" data-carta-del title="Eliminar colección">
@@ -4271,7 +4535,7 @@ function htmlColeccion(id, coleccion) {
       </div>
       <div class="carta-coleccion-body">
         <div class="carta-body-inner">
-          <textarea class="carta-textarea" rows="2" data-carta-textarea placeholder="Descripción (opcional)...">${coleccion.texto || ""}</textarea>
+          <textarea class="carta-textarea" rows="2" data-carta-textarea placeholder="Descripción (opcional)...">${escR(coleccion.texto || "")}</textarea>
           <button type="button" class="carta-save-text-btn" data-carta-save-texto>Guardar descripción</button>
           <div class="carta-photo-grid" data-carta-grid></div>
         </div>
@@ -4282,8 +4546,8 @@ function htmlColeccion(id, coleccion) {
 function htmlFotoSlot(collId, i, url) {
   if (url) {
     return `
-      <div class="carta-photo-item" data-carta-slot="${i}" data-carta-coll="${collId}">
-        <img src="${url}" loading="lazy" decoding="async">
+      <div class="carta-photo-item carga" data-carta-slot="${i}" data-carta-coll="${collId}">
+        <img src="${url}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('carga');this.parentElement.classList.add('cargada')" onerror="this.parentElement.classList.remove('carga')">
         <button type="button" class="carta-photo-del" data-carta-foto-del title="Eliminar foto">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -4303,7 +4567,6 @@ function renderCartaGridHTML(collId) {
   return urls.map((url, i) => htmlFotoSlot(collId, i, url)).join("");
 }
 
-// Ya no pinta las fotos de cada colección al inicio; las pinta al abrirla.
 function renderCartaColecciones() {
   const list = document.getElementById("carta-colecciones-list");
   if (!list) return;
@@ -4313,7 +4576,9 @@ function renderCartaColecciones() {
     list.innerHTML = `<p class="text-purple-300/40 text-xs italic py-2">Aún no tienes colecciones. Crea la primera con el botón de abajo.</p>`;
     return;
   }
-  list.innerHTML = ids.map((id) => htmlColeccion(id, cartaColecciones[id])).join("") + (cartaHayMas ? sentinelCartaHTML : "");
+  list.innerHTML =
+    ids.map((id) => htmlColeccion(id, cartaColecciones[id])).join("") +
+    (cartaHayMas ? sentinelCartaHTML : "");
   const mas = list.querySelector("[data-carta-mas]");
   if (mas) obsCartaMas?.observe(mas);
 }
@@ -4354,41 +4619,6 @@ async function guardarTextoColeccion(collId, valor, btn) {
     btn.disabled = false;
     btn.textContent = original;
   }
-}
-
-function comprimirImagenCarta(dataURL, maxPx, calidad) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      let { width: w, height: h } = img;
-      if (w > maxPx || h > maxPx) {
-        if (w >= h) {
-          h = Math.round((h * maxPx) / w);
-          w = maxPx;
-        } else {
-          w = Math.round((w * maxPx) / h);
-          h = maxPx;
-        }
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL("image/webp", calidad));
-      canvas.width = 0;
-      canvas.height = 0; // libera memoria del canvas
-    };
-    img.onerror = () => reject(new Error("No se pudo leer la imagen"));
-    img.src = dataURL;
-  });
-}
-function dataURLtoBlobCarta(dataURL) {
-  const [header, data] = dataURL.split(",");
-  const mime = header.match(/:(.*?);/)[1];
-  const raw = atob(data);
-  const arr = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-  return new Blob([arr], { type: mime });
 }
 
 async function subirFotoCarta(collId, slotIndex, file) {
@@ -4464,20 +4694,15 @@ async function eliminarColeccionCarta(collId) {
   }
 }
 
-/* ---- Toggle del acordeón principal ---- */
 document.getElementById("carta-toggle")?.addEventListener("click", () => {
-  const body = document.getElementById("carta-body");
-  body.classList.toggle("open");
-  document.getElementById("carta-chevron").classList.toggle("open");
-  if (body.classList.contains("open") && !cartaAbierta) {
+  openOverlay("overlay-sheet-carta");
+  if (!cartaAbierta) {
     cartaAbierta = true;
     document.getElementById("carta-colecciones-list").innerHTML =
       '<p class="text-purple-300/40 text-xs italic py-2">Cargando…</p>';
     cargarCartaColecciones();
   }
 });
-
-/* ---- Nueva colección ---- */
 document
   .getElementById("btn-nueva-coleccion")
   ?.addEventListener("click", () => {
@@ -4487,12 +4712,10 @@ document
     }
     openOverlay("overlay-carta");
   });
-// Sube las fotos de variantes (y borra las reemplazadas). Devuelve false si falla.
 async function subirImagenesOpciones() {
   return true;
 }
 
-// Las fotos nuevas del producto ya se subieron: se enlazan a las opciones que las eligieron
 function enlazarImagenesNuevasAOpciones(pendientes, archivos, subidas) {
   pendientes.forEach(({ ref, file }) => {
     const i = archivos.indexOf(file);
@@ -4542,9 +4765,6 @@ document.getElementById("form-carta")?.addEventListener("submit", async (e) => {
   }
 });
 
-/* ---- UN SOLO listener delegado para TODA la lista (abrir/cerrar, eliminar,
-   guardar texto, seleccionar foto, eliminar foto). Esto es lo que más ahorra
-   memoria: en vez de cientos de listeners sueltos, hay solo 2 fijos. ---- */
 const cartaListaEl = document.getElementById("carta-colecciones-list");
 
 cartaListaEl?.addEventListener("click", (e) => {
@@ -4665,7 +4885,6 @@ function alLlegarCodigoCelular(raw) {
   if (codigo.length < 3) return;
   pintarEstadoCelular(true);
 
-  // Si el modal de producto ya está abierto, el código va al campo
   if (document.getElementById("overlay-producto").classList.contains("show")) {
     if (!inputCodigo.readOnly) {
       inputCodigo.value = codigo;
@@ -4718,7 +4937,6 @@ async function abrirEmparejarCelular() {
     }
   }
 
-  // scanner_movil.html está en la MISMA carpeta que este archivo
   const urlScanner = new URL("./scanner_movil.html", import.meta.url);
   urlScanner.search = new URLSearchParams({
     l: localidad,
@@ -4920,18 +5138,12 @@ let adEditId = null;
 let adFile = null;
 let adImgActual = null;
 let adQuitarFoto = false;
-
+let adicAbierto = false;
+let adicCargado = false;
 const adCol = () => tiendaSubCol(localidad, "tiendas", tiendaId, "adicionales");
 const adDoc = (id) =>
   tiendaSubDoc(localidad, "tiendas", tiendaId, "adicionales", id);
-const escAd = (s) =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
+const escAd = escR;
 
 function actualizarVisibilidadAdicionales() {
   const sec = document.getElementById("adicionales-section");
@@ -4944,6 +5156,7 @@ function actualizarVisibilidadAdicionales() {
       (snap) => {
         adicionalesMap.clear();
         snap.forEach((d) => adicionalesMap.set(d.id, d.data()));
+        adicCargado = true;
         renderAdicionales();
       },
       (err) => console.error(err),
@@ -4956,7 +5169,16 @@ function renderAdicionales() {
   const sub = document.getElementById("adic-sub");
   if (!list) return;
   if (sub)
-    sub.textContent = `${adicionalesMap.size} de ${ADIC_MAX} adicionales`;
+    sub.textContent = Number.isFinite(ADIC_MAX)
+      ? `${adicionalesMap.size} de ${ADIC_MAX} adicionales`
+      : `${adicionalesMap.size} adicionales · ilimitados`;
+  if (!adicCargado) {
+    list.innerHTML = Array.from(
+      { length: 3 },
+      () => `<div class="sk" style="height:62px;border-radius:12px"></div>`,
+    ).join("");
+    return;
+  }
   if (!adicionalesMap.size) {
     list.innerHTML = `<p class="text-purple-300/40 text-xs italic py-2">Aún no tienes adicionales.</p>`;
     return;
@@ -4966,7 +5188,7 @@ function renderAdicionales() {
       ([id, a]) => `
       <div class="flex items-center gap-3 rounded-xl bg-[#05040a] border border-amber-500/15 p-2.5" data-ad-id="${id}">
         <div class="w-10 h-10 rounded-lg bg-[#0d0a17] overflow-hidden flex items-center justify-center shrink-0 text-lg">
-          ${a.imagen?.url ? `<img src="${escAd(a.imagen.url)}" class="w-full h-full object-cover" loading="lazy">` : "🛍️"}
+          ${a.imagen?.url && adicAbierto ? `<img src="${escAd(a.imagen.url)}" class="w-full h-full object-cover" style="opacity:0;transition:opacity .35s" onload="this.style.opacity=1" loading="lazy">` : "🛍️"}
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-semibold text-white truncate">${escAd(a.nombre)}</p>
@@ -5021,8 +5243,11 @@ document
     document.getElementById("input-adic-foto").click(),
   );
 document.getElementById("adic-toggle")?.addEventListener("click", () => {
-  document.getElementById("adic-body").classList.toggle("open");
-  document.getElementById("adic-chevron").classList.toggle("open");
+  if (!adicAbierto) {
+    adicAbierto = true;
+    renderAdicionales();
+  }
+  openOverlay("overlay-sheet-adic");
 });
 document.getElementById("input-adic-foto")?.addEventListener("change", (e) => {
   const f = e.target.files[0];

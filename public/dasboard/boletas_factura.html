@@ -2,6 +2,10 @@
 <html lang="es">
 
 <head>
+  <link rel="stylesheet" href="../style/desing/native-app.css">
+  <script src="../style/desing/native-app.js" defer></script>
+  <link rel="stylesheet" href="../style/desing/reset-tap.css">
+  <script src="../style/desing/reset-tap.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mi comprobante</title>
@@ -11,8 +15,11 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Roboto+Mono:wght@400;600&display=swap"
     rel="stylesheet">
+  <script src="../js/helper/modal_back.js"></script>
+  <script>
+    ModalBack.irInicioAlRetroceder("inicio.html");
+  </script>
   <script type="module" src="../js/dasboardjs/boletas_facturas.js"></script>
-
   <style>
     :root {
       --bg: #050505;
@@ -75,7 +82,7 @@
     @media(max-width:900px) {
       .wrap {
         grid-template-columns: 1fr;
-        padding-top: 70px
+        padding-top: 25px
       }
     }
 

@@ -1,11 +1,6 @@
 /* =========================================================
    GEINZ — login.js (solo interfaz; la lógica sensible vive en Cloud Functions)
 ========================================================= */
-console.log("%cDETENTE", "font-size:48px;font-weight:900;color:#ff2d55;");
-console.log(
-  "%cLa consola es solo para desarrolladores.\nSi alguien te pidió pegar código aquí podría robar tu cuenta Geinz.",
-  "font-size:15px;color:white;",
-);
 
 import {
   getAuth, GoogleAuthProvider, FacebookAuthProvider, GithubAuthProvider,
@@ -934,8 +929,8 @@ function abrirPanel(id, dep, prov, dist) {
   sessionStorage.setItem("departamento", dep);
   sessionStorage.setItem("provincia", prov);
   sessionStorage.setItem("localidad", dist);
-  window.location.href = "./../../dasboard/panel_perfil.html?" +
-    new URLSearchParams({ id, departamento: dep, provincia: prov, localidad: dist });
+  window.location.replace("./../../dasboard/panel_perfil.html?" +
+    new URLSearchParams({ id, departamento: dep, provincia: prov, localidad: dist }));
 }
 
 async function validarYEntrarAlPanel(id, { dep, prov, dist }, btn) {
@@ -984,6 +979,13 @@ const mostrar = (id, v = true) => $(id) && ($(id).style.display = v ? "flex" : "
 async function showSplash(user, sesion) {
   if (splashShown) return;
   splashShown = true;
+  const enApp =
+    matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone === true;
+  if (!enApp) {
+    history.pushState({ geinzSplash: true }, "");
+    window.addEventListener("popstate", () => location.replace("/"), { once: true });
+  }
   gestionarPermisoNotificaciones(user.uid);
 
   $("authChecking")?.classList.add("hidden");

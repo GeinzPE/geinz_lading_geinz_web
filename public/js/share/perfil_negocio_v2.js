@@ -91,11 +91,11 @@ const _MAP = Object.fromEntries(
 );
 const _EMOJI_RE = new RegExp(
   "(" +
-    Object.keys(_MAP)
-      .sort((a, b) => b.length - a.length)
-      .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-      .join("|") +
-    ")\\uFE0F?",
+  Object.keys(_MAP)
+    .sort((a, b) => b.length - a.length)
+    .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|") +
+  ")\\uFE0F?",
   "g",
 );
 
@@ -1253,7 +1253,7 @@ const _cGet = (k, ttl = 6 * 3600e3) => {
 const _cSet = (k, d) => {
   try {
     localStorage.setItem(k, JSON.stringify({ t: Date.now(), d }));
-  } catch {}
+  } catch { }
 };
 function aplicarManifest({ alias, id, localidad }) {
   const q = _esDominioPersonalizado
@@ -1522,35 +1522,21 @@ function listenActivePromosRealtime({ localidad, id }) {
       const now = Date.now();
       const promos = [];
 
-      console.log(`🔎 promociones_geinz: ${snap.size} documentos encontrados`);
 
       snap.forEach((docSnap) => {
         const data = docSnap.data();
         const fh = data.datos_hora_fecha || {};
 
-        console.log(`— Promo ${docSnap.id}:`, {
-          estado: data.estado,
-          "fh.activo": fh.activo,
-          "fh.timestamp_inicio": fh.timestamp_inicio,
-          "fh.timestamp_fin": fh.timestamp_fin,
-          "fh.fecha_fin": fh.fecha_fin,
-          "fh.hora_fin": fh.hora_fin,
-        });
 
         if (data.desactivada === true) {
-          console.log(`   ❌ descartada: desactivada por el negocio`);
           return;
         }
         if (!_diaOk(data)) {
-          console.log(`   ❌ descartada: hoy no es uno de sus días`);
           return;
         }
         const estadoOk = data.estado === "activo";
         const activoOk = fh.activo !== false;
         if (!estadoOk || !activoOk) {
-          console.log(
-            `   ❌ descartada por estado/activo (estadoOk=${estadoOk}, activoOk=${activoOk})`,
-          );
           return;
         }
 
@@ -1558,7 +1544,6 @@ function listenActivePromosRealtime({ localidad, id }) {
           ? fh.timestamp_inicio.toMillis()
           : null;
         if (inicioMs && inicioMs > now) {
-          console.log(`   ❌ descartada: aún no empieza`);
           return;
         }
 
@@ -1571,21 +1556,17 @@ function listenActivePromosRealtime({ localidad, id }) {
         }
 
         if (finMs === null) {
-          console.log(`   ❌ descartada: no se pudo determinar fecha de fin`);
           return;
         }
 
         if (finMs < now) {
-          console.log(`   ❌ descartada: ya venció (finMs=${new Date(finMs)})`);
           return;
         }
 
-        console.log(`   ✅ promo válida hasta ${new Date(finMs)}`);
         promos.push({ id: docSnap.id, ...data, _finMs: finMs });
       });
 
       promos.sort((a, b) => (a._finMs || Infinity) - (b._finMs || Infinity));
-      console.log(`🟢 Total promos que pasaron el filtro: ${promos.length}`);
       renderActivePromos(promos.slice(0, 5), localidad);
       _promosReady = true;
       tryHideLoader();
@@ -2318,7 +2299,7 @@ function mostrarBannerNotificaciones(uid) {
   try {
     const t = Number(localStorage.getItem(`geinz_notif_skip_${uid}`)) || 0;
     if (Date.now() - t < NOTIF_SKIP_DIAS * 864e5) return; // dijo "ahora no" hace poco
-  } catch {}
+  } catch { }
 
   if (!document.getElementById("notifBannerStyle")) {
     const st = document.createElement("style");
@@ -2360,7 +2341,7 @@ function mostrarBannerNotificaciones(uid) {
   b.querySelector(".notif-no").onclick = () => {
     try {
       localStorage.setItem(`geinz_notif_skip_${uid}`, String(Date.now()));
-    } catch {}
+    } catch { }
     cerrar();
   };
   b.querySelector(".notif-yes").onclick = async () => {
@@ -2687,7 +2668,7 @@ async function _getSegmento() {
   try {
     const s = await getDoc(data_user_logeado(uid));
     if (s.exists()) d = s.data();
-  } catch {}
+  } catch { }
   _segCache = {
     uid,
     logeado: true,
@@ -2719,7 +2700,7 @@ async function trackPromo(promoId, evento) {
     try {
       if (localStorage.getItem(k)) return;
       localStorage.setItem(k, "1");
-    } catch {}
+    } catch { }
   }
 
   const entry = _statBuf.get(promoId) || {};
@@ -2858,21 +2839,19 @@ function renderActivePromos(promos, localidad) {
         ${expiry ? `<span class="promo-expiry-badge ${expiry.cls}">${expiry.text}</span>` : ""}
         ${destacado ? `<span class="promo-destacado-badge">Destacado por hoy</span>` : ""}
         <div class="promo-active-top-actions">
-          ${
-            puedeComprarPromo
-              ? `<button type="button" class="promo-icon-btn promo-icon-buy" data-buy-promo aria-label="Comprar">
+          ${puedeComprarPromo
+        ? `<button type="button" class="promo-icon-btn promo-icon-buy" data-buy-promo aria-label="Comprar">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>
           </button>`
-              : ""
-          }
+        : ""
+      }
           ${waLink ? `<a class="promo-icon-btn promo-icon-wa" href="${waLink}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>` : ""}
-          ${
-            shareAllowed
-              ? `<button class="promo-icon-btn promo-icon-share-circle" data-share-url="${shareUrl}" data-share-msg="${shareMsg.replace(/"/g, "&quot;")}" aria-label="Compartir">
+          ${shareAllowed
+        ? `<button class="promo-icon-btn promo-icon-share-circle" data-share-url="${shareUrl}" data-share-msg="${shareMsg.replace(/"/g, "&quot;")}" aria-label="Compartir">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 3.9M15.4 6.6L8.6 10.5"/></svg>
           </button>`
-              : ""
-          }
+        : ""
+      }
         </div>
         <div class="promo-active-bottom-overlay">
           ${precio > 0 ? `<span class="promo-active-price-badge">${desde.varia ? "Desde " : ""}S/ ${desde.precio.toFixed(2)}</span>` : ""}
@@ -2894,15 +2873,15 @@ function renderActivePromos(promos, localidad) {
 
     const onComprarEstaPromo = puedeComprarPromo
       ? () => {
-          if (bloquearSiCerrado()) return;
-          trackPromo(p.id, "clics_comprar");
-          agregarAlCarritoPerfil({
-            promoId: `activa_${p.id}`,
-            nombre: titulo,
-            precio,
-            imagen: img,
-          });
-        }
+        if (bloquearSiCerrado()) return;
+        trackPromo(p.id, "clics_comprar");
+        agregarAlCarritoPerfil({
+          promoId: `activa_${p.id}`,
+          nombre: titulo,
+          precio,
+          imagen: img,
+        });
+      }
       : null;
 
     const datosDetalle = {
@@ -5267,11 +5246,11 @@ function renderBannerCta(banner, biz, bannerModal, ctx = {}) {
     ? `<div class="banner-cta-days">
          <span class="banner-cta-days-lbl">Días</span>
          ${DAY_ORDER_CORTO.filter(([k]) => dias.includes(k))
-           .map(
-             ([k, l]) =>
-               `<span class="banner-cta-day${k === hoy ? " hoy" : ""}">${l}</span>`,
-           )
-           .join("")}
+      .map(
+        ([k, l]) =>
+          `<span class="banner-cta-day${k === hoy ? " hoy" : ""}">${l}</span>`,
+      )
+      .join("")}
          ${banner.soloSeguidores ? `<span class="banner-cta-tag">· Solo seguidores</span>` : ""}
        </div>`
     : banner.soloSeguidores
@@ -5282,33 +5261,30 @@ function renderBannerCta(banner, biz, bannerModal, ctx = {}) {
   cta.id = "bannerCta";
   cta.className = "banner-cta";
   cta.innerHTML = `
-    ${
-      href
-        ? `<div class="banner-cta-info">
+    ${href
+      ? `<div class="banner-cta-info">
       <p class="banner-cta-desc">${escapeHtml(desc)}</p>
       <span class="banner-cta-price">${precioLabel}</span>
     </div>`
-        : ""
+      : ""
     }
     ${href ? diasHTML : ""}
-    ${
-      href
-        ? `<a class="banner-cta-btn" id="bannerCtaBtn" href="${href}">
+    ${href
+      ? `<a class="banner-cta-btn" id="bannerCtaBtn" href="${href}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>
       <span>Ir al carrito</span>
       <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>`
-        : ""
+      : ""
     }
-    ${
-      hayVarios
-        ? `<div class="banner-cta-dots">${lista
-            .map(
-              (_, i) =>
-                `<button type="button" class="banner-cta-dot${i === indice ? " on" : ""}" data-i="${i}" aria-label="Banner ${i + 1}"></button>`,
-            )
-            .join("")}</div>`
-        : ""
+    ${hayVarios
+      ? `<div class="banner-cta-dots">${lista
+        .map(
+          (_, i) =>
+            `<button type="button" class="banner-cta-dot${i === indice ? " on" : ""}" data-i="${i}" aria-label="Banner ${i + 1}"></button>`,
+        )
+        .join("")}</div>`
+      : ""
     }`;
 
   cta
@@ -6241,6 +6217,7 @@ let _F = {
   carrito: false,
   fidel: false,
   bannerGeinz: false,
+  reviews: false,
 };
 function tryHideLoader() {
   // Solo se espera lo visual crítico: logo/color de marca y banner promo (si hay).
@@ -6334,7 +6311,23 @@ let _bizRef = null;
 let _serviciosUnsub = null;
 
 function setDisp(id, show) {
-  document.getElementById(id)?.style.setProperty("display", show ? "" : "none");
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (show) el.style.removeProperty("display");
+  else el.style.setProperty("display", "none", "important");
+}
+
+let _reviewsCargadas = false;
+function aplicarReviewsVisibles() {
+  const ver = _F.reviews;
+  setDisp("secReviews", ver);
+  setDisp("secReputacion", ver);
+  setDisp("secBannerCumple", ver);
+  if (ver && !_reviewsCargadas && _params?.id) {
+    _reviewsCargadas = true;
+    cargarResumenReviews(_params);
+    cargarReviewsPagina(_params, true);
+  }
 }
 
 function aplicarBrandingGeinz() {
@@ -6424,6 +6417,7 @@ function aplicarFooterYLegal(biz) {
 function aplicarServicios() {
   const biz = _bizRef;
   if (!biz) return;
+  aplicarReviewsVisibles();
   aplicarFooterYLegal(biz);
   aplicarBrandingGeinz();
   refrescarMesas();
@@ -6879,16 +6873,15 @@ async function render(biz, isInitial = true) {
           <div class="promo-card-img-wrap">
                                 ${promo.destacado ? `<span class="promo-destacado-badge">Destacado por hoy</span>` : ""}
             <div class="promo-card-top-actions">
-              ${
-                puedeComprarPromo
-                  ? `<button type="button" class="promo-icon-btn promo-icon-buy" data-buy-promo aria-label="Comprar">
+              ${puedeComprarPromo
+          ? `<button type="button" class="promo-icon-btn promo-icon-buy" data-buy-promo aria-label="Comprar">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
                   <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/>
                 </svg>
               </button>`
-                  : ""
-              }
+          : ""
+        }
               <button class="promo-icon-btn promo-icon-share" data-share-url="${shareBase}" aria-label="Compartir">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -6896,17 +6889,16 @@ async function render(biz, isInitial = true) {
                 </svg>
               </button>
             </div>
-            ${
-              promo.precio > 0 || promo.descripcion
-                ? `
+            ${promo.precio > 0 || promo.descripcion
+          ? `
             <div class="promo-card-bottom-overlay">
                        ${promo.precio > 0 ? `<span class="promo-card-price">${promo.condiciones?.length && cpDesde(promo).varia ? "Desde " : ""}S/ ${(promo.condiciones?.length ? cpDesde(promo).precio : promo.precio).toFixed(2)}</span>` : ""}
                        ${promo.deliveryGratis ? `<span class="promo-delivery-chip">🚚 Delivery gratis</span>` : ""}
               ${promo.descripcion ? `<p class="promo-card-desc">${escapeHtml(promo.descripcion)}</p>` : ""}
                                          ${promo.destacado && promo.destacadoTexto ? `<p class="promo-destacado-txt">${escapeHtml(promo.destacadoTexto)}</p>` : ""}
             </div>`
-                : ""
-            }
+          : ""
+        }
           </div>`;
       const imgWrapContainer = card.querySelector(".promo-card-img-wrap");
       const imgWrap = createImageWithPlaceholder({
@@ -6929,12 +6921,12 @@ async function render(biz, isInitial = true) {
 
       const onComprarEstaPromo = puedeComprarPromo
         ? () =>
-            agregarAlCarritoPerfil({
-              promoId: promo.id,
-              nombre: promo.titulo,
-              precio: promo.precio,
-              imagen: promo.url,
-            })
+          agregarAlCarritoPerfil({
+            promoId: promo.id,
+            nombre: promo.titulo,
+            precio: promo.precio,
+            imagen: promo.url,
+          })
         : null;
 
       card.querySelector("[data-buy-promo]")?.addEventListener("click", (e) => {
@@ -7625,8 +7617,8 @@ function rvRender() {
 
   const fecha = photo.timestamp?.toDate
     ? photo.timestamp
-        .toDate()
-        .toLocaleDateString("es-PE", { year: "numeric", month: "long" })
+      .toDate()
+      .toLocaleDateString("es-PE", { year: "numeric", month: "long" })
     : "";
   document.getElementById("rvLightboxDate").textContent = fecha;
 }
@@ -8142,7 +8134,7 @@ function updateHeroRatingBadge(avg, count) {
   const avgEl = document.getElementById("reputacionAvg");
   const countEl = document.getElementById("reputacionCount");
 
-  if (!count) {
+  if (!_F.reviews || !count) {
     wrap.style.display = "none";
     return;
   }
@@ -8179,10 +8171,10 @@ async function pintarReviewsNuevas(nuevas) {
       : "";
     const respuestaFecha = respuesta?.fecha?.toDate
       ? respuesta.fecha.toDate().toLocaleDateString("es-PE", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
       : "";
     const respuestaHTML = respuestaTexto
       ? `
@@ -8308,6 +8300,7 @@ function setReviewStars(n) {
 }
 
 function openReviewModal() {
+  if (!_F.reviews) return;
   if (!auth.currentUser) {
     openLoginPromptModal();
     return;
@@ -8389,6 +8382,7 @@ function bindReviewEvents() {
     ?.addEventListener("click", eliminarMiReview);
 }
 async function submitReview() {
+  if (!_F.reviews) return;
   const errorEl = document.getElementById("reviewModalError");
   const btn = document.getElementById("reviewSubmitBtn");
   const desc = document.getElementById("reviewDescInput").value.trim();
@@ -8688,7 +8682,7 @@ function diaEspecialProximo() {
       ({ biz, servicios } = cached);
       Promise.all([loadBusiness(params), loadServicios(params)])
         .then(([b, s]) => _cSet(ck, { biz: b, servicios: s }))
-        .catch(() => {});
+        .catch(() => { });
     } else {
       [biz, servicios] = await Promise.all([
         loadBusiness(params),
@@ -8727,7 +8721,7 @@ function diaEspecialProximo() {
       setTimeout(hideBizLoader, 3500); // seguro anti-bloqueo
     }
 
-   injectReviewsStyles();
+    injectReviewsStyles();
     bindReputacionBadgeClick();
     bindReviewsFilterEvents(params);
 
@@ -8794,6 +8788,8 @@ function diaEspecialProximo() {
         .finally(() => setTimeout(ocultarProgresoRegistro, 450));
     }
     setTimeout(() => {
+      if (!_F.reviews) { _reviewsReady = true; tryHideLoader(); return; }
+      _reviewsCargadas = true;
       Promise.all([
         cargarResumenReviews(params),
         cargarReviewsPagina(params, true),
@@ -9673,10 +9669,10 @@ function cpPintarGrupo(c, sec) {
     if (op.descripcion) info.appendChild(cpMk("p", "opt-desc", op.descripcion));
     const precio = op.costoAdicional
       ? cpMk(
-          "span",
-          "opt-price",
-          `+S/ ${op.costoAdicional.toFixed(2)}${c.conCantidad ? " c/u" : ""}`,
-        )
+        "span",
+        "opt-price",
+        `+S/ ${op.costoAdicional.toFixed(2)}${c.conCantidad ? " c/u" : ""}`,
+      )
       : null;
 
     if (c.conCantidad && !op.todas) {
@@ -10406,7 +10402,6 @@ function renderDiasEspeciales(biz) {
   let sec = document.getElementById("secDiasEspeciales");
   const cfg = biz?.dias_especiales;
   const dias = cfg?.activo === true ? cfg.dias || {} : {};
-  console.log("DE cfg:", cfg, "dias:", dias);
   // Busca hoy o el próximo día especial activo
   const hoy = Math.max(0, DE_KEYS.indexOf(diaHoyLima()));
   let k = null,
@@ -10693,7 +10688,7 @@ function renderBannerCumple(biz) {
   );
   const texto = escapeHtml(
     String(cfg.texto || "").trim() ||
-      "Registra tu fecha de nacimiento y recibe descuentos, promociones o canjes en tu día.",
+    "Registra tu fecha de nacimiento y recibe descuentos, promociones o canjes en tu día.",
   );
   const perk = escapeHtml(String(cfg.beneficio || "").trim());
 
@@ -10895,7 +10890,7 @@ function renderInstallBanner() {
       try {
         const { outcome } = await _deferredInstall.userChoice;
         if (outcome === "accepted") showToast("Instalando… 🎉");
-      } catch {}
+      } catch { }
       _deferredInstall = null;
       return;
     }
@@ -11177,30 +11172,42 @@ async function traerPedidosUserPanel(st) {
   st.lastDoc = snap.docs[snap.docs.length - 1] || st.lastDoc;
   st.hayMas = snap.docs.length === UP_BATCH;
 }
+const PV_DIAS = 3; // días hacia atrás
+const PV_MAX = 10; // máximo de pedidos
+
 async function traerPedidosVivosUserPanel(st) {
   const { localidad, id } = _params;
-  const snap = await getDocs(
-    query(
-      tiendaSubCol(localidad, "tiendas", id, "pedidos"),
-      where("cliente.id_cliente", "==", st.uid),
-      limit(20),
-    ),
-  );
-  st.pedidosVivos = snap.docs
-    .map((d) => {
-      const x = d.data();
-      return {
-        id: d.id,
-        est: _paNormalizar(x.estado),
-        total: Number(x.total) || 0,
-        tipo: x.cliente?.tipo_entrega || "",
-        ts: x.timestamp || null,
-        fechaTxt: [x.fecha, x.hora].filter(Boolean).join(" · "), // respaldo
-      };
-    })
-    .sort((a, b) => (b.ts?.toMillis?.() || 0) - (a.ts?.toMillis?.() || 0));
+  st.pvError = false;
+  try {
+    const snap = await getDocs(
+      query(
+        tiendaSubCol(localidad, "tiendas", id, "pedidos"),
+        where("cliente.id_cliente", "==", st.uid),
+        limit(100),
+      ),
+    );
+    const desde = Date.now() - PV_DIAS * 864e5;
+    st.pedidosVivos = snap.docs
+      .map((d) => {
+        const x = d.data();
+        return {
+          id: d.id,
+          est: _paNormalizar(x.estado),
+          total: Number(x.total) || 0,
+          tipo: x.cliente?.tipo_entrega || "",
+          ts: x.timestamp || null,
+          fechaTxt: [x.fecha, x.hora].filter(Boolean).join(" · "),
+        };
+      })
+      .filter((p) => !p.ts?.toMillis || p.ts.toMillis() >= desde)
+      .sort((a, b) => (b.ts?.toMillis?.() || 0) - (a.ts?.toMillis?.() || 0))
+      .slice(0, PV_MAX);
+  } catch (e) {
+    console.warn("Pedidos recientes:", e.code, e.message);
+    st.pedidosVivos = [];
+    st.pvError = true;
+  }
 }
-
 async function traerAgregadoUserPanel(st) {
   try {
     const { localidad, id } = _params;
@@ -11219,14 +11226,13 @@ async function cargarUserPanel(uid) {
   await esperarFollowReady();
   const sig = _siguiendoNegocio;
 
-  // Si hay cache vigente, solo refresca los pedidos en curso
   if (
     _upState &&
     _upState.uid === uid &&
     _upState.sig === sig &&
     Date.now() - _upState.ts < UP_TTL
   ) {
-    await traerPedidosVivosUserPanel(_upState).catch(() => {});
+    await traerPedidosVivosUserPanel(_upState).catch(() => { });
     return;
   }
 
@@ -11235,11 +11241,7 @@ async function cargarUserPanel(uid) {
     sig,
     raw: {},
     cliente: null,
-    orders: [],
-    pedidosVivos: [], // ← NUEVO
-    lastDoc: null,
-    hayMas: false,
-    agg: null,
+    pedidosVivos: [],
     ts: Date.now(),
   };
   const tareas = [
@@ -11248,9 +11250,8 @@ async function cargarUserPanel(uid) {
         st.raw = s.exists() ? s.data() : {};
       })
       .catch((e) => console.warn("Perfil:", e.message)),
-    // ← NUEVO: siempre se cargan, siga o no al negocio
     traerPedidosVivosUserPanel(st).catch((e) =>
-      console.warn("Pedidos en curso:", e.code, e.message),
+      console.warn("Pedidos recientes:", e.code, e.message),
     ),
   ];
   if (sig) {
@@ -11261,10 +11262,6 @@ async function cargarUserPanel(uid) {
           st.cliente = s.exists() ? s.data() : null;
         })
         .catch((e) => console.warn("Cliente:", e.message)),
-      traerPedidosUserPanel(st).catch((e) =>
-        console.warn("Historial:", e.message),
-      ),
-      traerAgregadoUserPanel(st),
     );
   }
   await Promise.all(tareas);
@@ -11382,9 +11379,31 @@ const PV_FILTROS = [
   ["listo", "Listo"],
   ["entregado", "Entregado"],
 ];
+function urlHistorialPedidos() {
+  const ruta = rutaNegocio("historial_pedidos", _params.alias || _bizAliasKey);
+  if (ruta) return ruta;
+  const u = new URL(
+    "../../seguimiento/historial_pedidos.html",
+    window.location.href,
+  );
+  u.searchParams.set("id", _params.id);
+  u.searchParams.set("localidad", _params.localidad);
+  return u.toString();
+}
+
 function _upVivosInnerHTML(st) {
   const todos = st.pedidosVivos || [];
-  if (!todos.length) return "";
+  const verTodos = `<a class="up-all-link" data-nav href="${escapeHtml(urlHistorialPedidos())}">Ver todos mis pedidos →</a>`;
+  const titulo = `<h4 class="up-sec-title">Mis pedidos</h4>
+      <p class="up-sub" style="margin:-6px 0 12px">Últimos ${PV_DIAS} días</p>`;
+
+  if (!todos.length) {
+    const msg = st.pvError
+      ? "No se pudieron cargar tus pedidos, intenta de nuevo."
+      : "No tienes pedidos recientes.";
+    return `${titulo}<div class="up-empty">${msg}</div>${verTodos}`;
+  }
+
   const f = st.pvFiltro || "todos";
   const vis = st.pvVisibles || PV_BATCH;
   const lista = f === "todos" ? todos : todos.filter((p) => p.est === f);
@@ -11399,20 +11418,20 @@ function _upVivosInnerHTML(st) {
 
   const filas = mostrar.length
     ? mostrar
-        .map((p) => {
-          const e = PA_ESTADOS_TODOS[p.est] || PA_ESTADOS_TODOS.pendiente;
-          return `<a class="pa-row" href="${_paUrl(p.id)}" style="--c:${e.color};margin-bottom:8px">
+      .map((p) => {
+        const e = PA_ESTADOS_TODOS[p.est] || PA_ESTADOS_TODOS.pendiente;
+        return `<a class="pa-row" href="${_paUrl(p.id)}" style="--c:${e.color};margin-bottom:8px">
               <span class="pa-dot"></span>
-            <div class="pa-main">
-    <div class="pa-code">Pedido #${escapeHtml(p.id.slice(0, 6).toUpperCase())}</div>
-    <div class="pa-state">${e.label}${p.tipo ? " · " + escapeHtml(p.tipo) : ""}</div>
-    <div class="pa-date">🗓️ ${p.ts ? _fmtFecha(p.ts, true) : escapeHtml(p.fechaTxt || "—")}</div>
-  </div>
+              <div class="pa-main">
+                <div class="pa-code">Pedido #${escapeHtml(p.id.slice(0, 6).toUpperCase())}</div>
+                <div class="pa-state">${e.label}${p.tipo ? " · " + escapeHtml(p.tipo) : ""}</div>
+                <div class="pa-date">🗓️ ${p.ts ? _fmtFecha(p.ts, true) : escapeHtml(p.fechaTxt || "—")}</div>
+              </div>
               <div class="pa-total">${_fmtSoles(p.total)}</div>
               <span class="pa-go">Ver →</span>
             </a>`;
-        })
-        .join("")
+      })
+      .join("")
     : `<div class="up-empty">No tienes pedidos en este estado.</div>`;
 
   const mas =
@@ -11420,13 +11439,10 @@ function _upVivosInnerHTML(st) {
       ? `<button type="button" class="up-btn-ghost up-more" data-act="pv-mas">Ver más (${Math.min(PV_BATCH, restantes)} de ${restantes})</button>`
       : "";
 
-  return `<h4 class="up-sec-title">Mis pedidos</h4>
-      <div class="pv-chips">${chips}</div>
-      ${filas}${mas}`;
+  return `${titulo}<div class="pv-chips">${chips}</div>${filas}${mas}${verTodos}`;
 }
 
 function _upPedidosVivosHTML(st) {
-  if (!(st.pedidosVivos || []).length) return "";
   return `<div class="up-sec" id="upVivos">${_upVivosInnerHTML(st)}</div>`;
 }
 
@@ -11471,10 +11487,8 @@ function pintarUserPanel() {
   sc.innerHTML =
     _upHeaderHTML({ nombre: completo, foto, sub }) +
     (_upEditando ? _upFormHTML(raw) : _upDatosHTML(raw, user, edad)) +
-    _upPedidosVivosHTML(st) +
-    _upPedidosHTML(st);
+    _upPedidosVivosHTML(st);
 }
-
 async function cargarMasPedidosUserPanel(btn) {
   const st = _upState;
   if (!st || btn.disabled) return;
@@ -11627,7 +11641,7 @@ function volarAlCarrito(imagen) {
   x.style.transitionDuration =
     y.style.transitionDuration =
     ball.style.transitionDuration =
-      `${dur}s`;
+    `${dur}s`;
   if (dy < 0) y.style.transitionTimingFunction = "cubic-bezier(.3,.7,.5,1)";
 
   y.appendChild(ball);
@@ -11797,7 +11811,8 @@ const PEDIDO_ACTUAL_CSS = `
     background:rgba(255,255,255,.08);color:#fff;cursor:pointer;}
   .pw-sheet-title{margin:0 40px 4px 0;font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;}
   .pw-sheet-sub{margin:0 0 16px;font-size:12px;color:#9c9ca3;}
-
+  .up-all-link{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:14px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:rgba(var(--dr),var(--dg),var(--db),.12);border:1px solid rgba(var(--dr),var(--dg),var(--db),.35);transition:background .2s ease,transform .15s ease;}
+  .up-all-link:hover{background:rgba(var(--dr),var(--dg),var(--db),.22);transform:translateY(-1px);}
  @media (min-width:1024px){
   .pw-pill{display:none !important;}
   .pw-card{

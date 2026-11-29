@@ -2,6 +2,8 @@
 <html lang="es">
 
 <head>
+  <link rel="stylesheet" href="../style/desing/reset-tap.css">
+  <script src="../style/desing/reset-tap.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -103,6 +105,17 @@
                             <option value="reclamo">RECLAMO</option>
                             <option value="queja">QUEJA</option>
                         </select>
+
+                        <div class="info-tipo">
+                            <p id="info-reclamo" class="activo">
+                                <strong>Reclamo:</strong> disconformidad relacionada con el producto o servicio
+                                (por ejemplo, un cobro incorrecto o un servicio que no funciona).
+                            </p>
+                            <p id="info-queja">
+                                <strong>Queja:</strong> malestar o descontento por la atención al público,
+                                no relacionado directamente con el producto o servicio.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -162,7 +175,17 @@
     <footer>
         <p>© 2026 GEINZ TECH | Todos los derechos reservados.</p>
     </footer>
+    <script>
+        const selTipo = document.getElementById("tipo_solicitud");
+        const infoReclamo = document.getElementById("info-reclamo");
+        const infoQueja = document.getElementById("info-queja");
 
+        selTipo.addEventListener("change", () => {
+            const esReclamo = selTipo.value === "reclamo";
+            infoReclamo.classList.toggle("activo", esReclamo);
+            infoQueja.classList.toggle("activo", !esReclamo);
+        });
+    </script>
 </body>
 
 </html>

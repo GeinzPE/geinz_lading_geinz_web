@@ -169,6 +169,24 @@ const ETQ = {
   baner_descuble_mas_negocios_geinz: "Banner descubre más negocios",
   tipo_tienda: "Tipo de tienda",
   negocio: "Negocio",
+  // ── nuevos ──
+  formulario: "Formulario",
+  creacion_formulario: "Crear formulario",
+  creacion_campa: "Crear campañas",
+  entrega_costos: "Entrega de costos",
+  chats: "Chats",
+  campa: "Campañas",
+  instagram: "Instagram",
+  youtuve: "YouTube",
+  ia_generativa: "IA generativa",
+  generativa_compartir: "IA para compartir",
+  generativa_titulo_descripcion: "IA para título y descripción",
+  generativa_whatsapp: "IA para WhatsApp",
+  generador_promociones: "Generador de promociones",
+  capturador_datos: "Capturador de datos",
+  super_avanzado: "Modo súper avanzado",
+  insumos: "Insumos",
+  historial_gastos: "Historial de gastos",
 };
 const etiquetaDe = (k) => (typeof k === "string" && ETQ[k]) || null;
 
@@ -853,6 +871,7 @@ const MOD_MAP = {
 const VALOR_ILIMITADO = 999999;
 
 // ═════════════════════════════════════════════════════════════
+<<<<<<< HEAD
 //  ESTRUCTURA BASE DEL NEGOCIO (idéntica a la de una tienda real)
 //  Es el esqueleto que se CREA en el negocio cuando no existe.
 //  Si algo ya existe, la base no lo pisa (solo la plantilla del plan
@@ -886,6 +905,49 @@ const ESQUEMA_BASE = {
       creacion_campa: false,
       creacion_formulario: false,
       activo: false,
+=======
+//  ESTRUCTURA BASE DEL NEGOCIO (actualizada al formato final)
+//  Es el esqueleto que se CREA en el negocio cuando no existe.
+//  Si algo ya existe, la base no lo pisa (solo la plantilla del plan
+//  y los límites/módulos del plan lo reemplazan).
+//  Las variables nuevas arrancan en false.
+// ═════════════════════════════════════════════════════════════
+const ESQUEMA_BASE = {
+  cliente_y_fidelizacion: {
+    formulario: {
+      activo: false,
+      creacion_formulario: false,
+      creacion_campa: false,
+    },
+    mis_usuarios: {
+      mis_usuarios: true,
+      entrega_costos: false,
+      chats: false,
+      campa: false,
+    },
+    publicidad_ofertas: {
+      publicidad: {
+        fanpage: true,
+        instagram: false,
+        youtuve: false,
+        review: true,
+      },
+      ia_generativa: {
+        generativa_compartir: false,
+        generativa_titulo_descripcion: false,
+        generativa_whatsapp: false,
+      },
+      ofertas: {
+        cantidad_ofertas: 5,
+        baner: true,
+        generador_promociones: false,
+      },
+      mis_publicaciones: true,
+    },
+    review: {
+      capturador_datos: false,
+      activo: true,
+>>>>>>> dc90f6059ae6744f76ee45127edc7d643837c816
     },
     cupones_puntos: {
       maximo_cupones: 999999,
@@ -893,6 +955,7 @@ const ESQUEMA_BASE = {
       activo: true,
     },
     miqr: {
+<<<<<<< HEAD
       mesas: {
         cantidad_max: 999999,
         activo: false,
@@ -973,7 +1036,67 @@ const ESQUEMA_BASE = {
         uso_celular_scaner: true,
         uso_camara_scaner: true,
       },
+=======
+      mis_productos: true,
+      review: true,
+      mesas: { cantidad_max: 5, activo: true },
+      perfil: true,
+      carta: true,
+      libro_reclamaciones: true,
     },
+  },
+  mi_negocio: {
+    comprobantes: true,
+    negocio: true,
+    mis_trabajadores: true,
+    perfil: true,
+    legal: { terminos: true, politicas: true, libro_reclamaciones: true },
+  },
+  operacion_ventas: {
+    produtos: {
+      uso_celular_scaner: true,
+      adicionales: { activo: true, cantidad_adicionales: 20 },
+      carta: {
+        config_avanzado: {
+          max_colecciones: 20,
+          max_productos_por_colecciones: 10,
+          variantes_maximas: 10,
+        },
+        super_avanzado: false,
+        modo_avanzado: true,
+        cantidad_imagenes_colecciones: 10,
+        colecciones: 10,
+        activo: true,
+        modo_basico: true,
+      },
+      uso_camara_scaner: true,
+>>>>>>> dc90f6059ae6744f76ee45127edc7d643837c816
+    },
+    pedidos_vivos: {
+      mesa: {
+        config_mesas: true,
+        reservas: true,
+        activo: true,
+        mozos: true,
+      },
+      carrito: {
+        activo: true,
+        mis_delivery: { maximo_delivery: 10, activo: true },
+        tiempos: true,
+        auto_reserva: true,
+        auto_off: true,
+        delivery_config: true,
+        estado_pedidos: true,
+      },
+      nuevo_pedido: {
+        uso_celular_scaner: true,
+        activo: true,
+        uso_camara_scaner: true,
+      },
+    },
+    insumos: { activo: false },
+    historial_gastos: { activo: false },
+    historial_ventas: { activo: true },
   },
   panel_admin: {
     footer_cabezero: {
@@ -1268,7 +1391,11 @@ function volcar(dest, tpl, raiz, log, raices, sobrescribir = true) {
       if (!esMapa(dest[k])) {
         // existe y no es mapa (ej. un boolean viejo): solo se convierte a mapa si es boolean o si se sobrescribe
         if (k in dest && !sobrescribir && typeof dest[k] !== "boolean")
+<<<<<<< HEAD
           continue;
+=======
+          continue; // un boolean viejo sí se convierte en mapa
+>>>>>>> dc90f6059ae6744f76ee45127edc7d643837c816
         dest[k] = {};
         raices.add(r);
         log.push(`${k} (creado)`);
@@ -1564,7 +1691,6 @@ function aplicarPlan(id, o) {
   raices.forEach((r) => dirty.add(r));
   render();
   pintarAsignar();
-  console.log("Plan aplicado:", log);
   $estado.className = "ok";
   $estado.textContent = `Plan "${plan.nombre}" aplicado en pantalla (${cambio}, ${log.length} cambios, secciones: ${[...raices].join(", ")}). Revisa y guarda.`;
   if (

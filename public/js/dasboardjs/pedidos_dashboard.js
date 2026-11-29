@@ -39,6 +39,7 @@ import {
   tiendaSubDoc,
   tiendaSubCol,
   data_user_logeado,
+  tiendaServiciosDoc,
   clienteDoc, // NUEVO
   clienteCuponDoc,
 } from "../rutas/rutas.js";
@@ -61,8 +62,30 @@ const PLAN_PED = {
   camara: true,
   celular: true,
 };
+let scanDispositivos = new Set();
+let scanCreando = false;
 const URL_NOTIFICAR_CLIENTE =
   " https://enviar-notificacion-con-solo-id-desde-la-web-oixttik5rq-uc.a.run.app";
+// Usuario logueado en inicio.js: se guarda en cada venta
+function datosVendedor() {
+  try {
+    const raw =
+      sessionStorage.getItem("rolActivo") ||
+      localStorage.getItem("rolActivo_pwa");
+    const r = raw ? JSON.parse(raw) : null;
+    if (!r?.nombre) return {};
+    return {
+      vendedor: {
+        id: r.roleId || null,
+        nombre: r.nombre,
+        usuario: r.usuario || "",
+        esAdmin: !!r.esAdmin,
+      },
+    };
+  } catch {
+    return {};
+  }
+}
 if (!tiendaId || !localidad) {
   // fallback por si el postMessage llega después
   window.addEventListener("message", (e) => {
@@ -465,6 +488,23 @@ img[data-fade].loaded{opacity:1;}
 /* Botones del carrito del panel derecho, más grandes */
 .npc-ico{width:34px !important;height:34px !important;font-size:17px !important;border-radius:9px !important;}
 .npc-edit{font-size:12.5px !important;padding:4px 0 !important;}
+.np-det-img.sin-foto{
+  aspect-ratio:16/9;
+  max-height:26vh;
+  background:radial-gradient(circle at center, rgba(124,92,255,.18), rgba(124,92,255,.05)), #14101f;
+  animation:none;
+}
+.np-det-img.sin-foto>img{
+  width:auto;
+  height:62%;
+  aspect-ratio:1/1;
+  object-fit:contain;
+  border-radius:50%;
+  background:#14101f;
+  border:1px solid rgba(124,92,255,.35);
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+  opacity:1;
+}
 `;
 const DELI_CSS = `
 #deliModo, .deli-inp{
@@ -726,6 +766,32 @@ const NP_CSS = `
   background:radial-gradient(circle at center, rgba(124,92,255,.18), rgba(124,92,255,.05)), #14101f;
   display:flex;align-items:center;justify-content:center;
 }
+  /* Miniatura del carrito sin foto: círculo con el logo llenándolo */
+.npc-thumb:has(.npc-thumb-ph){
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:transparent;
+  border:none;
+}
+.npc-thumb-ph{
+  border-radius:50%;
+  padding:0;
+}
+.npc-thumb .np-logo-circle{
+  width:100%;
+  border:none;
+  box-shadow:none;
+  background:transparent;
+}
+.npc-thumb-ph img,
+.npc-thumb .np-logo-circle img{
+  width:100%;
+  height:100%;
+  padding:0;
+  object-fit:cover;
+  border-radius:50%;
+}
 .npc-cat{color:#7c5cff !important;text-transform:uppercase;font-size:10px !important;font-weight:700 !important;letter-spacing:.03em;}
 .npc-subtotal{font-weight:800;flex-shrink:0;}
 
@@ -907,7 +973,27 @@ let bizDataGlobal = null;
 let bizAliasGlobal = null;
 let bizDominioGlobal = null;
 const SND_NUEVO_PEDIDO = "../../sounds/nuevo_pedido_en_geinz.mp3";
-
+const NPAdicionales = {
+  lista: [],
+  unsub: null,
+  iniciar() {
+    if (this.unsub || !tiendaId || !localidad) return;
+    this.unsub = onSnapshot(
+      query(
+        tiendaSubCol(localidad, "tiendas", tiendaId, "adicionales"),
+        orderBy("createdAt", "asc"),
+      ),
+      (snap) => {
+        this.lista = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((a) => a.activo !== false);
+        this.pintar?.();
+      },
+      (e) => console.warn("adicionales:", e),
+    );
+  },
+};
+NPAdicionales.iniciar();
 /* ══════════ Delivery por fijar (el negocio pone el precio) ══════════ */
 const deliveryBrillo = new Set(); // pedidos cuyo cliente aceptó el delivery (brillan hasta abrirlos)
 let dlvDraft = { id: null, v: "" };
@@ -1132,7 +1218,6 @@ function reproducirSiguienteAlarmaMesa() {
 
   function reproducirNumeroMesa() {
     const url = urlAudioMesa(numero); // ← numero viene del closure, no de un argumento
-    console.log("🔍 URL que se va a pedir:", url);
     const numAudio = new Audio(url);
     numAudio.addEventListener("ended", reproducirSiguienteAlarmaMesa);
     numAudio.play().catch((err) => {
@@ -1380,9 +1465,24 @@ const autoRejectingIds = new Set(); // evita disparos duplicados mientras se act
 let autoResEnabled = localStorage.getItem("geinz_autores_on") === "1";
 let autoResMinutes = Number(localStorage.getItem("geinz_autores_min")) || 20;
 const autoResReleasingIds = new Set(); // evita disparos duplicados (mesaDocId o grupoId) mientras se actualiza Firestore
-
+function soloMisVentasDirectas(p) {
+  if (p.cliente?.tipo_entrega !== "Venta directa") return true;
+  try {
+    const raw =
+      sessionStorage.getItem("rolActivo") ||
+      localStorage.getItem("rolActivo_pwa");
+    const r = raw ? JSON.parse(raw) : null;
+    if (!r) return true;
+    if (r.esAdmin || (r.permisos || []).includes("ventas_ver_todas"))
+      return true;
+    return p.vendedor?.id === r.roleId;
+  } catch {
+    return true;
+  }
+}
 function pedidoVisible(id, p) {
   const origen = getOrigen(p);
+  if (!soloMisVentasDirectas(p)) return false;
   if (originFilter === "whatsapp") {
     return origen.tipo === "whatsapp" && pedidoCumpleTipo(p);
   }
@@ -1523,7 +1623,7 @@ function abrirModalPausa(id, p) {
       (p) => !p.esPromo && !p.agotado && !afectadosIds.has(p.id),
     );
   };
-    const precioRef = () => {
+  const precioRef = () => {
     const arr = [...seleccionados].map(
       (i) => Number(productos[i].precio_unitario) || 0,
     );
@@ -1555,7 +1655,7 @@ function abrirModalPausa(id, p) {
           (!cat || p.categoria === cat) && (!q || p.nombreNorm.includes(q)),
       )
       .slice(0, 80);
-       const ref = precioRef();
+    const ref = precioRef();
     listEl.innerHTML =
       lista
         .map((p) => {
@@ -2158,6 +2258,26 @@ window.imprimirComprobantePedido = imprimirComprobantePedido;
 window.imprimirComprobantePedido = imprimirComprobantePedido;
 window.imprimirComprobantePedido = imprimirComprobantePedido;
 /* ══════════════ Datos del negocio ══════════════ */
+async function resolverDominioServicios() {
+  try {
+    const snap = await getDoc(tiendaServiciosDoc(localidad, tiendaId));
+    if (!snap.exists()) return undefined;
+    const d = snap.data() || {};
+    const ap = d.apartados_dasboard || {};
+    const flag =
+      d.dominio_personalizado ??
+      d.dominio_perzonalizado ??
+      ap.dominio_personalizado ??
+      ap.dominio_perzonalizado;
+    const dominio = String(d.dominio || "")
+      .trim()
+      .replace(/^https?:\/\//i, "")
+      .replace(/\/+$/, "");
+    return flag === true && dominio ? dominio : null;
+  } catch {
+    return undefined;
+  }
+}
 async function cargarNegocio() {
   try {
     const ref = tiendaDoc(localidad, "tiendas", tiendaId);
@@ -2174,6 +2294,8 @@ async function cargarNegocio() {
         null,
     );
     bizAliasGlobal = await resolverAliasNegocio(data);
+    const domServ = await resolverDominioServicios();
+    if (domServ !== undefined) bizDominioGlobal = domServ;
     const nombre = data ? data.nombre_tienda || data.nombre : null;
     bizNombreGlobal = nombre || "Geinz";
     bizLogoUrl = data?.img_tienda?.logo_tienda || "";
@@ -2183,7 +2305,10 @@ async function cargarNegocio() {
 }
 
 /* ══════════════ Sonido de notificación (Web Audio, sin archivos externos) ══════════════ */
+let audioDesbloqueado = false;
+
 function ensureAudio() {
+  if (!audioDesbloqueado) return null; // todavía no hubo toque del usuario
   if (!audioCtx) {
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2194,11 +2319,18 @@ function ensureAudio() {
   if (audioCtx.state === "suspended") audioCtx.resume();
   return audioCtx;
 }
-// desbloquea el audio en la primera interacción real del operador con la página
-document.addEventListener("click", () => ensureAudio(), {
-  once: true,
-  capture: true,
-});
+
+// Se desbloquea en la primera interacción real (clic, toque o tecla)
+["click", "touchstart", "keydown"].forEach((ev) =>
+  document.addEventListener(
+    ev,
+    () => {
+      audioDesbloqueado = true;
+      ensureAudio();
+    },
+    { once: true, capture: true },
+  ),
+);
 
 function playChime(pedidoId, data) {
   const tipo = getTipoCuponPedido(data);
@@ -2736,6 +2868,15 @@ function aplicarVista(origen) {
   set("statusTabs", v.tabs);
   set("mesasStripWrap", v.mesas, "flex");
   set("nuevoPedidoWrap", v.directo, "flex");
+
+  // En "Nuevo pedido" solo quedan las pestañas de origen
+  document
+    .querySelector(".head-top")
+    ?.classList.toggle("vista-oculta", v.directo); // configuración y campanita
+  document
+    .getElementById("pedidoSearchWrap")
+    ?.classList.toggle("vista-oculta", v.directo); // buscador por código
+  if (v.directo) document.getElementById("cfgPanel")?.classList.remove("show");
   document.getElementById("mesaEmptyBanner")?.classList.add("vista-oculta");
   sincronizarBotonesWa();
 }
@@ -4148,8 +4289,7 @@ function renderCardActions(container, id, estado, p) {
     <div class="oc-actions" style="margin-top:8px;">
       <button class="oc-btn ghost danger" data-action="rechazado">✕ Rechazar</button>
       <button class="oc-btn ghost" data-action="_pausar">⏸️ Pausar</button>
-      <button class="oc-btn primary v-green" data-action="en_proceso" ${tieneVoucher ? "" : "disabled"}>✅ Confirmar pago</button>
-    </div>`;
+<button class="oc-btn primary v-green" data-action="en_proceso">✅ Confirmar pago</button>    </div>`;
   } else if (estado === "en_proceso") {
     // ya NO hay botón de pausar
     container.innerHTML = `
@@ -5241,6 +5381,7 @@ async function liberarMesa(numeroMesa, btnEl) {
           {
             estado: "entregado",
             actualizado: serverTimestamp(),
+            ...datosVendedor(),
           },
           { merge: true },
         );
@@ -5314,6 +5455,7 @@ async function liberarMesa(numeroMesa, btnEl) {
               estado: "entregado",
               actualizado: serverTimestamp(),
               stock_descontado: true,
+              ...datosVendedor(),
             }),
           );
         }
@@ -5556,6 +5698,42 @@ function bloquesHtml(bloques) {
     )
     .join("");
 }
+const WA_MSG_DEF = {
+  pendiente_pago:
+    "Hola {cliente}, te escribimos de {negocio} por tu pedido #{codigo}.\n\n💳 Tu pedido pasó a *pendiente de pago*. Estamos confirmando tu pago. Si aún no subiste tu comprobante, puedes hacerlo aquí:\n{link}",
+  listo:
+    "Hola {cliente}, te escribimos de {negocio} por tu pedido #{codigo}.\n\n🛎️ ¡Tu pedido ya está *listo*! Puedes ver el estado aquí:\n{link}",
+  en_pausa:
+    "Hola {cliente}, te escribimos de {negocio} por tu pedido #{codigo}.\n\n⏸️ Tu pedido fue puesto *en pausa*. Motivo: {motivo}\nEntra aquí para elegir cómo continuar:\n{link}",
+  general:
+    "Hola {cliente}, te escribimos de {negocio} por tu pedido #{codigo}. Puedes ver el estado en tiempo real aquí:\n{link}",
+};
+
+function waPlantilla(estado) {
+  const key = WA_MSG_DEF[estado] ? estado : "general";
+  const t = bizDataGlobal?.mensajes_whatsapp?.[key];
+  return typeof t === "string" && t.trim() ? t : WA_MSG_DEF[key];
+}
+
+function mensajeWaPedido(id, p, estado, link) {
+  const afectados = (p.pausa?.productos_afectados || [])
+    .map((x) => x.nombre)
+    .filter(Boolean)
+    .join(", ");
+  const motivoTxt = String(p.pausa?.motivo || "").trim();
+  const vars = {
+    cliente: p.cliente?.nombre || "",
+    negocio: bizNombreGlobal || "",
+    codigo: id.slice(0, 6).toUpperCase(),
+    link,
+    motivo:
+      motivoTxt || (afectados ? `se terminó ${afectados}` : "producto agotado"),
+    productos: afectados,
+  };
+  return waPlantilla(estado).replace(/\{(\w+)\}/g, (m, k) =>
+    k in vars ? vars[k] : m,
+  );
+}
 function renderDetail(id) {
   const p = pedidosMap.get(id);
   if (!p) return false;
@@ -5575,10 +5753,7 @@ function renderDetail(id) {
   // ── WhatsApp del cliente (ahora `cliente` ya está inicializado) ──
   const waLimpio = String(cliente.whatsapp || "").replace(/[^\d]/g, "");
   const linkPedido = linkSeguimientoPedido(id, p);
-  const mensajeWa =
-    `Hola ${cliente.nombre || ""}, te escribimos de ${bizNombreGlobal} por tu pedido ` +
-    `#${id.slice(0, 6).toUpperCase()}. Puedes ver el estado en tiempo real aquí:\n${linkPedido}`;
-
+  const mensajeWa = mensajeWaPedido(id, p, estado, linkPedido);
   const confirmarEfectivo =
     pago.metodo === "Efectivo" &&
     estado === "pendiente" &&
@@ -5671,6 +5846,10 @@ function renderDetail(id) {
           </div>
         </div>`
       : "";
+  const subirPagoBlock =
+    estado === "pendiente_pago"
+      ? `<div class="dm-meta-item full"><button type="button" class="oc-btn ghost" data-subir-pago style="width:100%;">📤 ${p.pago?.voucher_url ? "Cambiar comprobante de pago" : "Subir comprobante de pago"}</button></div>`
+      : "";
   const dlvBtnBlock =
     origen.tipo !== "mesa" && cliente.tipo_entrega === "Delivery"
       ? `<div class="dm-meta-item full">
@@ -5715,13 +5894,15 @@ function renderDetail(id) {
         }
         <div class="dm-meta-item">
           <div class="dm-meta-label">${pagoIco} Método de pago</div>
-          <div class="dm-meta-value">${escapeHtml(pago.metodo || "Sin especificar")}</div>
+                    <div class="dm-meta-value">${escapeHtml(pago.metodo || "Sin especificar")}${pago.metodo_anterior ? ` <small style="color:var(--ink-faint);">(antes: ${escapeHtml(pago.metodo_anterior)})</small>` : ""}</div>
+          ${origen.tipo !== "mesa" ? `<button type="button" class="oc-btn ghost" data-cambiar-pago style="margin-top:6px;width:100%;">🔄 Cambiar método de pago</button>` : ""}
         </div>
         <div class="dm-meta-item">
           <div class="dm-meta-label">💰 Vuelto</div>
           <div class="dm-meta-value ${pago.metodo === "Efectivo" && pago.vuelto ? "" : "dim"}">${pago.metodo === "Efectivo" && pago.vuelto ? "Paga con S/ " + escapeHtml(pago.vuelto) : "No aplica"}</div>
         </div>
         ${voucherBlock}
+                ${subirPagoBlock}
                ${deliveryFijarHTML(p)}
                ${mapaDeliveryHTML(p) || deliveryBlockSinMapa(p)}
                ${puntoEntregaDetalleHTML(p)}
@@ -5750,15 +5931,17 @@ function renderDetail(id) {
   `;
 
   bindMapaDeliveryClicks();
-    document.querySelector("[data-copiar-num]")?.addEventListener("click", async (e) => {
-    const n = "+" + e.currentTarget.dataset.copiarNum;
-    try {
-      await navigator.clipboard.writeText(n);
-      showToast("📋 Número copiado: " + n);
-    } catch {
-      showToast("No se pudo copiar", true);
-    }
-  });
+  document
+    .querySelector("[data-copiar-num]")
+    ?.addEventListener("click", async (e) => {
+      const n = "+" + e.currentTarget.dataset.copiarNum;
+      try {
+        await navigator.clipboard.writeText(n);
+        showToast("📋 Número copiado: " + n);
+      } catch {
+        showToast("No se pudo copiar", true);
+      }
+    });
   enlazarDeliveryFijar(id, p);
   document
     .querySelector("[data-abrir-ruta-negocio]")
@@ -5766,6 +5949,12 @@ function renderDetail(id) {
   document
     .querySelector("[data-dlv-enviar]")
     ?.addEventListener("click", () => dlvAbrirSelector(id, p));
+  document
+    .querySelector("[data-cambiar-pago]")
+    ?.addEventListener("click", () => cambiarMetodoPagoPedido(id, p));
+  document
+    .querySelector("[data-subir-pago]")
+    ?.addEventListener("click", () => subirComprobantePagoNegocio(id));
   const actionsWrap = document.createElement("div");
   actionsWrap.className = "oc-actions";
   renderModalActions(actionsWrap, id, estado, p);
@@ -5808,7 +5997,7 @@ function renderModalActions(container, id, estado, p) {
     </div>
     <button class="oc-btn ghost danger" data-action="rechazado">✕ Rechazar pedido</button>
     <button class="oc-btn ghost" data-action="_pausar">⏸️ Pausar pedido</button>
-    <button class="oc-btn primary v-green" data-action="en_proceso" ${tieneVoucher ? "" : "disabled"}>✅ Confirmar pago</button>`;
+   <button class="oc-btn primary v-green" data-action="en_proceso">✅ Confirmar pago</button>`;
   } else if (estado === "en_proceso") {
     container.innerHTML = `
       <button class="oc-btn ghost" data-action="pendiente">← Volver a pendiente</button>
@@ -6168,6 +6357,7 @@ async function cambiarEstado(pedidoId, nuevoEstado, btnEl, opts = {}) {
     if (nuevoEstado !== "rechazado") payload.auto_rechazado = false;
     if (nuevoEstado !== "rechazado") payload.cancelado_por_cliente = false;
     if (opts.auto) payload.auto_rechazado = true;
+    if (nuevoEstado === "entregado") Object.assign(payload, datosVendedor());
     if (nuevoEstado === "en_proceso" && "tiempoEstimadoMin" in opts) {
       payload.tiempo_estimado_min = opts.tiempoEstimadoMin;
       payload.tiempo_estimado_desde = serverTimestamp();
@@ -6199,7 +6389,7 @@ async function cambiarEstado(pedidoId, nuevoEstado, btnEl, opts = {}) {
     // ═══ 1) Actualiza el estado YA MISMO, sin esperar nada más ═══
     await updateDoc(ref, payload);
     if (!opts.auto) showToast(`Pedido movido a ${labelEstado(nuevoEstado)}`);
-
+    if (!opts.auto && activeModalId === pedidoId) closeDetail();
     const pedidoParaNotificar = pedidosMap.get(pedidoId);
     if (pedidoParaNotificar) {
       notificarCambioEstadoAlCliente(pedidoParaNotificar, nuevoEstado);
@@ -7300,7 +7490,7 @@ const NuevoPedido = {
     row.innerHTML = m
       .map(
         (x, i) =>
-          `<button type="button" class="np-pago-btn${i === 0 ? " active" : ""}" data-pago="${escapeHtml(x.label)}" data-clave="${x.clave}">${x.ico} ${escapeHtml(x.label)}</button>`,
+          `<button type="button" class="np-pago-btn${i === 0 ? " active" : ""}" data-pago="${escapeHtml(x.label)}" data-clave="${x.clave}">${iconoPago(x.clave)}<span>${escapeHtml(x.label)}</span></button>`,
       )
       .join("");
     this.metodoPago = m[0].label;
@@ -7855,6 +8045,7 @@ const NuevoPedido = {
   },
 
   async cargarCatalogo(forceReload = false) {
+    NPAdicionales.iniciar();
     if ((this.cargado && !forceReload) || this.cargando) return;
     this.cargando = true;
     this.catalogoCompleto = false;
@@ -7995,21 +8186,22 @@ const NuevoPedido = {
   },
 
   getFiltrados() {
-    let res = this.productos;
-    if (this.filtroCat !== "Todos")
-      res = res.filter((p) => p.categoria === this.filtroCat);
-    if (this.filtroTexto)
-      res = res.filter(
-        (p) =>
-          p.nombreNorm.includes(this.filtroTexto) ||
-          (p.codigoBarras || "").includes(this.filtroTexto) ||
-          (p.id || "").toLowerCase() === this.filtroTexto,
+    const cat = this.filtroCat;
+    const q = this.filtroTexto;
+    const words = q ? q.split(/\s+/).filter(Boolean) : null;
+    return this.productos.filter((p) => {
+      if (cat !== "Todos" && p.categoria !== cat) return false;
+      if (!words) return true;
+      return (
+        words.every((w) => p.nombreNorm.includes(w)) ||
+        (p.codigoBarras || "").includes(q) ||
+        (p.id || "").toLowerCase() === q
       );
-    return res;
+    });
   },
   imgTag(p) {
     return p.imagen
-      ? `<img data-fade src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" onload="this.classList.add('loaded')" onerror="this.parentElement.classList.add('np-noimg');this.outerHTML='<div class=&quot;np-logo-circle&quot;><img src=&quot;../img/logo geinz.png&quot; alt=&quot;&quot;></div>';">`
+      ? `<img data-fade src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async" decoding="async" decoding="async" decoding="async" decoding="async" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentElement.classList.add('np-noimg');this.outerHTML='<div class=&quot;np-logo-circle&quot;><img src=&quot;../img/logo geinz.png&quot; alt=&quot;&quot;></div>';">`
       : `<div class="np-logo-circle"><img src="../img/logo geinz.png" alt=""></div>`;
   },
   cantEnCarrito(id) {
@@ -8074,25 +8266,86 @@ const NuevoPedido = {
     } else b?.remove();
   },
 
-  renderGrid() {
+  PASO_GRID: 36,
+  _lista: [],
+  _pintados: 0,
+  _io: null,
+  _sentinel: null,
+  _firma: "",
+  _tBusca: null,
+
+  _asegurarSentinel() {
     const grid = document.getElementById("npGrid");
-    const empty = document.getElementById("npEmpty");
-    grid.querySelectorAll(".np-skel").forEach((e) => e.remove());
+    if (!this._sentinel) {
+      this._sentinel = document.createElement("div");
+      this._sentinel.className = "np-sentinel";
+    }
+    if (!this._io && "IntersectionObserver" in window) {
+      this._io = new IntersectionObserver(
+        (es) => {
+          if (es.some((e) => e.isIntersecting)) this.pintarMas();
+        },
+        { root: grid, rootMargin: "700px 0px" },
+      );
+      this._io.observe(this._sentinel);
+    }
+    if (this._sentinel.parentElement !== grid) grid.appendChild(this._sentinel);
+  },
 
-    const visibles = new Set(this.getFiltrados().map((p) => p.id));
-
-    this.productos.forEach((p) => {
+  pintarMas() {
+    const grid = document.getElementById("npGrid");
+    if (!grid || !this._sentinel || this._sentinel.parentElement !== grid)
+      return;
+    if (this._pintados >= this._lista.length) return;
+    const fin = this._io
+      ? Math.min(this._pintados + this.PASO_GRID, this._lista.length)
+      : this._lista.length;
+    const frag = document.createDocumentFragment();
+    for (let i = this._pintados; i < fin; i++) {
+      const p = this._lista[i];
       let el = this.cardEls.get(p.id);
       if (!el) {
         el = this.crearCard(p);
         this.cardEls.set(p.id, el);
       }
-      if (el.parentElement !== grid) grid.appendChild(el); // solo se agrega si es nueva
-      el.style.display = visibles.has(p.id) ? "" : "none"; // filtrar = mostrar/ocultar
       this.sincronizarCard(el, p);
+      frag.appendChild(el);
+    }
+    this._pintados = fin;
+    grid.insertBefore(frag, this._sentinel);
+    // si todavía queda espacio visible, vuelve a avisar para pintar otra tanda
+    if (this._io && this._pintados < this._lista.length) {
+      this._io.unobserve(this._sentinel);
+      this._io.observe(this._sentinel);
+    }
+  },
+
+  renderGrid() {
+    const grid = document.getElementById("npGrid");
+    const empty = document.getElementById("npEmpty");
+    if (!grid) return;
+
+    const firma = this.filtroCat + "|" + this.filtroTexto;
+    const reset = !!grid.querySelector(".np-skel") || firma !== this._firma;
+    this._firma = firma;
+
+    this._lista = this.getFiltrados();
+
+    if (reset) {
+      this._pintados = 0;
+      grid.replaceChildren();
+      grid.scrollTop = 0;
+    }
+    this._asegurarSentinel();
+
+    // refresca badges/borde solo de lo que ya está pintado
+    grid.querySelectorAll(".np-card").forEach((el) => {
+      const p = this.productosPorId.get(el.dataset.id);
+      if (p) this.sincronizarCard(el, p);
     });
 
-    empty.style.display = visibles.size ? "none" : "block";
+    if (reset || this._pintados < this.PASO_GRID) this.pintarMas();
+    if (empty) empty.style.display = this._lista.length ? "none" : "block";
   },
   abrirDetalle(id) {
     const p = this.productosPorId.get(id);
@@ -9032,6 +9285,7 @@ const NuevoPedido = {
       const payload = {
         estado: "entregado",
         stock_descontado: true, // ya lo descontamos arriba, cambiarEstado no lo vuelve a tocar
+        ...datosVendedor(),
         fecha: now.toLocaleDateString("es-PE"),
         hora: now.toLocaleTimeString("es-PE", {
           hour: "2-digit",
@@ -9113,7 +9367,14 @@ const NuevoPedido = {
       this.renderGrid();
     };
     inp?.addEventListener("input", (e) => {
-      this.filtroTexto = this.normalizeText(e.target.value);
+      if (clr) clr.style.display = e.target.value ? "flex" : "none";
+      const v = e.target.value;
+      clearTimeout(this._tBusca);
+      this._tBusca = setTimeout(() => {
+        if (inp.value !== v) return;
+        this.filtroTexto = this.normalizeText(v);
+        this.renderGrid();
+      }, 180);
       if (clr) clr.style.display = e.target.value ? "flex" : "none";
       this.renderGrid();
     });
@@ -9358,6 +9619,7 @@ async function cerrarSesionCelular() {
   unsubCodigos = null;
   scanSesion = null;
   scanClave = "";
+  scanDispositivos.clear();
   pintarEstadoCelular(false);
   await borrarSesionScan(sid);
 }
@@ -9398,6 +9660,9 @@ async function abrirEmparejar() {
   ov.classList.add("show");
 
   if (!scanSesion) {
+    if (scanCreando) return;
+    scanCreando = true;
+    scanDispositivos.clear();
     body.innerHTML = `<p class="np-pair-steps">Generando código…</p>`;
     try {
       await limpiarSesionesViejas();
@@ -9413,35 +9678,48 @@ async function abrirEmparejar() {
       scanSesion = ref.id;
 
       unsubCodigos = onSnapshot(scanColRef(scanSesion), (snap) => {
-        snap.docChanges().forEach((ch) => {
+        snap.docChanges().forEach(async (ch) => {
           if (ch.type !== "added") return;
           const d = ch.doc.data();
           deleteDoc(ch.doc.ref).catch(() => {});
-          if (d.tipo === "hola") {
-            pintarEstadoCelular(true);
-            return;
+          if (!d.dev) return;
+
+          if (!scanDispositivos.has(d.dev)) {
+            if (d.tipo !== "hola") return; // sin registrarse no vale
+            if (scanDispositivos.size >= 5) {
+              // límite máximo
+              updateDoc(scanSesRef(scanSesion), {
+                rechazados: arrayUnion(d.dev),
+              }).catch(() => {});
+              return;
+            }
+            scanDispositivos.add(d.dev);
           }
-          if (d.codigo) {
-            pintarEstadoCelular(true);
-            NuevoPedido.procesarCodigo(d.codigo);
-          }
+          pintarEstadoCelular(true);
+          if (d.codigo) NuevoPedido.procesarCodigo(d.codigo);
         });
       });
     } catch (e) {
       console.error(e);
       body.innerHTML = `<p class="np-pair-steps">No se pudo crear la sesión. Revisa las reglas de Firestore.</p>`;
       return;
+    } finally {
+      scanCreando = false;
     }
   }
 
-  // import.meta.url = ruta real de pedidos_dashboard.js, que está en la MISMA carpeta
-  // que scanner_movil.html (js/dasboardjs/), así que siempre apunta bien
   const urlScanner = new URL("./scanner_movil.html", import.meta.url);
-  urlScanner.search = new URLSearchParams({
-    l: localidad,
-    t: tiendaId,
-    s: scanSesion,
-  }).toString();
+  const u = new URLSearchParams({ l: localidad, t: tiendaId, s: scanSesion });
+  const dep =
+    new URLSearchParams(location.search).get("departamento") ||
+    sessionStorage.getItem("departamento");
+  const prov =
+    new URLSearchParams(location.search).get("provincia") ||
+    sessionStorage.getItem("provincia");
+  if (dep) u.set("departamento", dep);
+  if (prov) u.set("provincia", prov);
+  urlScanner.search = u.toString();
+  urlScanner.hash = "k=" + scanClave;
   const url = urlScanner.href;
   const QR = (await import("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm"))
     .default;
@@ -9455,6 +9733,7 @@ async function abrirEmparejar() {
     <div id="npPairEstado" class="np-pair-estado">⏳ Esperando al celular…</div>
     <button class="oc-btn ghost danger" style="width:100%;" id="npPairFin">Terminar sesión</button>`;
   document.getElementById("npPairFin").onclick = async () => {
+    scanDispositivos.clear();
     unsubCodigos?.();
     unsubCodigos = null;
     try {
@@ -9737,7 +10016,12 @@ function suscribirPedidos() {
             nuevosPendientes.push({ id, data });
           const voucherAnterior = anterior?.pago?.voucher_url;
           const voucherNuevo = data.pago?.voucher_url;
-          if (voucherNuevo && !voucherAnterior && !voucherNotificados.has(id)) {
+          if (
+            voucherNuevo &&
+            !voucherAnterior &&
+            !voucherNotificados.has(id) &&
+            data.pago?.voucher_por !== "Negocio"
+          ) {
             voucherNotificados.add(id);
             pagosRecibidosNuevos.push({ id, data });
           }
@@ -10694,50 +10978,288 @@ tmpBtn.addEventListener("click", abrirAjusteTiempos);
 (topActionsEl || document.body).appendChild(tmpBtn);
 
 /* ── Modal al aceptar un pedido: pide/ajusta el tiempo ── */
+/* ============================================================
+   pedirTiempo(p) — modal moderno "¿Cuánto se demorará?"
+   - El CSS se inyecta solo (una vez). No necesitas tocar tu .css
+   - Usa clases pt-* para no chocar con dlv-ov / deli-inp / etc.
+   - Devuelve: {min,max} | {} (mantener) | null (cerrar/cancelar)
+   ============================================================ */
+
+function ptInyectarEstilos() {
+  if (document.getElementById("pt-styles")) return;
+  const st = document.createElement("style");
+  st.id = "pt-styles";
+  st.textContent = `
+  .pt-ov{
+    position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;box-sizing:border-box;
+    background:rgba(0,0,0,.6);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;transition:opacity .22s ease;
+  }
+  .pt-ov.show{opacity:1}
+  .pt-ov *,.pt-ov *::before,.pt-ov *::after{box-sizing:border-box}
+
+  .pt-box{
+    width:100%;max-width:400px;
+    background:#13141a;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:22px;
+    padding:22px 20px 20px;
+    color:#f4f5f7;
+    font-family:inherit;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+    transform:translateY(14px) scale(.97);
+    transition:transform .25s cubic-bezier(.2,.9,.3,1.2);
+    overflow:hidden;               /* nada se sale del modal */
+  }
+  .pt-ov.show .pt-box{transform:none}
+
+  .pt-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+  .pt-ico{
+    flex:none;width:42px;height:42px;border-radius:13px;
+    display:grid;place-items:center;
+    background:rgba(34,197,94,.14);color:#22c55e;
+  }
+  .pt-ico svg{width:22px;height:22px}
+  .pt-ttl{flex:1;min-width:0}
+  .pt-ttl h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .pt-ttl p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#9a9eab}
+  .pt-x{
+    flex:none;width:32px;height:32px;border-radius:10px;border:0;cursor:pointer;
+    background:rgba(255,255,255,.06);color:#b4b8c4;font-size:15px;line-height:1;
+    transition:background .15s,color .15s;
+  }
+  .pt-x:hover{background:rgba(255,255,255,.12);color:#fff}
+
+  .pt-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;color:#c9ccd6;
+    background:rgba(255,255,255,.06);
+    padding:4px 10px;border-radius:999px;margin-bottom:14px;
+  }
+
+  .pt-range{
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:end;gap:10px;
+  }
+  .pt-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .pt-field label{font-size:12px;font-weight:600;color:#9a9eab}
+  .pt-inwrap{position:relative}
+  .pt-inp{
+    width:100%;min-width:0;height:54px;
+    padding:0 44px 0 14px;
+    background:#0a0b0f;color:#fff;
+    border:1.5px solid rgba(255,255,255,.1);border-radius:14px;
+    font:700 22px/1 inherit;font-family:inherit;
+    outline:none;transition:border-color .15s,box-shadow .15s;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  .pt-inp::-webkit-outer-spin-button,
+  .pt-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .pt-inp:focus{border-color:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+  .pt-inp.err{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
+  .pt-unit{
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    font-size:13px;font-weight:600;color:#6f7482;pointer-events:none;
+  }
+  .pt-sep{padding-bottom:18px;color:#6f7482;font-weight:600}
+
+  .pt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+  .pt-chip{
+    border:1px solid rgba(255,255,255,.1);background:transparent;color:#c9ccd6;
+    font:600 13px/1 inherit;font-family:inherit;
+    padding:9px 13px;border-radius:999px;cursor:pointer;
+    transition:all .15s;
+  }
+  .pt-chip:hover{border-color:rgba(34,197,94,.6);color:#fff}
+  .pt-chip.on{background:rgba(34,197,94,.16);border-color:#22c55e;color:#4ade80}
+
+  .pt-err{min-height:18px;margin:10px 0 0;font-size:12.5px;color:#f87171}
+
+  .pt-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .pt-btn{
+    width:100%;height:50px;border-radius:14px;border:0;cursor:pointer;
+    font:700 15px/1 inherit;font-family:inherit;
+    transition:transform .1s,filter .15s,background .15s;
+  }
+  .pt-btn:active{transform:scale(.98)}
+  .pt-btn.primary{background:#22c55e;color:#04210f}
+  .pt-btn.primary:hover{filter:brightness(1.08)}
+  .pt-btn.ghost{background:transparent;color:#9a9eab;font-weight:600;height:44px}
+  .pt-btn.ghost:hover{background:rgba(255,255,255,.06);color:#fff}
+
+  @keyframes pt-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .pt-box.shake{animation:pt-shake .28s}
+
+  @media (prefers-reduced-motion:reduce){
+    .pt-ov,.pt-box{transition:none}
+    .pt-box.shake{animation:none}
+  }
+  @media (max-width:360px){
+    .pt-inp{font-size:19px;padding-right:38px}
+  }
+  `;
+  document.head.appendChild(st);
+}
+
 function pedirTiempo(p) {
   return new Promise((resolve) => {
+    ptInyectarEstilos();
+
     const cfg = getTiemposCfg();
     const esDelivery = p.cliente?.tipo_entrega === "Delivery";
     const base = p.tiempo_estimado || (esDelivery ? cfg.delivery : cfg.recojo);
 
+    const presets = [
+      [10, 20],
+      [20, 30],
+      [30, 45],
+      [45, 60],
+    ];
+
     const ov = document.createElement("div");
-    ov.className = "dlv-ov";
+    ov.className = "pt-ov";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "ptTitulo");
     ov.innerHTML = `
-      <div class="dlv-box">
-        <div class="dlv-head"><span>⏱️ ¿Cuánto se demorará?</span><button type="button" data-x>✕</button></div>
-        <p class="dlv-cfg-sub">${esDelivery ? "🛵 Delivery" : "🏬 Recojo"} · Se lo mostramos al cliente en su seguimiento.</p>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input type="number" id="ptMin" class="deli-inp" min="1" value="${base.min}" style="flex:1"> <span>a</span>
-          <input type="number" id="ptMax" class="deli-inp" min="1" value="${base.max}" style="flex:1"> <span>min</span>
+      <div class="pt-box">
+        <div class="pt-head">
+          <div class="pt-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/>
+            </svg>
+          </div>
+          <div class="pt-ttl">
+            <h3 id="ptTitulo">¿Cuánto se demorará?</h3>
+            <p>Se lo mostramos al cliente en su seguimiento.</p>
+          </div>
+          <button type="button" class="pt-x" data-x aria-label="Cerrar">✕</button>
         </div>
-        <button type="button" class="np-confirmar-btn" id="ptOk" style="margin-top:16px;">Confirmar y aceptar</button>
-        <button type="button" class="oc-btn ghost" id="ptKeep" style="width:100%;margin-top:8px;">Mantener el tiempo actual</button>
+
+        <span class="pt-tag">${esDelivery ? "🛵 Delivery" : "🏬 Recojo"}</span>
+
+        <div class="pt-range">
+          <div class="pt-field">
+            <label for="ptMin">Desde</label>
+            <div class="pt-inwrap">
+              <input type="number" id="ptMin" class="pt-inp" min="1" inputmode="numeric" value="${base.min}">
+              <span class="pt-unit">min</span>
+            </div>
+          </div>
+          <span class="pt-sep">a</span>
+          <div class="pt-field">
+            <label for="ptMax">Hasta</label>
+            <div class="pt-inwrap">
+              <input type="number" id="ptMax" class="pt-inp" min="1" inputmode="numeric" value="${base.max}">
+              <span class="pt-unit">min</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-chips">
+          ${presets
+            .map(
+              ([a, b]) =>
+                `<button type="button" class="pt-chip" data-min="${a}" data-max="${b}">${a}–${b} min</button>`,
+            )
+            .join("")}
+        </div>
+
+        <p class="pt-err" id="ptErr" aria-live="polite"></p>
+
+        <div class="pt-actions">
+          <button type="button" class="pt-btn primary" id="ptOk">Confirmar y aceptar</button>
+          <button type="button" class="pt-btn ghost" id="ptKeep">Mantener el tiempo actual</button>
+        </div>
       </div>`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add("show"));
 
+    const box = ov.querySelector(".pt-box");
+    const inMin = ov.querySelector("#ptMin");
+    const inMax = ov.querySelector("#ptMax");
+    const errEl = ov.querySelector("#ptErr");
+    const chips = [...ov.querySelectorAll(".pt-chip")];
+
+    const marcarChip = () => {
+      chips.forEach((c) =>
+        c.classList.toggle(
+          "on",
+          Number(c.dataset.min) === Number(inMin.value) &&
+            Number(c.dataset.max) === Number(inMax.value),
+        ),
+      );
+    };
+    const limpiarError = () => {
+      errEl.textContent = "";
+      inMin.classList.remove("err");
+      inMax.classList.remove("err");
+    };
+
+    let cerrado = false;
     const cerrar = (val) => {
+      if (cerrado) return;
+      cerrado = true;
+      document.removeEventListener("keydown", onKey);
       ov.classList.remove("show");
       setTimeout(() => ov.remove(), 300);
       resolve(val);
     };
+
+    const confirmar = () => {
+      const min = Math.max(1, Math.round(Number(inMin.value) || 1));
+      const max = Math.max(1, Math.round(Number(inMax.value) || 1));
+      if (max < min) {
+        errEl.textContent = "El máximo no puede ser menor que el mínimo";
+        inMax.classList.add("err");
+        box.classList.remove("shake");
+        void box.offsetWidth; // reinicia la animación
+        box.classList.add("shake");
+        if (typeof showToast === "function")
+          showToast("El máximo no puede ser menor que el mínimo", true);
+        return;
+      }
+      cerrar({ min, max });
+    };
+
+    const onKey = (e) => {
+      if (e.key === "Escape") cerrar(null);
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        confirmar();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+
+    chips.forEach((c) =>
+      c.addEventListener("click", () => {
+        inMin.value = c.dataset.min;
+        inMax.value = c.dataset.max;
+        limpiarError();
+        marcarChip();
+      }),
+    );
+    [inMin, inMax].forEach((i) =>
+      i.addEventListener("input", () => {
+        limpiarError();
+        marcarChip();
+      }),
+    );
+
     ov.addEventListener("click", (e) => {
       if (e.target === ov || e.target.hasAttribute("data-x")) cerrar(null);
     });
     ov.querySelector("#ptKeep").onclick = () => cerrar({});
-    ov.querySelector("#ptOk").onclick = () => {
-      const min = Math.max(
-        1,
-        Math.round(Number(ov.querySelector("#ptMin").value) || 1),
-      );
-      const max = Math.max(
-        1,
-        Math.round(Number(ov.querySelector("#ptMax").value) || 1),
-      );
-      if (max < min)
-        return showToast("El máximo no puede ser menor que el mínimo", true);
-      cerrar({ min, max });
-    };
+    ov.querySelector("#ptOk").onclick = confirmar;
+
+    marcarChip();
+    setTimeout(() => {
+      inMin.focus();
+      inMin.select();
+    }, 80);
   });
 }
 
@@ -11480,7 +12002,6 @@ function aplicarPlanPedidos(servicios) {
   if (servicios) PLAN_SERV = servicios;
   aplicarVisibilidadPorTipoTienda();
   const pv = PLAN_SERV?.operacion_ventas?.pedidos_vivos;
-  console.log("📦 pedidos_vivos:", pv);
   if (!pv) return;
 
   const carrito = _nodo(pv, "carrito") || {};
@@ -11571,6 +12092,27 @@ function derivarEstadoMesa(productos, fb) {
   if (e.includes("aceptado")) return "aceptado";
   if (e.includes("en_preparacion")) return "en_preparacion";
   return "entregado";
+}
+
+// Revisa que estos nombres sean iguales a los de tu carpeta public/img
+function archivoPago(clave) {
+  return {
+    efectivo: "efectivo_logo.webp",
+    yape: "yape_logo.webp", // revisa este nombre
+    plin: "logo_plin.webp",
+    agora: "logo_agora.webp",
+    visa_mastercard: "visa_logo.webp",
+  }[clave];
+}
+// Precarga: los logos quedan listos antes de mostrar los botones
+["efectivo", "yape", "plin", "agora", "visa_mastercard"].forEach((c) => {
+  new Image().src = `../img/${archivoPago(c)}`;
+});
+function iconoPago(clave) {
+  const archivo = archivoPago(clave);
+  if (!archivo) return "";
+  // El círculo ya tiene su tamaño: la imagen aparece dentro, suavemente
+  return `<span class="np-pago-ico"><img src="../img/${archivo}" alt="" width="34" height="34" onload="this.classList.add('listo')" onerror="this.remove()"></span>`;
 }
 const METODOS_LABEL = {
   efectivo: ["💵", "Efectivo"],
@@ -12886,25 +13428,114 @@ document.getElementById("waFechaBtn").addEventListener("click", () => {
 });
 
 /* ── Escáner de pedidos ── */
+const wscStyle = document.createElement("style");
+wscStyle.textContent = `
+.wsc-box{
+  position:relative;width:min(380px,92vw);padding:22px 18px 18px;border-radius:28px;
+  background:linear-gradient(180deg,#181824,#0e0e15);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  color:#fff;text-align:center;
+  opacity:0;transform:translateY(24px) scale(.95);
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+}
+.dlv-ov.show .wsc-box{opacity:1;transform:none;}
+.wsc-x{
+  position:absolute;top:12px;right:12px;width:34px;height:34px;border:none;border-radius:50%;
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background .15s;
+}
+.wsc-x:hover{background:rgba(255,255,255,.16);}
+.wsc-ico{
+  width:44px;height:44px;margin:0 auto 8px;border-radius:14px;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);
+}
+.wsc-title{font-size:17px;font-weight:800;letter-spacing:-.01em;}
+.wsc-sub{font-size:12.5px;color:var(--ink-dim);margin:3px 0 14px;}
+.wsc-cam{
+  position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08);
+}
+.wsc-cam video{width:100%;height:100%;object-fit:cover;}
+.wsc-cam::after{ /* oscurece los bordes para resaltar el recuadro */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at center,transparent 52%,rgba(0,0,0,.45) 100%);
+}
+.wsc-c{position:absolute;width:34px;height:34px;border:3px solid #a78bfa;z-index:2;filter:drop-shadow(0 0 6px rgba(124,92,255,.7));}
+.wsc-c.tl{top:18px;left:18px;border-right:0;border-bottom:0;border-top-left-radius:14px;}
+.wsc-c.tr{top:18px;right:18px;border-left:0;border-bottom:0;border-top-right-radius:14px;}
+.wsc-c.bl{bottom:18px;left:18px;border-right:0;border-top:0;border-bottom-left-radius:14px;}
+.wsc-c.br{bottom:18px;right:18px;border-left:0;border-top:0;border-bottom-right-radius:14px;}
+.wsc-line{
+  position:absolute;left:14%;right:14%;top:50%;height:2px;z-index:2;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#a78bfa,transparent);
+  box-shadow:0 0 14px #7c5cff;animation:wsc-scan 1.8s ease-in-out infinite;
+}
+@keyframes wsc-scan{0%,100%{transform:translateY(-70px)}50%{transform:translateY(70px)}}
+.wsc-status{
+  margin:12px 0 4px;min-height:36px;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.05);color:var(--ink-dim);transition:background .2s,color .2s;
+}
+.wsc-status.err{background:rgba(248,113,113,.14);color:#fca5a5;animation:wsc-shake .4s;}
+@keyframes wsc-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wsc-or{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;}
+.wsc-or::before,.wsc-or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1);}
+.wsc-input{display:flex;gap:8px;}
+.wsc-input input{
+  flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;font-size:16px;color:#fff;
+  background:#0a0a0f;border:1.5px solid rgba(255,255,255,.1);outline:none;color-scheme:dark;
+  text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+}
+.wsc-input input::placeholder{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-faint);}
+.wsc-input input:focus{border-color:#7c5cff;box-shadow:0 0 0 4px rgba(124,92,255,.15);}
+.wsc-input button{
+  height:46px;padding:0 18px;border:none;border-radius:14px;cursor:pointer;font-weight:800;font-size:13px;color:#fff;
+  background:linear-gradient(135deg,#9a6bff,#7a45f0);transition:transform .12s;
+}
+.wsc-input button:active{transform:scale(.95);}
+@media (prefers-reduced-motion:reduce){.wsc-line,.wsc-status.err{animation:none;}}
+`;
+document.head.appendChild(wscStyle);
+
 const waScanOv = document.createElement("div");
-waScanOv.className = "np-opt-overlay";
+waScanOv.className = "dlv-ov";
 waScanOv.innerHTML = `
-  <div class="np-opt-modal np-cam-box">
-    <div class="np-opt-head"><span>🔎 Buscar pedido</span><button id="waScanX">✕</button></div>
-    <div class="np-cam-wrap"><video id="waScanVideo" playsinline muted></video><div class="np-cam-line"></div></div>
-    <p class="np-cam-hint">Apunta al QR del pedido o escribe el código.</p>
-    <div class="pe-search" style="margin-top:8px;">
-      <input type="text" id="waScanCode" placeholder="Código (ej: A1B2C3)" autocomplete="off">
-      <button type="button" class="oc-btn ghost" id="waScanGo">Buscar</button>
+  <div class="wsc-box">
+    <button type="button" class="wsc-x" id="waScanX" aria-label="Cerrar">✕</button>
+    <div class="wsc-ico">🔎</div>
+    <div class="wsc-title">Buscar pedido</div>
+    <div class="wsc-sub">Apunta al QR del pedido</div>
+    <div class="wsc-cam">
+      <video id="waScanVideo" playsinline muted></video>
+      <span class="wsc-c tl"></span><span class="wsc-c tr"></span>
+      <span class="wsc-c bl"></span><span class="wsc-c br"></span>
+      <div class="wsc-line"></div>
+    </div>
+    <div class="wsc-status" id="waScanStatus">📷 Escaneando…</div>
+    <div class="wsc-or">o escribe el código</div>
+    <div class="wsc-input">
+      <input type="text" id="waScanCode" placeholder="Ej: A1B2C3" autocomplete="off" autocapitalize="characters">
+      <button type="button" id="waScanGo">Buscar</button>
     </div>
   </div>`;
 document.body.appendChild(waScanOv);
 
 let waPararCam = null,
   waBuscando = false,
-  waClearT;
+  waClearT,
+  waAbierto = false,
+  waUltimoFallo = { c: "", t: 0 };
 
+function waEstado(txt, error = false) {
+  const el = document.getElementById("waScanStatus");
+  if (!el) return;
+  el.textContent = txt;
+  el.classList.remove("err");
+  void el.offsetWidth; // reinicia la animación del aviso
+  el.classList.toggle("err", error);
+}
 function waCerrarScan() {
+  waAbierto = false;
   waPararCam?.();
   waPararCam = null;
   waScanOv.classList.remove("show");
@@ -12944,13 +13575,19 @@ function waMostrar(id) {
   return true;
 }
 async function waProcesar(raw) {
-  if (waBuscando) return false;
+  if (waBuscando || !waAbierto) return false;
+  const clave = String(raw || "")
+    .trim()
+    .toUpperCase();
+  // mismo código que ya falló hace poco: se ignora (la cámara lo lee mil veces)
+  if (clave === waUltimoFallo.c && Date.now() - waUltimoFallo.t < 3000)
+    return false;
   waBuscando = true;
   try {
     const id = waBuscarLocal(raw);
     if (id) {
       npBeep(true);
-      waCerrarScan();
+      waCerrarScan(); // ✅ encontrado: se apaga la cámara y se cierra
       return waMostrar(id);
     }
     // no está en el día visible: se busca por ID completo y se salta a su fecha
@@ -12967,28 +13604,36 @@ async function waProcesar(raw) {
         return true;
       }
     }
+    // ❌ no encontrado: la cámara sigue abierta, solo se avisa
+    waUltimoFallo = { c: clave, t: Date.now() };
     npBeep(false);
-    showToast(
-      "❌ No encontré ese pedido en esta fecha. Cambia el día 📅",
+    waEstado(
+      "❌ No encontré ese pedido en esta fecha. Prueba otro día 📅",
       true,
     );
     return false;
   } finally {
-    setTimeout(() => (waBuscando = false), 800);
+    setTimeout(() => (waBuscando = false), 600);
   }
 }
 
 document.getElementById("waScanBtn").addEventListener("click", async () => {
+  waAbierto = true;
+  waUltimoFallo = { c: "", t: 0 };
   waScanOv.classList.add("show");
   document.getElementById("waScanCode").value = "";
+  waEstado("📷 Escaneando…");
   try {
-    waPararCam = await iniciarCamara(
+    const parar = await iniciarCamara(
       document.getElementById("waScanVideo"),
       (c) => waProcesar(c),
     );
+    // si ya se cerró mientras la cámara arrancaba, se apaga de inmediato
+    if (!waAbierto) parar?.();
+    else waPararCam = parar;
   } catch (e) {
     console.warn(e);
-    showToast("No se pudo abrir la cámara, escribe el código", true);
+    waEstado("No se pudo abrir la cámara, escribe el código", true);
   }
 });
 document.getElementById("waScanX").onclick = waCerrarScan;
@@ -13002,7 +13647,6 @@ document.getElementById("waScanGo").addEventListener("click", () => {
 document.getElementById("waScanCode").addEventListener("keydown", (e) => {
   if (e.key === "Enter") document.getElementById("waScanGo").click();
 });
-
 const mobStyle = document.createElement("style");
 mobStyle.textContent = `
 @media (max-width:820px){
@@ -13290,3 +13934,597 @@ dlgFix.textContent = `
 #pausaBody .np-opt-btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 `;
 document.head.appendChild(dlgFix);
+
+/* ══════ Nuevo pedido en celular: cuadrícula compacta + barra para cobrar ══════ */
+(function () {
+  const wrap = document.getElementById("nuevoPedidoWrap");
+  const cart = wrap?.querySelector(".np-cart-panel");
+  if (!wrap || !cart) return;
+
+  const css = document.createElement("style");
+  css.textContent = `
+#npBarraMovil,#npCartFondo,#npCartCerrar{display:none;}
+@media (max-width:820px){
+  /* Catálogo: 3 columnas y un solo scroll */
+  #nuevoPedidoWrap{padding:8px 8px 76px !important;gap:0 !important;}
+  #nuevoPedidoWrap .np-panel{padding:10px !important;min-width:0 !important;}
+  #nuevoPedidoWrap .np-search-wrap{margin-bottom:8px;}
+  #nuevoPedidoWrap .np-filtros{margin-bottom:8px;}
+  #nuevoPedidoWrap .np-search-wrap{gap:6px;}
+  #nuevoPedidoWrap .np-search-box{min-width:0;}
+  #nuevoPedidoWrap .np-tool-btn{width:40px;}
+  #nuevoPedidoWrap .np-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:7px !important;padding:0 0 8px !important;
+    max-height:calc(100dvh - 270px) !important;
+  }
+  #nuevoPedidoWrap .np-card .np-name{
+    font-size:10.5px;margin-top:5px;padding:0 6px;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    line-height:1.2;min-height:2.4em;
+  }
+  #nuevoPedidoWrap .np-card .np-price{font-size:11.5px;padding:0 6px 6px;}
+
+  /* Barra fija inferior */
+  #npBarraMovil{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    position:fixed;left:8px;right:84px;bottom:10px;height:56px;z-index:50;
+    padding:0 16px;border:none;border-radius:16px;
+    background:#22c55e;color:#04240f;font-size:14px;font-weight:800;
+    box-shadow:0 10px 28px rgba(0,0,0,.55);cursor:pointer;
+  }
+  #npBarraMovil:disabled{background:#1b1b28;color:#93939f;}
+
+  /* El pedido actual se abre como panel desde abajo */
+  #npCartFondo{position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.65);}
+  #nuevoPedidoWrap.carrito-abierto #npCartFondo{display:block;}
+  #nuevoPedidoWrap .np-cart-panel{
+    position:fixed;left:0;right:0;bottom:0;z-index:55;
+    width:100%;min-width:0;height:auto !important;max-height:88dvh !important;
+    overflow-y:auto;border-radius:20px 20px 0 0;padding:14px 14px 16px;
+    transform:translateY(105%);visibility:hidden;
+    transition:transform .25s ease,visibility 0s linear .25s;
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel{
+    transform:none;visibility:visible;transition:transform .25s ease;
+  }
+  #nuevoPedidoWrap .np-cart-panel > *{flex-shrink:0;}
+  #nuevoPedidoWrap .np-cart-items{flex:0 0 auto;max-height:32dvh;overflow-y:auto;}
+  #nuevoPedidoWrap .npc-ico{width:34px;height:34px;font-size:15px;}
+  #npCartCerrar{
+    display:block;position:absolute;top:8px;right:10px;width:34px;height:34px;
+    border:none;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;
+  }
+  /* Deja libre la esquina del botón flotante del menú */
+  #nuevoPedidoWrap #npConfirmarBtn{width:calc(100% - 76px);min-height:54px;font-size:15px;}
+}
+`;
+  document.head.appendChild(css);
+
+  const barra = document.createElement("button");
+  barra.type = "button";
+  barra.id = "npBarraMovil";
+  const fondo = document.createElement("div");
+  fondo.id = "npCartFondo";
+  wrap.append(barra, fondo);
+
+  const cerrar = document.createElement("button");
+  cerrar.type = "button";
+  cerrar.id = "npCartCerrar";
+  cerrar.textContent = "✕";
+  cart.appendChild(cerrar);
+
+  const abrir = (v) => wrap.classList.toggle("carrito-abierto", v);
+  barra.addEventListener("click", () => abrir(true));
+  fondo.addEventListener("click", () => abrir(false));
+  cerrar.addEventListener("click", () => abrir(false));
+
+  function pintarBarra() {
+    const n = [...NuevoPedido.carrito.values()].reduce(
+      (s, i) => s + i.cantidad,
+      0,
+    );
+    const total = document.getElementById("npCartTotal").textContent;
+    barra.disabled = !n;
+    barra.innerHTML = n
+      ? `<span>🧾 Cobrar (${n})</span><span>${total} ›</span>`
+      : `<span>Toca un producto para empezar</span>`;
+    if (!n) abrir(false); // venta registrada o carrito vacío
+  }
+  const obs = new MutationObserver(pintarBarra);
+  ["npCartItems", "npCartTotal"].forEach((id) =>
+    obs.observe(document.getElementById(id), {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    }),
+  );
+  pintarBarra();
+})();
+
+/* ══════ Nuevo pedido en celular: animaciones suaves y acabado elegante ══════ */
+(function () {
+  const wrap = document.getElementById("nuevoPedidoWrap");
+  const cart = wrap?.querySelector(".np-cart-panel");
+  const barra = document.getElementById("npBarraMovil");
+  if (!wrap || !cart || !barra) return;
+
+  const css = document.createElement("style");
+  css.textContent = `
+@media (max-width:820px){
+  /* Fondo: se oscurece y desenfoca poco a poco */
+  #nuevoPedidoWrap #npCartFondo{
+    display:block;opacity:0;visibility:hidden;
+    background:rgba(4,4,10,.62);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:opacity .35s ease,visibility 0s linear .35s;
+  }
+  #nuevoPedidoWrap.carrito-abierto #npCartFondo{
+    opacity:1;visibility:visible;transition:opacity .35s ease;
+  }
+
+  /* Panel: sube deslizándose */
+  #nuevoPedidoWrap .np-cart-panel{
+    padding-top:28px;border-radius:28px 28px 0 0;
+    background:linear-gradient(180deg,#181824,#0f0f16 55%);
+    border:1px solid rgba(255,255,255,.09);border-bottom:none;
+    box-shadow:0 -18px 50px rgba(0,0,0,.55);
+    overscroll-behavior:contain;will-change:transform;
+    transition:transform .34s cubic-bezier(.4,0,.2,1),visibility 0s linear .34s;
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel{
+    transition:transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  #nuevoPedidoWrap .np-cart-panel::before{
+    content:"";position:absolute;top:10px;left:50%;margin-left:-22px;
+    width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.2);
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :not(#npCartCerrar){
+    animation:npSube .42s cubic-bezier(.22,1,.36,1) both;
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :nth-child(2){animation-delay:.04s;}
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :nth-child(3){animation-delay:.08s;}
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :nth-child(n+4){animation-delay:.12s;}
+
+  /* Campos y botones */
+  #nuevoPedidoWrap .np-cliente-input{height:46px;border-radius:14px;font-size:16px;}
+  #nuevoPedidoWrap .np-pago-btn{min-height:46px;border-radius:14px;transition:all .22s ease;}
+  #nuevoPedidoWrap .np-cart-row{
+    padding:10px;border-radius:16px;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
+    animation:npSube .3s ease both;
+  }
+  #nuevoPedidoWrap .npc-ico{border-radius:11px;transition:transform .15s ease;}
+  #nuevoPedidoWrap #npConfirmarBtn{
+    border-radius:18px;background:linear-gradient(135deg,#2ee06f,#16a34a);
+    box-shadow:0 10px 24px rgba(34,197,94,.25);transition:transform .15s ease,opacity .2s;
+  }
+
+  /* Barra de cobro */
+  #npBarraMovil{
+    border-radius:20px;background:linear-gradient(135deg,#2ee06f,#16a34a);
+    box-shadow:0 12px 30px rgba(34,197,94,.28),0 6px 16px rgba(0,0,0,.5);
+    transition:transform .18s ease,opacity .35s ease;
+    animation:npSube .45s cubic-bezier(.22,1,.36,1) both;
+  }
+  #npBarraMovil:disabled{
+    background:rgba(27,27,40,.9);box-shadow:0 6px 18px rgba(0,0,0,.45);
+    border:1px solid rgba(255,255,255,.08);font-size:12.5px;
+  }
+  #nuevoPedidoWrap.carrito-abierto #npBarraMovil{opacity:0;transform:translateY(14px);}
+
+  /* Respuesta al tocar */
+  #nuevoPedidoWrap .np-card{border-radius:16px;transition:transform .18s ease,border-color .25s,box-shadow .25s;}
+  #nuevoPedidoWrap .np-card:active{transform:scale(.94);}
+  #npBarraMovil:active:not(:disabled),
+  #nuevoPedidoWrap #npConfirmarBtn:active:not(:disabled),
+  #nuevoPedidoWrap .np-pago-btn:active,
+  #nuevoPedidoWrap .npc-ico:active{transform:scale(.95);}
+}
+@keyframes npSube{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){
+  #nuevoPedidoWrap *{animation:none !important;transition:none !important;}
+}
+`;
+  document.head.appendChild(css);
+
+  /* Pequeño "latido" en la barra cada vez que cambia el pedido */
+  new MutationObserver(() => {
+    if (
+      barra.disabled ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    barra.animate(
+      [
+        { transform: "scale(1)" },
+        { transform: "scale(1.04)" },
+        { transform: "scale(1)" },
+      ],
+      { duration: 320, easing: "ease-out" },
+    );
+  }).observe(barra, { childList: true });
+
+  /* Cerrar deslizando hacia abajo */
+  let inicio = null,
+    dy = 0;
+  cart.addEventListener(
+    "touchstart",
+    (e) => {
+      const desdeArriba =
+        e.touches[0].clientY - cart.getBoundingClientRect().top < 70;
+      inicio =
+        desdeArriba &&
+        cart.scrollTop <= 0 &&
+        matchMedia("(max-width:820px)").matches
+          ? e.touches[0].clientY
+          : null;
+      dy = 0;
+    },
+    { passive: true },
+  );
+  cart.addEventListener(
+    "touchmove",
+    (e) => {
+      if (inicio === null) return;
+      dy = Math.max(0, e.touches[0].clientY - inicio);
+      if (dy > 0) e.preventDefault();
+      cart.style.transition = "none";
+      cart.style.transform = `translateY(${dy}px)`;
+    },
+    { passive: false },
+  );
+  const soltar = () => {
+    if (inicio === null) return;
+    inicio = null;
+    cart.style.transition = "";
+    cart.style.transform = "";
+    if (dy > 90) wrap.classList.remove("carrito-abierto");
+  };
+  cart.addEventListener("touchend", soltar);
+  cart.addEventListener("touchcancel", soltar);
+})();
+/* ══════ Nuevo pedido: panel completo, detalle suave, ícono y más espacio ══════ */
+(function () {
+  const css = document.createElement("style");
+  css.textContent = `
+/* ── Productos más separados ── */
+#nuevoPedidoWrap .np-grid{gap:16px;}
+
+/* ── Líneas del pedido: separadas y fáciles de leer ── */
+#nuevoPedidoWrap .np-cart-items{gap:12px;}
+#nuevoPedidoWrap .np-cart-row{
+  flex-shrink:0;gap:10px;padding:12px;border-radius:16px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
+}
+#nuevoPedidoWrap .npc-name .n{font-size:13px;line-height:1.3;}
+#nuevoPedidoWrap .npc-name .p{display:block;margin-top:3px;line-height:1.35;}
+#nuevoPedidoWrap .npc-name .npc-opciones:not([style*="none"]){
+  display:block;width:fit-content;margin-top:6px;padding:5px 9px;border-radius:9px;
+  background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);
+  color:#d6ccff;font-weight:600;
+}
+#nuevoPedidoWrap .npc-right{gap:8px;}
+#nuevoPedidoWrap .npc-icons{gap:6px;}
+
+/* ── Botón actualizar ── */
+#npRefreshBtn{display:flex;align-items:center;justify-content:center;color:#a78bfa;}
+#npRefreshBtn svg{width:20px;height:20px;}
+#npRefreshBtn.spinning{animation:none;}
+#npRefreshBtn.spinning svg{animation:np-spin .8s linear infinite;}
+
+/* ── Detalle del producto y opciones: apertura suave ── */
+#npDetOverlay,#npOptOverlay{
+  display:flex;opacity:0;visibility:hidden;
+  backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);
+  transition:opacity .3s ease,backdrop-filter .3s ease,visibility 0s linear .3s;
+}
+#npDetOverlay.show,#npOptOverlay.show{
+  opacity:1;visibility:visible;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:opacity .3s ease,backdrop-filter .3s ease;
+}
+#npDetOverlay .np-opt-modal,#npOptOverlay .np-opt-modal{
+  border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transform:translateY(36px) scale(.94);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+#npDetOverlay.show .np-opt-modal,#npOptOverlay.show .np-opt-modal{
+  transform:none;transition:transform .5s cubic-bezier(.22,1,.36,1);
+}
+
+/* ── Celular: el pedido ocupa toda la pantalla ── */
+@media (max-width:820px){
+  #nuevoPedidoWrap .np-grid{gap:11px !important;}
+  #nuevoPedidoWrap .np-cart-panel{
+    top:0;height:100dvh !important;max-height:100dvh !important;
+    display:flex;flex-direction:column;
+    border-radius:0;border:none;overflow-y:auto;
+  }
+  #nuevoPedidoWrap .np-cart-items{
+    flex:1 1 0;min-height:200px;max-height:none;
+    overflow-y:auto;overscroll-behavior:contain;padding:2px 0 8px;
+  }
+  #nuevoPedidoWrap #npAdicionales{max-height:20dvh;overflow-y:auto;}
+  #nuevoPedidoWrap .np-cart-head{font-size:17px;margin-bottom:14px;}
+  #npCartCerrar{top:14px;right:14px;}
+}
+@media (prefers-reduced-motion:reduce){
+  #npDetOverlay,#npOptOverlay,#npDetOverlay *,#npOptOverlay *{transition:none !important;}
+}
+`;
+  document.head.appendChild(css);
+
+  const refrescar = document.getElementById("npRefreshBtn");
+  if (refrescar) {
+    refrescar.setAttribute("aria-label", "Actualizar productos");
+    refrescar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5"/></svg>`;
+  }
+})();
+
+/* ══════ Buscador de productos: resalta las coincidencias (como Ctrl+F) ══════ */
+(function () {
+  const input = document.getElementById("npSearchInput");
+  const grid = document.getElementById("npGrid");
+  if (!input || !grid || !window.Highlight || !CSS.highlights) return;
+
+  const css = document.createElement("style");
+  css.textContent = `::highlight(np-busqueda){background-color:#fde047;color:#111;}`;
+  document.head.appendChild(css);
+
+  const limpio = (s) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  function resaltar() {
+    const palabras = limpio(input.value).split(/\s+/).filter(Boolean);
+    const marcas = new Highlight();
+    if (palabras.length) {
+      grid.querySelectorAll(".np-name").forEach((el) => {
+        const nodos = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let nodo;
+        while ((nodo = nodos.nextNode())) {
+          // texto sin tildes + posición de cada letra en el texto original
+          let texto = "";
+          const pos = [];
+          for (let i = 0; i < nodo.data.length; i++)
+            for (const c of limpio(nodo.data[i])) {
+              texto += c;
+              pos.push(i);
+            }
+          palabras.forEach((w) => {
+            for (
+              let i = texto.indexOf(w);
+              i >= 0;
+              i = texto.indexOf(w, i + w.length)
+            ) {
+              const r = new Range();
+              r.setStart(nodo, pos[i]);
+              r.setEnd(nodo, pos[i + w.length - 1] + 1);
+              marcas.add(r);
+            }
+          });
+        }
+      });
+    }
+    CSS.highlights.set("np-busqueda", marcas);
+  }
+
+  const programar = () => requestAnimationFrame(resaltar);
+  input.addEventListener("input", programar);
+  // también cuando la cuadrícula se repinta, se filtra o se limpia la búsqueda
+  new MutationObserver(programar).observe(grid, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style"],
+  });
+})();
+
+/* ══════ Celular: Nuevo pedido entra completo en la pantalla ══════ */
+(function () {
+  const abierto = ":has(#nuevoPedidoWrap:not(.vista-oculta))";
+  const css = document.createElement("style");
+  css.textContent = `
+@media (max-width:820px){
+  html${abierto},html${abierto} body{height:100%;overflow:hidden;}
+  body .app-shell${abierto}{height:100vh;height:100dvh;overflow:hidden;}
+  .app-shell${abierto} > header{flex:0 0 auto;}
+  #nuevoPedidoWrap{flex:1 1 0 !important;min-height:0 !important;height:auto !important;overflow:hidden !important;}
+  #nuevoPedidoWrap .np-panel{flex:1 1 0 !important;min-height:0 !important;overflow:hidden;}
+  #nuevoPedidoWrap .np-grid{flex:1 1 0;min-height:0;max-height:none !important;overscroll-behavior:contain;}
+}
+`;
+  document.head.appendChild(css);
+
+  /* El marco que contiene esta página no debe ser más alto que lo visible */
+  const marco = window.frameElement;
+  if (!marco) return;
+  const padre = window.parent;
+  function ajustar() {
+    if (padre.innerWidth > 820) return marco.style.removeProperty("height");
+    const vista = padre.visualViewport;
+    const visible = vista ? vista.height * vista.scale : padre.innerHeight;
+    const arriba = Math.max(
+      0,
+      marco.getBoundingClientRect().top + padre.scrollY,
+    );
+    const alto = Math.floor(visible - arriba);
+    if (alto > 300) marco.style.setProperty("height", `${alto}px`, "important");
+  }
+  const eventos = [padre, padre.visualViewport].filter(Boolean);
+  eventos.forEach((o) => o.addEventListener("resize", ajustar));
+  window.addEventListener("pagehide", () => {
+    eventos.forEach((o) => o.removeEventListener("resize", ajustar));
+    marco.style.removeProperty("height");
+  });
+  ajustar();
+  setTimeout(ajustar, 600);
+})();
+
+/* ══════════ MENSAJES DE WHATSAPP EDITABLES ══════════ */
+const WA_ESTADOS_EDIT = [
+  ["pendiente_pago", "💳 Pendiente de pago"],
+  ["listo", "🛎️ Listo"],
+  ["en_pausa", "⏸️ En pausa"],
+  ["general", "💬 Otros estados"],
+];
+const WA_VARS = [
+  ["{cliente}", "Nombre del cliente"],
+  ["{negocio}", "Nombre del negocio"],
+  ["{codigo}", "Código del pedido"],
+  ["{link}", "Link del pedido"],
+  ["{motivo}", "Motivo de pausa"],
+  ["{productos}", "Productos agotados"],
+];
+
+const waMsgOv = document.createElement("div");
+waMsgOv.className = "dlv-ov";
+waMsgOv.innerHTML = `
+  <div class="dlv-box">
+    <div class="dlv-head"><span>💬 Mensajes de WhatsApp</span><button type="button" data-x>✕</button></div>
+    <p class="dlv-cfg-sub">Edita el texto que se envía al cliente según el estado. Toca una variable para insertarla donde tengas el cursor.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+      ${WA_VARS.map(([v, l]) => `<button type="button" class="np-adic-chip" data-var="${v}" title="${l}">${v}</button>`).join("")}
+    </div>
+    ${WA_ESTADOS_EDIT.map(
+      ([k, l]) => `
+      <div class="dlv-prev-title">${l}</div>
+      <textarea class="pausa-field" rows="5" data-wam="${k}"></textarea>`,
+    ).join("")}
+    <button type="button" class="np-confirmar-btn" id="waMsgGuardar" style="margin-top:14px;">Guardar</button>
+    <button type="button" class="oc-btn ghost" id="waMsgReset" style="width:100%;margin-top:8px;">Restaurar textos originales</button>
+  </div>`;
+document.body.appendChild(waMsgOv);
+waMsgOv.addEventListener("click", (e) => {
+  if (e.target === waMsgOv || e.target.hasAttribute("data-x"))
+    waMsgOv.classList.remove("show");
+});
+
+let waMsgFoco = null;
+waMsgOv.addEventListener("focusin", (e) => {
+  if (e.target.matches("[data-wam]")) waMsgFoco = e.target;
+});
+waMsgOv.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-var]");
+  if (!b) return;
+  const ta = waMsgFoco || waMsgOv.querySelector("[data-wam]");
+  const i = ta.selectionStart ?? ta.value.length;
+  const f = ta.selectionEnd ?? i;
+  ta.value = ta.value.slice(0, i) + b.dataset.var + ta.value.slice(f);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = i + b.dataset.var.length;
+});
+
+function waMsgAbrir() {
+  waMsgOv.querySelectorAll("[data-wam]").forEach((ta) => {
+    ta.value = waPlantilla(ta.dataset.wam);
+  });
+  document.getElementById("cfgPanel")?.classList.remove("show");
+  waMsgOv.classList.add("show");
+}
+
+document.getElementById("waMsgReset").addEventListener("click", () => {
+  waMsgOv.querySelectorAll("[data-wam]").forEach((ta) => {
+    ta.value = WA_MSG_DEF[ta.dataset.wam];
+  });
+});
+
+document.getElementById("waMsgGuardar").addEventListener("click", async () => {
+  const obj = {};
+  waMsgOv.querySelectorAll("[data-wam]").forEach((ta) => {
+    const v = ta.value.trim();
+    if (v && v !== WA_MSG_DEF[ta.dataset.wam]) obj[ta.dataset.wam] = v;
+  });
+  try {
+    await updateDoc(tiendaDoc(localidad, "tiendas", tiendaId), {
+      mensajes_whatsapp: obj,
+    });
+    bizDataGlobal = { ...(bizDataGlobal || {}), mensajes_whatsapp: obj };
+    waMsgOv.classList.remove("show");
+    showToast("💬 Mensajes guardados");
+  } catch (e) {
+    console.error(e);
+    showToast("❌ No se pudo guardar", true);
+  }
+});
+
+const waMsgBtn = document.createElement("button");
+waMsgBtn.type = "button";
+waMsgBtn.className = "oc-btn ghost";
+waMsgBtn.textContent = "💬 Mensajes de WhatsApp";
+waMsgBtn.addEventListener("click", waMsgAbrir);
+document.getElementById("cfgPanel")?.appendChild(waMsgBtn);
+
+async function subirComprobantePagoNegocio(id) {
+  const url = await elegirFoto();
+  if (!url) return;
+  try {
+    await updateDoc(
+      tiendaSubDoc(localidad, "tiendas", tiendaId, "pedidos", id),
+      {
+        "pago.voucher_url": url,
+        "pago.voucher_visto": true,
+        "pago.voucher_por": "Negocio",
+      },
+    );
+    showToast("💸 Comprobante guardado");
+  } catch (e) {
+    console.error(e);
+    showToast("❌ No se pudo subir el comprobante", true);
+  }
+}
+
+function cambiarMetodoPagoPedido(id, p) {
+  const actual = p.pago?.metodo || "";
+  let lista = metodosPagoActivos().map((m) => m.label);
+  if (!lista.length) lista = ["Efectivo"];
+  if (actual && !lista.includes(actual)) lista.unshift(actual);
+
+  const ov = document.createElement("div");
+  ov.className = "dlv-ov show";
+  ov.style.zIndex = 500;
+  ov.innerHTML = `
+    <div class="dlv-box">
+      <div class="dlv-head"><span>💳 Método de pago</span><button type="button" data-x>✕</button></div>
+      <p class="dlv-cfg-sub">Pago actual: <b>${escapeHtml(actual || "Sin especificar")}</b>. Elige el nuevo método:</p>
+      ${lista
+        .map(
+          (l) =>
+            `<button type="button" class="oc-btn ghost" data-m="${escapeHtml(l)}" style="width:100%;margin-bottom:8px;min-height:48px;${l === actual ? "border-color:#7c5cff;" : ""}">${escapeHtml(l)}${l === actual ? " ✓" : ""}</button>`,
+        )
+        .join("")}
+    </div>`;
+  document.body.appendChild(ov);
+
+  ov.addEventListener("click", async (e) => {
+    if (e.target === ov || e.target.hasAttribute("data-x")) return ov.remove();
+    const b = e.target.closest("[data-m]");
+    if (!b) return;
+    const nuevo = b.dataset.m;
+    ov.remove();
+    if (nuevo === actual) return;
+    try {
+      await updateDoc(
+        tiendaSubDoc(localidad, "tiendas", tiendaId, "pedidos", id),
+        {
+          "pago.metodo": nuevo,
+          "pago.metodo_anterior": actual || null,
+          "pago.cambiado_en": serverTimestamp(),
+          "pago.cambiado_por": datosVendedor().vendedor?.nombre || "Negocio",
+          ...(nuevo !== "Efectivo" ? { "pago.vuelto": "" } : {}),
+        },
+      );
+      showToast(`💳 Pago cambiado a ${nuevo}`);
+    } catch (err) {
+      console.error(err);
+      showToast("❌ No se pudo cambiar el método de pago", true);
+    }
+  });
+}
+
+const npLazyCss = document.createElement("style");
+npLazyCss.textContent = `.np-sentinel{grid-column:1/-1;height:1px;pointer-events:none;}`;
+document.head.appendChild(npLazyCss);

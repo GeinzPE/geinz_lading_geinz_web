@@ -3,6 +3,7 @@ import {
   query,
   where,
   getDocs,
+  getDocsFromServer,
   addDoc,
   deleteDoc,
   updateDoc,
@@ -15,21 +16,67 @@ import {
   tiendaSubDoc,
   tiendaSubCol,
   tiendaServiciosDoc,
+  setUbicacion,
 } from "../rutas/rutas.js";
 import {
   seccionDelPlan,
   resumenPlan,
   htmlDetallePlan,
 } from "../../js/structure/structure_min.js";
+// ── ¿Es app instalada (PWA)? (tiene que ir ANTES de usar ES_PWA) ──
+const ES_PWA =
+  sessionStorage.getItem("esPWA") === "1" ||
+  matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true;
+
 // ── Detección dinámica de tienda/localidad (vía postMessage del padre) ──
-let tiendaId = sessionStorage.getItem("tiendaId");
-let localidad = sessionStorage.getItem("localidad");
+let tiendaId =
+  sessionStorage.getItem("tiendaId") ||
+  (ES_PWA ? localStorage.getItem("tiendaId_pwa") : null);
+let localidad =
+  sessionStorage.getItem("localidad") ||
+  (ES_PWA ? localStorage.getItem("localidad_pwa") : null);
+
+function guardarTienda() {
+  if (!tiendaId || !localidad) return;
+  sessionStorage.setItem("tiendaId", tiendaId);
+  sessionStorage.setItem("localidad", localidad);
+  if (ES_PWA) {
+    localStorage.setItem("tiendaId_pwa", tiendaId);
+    localStorage.setItem("localidad_pwa", localidad);
+  }
+}
+// ── Ubicación (departamento/provincia): URL → sessionStorage → localStorage ──
+function resolverUbicacion() {
+  const leerParams = (w) => {
+    try { return new URLSearchParams(w.location.search); } catch (e) { return new URLSearchParams(); }
+  };
+  const propios = leerParams(window);
+  const padre = leerParams(window.parent);
+
+  let departamento =
+    propios.get("departamento") || padre.get("departamento") ||
+    sessionStorage.getItem("departamento") || localStorage.getItem("departamento_pwa");
+  let provincia =
+    propios.get("provincia") || padre.get("provincia") ||
+    sessionStorage.getItem("provincia") || localStorage.getItem("provincia_pwa");
+
+  if (departamento && provincia) {
+    sessionStorage.setItem("departamento", departamento);
+    sessionStorage.setItem("provincia", provincia);
+    localStorage.setItem("departamento_pwa", departamento);
+    localStorage.setItem("provincia_pwa", provincia);
+    setUbicacion({ departamento, provincia });
+  }
+}
+resolverUbicacion();
 
 if (!tiendaId || !localidad) {
   window.addEventListener("message", (e) => {
     if (e.data?.tipo !== "DATOS_TIENDA") return;
     tiendaId = e.data.tiendaId;
     localidad = e.data.localidad;
+    guardarTienda();
   });
 }
 
@@ -45,12 +92,12 @@ function esperarDatosTienda() {
       if (e.data?.tipo !== "DATOS_TIENDA") return;
       tiendaId = e.data.tiendaId;
       localidad = e.data.localidad;
+      guardarTienda();
       window.removeEventListener("message", handler);
       resolve();
     });
   });
 }
-
 window.PanelNegocio = window.PanelNegocio || {};
 
 const CREDITO_A_SOLES = 0.012;
@@ -100,7 +147,16 @@ const SECCIONES = [
 
   { key: "recargas", label: "Recargas" },
 ];
-const TODOS_LOS_PERMISOS = SECCIONES.map((s) => s.key);
+const PERMISOS_ESPECIALES = [
+  { key: "ventas_editar", label: "Editar sus ventas" },
+  { key: "ventas_anular", label: "Anular sus ventas" },
+  { key: "ventas_ver_todas", label: "Ver las ventas de todos" },
+];
+const KEYS_ESPECIALES = new Set(PERMISOS_ESPECIALES.map((p) => p.key));
+const TODOS_LOS_PERMISOS = [
+  ...SECCIONES.map((s) => s.key),
+  ...PERMISOS_ESPECIALES.map((p) => p.key),
+];
 // Mapa directo a tu JSON de plan (nota: "produtos" es como está en la DB)
 const MAPA_PLAN = {
   perfil: "mi_negocio.perfil",
@@ -132,12 +188,7 @@ function planPermite(key) {
   if (!SERVICIOS) return false;
   if (key === "recargas") return true;
   if (key === "mispublicaciones") {
-    const c = SERVICIOS.cliente_y_fidelizacion || {};
-    return (
-      c.publicidad_ofertas?.mis_publicaciones === true ||
-      c.review?.activo === true ||
-      resenasActivo(SERVICIOS)
-    );
+    return SERVICIOS.cliente_y_fidelizacion?.review?.activo === true;
   }
   if (MAPA_PLAN[key]) return nodoActivo(leerRuta(MAPA_PLAN[key]));
   return seccionDelPlan(SERVICIOS, key);
@@ -192,6 +243,9 @@ function aplicarVisibilidad() {
     btn.style.display = ok ? "" : "none";
     btn.classList.toggle("sk-load", cargando && ok);
   });
+
+  // Refresca el buscador si cambió el plan o el rol
+  renderBusqueda();
 }
 
 function serviciosParaPadre() {
@@ -316,6 +370,29 @@ function showView(id) {
   if (id !== "view-loading" && id !== "view-panel") {
     requestAnimationFrame(() => requestAnimationFrame(avisarListo));
   }
+
+  // Siempre iniciar desde arriba al cambiar de vista
+  irArriba();
+
+  // Roles y Ajustes: el botón atrás los cierra y vuelve al panel
+  if (id === "view-roles" || id === "view-ajustes") {
+    window.ModalBack?.abrir(id, () => showView("view-panel"));
+  } else {
+    window.ModalBack?.cerrado("view-roles");
+    window.ModalBack?.cerrado("view-ajustes");
+  }
+}
+
+function irArriba() {
+  const subir = () => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    try { window.parent.scrollTo(0, 0); } catch (e) {}
+  };
+  subir();
+  requestAnimationFrame(subir);
+  setTimeout(subir, 60);
 }
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -336,11 +413,18 @@ function setMsg(boxId, text, type) {
   box.textContent = text;
   box.className = text ? `msg ${type}` : "msg";
 }
+
 function saveSession(rolData) {
-  sessionStorage.setItem("rolActivo", JSON.stringify(rolData));
+  const s = JSON.stringify(rolData);
+  sessionStorage.setItem("rolActivo", s);
+  if (ES_PWA) localStorage.setItem("rolActivo_pwa", s);
 }
 function getSession() {
-  const raw = sessionStorage.getItem("rolActivo");
+  let raw = sessionStorage.getItem("rolActivo");
+  if (!raw && ES_PWA) {
+    raw = localStorage.getItem("rolActivo_pwa");
+    if (raw) sessionStorage.setItem("rolActivo", raw);
+  }
   try {
     return raw ? JSON.parse(raw) : null;
   } catch (e) {
@@ -395,18 +479,24 @@ async function boot() {
   }
   broadcastRolActivo(null);
   resetAuthForms();
+
   try {
-    const snap = await getDocs(rolesRef());
-    const hayAdmin = snap.docs.some((d) => d.data().esAdmin === true);
-    showView(hayAdmin ? "view-login" : "view-bootstrap");
+    // Pregunta directo al servidor (no a la copia local)
+    const snap = await getDocsFromServer(
+      query(rolesRef(), where("esAdmin", "==", true)),
+    );
+    // Solo si el servidor confirma que NO hay admin, ofrece crearlo
+    showView(snap.empty ? "view-bootstrap" : "view-login");
   } catch (err) {
     console.error(err);
+    // Ante cualquier error o falta de conexión: login, nunca crear cuenta
     showView("view-login");
   }
 }
 
 function cerrarRol() {
   sessionStorage.removeItem("rolActivo");
+  localStorage.removeItem("rolActivo_pwa");
   broadcastRolActivo(null);
   [unsubNegocio, unsubPedidos, unsubServicios, unsubMiRol, unsubRoles].forEach(
     (u) => u && u(),
@@ -415,6 +505,7 @@ function cerrarRol() {
   ultimosRoles = null;
   SERVICIOS = null;
   clearInterval(statusTimer);
+  limpiarBusqueda(false);
   boot();
 }
 
@@ -425,7 +516,6 @@ function listenMiRol(sesion) {
     unsubMiRol();
     unsubMiRol = null;
   }
-  if (sesion.esAdmin) return;
   unsubMiRol = onSnapshot(
     tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", sesion.roleId),
     (snap) => {
@@ -437,7 +527,7 @@ function listenMiRol(sesion) {
       const nueva = {
         ...getSession(),
         nombre: d.nombre,
-        permisos: d.permisos || [],
+        permisos: sesion.esAdmin ? TODOS_LOS_PERMISOS : d.permisos || [],
       };
       saveSession(nueva);
       broadcastRolActivo(nueva);
@@ -519,6 +609,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     const q = query(rolesRef(), where("usuario", "==", usuario));
     const snap = await getDocs(q);
+
     const match = snap.docs.find((d) => {
       const data = d.data();
       return data.passwordHash === passwordHash && data.activo !== false;
@@ -576,7 +667,10 @@ document.getElementById("backToLoginLink").addEventListener("click", (e) => {
   e.preventDefault();
   showView("view-login");
 });
-
+document.getElementById("bootToLoginLink")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  showView("view-login");
+});
 document.getElementById("forgotForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   setMsg("fgMsg", "", "");
@@ -638,7 +732,27 @@ document.getElementById("forgotForm").addEventListener("submit", async (e) => {
   }
 });
 
-document.getElementById("logoutBtn").addEventListener("click", cerrarRol);
+// ══════════════════════════════════════════
+//  Cerrar sesión (con diálogo propio)
+// ══════════════════════════════════════════
+function abrirDialogoLogout() {
+  const dlg = document.getElementById("dlgLogout");
+  dlg.classList.remove("hidden");
+
+  const cerrar = () => dlg.classList.add("hidden");
+
+  document.getElementById("dlgNo").onclick = cerrar;
+  dlg.onclick = (e) => {
+    if (e.target === dlg) cerrar();
+  };
+  document.getElementById("dlgSi").onclick = () => {
+    cerrar();
+    cerrarRol();
+  };
+}
+document
+  .getElementById("logoutBtn")
+  .addEventListener("click", abrirDialogoLogout);
 
 // ══════════════════════════════════════════
 //  Entrar al panel según la sesión activa
@@ -652,6 +766,7 @@ function enterPanel(sesion) {
 
   aplicarVisibilidad();
   showView("view-panel");
+  armarGuardaAtras();
   listenNegocio();
   listenServicios();
   listenPedidos();
@@ -771,6 +886,10 @@ function listenPedidos() {
       snap.forEach((docSnap) => {
         const p = docSnap.data();
         if (p.fecha !== hoy) return;
+        const yo = getSession();
+        const verTodo = yo?.esAdmin || (yo?.permisos || []).includes("ventas_ver_todas");
+        const esMio = verTodo || p.vendedor?.id === yo?.roleId;
+        if (!esMio) return;
         const estado = (p.estado || "").toLowerCase();
         const rechazado =
           estado.includes("rechaz") || estado.includes("cancel");
@@ -869,7 +988,13 @@ function buildPermGrid(gridId) {
         );
       }).join("")
     : `<p class="empty" style="grid-column:1/-1;">Tu plan no tiene secciones para asignar.</p>`;
-
+  grid.insertAdjacentHTML(
+    "beforeend",
+    `<p class="perm-grupo-t">Ventas</p>` +
+      PERMISOS_ESPECIALES.map(
+        (p) => `<label class="perm-chip"><input type="checkbox" value="${p.key}"> ${esc(p.label)}</label>`,
+      ).join(""),
+  );
   grid
     .querySelectorAll("input")
     .forEach((i) => (i.checked = marcados.has(i.value)));
@@ -888,6 +1013,7 @@ function contarNoAdmin() {
 function renderRoles(docs) {
   ultimosRoles = docs;
   const list = document.getElementById("rolesList");
+  const yo = getSession();
   const noAdmin = docs.filter((d) => !d.data().esAdmin);
   document.getElementById("countPill").textContent =
     `${noAdmin.length} / ${MAX_ROLES}`;
@@ -905,27 +1031,37 @@ function renderRoles(docs) {
         ? `<span class="admin-tag">Acceso total</span>`
         : (data.permisos || [])
             .map((p) => {
-              const found = SECCIONES.find((x) => x.key === p);
+              const found = [...SECCIONES, ...PERMISOS_ESPECIALES].find((x) => x.key === p);
               return `<span class="perm-tag">${esc(found ? found.label : p)}</span>`;
             })
             .join("");
-      return `
-        <div class="role-item">
-          <div>
-            <p class="role-name">${esc(data.nombre)}</p>
-            <p class="role-user">@${esc(data.usuario)}</p>
-            <div class="role-perms">${perms}</div>
-          </div>
-          ${
-            data.esAdmin
-              ? ""
-              : `<div style="display:flex;flex-direction:column;gap:6px;">
+
+      let acciones = "";
+      if (data.esAdmin) {
+        // Admin: no puede eliminarse a sí mismo (siempre queda al menos uno)
+        if (d.id !== yo?.roleId) {
+          acciones = `<div style="display:flex;flex-direction:column;gap:6px;">
+                  <button class="delete-btn" data-id="${d.id}">Eliminar</button>
+                  <button class="back-btn" data-reset-id="${d.id}" data-reset-nombre="${esc(data.nombre)}">Nueva contraseña</button>
+                </div>`;
+        }
+      } else {
+        acciones = `<div style="display:flex;flex-direction:column;gap:6px;">
                   <button class="delete-btn" data-id="${d.id}">Eliminar</button>
                   <button class="back-btn" data-edit-id="${d.id}" data-edit-nombre="${esc(data.nombre)}"
                     data-edit-permisos="${esc(JSON.stringify(data.permisos || []))}">Editar permisos</button>
                   <button class="back-btn" data-reset-id="${d.id}" data-reset-nombre="${esc(data.nombre)}">Nueva contraseña</button>
-                </div>`
-          }
+                </div>`;
+      }
+
+      return `
+        <div class="role-item">
+          <div>
+            <p class="role-name">${esc(data.nombre)}${d.id === yo?.roleId ? ' <span class="role-badge">Tú</span>' : ""}</p>
+            <p class="role-user">@${esc(data.usuario)}</p>
+            <div class="role-perms">${perms}</div>
+          </div>
+          ${acciones}
         </div>`;
     })
     .join("");
@@ -973,13 +1109,16 @@ function openEditPermisos(roleId, nombre, permisosActuales) {
     input.checked = permisosActuales.includes(input.value);
   });
   document.getElementById("view-edit-permisos").classList.remove("hidden");
+  document.querySelector("#view-edit-permisos .card").scrollTop = 0;
+  window.ModalBack?.abrir("edit-permisos", cerrarEditPermisos);
 }
 
-document.getElementById("epCancel").addEventListener("click", () => {
+function cerrarEditPermisos() {
   document.getElementById("view-edit-permisos").classList.add("hidden");
   editPermRoleId = null;
-});
-
+  window.ModalBack?.cerrado("edit-permisos");
+}
+document.getElementById("epCancel").addEventListener("click", cerrarEditPermisos);
 document
   .getElementById("editPermisosForm")
   .addEventListener("submit", async (e) => {
@@ -990,7 +1129,9 @@ document
       document.querySelectorAll("#editPermGrid input:checked"),
     ).map((i) => i.value);
     // Conserva permisos que hoy el plan no ofrece (por si el plan se reactiva)
-    const fueraDelPlan = editPermActuales.filter((k) => !planPermite(k));
+    const fueraDelPlan = editPermActuales.filter(
+      (k) => !planPermite(k) && !KEYS_ESPECIALES.has(k),
+    );
     const nuevosPermisos = [...new Set([...marcados, ...fueraDelPlan])];
 
     if (!marcados.length) {
@@ -1009,8 +1150,7 @@ document
         },
       );
       showToast("Permisos actualizados correctamente.");
-      document.getElementById("view-edit-permisos").classList.add("hidden");
-      editPermRoleId = null;
+      cerrarEditPermisos();
     } catch (err) {
       console.error(err);
       setMsg("epMsg", "No se pudo guardar. Intenta de nuevo.", "error");
@@ -1026,11 +1166,15 @@ function openResetWorker(roleId, nombre) {
   document.getElementById("rwPassword").value = "";
   setMsg("rwMsg", "", "");
   document.getElementById("view-reset-worker").classList.remove("hidden");
+  document.querySelector("#view-reset-worker .card").scrollTop = 0;
+  window.ModalBack?.abrir("reset-worker", cerrarResetWorker);
 }
-document.getElementById("rwCancel").addEventListener("click", () => {
+function cerrarResetWorker() {
   document.getElementById("view-reset-worker").classList.add("hidden");
   resetWorkerId = null;
-});
+  window.ModalBack?.cerrado("reset-worker");
+}
+document.getElementById("rwCancel").addEventListener("click", cerrarResetWorker);
 document
   .getElementById("resetWorkerForm")
   .addEventListener("submit", async (e) => {
@@ -1049,8 +1193,7 @@ document
         },
       );
       showToast("Contraseña actualizada. Compártela con el trabajador.");
-      document.getElementById("view-reset-worker").classList.add("hidden");
-      resetWorkerId = null;
+      cerrarResetWorker();
     } catch (err) {
       console.error(err);
       setMsg("rwMsg", "No se pudo guardar. Intenta de nuevo.", "error");
@@ -1079,6 +1222,13 @@ function openRoles() {
   }
 }
 
+// Si marcan "Administrador", se ocultan las secciones (tendrá todo)
+document.getElementById("fEsAdmin")?.addEventListener("change", (e) => {
+  document
+    .getElementById("permGrid")
+    .classList.toggle("hidden", e.target.checked);
+});
+
 document.getElementById("roleForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   setMsg("formMsg", "", "");
@@ -1091,17 +1241,22 @@ document.getElementById("roleForm").addEventListener("submit", async (e) => {
     .value.trim()
     .toLowerCase();
   const password = document.getElementById("fPassword").value;
-  const permisos = Array.from(
-    document.querySelectorAll("#permGrid input:checked"),
-  ).map((i) => i.value);
+  const esAdminNuevo = document.getElementById("fEsAdmin").checked;
+  const permisos = esAdminNuevo
+    ? TODOS_LOS_PERMISOS
+    : Array.from(document.querySelectorAll("#permGrid input:checked")).map(
+        (i) => i.value,
+      );
 
-  if (!permisos.length) {
-    setMsg("formMsg", "Selecciona al menos una sección.", "error");
-    return;
-  }
-  if (contarNoAdmin() >= MAX_ROLES) {
-    setMsg("formMsg", `Tu plan permite máximo ${MAX_ROLES} roles.`, "error");
-    return;
+  if (!esAdminNuevo) {
+    if (!permisos.length) {
+      setMsg("formMsg", "Selecciona al menos una sección.", "error");
+      return;
+    }
+    if (contarNoAdmin() >= MAX_ROLES) {
+      setMsg("formMsg", `Tu plan permite máximo ${MAX_ROLES} roles.`, "error");
+      return;
+    }
   }
 
   const btn = document.getElementById("formSubmit");
@@ -1116,18 +1271,34 @@ document.getElementById("roleForm").addEventListener("submit", async (e) => {
       return;
     }
     const passwordHash = await hashPassword(password);
-    await addDoc(rolesRef(), {
+    const data = {
       nombre,
       usuario,
       passwordHash,
-      esAdmin: false,
+      esAdmin: esAdminNuevo,
       permisos,
       activo: true,
       creadoPor: sesion?.usuario || null,
       creadoEn: serverTimestamp(),
-    });
-    setMsg("formMsg", `Rol "${nombre}" creado correctamente.`, "info");
+    };
+
+    let codigo = null;
+    if (esAdminNuevo) {
+      codigo = randomCode();
+      data.recoveryCodeHash = await hashPassword(codigo);
+    }
+
+    await addDoc(rolesRef(), data);
+
+    setMsg(
+      "formMsg",
+      esAdminNuevo
+        ? `Administrador "${nombre}" creado. Código de recuperación (guárdalo, no se vuelve a mostrar): ${codigo}`
+        : `Rol "${nombre}" creado correctamente.`,
+      "info",
+    );
     e.target.reset();
+    document.getElementById("permGrid").classList.remove("hidden");
     document
       .querySelectorAll("#permGrid input")
       .forEach((i) => (i.checked = false));
@@ -1194,6 +1365,272 @@ function openAjustes() {
   content.classList.remove("hidden");
   renderAjustes();
 }
+
+let pwa = { instalable: false, ios: false, instalada: false };
+function pintarInstall() {
+  const b = document.getElementById("installBtn");
+  if (!b) return;
+  b.classList.toggle("hidden", !!pwa.instalada);
+}
+window.addEventListener("message", (e) => {
+  if (e.origin !== window.location.origin || e.data?.tipo !== "PWA_ESTADO")
+    return;
+  pwa = e.data;
+  pintarInstall();
+});
+window.parent.postMessage({ tipo: "PEDIR_PWA_ESTADO" }, window.location.origin);
+
+on("installBtn", () => {
+  if (pwa.instalable) {
+    window.parent.postMessage({ tipo: "INSTALAR_APP" }, window.location.origin);
+  } else if (pwa.ios) {
+    showToast("Toca Compartir ⬆️ y luego «Añadir a pantalla de inicio».");
+  } else {
+    showToast(
+      "Este navegador aún no permite instalar. Abre el menú ⋮ → Instalar app.",
+    );
+  }
+});
+
+// ══════════════════════════════════════════
+//  Buscador de apartados
+//  Solo muestra lo que el plan Y el rol permiten
+// ══════════════════════════════════════════
+const BUSQUEDA = [
+  { key: "perfil", btn: "perfil", label: "Perfil", grupo: "Mi negocio",
+    desc: "Logo, descripción, horario, redes, fotos, colores, ubicación",
+    kw: "imagen tienda foto logo descripcion horario redes sociales instagram facebook tiktok fotos categorias colores web diseno dias especiales feriados ubicacion direccion mapa metodos pago yape plin efectivo editar tienda" },
+  { key: "comprobantes", btn: "comprobantes", label: "Comprobante", grupo: "Mi negocio",
+    desc: "Diseña tu comprobante de pago",
+    kw: "comprobante boleta factura ticket recibo diseno editar formato imprimir ruc sunat" },
+  { key: "trabajadores", btn: "trabajadores", label: "Mis trabajadores", grupo: "Mi negocio",
+    desc: "Gestiona a tu equipo",
+    kw: "trabajadores empleados personal equipo staff cocineros mozos" },
+  { key: "legal", btn: "legal", label: "Legal", grupo: "Mi negocio",
+    desc: "Libro de reclamaciones, términos, políticas y seguimiento de reclamos",
+    kw: "legal libro reclamaciones reclamos quejas terminos condiciones politica privacidad seguimiento cookies" },
+
+  { key: "pedidos", btn: "pedidos", label: "Pedidos en vivo", grupo: "Operación",
+    desc: "Registra una venta y mira los pedidos en tiempo real",
+    kw: "pedidos vivo en vivo registrar venta vender nueva venta caja cocina delivery ordenes atender tiempo real" },
+  { key: "productos", btn: "productos", label: "Productos", grupo: "Operación",
+    desc: "Stock, nombres, fotos, variantes, agregar o agotar productos",
+    kw: "productos stock inventario nombre foto imagen agregar nuevo variantes variante agotar agotado carta menu precio adicionales catalogo" },
+  { key: "historial", btn: "historial", label: "Historial de ventas", grupo: "Operación",
+    desc: "Métricas de ventas, mejores pedidos e historial",
+    kw: "historial ventas metricas estadisticas reportes mejores pedidos mas vendidos ingresos ganancias vendido grafico" },
+  { key: "historialgasto", btn: "historialgasto", label: "Historial de gastos", grupo: "Operación",
+    desc: "Revisa todos tus gastos",
+    kw: "historial gastos gasto egresos salidas compras caja pagos" },
+  { key: "avisoinsumo", btn: "avisoinsumo", label: "Aviso de insumos", grupo: "Operación",
+    desc: "Lo que tu equipo avisa que falta",
+    kw: "aviso insumos insumo falta faltante faltan reponer compras almacen avisos alertas" },
+
+  { key: "usuarios", btn: "usuarios", label: "Mis usuarios", grupo: "Clientes",
+    desc: "Clientes registrados y configuración de su registro/login",
+    kw: "usuarios clientes registrados registro login ingreso datos dni telefono correo base clientes" },
+  { key: "fidelizacion", btn: "fidelizacion", label: "Cupones y Puntos", grupo: "Clientes",
+    desc: "Crea cupones, puntos y mira tus clientes más fieles",
+    kw: "cupones cupon descuento puntos fidelizacion fidelidad clientes fieles frecuentes mas compraron premios canje promociones" },
+  { key: "publicidad", btn: "publicidad", label: "Publicidad/Ofertas", grupo: "Clientes",
+    desc: "Publica ofertas, banners y campañas",
+    kw: "publicidad ofertas oferta publicar banner anuncio promocion campana redes perfil popup publicaciones" },
+  { key: "mispublicaciones", btn: "mispublicaciones", label: "Reseñas", grupo: "Clientes",
+    desc: "Mira las reseñas de tus clientes",
+    kw: "resenas reseña opiniones comentarios estrellas calificaciones review valoraciones publicaciones" },
+  { key: "qr", btn: "qr", label: "Mi QR", grupo: "Clientes",
+    desc: "QR de tu perfil, libro de reclamaciones y carrito",
+    kw: "qr codigo perfil libro reclamaciones carrito mi web enlace link compartir imprimir" },
+  { key: "formularios", btn: "formularios", label: "Formularios", grupo: "Clientes",
+    desc: "Formularios para tus clientes",
+    kw: "formularios formulario encuesta registro fichas" },
+
+  { key: "roles", btn: "__admin__", label: "Gestionar roles", grupo: "Admin", admin: true,
+    desc: "Crea roles y asigna permisos a tu equipo",
+    kw: "roles rol permisos trabajadores asignar acceso administrador contrasena usuarios equipo cuentas" },
+  { key: "ajustes", btn: "__ajustes__", label: "Ajustes", grupo: "Admin", admin: true,
+    desc: "Tu plan completo, créditos y vencimiento",
+    kw: "ajustes plan planes creditos vence vencimiento suscripcion dominio configuracion apartados disponibles" },
+];
+
+const normBusq = (s) =>
+  String(s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+function busquedaVisible(item, sesion) {
+  if (!sesion) return false;
+  if (item.admin) return !!sesion.esAdmin;
+  // Mientras carga el plan solo se mira el rol (igual que los botones)
+  return SERVICIOS === null
+    ? rolPermite(item.key, sesion)
+    : seccionVisible(item.key, sesion);
+}
+
+function buscarSecciones(texto) {
+  const tokens = normBusq(texto).split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+  const sesion = getSession();
+  return BUSQUEDA.filter((i) => busquedaVisible(i, sesion))
+    .map((i) => {
+      const label = normBusq(i.label);
+      const kw = " " + normBusq(i.kw);
+      const hay = label + kw + " " + normBusq(i.desc);
+      let score = 0;
+      for (const t of tokens) {
+        if (!hay.includes(t)) return null; // todas las palabras deben coincidir
+        score += label.startsWith(t)
+          ? 5
+          : label.includes(t)
+            ? 4
+            : kw.includes(" " + t)
+              ? 3
+              : 1;
+      }
+      return { i, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.i);
+}
+
+let busqIdx = -1;
+function renderBusqueda() {
+  const input = document.getElementById("buscadorInput");
+  const box = document.getElementById("buscadorRes");
+  const clear = document.getElementById("buscadorClear");
+  if (!input || !box) return;
+
+  const texto = input.value;
+  clear?.classList.toggle("hidden", !texto);
+  if (!texto.trim()) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    busqIdx = -1;
+    return;
+  }
+
+  const res = buscarSecciones(texto);
+  box.classList.remove("hidden");
+  busqIdx = res.length ? 0 : -1;
+
+  if (!res.length) {
+    box.innerHTML = `<p class="search-empty">No encontramos ese apartado en tu panel.<br>Prueba con otra palabra, por ejemplo «stock», «cupones» o «horario».</p>`;
+    return;
+  }
+
+  box.innerHTML = res
+    .map((i, n) => {
+      const ico =
+        document.querySelector(`.action-btn[data-perm="${i.btn}"] .icon`)
+          ?.innerHTML || "📂";
+      return `<button type="button" class="search-item${n === 0 ? " active" : ""}" role="option" data-go="${esc(i.key)}">
+        <span class="search-ico">${ico}</span>
+        <span class="search-txt">
+          <span class="search-name">${esc(i.label)}</span>
+          <span class="search-desc">${esc(i.desc)}</span>
+        </span>
+        <span class="search-grp">${esc(i.grupo)}</span>
+      </button>`;
+    })
+    .join("");
+}
+
+function limpiarBusqueda(enfocar) {
+  const input = document.getElementById("buscadorInput");
+  if (!input) return;
+  input.value = "";
+  renderBusqueda();
+  if (enfocar) input.focus();
+}
+
+function irDesdeBusqueda(key) {
+  limpiarBusqueda(false);
+  navigateTo(key);
+}
+
+(function initBuscador() {
+  const input = document.getElementById("buscadorInput");
+  const box = document.getElementById("buscadorRes");
+  if (!input || !box) return;
+
+  input.addEventListener("input", renderBusqueda);
+  document
+    .getElementById("buscadorClear")
+    ?.addEventListener("click", () => limpiarBusqueda(true));
+
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go]");
+    if (b) irDesdeBusqueda(b.dataset.go);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    const items = [...box.querySelectorAll(".search-item")];
+    if (e.key === "Escape") {
+      limpiarBusqueda(false);
+      return;
+    }
+    if (!items.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      busqIdx =
+        (busqIdx + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
+        items.length;
+      items.forEach((el, n) => el.classList.toggle("active", n === busqIdx));
+      items[busqIdx].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const el = items[busqIdx] || items[0];
+      if (el) irDesdeBusqueda(el.dataset.go);
+    }
+  });
+})();
+
+// ══════════════════════════════════════════
+//  Botón "atrás" en el inicio
+//  Web: pregunta si cerrar sesión · App instalada: no interfiere
+// ══════════════════════════════════════════
+let guardaPendiente = false;
+
+function ponerGuarda() {
+  if (history.state?.inicioGuard) return;
+  history.pushState({ inicioGuard: true }, "");
+}
+
+function armarGuardaAtras() {
+  if (ES_PWA) return; // app: atrás se comporta normal (cierra la app)
+  if (history.state?.inicioGuard || guardaPendiente) return;
+
+  // Si el usuario ya tocó la pantalla, se puede poner ya
+  if (navigator.userActivation?.hasBeenActive) {
+    ponerGuarda();
+    return;
+  }
+  // Si no, esperar al primer toque (Chrome ignora las guardas sin gesto)
+  guardaPendiente = true;
+  const evs = ["pointerdown", "touchstart", "keydown"];
+  const poner = () => {
+    evs.forEach((ev) => window.removeEventListener(ev, poner, true));
+    guardaPendiente = false;
+    if (!oculto("view-panel")) ponerGuarda();
+  };
+  evs.forEach((ev) =>
+    window.addEventListener(ev, poner, { capture: true, passive: true }),
+  );
+}
+
+window.addEventListener("popstate", (e) => {
+  if (ES_PWA) return;
+  if (e.state?.inicioGuard) return; // volvimos a la guarda (cerró Roles/Ajustes/modal)
+  if (oculto("view-panel")) return; // solo cuando está en el inicio
+
+  const dlg = document.getElementById("dlgLogout");
+  if (dlg.classList.contains("hidden")) abrirDialogoLogout();
+  else dlg.classList.add("hidden"); // segundo "atrás" = cancelar
+  ponerGuarda(); // vuelve a armar la guarda
+});
 
 // ── Init ──
 boot();

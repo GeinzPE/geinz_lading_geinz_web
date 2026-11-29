@@ -1,0 +1,35 @@
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"],
+input[type="button"],
+input[type="submit"] {
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Sin contorno al tocar o hacer clic */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Contorno solo para navegación con teclado */
+:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+/* Feedback visual al presionar (reemplaza el azul) */
+button:active,
+a:active,
+[role="button"]:active {
+  opacity: 0.7;
+  transform: scale(0.97);
+}
