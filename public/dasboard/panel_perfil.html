@@ -2,10 +2,10 @@
 <html lang="es">
 
 <head>
-  <link rel="stylesheet" href="../style/desing/native-app.css">
-  <script src="../style/desing/native-app.js" defer></script>
-  <link rel="stylesheet" href="../style/desing/reset-tap.css">
-  <script src="../style/desing/reset-tap.js" defer></script>
+    <link rel="stylesheet" href="../style/desing/native-app.css">
+    <script src="../style/desing/native-app.js" defer></script>
+    <link rel="stylesheet" href="../style/desing/reset-tap.css">
+    <script src="../style/desing/reset-tap.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Panel de Negocio</title>
@@ -216,6 +216,54 @@
             visibility: hidden;
         }
 
+        /* ── Contador numérico (Legal) ── */
+        .notif-dot.num {
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+            color: #fff;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+        }
+
+        /* ── Punto en el encabezado del grupo / botón ☰ cuando hay algo adentro ── */
+        .sidebar-group-header,
+        .mobile-menu-group-header {
+            position: relative;
+        }
+
+        .sidebar-group-header.tiene-notif:not(.open)::after,
+        .mobile-menu-group-header.tiene-notif:not(.open)::after {
+            content: "";
+            position: absolute;
+            top: 10px;
+            right: 34px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            animation: notifPulse 1.4s infinite;
+        }
+
+        .mobile-menu-btn.tiene-notif::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #0a0a0a;
+            animation: notifPulse 1.4s infinite;
+        }
+
         /* Íconos PNG del menú */
         .sbb-icon img,
         .mobile-menu-item .mm-icon img,
@@ -239,8 +287,7 @@
             "use strict";
 
             var MAX_ESPERA = 6000; // tope de seguridad por pantalla
-            var PRECARGA_IDLE = ["pedidos", "legal", "mispublicaciones", "fidelizacion"];
-
+            var PRECARGA_IDLE = ["legal", "avisoinsumo", "pedidos", "mispublicaciones", "fidelizacion"];
             var datosTienda = null;
             window.addEventListener("message", function (e) {
                 if (e.origin !== location.origin) return;
@@ -516,7 +563,7 @@
                             <button class="sidebar-btn" id="sbb-legal" onclick="PanelPerfil.loadLegal()">
                                 <span class="sbb-icon"><img src="../img/iconos_dasboard/legal.png" alt=""></span>
                                 <span class="sbb-label">Legal</span>
-                                <span class="notif-dot" id="dot-legal"></span>
+                                <span class="notif-dot num" id="dot-legal"></span>
                             </button>
 
                         </div>
@@ -561,6 +608,7 @@
                                 onclick="PanelPerfil.showSection('avisoinsumo')">
                                 <span class="sbb-icon"><img src="../img/iconos_perfil/campana_icon.png" alt=""></span>
                                 <span class="sbb-label">Aviso insumo</span>
+                                <span class="notif-dot num" id="dot-insumos"></span>
                             </button>
 
                         </div>
@@ -858,6 +906,7 @@
                                     <span class="mm-icon"><img src="../img/iconos_perfil/campana_icon.png"
                                             alt=""></span>
                                     <span>Aviso insumo</span>
+                                    <span class="notif-dot num" id="dot-insumos-mobile"></span>
                                 </button>
 
                             </div>
@@ -1118,64 +1167,64 @@
         })();
     </script>
     <script>
-    (function () {
-        var movil = matchMedia("(max-width:1023px)");
-        var puesto = false;   // ¿hay un guard del panel en el historial?
-        var ignorar = 0;
+        (function () {
+            var movil = matchMedia("(max-width:1023px)");
+            var puesto = false;   // ¿hay un guard del panel en el historial?
+            var ignorar = 0;
 
-        function menuAbierto() {
-            var m = document.getElementById("mobileMenu");
-            return !!m && m.classList.contains("open");
-        }
-
-        function seccionActiva() {
-            var s = document.querySelector(".content > .section.active");
-            return s ? s.id : "sec-inicio";
-        }
-
-        // Se necesita guard si el menú está abierto O si no estás en inicio
-        function necesitaGuard() {
-            return movil.matches && (menuAbierto() || seccionActiva() !== "sec-inicio");
-        }
-
-        function sincronizar() {
-            var n = necesitaGuard();
-            if (n && !puesto) {
-                puesto = true;
-                history.pushState({ panelGuard: true }, "");
-            } else if (!n && puesto) {
-                puesto = false;
-                ignorar++;
-                history.back();
+            function menuAbierto() {
+                var m = document.getElementById("mobileMenu");
+                return !!m && m.classList.contains("open");
             }
-        }
 
-        document.addEventListener("DOMContentLoaded", function () {
-            var obs = new MutationObserver(sincronizar);
-            document.querySelectorAll(".content > .section").forEach(function (s) {
-                obs.observe(s, { attributes: true, attributeFilter: ["class"] });
+            function seccionActiva() {
+                var s = document.querySelector(".content > .section.active");
+                return s ? s.id : "sec-inicio";
+            }
+
+            // Se necesita guard si el menú está abierto O si no estás en inicio
+            function necesitaGuard() {
+                return movil.matches && (menuAbierto() || seccionActiva() !== "sec-inicio");
+            }
+
+            function sincronizar() {
+                var n = necesitaGuard();
+                if (n && !puesto) {
+                    puesto = true;
+                    history.pushState({ panelGuard: true }, "");
+                } else if (!n && puesto) {
+                    puesto = false;
+                    ignorar++;
+                    history.back();
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                var obs = new MutationObserver(sincronizar);
+                document.querySelectorAll(".content > .section").forEach(function (s) {
+                    obs.observe(s, { attributes: true, attributeFilter: ["class"] });
+                });
+                var menu = document.getElementById("mobileMenu");
+                if (menu) obs.observe(menu, { attributes: true, attributeFilter: ["class"] });
             });
-            var menu = document.getElementById("mobileMenu");
-            if (menu) obs.observe(menu, { attributes: true, attributeFilter: ["class"] });
-        });
 
-        window.addEventListener("popstate", function () {
-            if (ignorar > 0) { ignorar--; return; }
-            if (!puesto) return;
+            window.addEventListener("popstate", function () {
+                if (ignorar > 0) { ignorar--; return; }
+                if (!puesto) return;
 
-            puesto = false; // el guard ya se consumió con este "atrás"
+                puesto = false; // el guard ya se consumió con este "atrás"
 
-            if (menuAbierto()) {
-                // 1) Solo cerrar el menú, sin ir a inicio
-                PanelPerfil.toggleMobileMenu();
-                // Si sigues en una sección, el observer vuelve a poner el guard
-            } else {
-                // 2) Menú cerrado: comportamiento normal
-                PanelPerfil.showSection("inicio");
-            }
-        });
-    })();
-</script>
+                if (menuAbierto()) {
+                    // 1) Solo cerrar el menú, sin ir a inicio
+                    PanelPerfil.toggleMobileMenu();
+                    // Si sigues en una sección, el observer vuelve a poner el guard
+                } else {
+                    // 2) Menú cerrado: comportamiento normal
+                    PanelPerfil.showSection("inicio");
+                }
+            });
+        })();
+    </script>
 
 </body>
 

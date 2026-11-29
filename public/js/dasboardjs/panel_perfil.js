@@ -251,7 +251,13 @@ window.PanelPerfil = {
     this._initDraggableBtn();
     this._initFirebase();
     this._bindBuscadorDireccion();
-
+    // si algún punto de notificación se prende/apaga, actualiza el grupo y el ☰
+    const _obsDots = new MutationObserver(() => this._actualizarPuntosGrupos());
+    document
+      .querySelectorAll(".notif-dot")
+      .forEach((d) =>
+        _obsDots.observe(d, { attributes: true, attributeFilter: ["class"] }),
+      );
     // "Calienta" el audio con el primer click del usuario (los navegadores
     // bloquean el autoplay hasta que hay interacción)
     document.addEventListener(
@@ -1048,7 +1054,92 @@ window.PanelPerfil = {
     document.getElementById("dot-pedidos")?.classList.remove("show");
     document.getElementById("dot-pedidos-mobile")?.classList.remove("show");
   },
+    _insumosMs: [],
+  _insumosNuevos: 0,
 
+  actualizarBadgeInsumos(creados) {
+    if (Array.isArray(creados)) this._insumosMs = creados;
+    const key = `insumosVisto_${this.TIENDA_ID}`;
+    let visto = 0;
+    try { visto = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+
+    // Si estás dentro de "Aviso insumo", todo lo que llegue ya se considera visto
+    if (this.activeSection === "avisoinsumo") {
+      visto = Math.max(visto, ...this._insumosMs, 0);
+      try { localStorage.setItem(key, String(visto)); } catch (e) {}
+    }
+
+    const n = this._insumosMs.filter((t) => t > visto).length;
+    this._insumosNuevos = n;
+    ["dot-insumos", "dot-insumos-mobile"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = n > 99 ? "99+" : String(n);
+      el.classList.toggle("show", n > 0);
+    });
+    this._actualizarPuntosGrupos();
+    this._enviarInsumosAInicio();
+  },
+
+  _enviarInsumosAInicio() {
+    try {
+      document
+        .getElementById("iframeInicio")
+        ?.contentWindow?.postMessage(
+          { tipo: "INSUMOS_NUEVOS", cantidad: this._insumosNuevos || 0 },
+          window.location.origin,
+        );
+    } catch (e) {}
+  },
+  setLegalBadge(n) {
+    ["dot-legal", "dot-legal-mobile"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = n > 99 ? "99+" : String(n);
+      el.classList.toggle("show", n > 0);
+    });
+    this._actualizarPuntosGrupos();
+  },
+  setLegalBadge(n) {
+    this._legalPend = n;
+    ["dot-legal", "dot-legal-mobile"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = n > 99 ? "99+" : String(n);
+      el.classList.toggle("show", n > 0);
+    });
+    this._actualizarPuntosGrupos();
+    this._enviarLegalAInicio();
+  },
+
+  _enviarLegalAInicio() {
+    try {
+      document
+        .getElementById("iframeInicio")
+        ?.contentWindow?.postMessage(
+          { tipo: "RECLAMOS_PENDIENTES", cantidad: this._legalPend || 0 },
+          window.location.origin,
+        );
+    } catch (e) {}
+  },
+  _actualizarPuntosGrupos() {
+    const hayVisible = (cont) =>
+      [...cont.querySelectorAll(".notif-dot.show")].some(
+        (d) => d.closest("button")?.style.display !== "none",
+      );
+    document
+      .querySelectorAll(".sidebar-group, .mobile-menu-group")
+      .forEach((g) => {
+        const h = g.querySelector(
+          ":scope > .sidebar-group-header, :scope > .mobile-menu-group-header",
+        );
+        h?.classList.toggle("tiene-notif", hayVisible(g));
+      });
+    const menu = document.getElementById("mobileMenu");
+    document
+      .getElementById("mobileMenuBtn")
+      ?.classList.toggle("tiene-notif", !!menu && hayVisible(menu));
+  },
   showFidelizacionBadge() {
     document.getElementById("dot-fidelizacion")?.classList.add("show");
     document.getElementById("dot-fidelizacion-mobile")?.classList.add("show");
@@ -2839,6 +2930,7 @@ window.PanelPerfil = {
   // ═══════════════════════════════════════════
   showSection(name) {
     this.activeSection = name;
+        if (name === "avisoinsumo") setTimeout(() => this.actualizarBadgeInsumos(), 0);
     document.getElementById("saveFab")?.classList.remove("visible");
     document.getElementById("sidebarSaveBtn")?.classList.remove("visible");
 
@@ -2893,11 +2985,8 @@ window.PanelPerfil = {
     this.hideResenaBadge(); // 👈 nuevo
   },
 
-  loadLegal() {
+   loadLegal() {
     this.showSection("legal");
-    // apaga el punto de notificación si algún día lo usas para "hay un reclamo nuevo"
-    document.getElementById("dot-legal")?.classList.remove("show");
-    document.getElementById("dot-legal-mobile")?.classList.remove("show");
   },
   loadHistorialGasto() {
     this.showSection("historialgasto");
@@ -3304,7 +3393,15 @@ window.addEventListener("message", (e) => {
     }
     window.PanelPerfil.playNotifSound();
   }
-
+    if (e.data?.tipo === "PEDIR_RECLAMOS_PENDIENTES") {
+    window.PanelPerfil._enviarLegalAInicio();
+  }
+    if (e.data?.type === "INSUMOS_PENDIENTES") {
+    window.PanelPerfil.actualizarBadgeInsumos(e.data.creados);
+  }
+  if (e.data?.type === "RECLAMOS_PENDIENTES") {
+    window.PanelPerfil.setLegalBadge(Number(e.data.cantidad) || 0);
+  }
   if (e.data?.type === "NUEVA_RESENA") {
     if (window.PanelPerfil.activeSection !== "mispublicaciones") {
       window.PanelPerfil.showResenaBadge();

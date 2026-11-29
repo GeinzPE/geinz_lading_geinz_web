@@ -893,7 +893,7 @@ async function initLibroReclamaciones() {
 let _reclamosCache = [];
 let _reclamoSeleccionadoId = null;
 let _reclamosPrimeraCarga = true;
-
+let _ultimoPendEnviado = -1;
 function initReclamos() {
   const listEl = document.getElementById("reclamosList");
   const loadingEl = document.getElementById("reclamosLoading");
@@ -985,6 +985,14 @@ function initReclamos() {
         ).length;
         badge.style.display = pendientes > 0 ? "inline-flex" : "none";
         badge.textContent = pendientes;
+                // avisa al panel (solo si cambió el número, así no hay mensajes de más)
+        if (pendientes !== _ultimoPendEnviado) {
+          _ultimoPendEnviado = pendientes;
+          window.parent.postMessage(
+            { type: "RECLAMOS_PENDIENTES", cantidad: pendientes },
+            window.location.origin,
+          );
+        }
 
         loadingEl.style.display = "none";
         renderReclamos(filtroSelect.value, ordenSelect.value);
@@ -1018,9 +1026,14 @@ function pintarDrawer(r) {
     `${r.nombre || ""} ${r.apellido || ""}`.trim() || "—";
   document.getElementById("drawerDocumento").textContent =
     `${r.tipo_documento || "—"} ${r.numero_documento || ""}`;
+  document.getElementById("drawerDocumento").dataset.copy =
+    r.numero_documento || "";
   document.getElementById("drawerCorreo").textContent = r.correo || "—";
+  document.getElementById("drawerCorreo").dataset.copy = r.correo || "";
   document.getElementById("drawerDireccion").textContent =
     r.direcion_consumidor || "—";
+  document.getElementById("drawerDireccion").dataset.copy =
+    r.direcion_consumidor || "";
   document.getElementById("drawerApoderado").textContent =
     r.padre_madre_apoderado || "—";
   document.getElementById("drawerTipoPedido").textContent =
@@ -1032,6 +1045,7 @@ function pintarDrawer(r) {
   document.getElementById("drawerDetalle").textContent = r.detalle || "—";
 
   document.getElementById("drawerEstadoSelect").value = r.estado || "pendiente";
+  document.getElementById("drawerEstadoSelect")._sync?.();
   document.getElementById("drawerRespuestaInput").value =
     r.respuesta_tienda?.texto || "";
   const fechaHint = r.respuesta_tienda?.fecha
@@ -1196,7 +1210,330 @@ function initEditorLegalTexto({ ref, prefix }) {
       render();
     });
 }
+// ══════════════════════════════════════════
+//  COPIAR (correo, dirección, documento)
+// ══════════════════════════════════════════
+const ICON_COPY = `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>`;
+const ICON_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 
+async function copiarTexto(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch (_) {
+    // respaldo para webviews / apps nativas donde clipboard falla
+    const ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (_) {}
+    ta.remove();
+    return ok;
+  }
+}
+
+function bindCopiar() {
+  document
+    .querySelectorAll("[data-copy]")
+    .forEach((b) => (b.innerHTML = ICON_COPY));
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const el = document.getElementById(btn.dataset.copy);
+    const txt = (el?.dataset.copy ?? el?.textContent ?? "").trim();
+    if (!txt || txt === "—") return showToast("No hay nada para copiar");
+    const ok = await copiarTexto(txt);
+    if (!ok) return showToast("No se pudo copiar");
+    btn.classList.add("ok");
+    btn.innerHTML = ICON_CHECK;
+    navigator.vibrate?.(8);
+    showToast(`${btn.dataset.label} copiado`);
+    setTimeout(() => {
+      btn.classList.remove("ok");
+      btn.innerHTML = ICON_COPY;
+    }, 1400);
+  });
+}
+
+// ══════════════════════════════════════════
+//  SELECTORES NATIVOS (bottom sheet tipo iOS/Android)
+//  El <select> original queda oculto y sigue siendo la fuente del valor.
+// ══════════════════════════════════════════
+const ICON_CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+const ESTADOS_DOT = ["pendiente", "respondido", "resuelto", "rechazado"];
+const dotHTML = (v) =>
+  ESTADOS_DOT.includes(v) ? `<span class="pick-dot ${v}"></span>` : "";
+
+function initPickers() {
+  document.querySelectorAll("select.field-select").forEach((sel) => {
+    if (sel._picker) return;
+    sel.style.display = "none";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pick-btn";
+    btn.style.width = sel.dataset.ancho === "auto" ? "auto" : "100%";
+    if (sel.classList.contains("mb-3")) btn.style.marginBottom = "12px";
+    sel.after(btn);
+
+    const sync = () => {
+      const opt = sel.options[sel.selectedIndex];
+      btn.innerHTML = `<span class="pick-left">${dotHTML(sel.value)}<span>${esc(opt?.text || "")}</span></span>${ICON_CHEVRON}`;
+    };
+    sel._picker = btn;
+    sel._sync = sync;
+    sync();
+
+    btn.addEventListener("click", () => abrirSheet(sel));
+  });
+}
+
+function abrirSheet(sel) {
+  const overlay = document.createElement("div");
+  overlay.className = "sheet-overlay";
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  sheet.innerHTML = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">${esc(sel.dataset.title || "Selecciona")}</div>
+    ${[...sel.options]
+      .map(
+        (o) => `
+      <button type="button" class="sheet-opt ${o.value === sel.value ? "sel" : ""}" data-v="${esc(o.value)}">
+        <span class="pick-left">${dotHTML(o.value)}<span>${esc(o.text)}</span></span>
+        <svg class="chk" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>`,
+      )
+      .join("")}`;
+  document.body.append(overlay, sheet);
+  requestAnimationFrame(() => {
+    overlay.classList.add("open");
+    sheet.classList.add("open");
+  });
+
+  const cerrar = (desdeAtras = false) => {
+    if (!desdeAtras) window.ModalBack?.cerrado("pickerSheet");
+    overlay.classList.remove("open");
+    sheet.classList.remove("open");
+    setTimeout(() => {
+      overlay.remove();
+      sheet.remove();
+    }, 320);
+  };
+  window.ModalBack?.abrir("pickerSheet", () => cerrar(true));
+
+  overlay.addEventListener("click", () => cerrar());
+  sheet.querySelectorAll(".sheet-opt").forEach((b) =>
+    b.addEventListener("click", () => {
+      navigator.vibrate?.(8);
+      sel.value = b.dataset.v;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      sel._sync();
+      cerrar();
+    }),
+  );
+}
+// ══════════════════════════════════════════
+//  PDF DE LA HOJA DE RECLAMACIÓN
+// ══════════════════════════════════════════
+function cargarJsPDF() {
+  if (window.jspdf?.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    s.onload = () => res(window.jspdf.jsPDF);
+    s.onerror = () => rej(new Error("No se pudo cargar el generador de PDF"));
+    document.head.appendChild(s);
+  });
+}
+
+async function descargarPdfReclamo() {
+  const r = _reclamosCache.find((x) => x.id === _reclamoSeleccionadoId);
+  const btn = document.getElementById("drawerPdfBtn");
+  if (!r || !btn || btn.disabled) return;
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Generando PDF...";
+
+  try {
+    const [JsPDF, { datos }] = await Promise.all([
+      cargarJsPDF(),
+      obtenerDatosNegocioParaIA("libro_reclamaciones"),
+    ]);
+    const doc = new JsPDF({ unit: "mm", format: "a4" });
+    const M = 15,
+      CW = 180,
+      LIM = 278;
+    let y = M;
+
+    const txt = (v) => {
+      const s = String(v ?? "").trim();
+      return s || "—";
+    };
+    const asegurar = (h) => {
+      if (y + h > LIM) {
+        doc.addPage();
+        y = M;
+      }
+    };
+    const seccion = (t) => {
+      asegurar(14);
+      y += 3;
+      doc.setFillColor(238, 238, 242);
+      doc.rect(M, y, CW, 7, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(40);
+      doc.text(t.toUpperCase(), M + 3, y + 4.8);
+      y += 10;
+    };
+    const fila = (label, valor) => {
+      const lines = doc.splitTextToSize(txt(valor), CW - 52);
+      asegurar(lines.length * 4.8 + 2);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(90);
+      doc.text(label, M + 3, y);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(20);
+      doc.text(lines, M + 50, y);
+      y += lines.length * 4.8 + 2;
+    };
+    const bloque = (valor) => {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(20);
+      doc.splitTextToSize(txt(valor), CW - 6).forEach((l) => {
+        asegurar(5);
+        doc.text(l, M + 3, y);
+        y += 4.8;
+      });
+      y += 2;
+    };
+
+    const codigo = r.codigo_seguimiento || r.id;
+
+    // ── Cabecera ──
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(20);
+    doc.text("HOJA DE RECLAMACIÓN", M, y + 6);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(90);
+    const tituloLibro = document.getElementById("libroTitulo")?.value.trim();
+    if (tituloLibro) doc.text(tituloLibro, M, y + 12);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(20);
+    doc.text(`N° ${codigo}`, M + CW, y + 6, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(90);
+    doc.text(`Fecha: ${fmtFecha(r.fecha)}`, M + CW, y + 12, { align: "right" });
+    doc.setDrawColor(200);
+    doc.line(M, y + 16, M + CW, y + 16);
+    y += 18;
+
+    // ── Proveedor ──
+    seccion("1. Identificación del proveedor");
+    fila("Razón social", datos.razon_social);
+    fila("Nombre comercial", datos.nombre_comercial);
+    fila("RUC", datos.ruc);
+    fila("Dirección", datos.direccion);
+
+    // ── Consumidor ──
+    seccion("2. Identificación del consumidor");
+    fila("Nombre", `${r.nombre || ""} ${r.apellido || ""}`);
+    fila("Documento", `${r.tipo_documento || ""} ${r.numero_documento || ""}`);
+    fila("Correo", r.correo);
+    fila("Dirección", r.direcion_consumidor);
+    if (r.padre_madre_apoderado)
+      fila("Padre/Madre/Apoderado", r.padre_madre_apoderado);
+
+    // ── Reclamo ──
+    seccion("3. Detalle del reclamo");
+    fila("Tipo de reclamo", r.pedido_consumidor);
+    fila(
+      "Monto reclamado",
+      "S/ " + Number(r.monto_reclamacion || 0).toFixed(2),
+    );
+    fila("Descripción", r.descripcion);
+    if (r.detalle) {
+      y += 1;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(90);
+      asegurar(6);
+      doc.text("Detalle", M + 3, y);
+      y += 5;
+      bloque(r.detalle);
+    }
+
+    // ── Respuesta ──
+    seccion("4. Observaciones y acciones adoptadas por el proveedor");
+    fila("Estado", estadoLabel(r.estado));
+    fila(
+      "Fecha de respuesta",
+      r.respuesta_tienda?.fecha
+        ? fmtFecha(r.respuesta_tienda.fecha)
+        : "Aún sin responder",
+    );
+    y += 1;
+    bloque(r.respuesta_tienda?.texto || "Sin respuesta registrada.");
+
+    // ── Firma + aviso legal ──
+    asegurar(48);
+    y += 16;
+    doc.setDrawColor(120);
+    doc.line(M + 100, y, M + CW, y);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(90);
+    doc.text("Firma del proveedor", M + 140, y + 5, { align: "center" });
+    y += 14;
+    doc.setFontSize(8);
+    doc
+      .splitTextToSize(
+        "La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. El proveedor debe dar respuesta al reclamo dentro del plazo establecido en la normativa vigente.",
+        CW,
+      )
+      .forEach((l) => {
+        doc.text(l, M, y);
+        y += 4;
+      });
+
+    // ── Pie con numeración de páginas ──
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(140);
+      doc.text(
+        `Hoja ${codigo} · Generado el ${new Date().toLocaleDateString("es-PE")}`,
+        M,
+        289,
+      );
+      doc.text(`Página ${i} de ${total}`, M + CW, 289, { align: "right" });
+    }
+
+    doc.save(`Reclamo-${String(codigo).replace(/[^\w-]+/g, "_")}.pdf`);
+    showToast("PDF descargado");
+  } catch (e) {
+    console.error(e);
+    showToast("No se pudo generar el PDF: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+}
 // ══════════════════════════════════════════
 //  5) TABS
 // ══════════════════════════════════════════
@@ -1216,9 +1553,9 @@ function bindTabs() {
   mostrarSkeleton();
   bindTabs();
   bindDrawerEvents();
-
-  // seguridad: si algo se cuelga, a los 12 s se quita el skeleton igual
-  const seguro = setTimeout(ocultarSkeleton, 12000);
+  bindCopiar();
+  initPickers();
+  document.getElementById("drawerPdfBtn")?.addEventListener("click", descargarPdfReclamo);  const seguro = setTimeout(ocultarSkeleton, 12000);
 
   const negocio = await resolverNegocioActual();
   if (!negocio) {

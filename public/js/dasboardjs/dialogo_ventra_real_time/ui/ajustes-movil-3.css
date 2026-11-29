@@ -1,0 +1,9 @@
+
+@media (min-width:821px){
+  .board{
+    min-height:calc(100dvh - 300px) !important;
+    align-items:stretch !important;
+  }
+  .board-col{min-height:100% !important;}
+  .board-col .col-body{min-height:200px;}
+}

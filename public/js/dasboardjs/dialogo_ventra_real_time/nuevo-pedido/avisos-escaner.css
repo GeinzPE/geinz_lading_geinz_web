@@ -1,0 +1,17 @@
+
+#npNoEncontrado{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.45);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .12s ease, visibility 0s linear .12s;
+}
+#npNoEncontrado.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .12s ease, visibility 0s;}
+.np-nf-box{
+  background:var(--surface,#14141c);border:2px solid #f87171;border-radius:20px;
+  padding:22px 28px;text-align:center;color:#fff;max-width:min(320px,88vw);
+  box-shadow:0 12px 40px rgba(248,113,113,.28);
+  animation:np-nf-pop .22s cubic-bezier(.34,1.56,.64,1);
+}
+.np-nf-ico{font-size:42px;line-height:1;margin-bottom:8px;}
+.np-nf-title{font-size:17px;font-weight:800;color:#f87171;}
+.np-nf-code{font-family:monospace;font-size:12.5px;color:var(--ink-dim);margin-top:6px;word-break:break-all;}
+@keyframes np-nf-pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}

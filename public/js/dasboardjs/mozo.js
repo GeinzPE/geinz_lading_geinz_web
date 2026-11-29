@@ -1,5 +1,5 @@
 import { db } from "../db/db.js";
-import { tiendaDoc, tiendaSubDoc, tiendaSubCol } from "../rutas/rutas.js";
+import { tiendaDoc, tiendaSubDoc, tiendaSubCol, setUbicacion } from "../rutas/rutas.js";
 import {
   abrirModalComprobante,
   armarSolicitud,
@@ -18,7 +18,7 @@ import {
   arrayUnion,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { elegirFotoMozo } from "./mozo_camara.js";
+
 /* ══════════════ Helpers de DOM (nunca revientan si falta un id) ══════════════ */
 const $ = (id) => document.getElementById(id);
 function on(id, ev, fn) {
@@ -89,19 +89,85 @@ function timeAgoCorto(date) {
   const restMin = min % 60;
   return `${h}h ${restMin}m`;
 }
-function toast(msg, type = "") {
+// alTocar: qué hacer al tocar el aviso. Devuelve una función para quitarlo.
+function toast(msg, type = "", { alTocar = null, duracion = 3200 } = {}) {
   const wrap = $("toastWrap");
   if (!wrap) return;
   const el = document.createElement("div");
   el.className = "mz-toast" + (type === "error" ? " err" : "");
-  el.style.transition = "opacity .2s, transform .2s";
   el.textContent = msg;
+  Object.assign(el.style, {
+    pointerEvents: "auto", // permite tocarlo aunque el contenedor no reciba toques
+    touchAction: "pan-y", // el gesto horizontal lo maneja el aviso
+    userSelect: "none",
+    webkitUserSelect: "none",
+    cursor: alTocar ? "pointer" : "grab",
+  });
   wrap.appendChild(el);
-  setTimeout(() => {
+  return activarDeslizar(el, duracion, alTocar);
+}
+// Como en Android: se arrastra a un costado para quitarlo; si no, se va solo
+function activarDeslizar(el, duracion, alTocar) {
+  const suave = "translate .2s ease-out, opacity .2s ease-out";
+  let timer = 0;
+  let dedo = null; // id del puntero que está arrastrando
+  let x0 = 0;
+  let t0 = 0;
+  let dx = 0;
+  let cerrado = false;
+
+  const cerrar = (x, y) => {
+    if (cerrado) return;
+    cerrado = true;
+    clearTimeout(timer);
+    el.style.pointerEvents = "none";
+    el.style.transition = suave;
+    el.style.translate = `${x}px ${y}px`;
     el.style.opacity = "0";
-    el.style.transform = "translateY(6px)";
     setTimeout(() => el.remove(), 220);
-  }, 3200);
+  };
+  const programar = () => (timer = setTimeout(() => cerrar(0, 6), duracion));
+
+  el.addEventListener("pointerdown", (e) => {
+    if (cerrado || dedo !== null || e.button > 0) return;
+    clearTimeout(timer); // mientras lo toca, no desaparece
+    dedo = e.pointerId;
+    x0 = e.clientX;
+    t0 = e.timeStamp;
+    dx = 0;
+    el.setPointerCapture(dedo);
+    el.style.animation = "none";
+    el.style.transition = "none";
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (cerrado || e.pointerId !== dedo) return;
+    dx = e.clientX - x0;
+    el.style.translate = `${dx}px 0px`;
+    el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / el.offsetWidth));
+  });
+  const soltar = (e) => {
+    if (cerrado || e.pointerId !== dedo) return;
+    dedo = null;
+    const lejos = Math.abs(dx) > el.offsetWidth * 0.35;
+    const rapido = Math.abs(dx) > 30 && Math.abs(dx) / (e.timeStamp - t0) > 0.5;
+    if (e.type === "pointerup" && (lejos || rapido))
+      return cerrar(Math.sign(dx) * window.innerWidth, 0);
+    // no llegó lo suficiente: vuelve a su lugar
+    el.style.transition = suave;
+    el.style.translate = "0px 0px";
+    el.style.opacity = "";
+    programar();
+  };
+  el.addEventListener("pointerup", soltar);
+  el.addEventListener("pointercancel", soltar);
+  // un toque (sin arrastrar) ejecuta la acción
+  el.addEventListener("click", () => {
+    if (!alTocar || cerrado || Math.abs(dx) > 8) return;
+    cerrar(0, 0);
+    alTocar();
+  });
+  programar();
+  return () => cerrar(0, 6);
 }
 function openOverlay(id) {
   $(id)?.classList.add("show");
@@ -228,6 +294,138 @@ function bellRing() {
   b.classList.add("ring-anim");
 }
 
+/* ══════════════ Recarga forzada (limpia caché) ══════════════ */
+$("btnSonido")?.insertAdjacentHTML(
+  "beforebegin",
+  `<button id="btnRecargar" type="button" class="${$("btnSonido").className}" title="Actualizar app">🔄</button>`,
+);
+
+async function recargaForzada() {
+  if (!navigator.onLine) return toast("Sin internet, no se puede actualizar", "error");
+  if (edicionSucia && detalleAbierto() && !confirm("Hay cambios sin guardar. ¿Actualizar igual?")) return;
+
+  const btn = $("btnRecargar");
+  btn.disabled = true;
+  btn.textContent = "⏳";
+  try {
+    // 1) Borra Cache Storage
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    // 2) Quita el service worker de esta página
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) await reg.unregister();
+
+    // 3) Vuelve a descargar HTML, JS (incluye imports) y CSS
+    const archivos = performance
+      .getEntriesByType("resource")
+      .map((r) => r.name)
+      .filter((u) => u.startsWith(location.origin) && /\.(js|css)(\?|$)/.test(u));
+    await Promise.allSettled(
+      [...new Set([location.href, ...archivos])].map((u) => fetch(u, { cache: "reload" })),
+    );
+  } catch (e) {
+    console.warn("No se pudo limpiar la caché:", e);
+  }
+  location.reload();
+}
+on("btnRecargar", "click", recargaForzada);
+/* ══════════════ Instalar como app (sin barra del navegador) ══════════════ */
+let promptInstalar = null;
+const esApp = () =>
+  navigator.standalone === true ||
+  matchMedia("(display-mode: standalone)").matches;
+
+// Usa la misma Cloud Function del perfil: logo del negocio + insignia Geinz
+function ponerManifest() {
+  const alias =
+    location.pathname.match(/^\/perfil\/([^/]+)\/trabajadores/)?.[1] ||
+    aliasSesion;
+  // sin alias ni tienda conocida no hay manifest válido que generar
+  // En dominio propio la Cloud Function resuelve el negocio por el host
+  const hostPropio =
+    !["geinztech.com", "www.geinztech.com", "localhost"].includes(location.hostname) &&
+    !location.hostname.startsWith("127.");
+  if (!alias && !(tiendaId && localidad) && !hostPropio) return;
+  const q = new URLSearchParams();
+  if (alias) q.set("a", decodeURIComponent(alias));
+  else if (tiendaId && localidad) {
+    q.set("id", tiendaId);
+    q.set("l", localidad);
+    const d = localStorage.getItem("departamento_pwa");
+    const pv = localStorage.getItem("provincia_pwa");
+    if (d) q.set("d", d);
+    if (pv) q.set("pv", pv);
+  }
+  q.set("panel", "1");
+  q.set("app", "mozo");
+  q.set("s", location.pathname);
+
+  const poner = (rel, href) => {
+    let link = document.querySelector(`link[rel="${rel}"]`);
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = rel;
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  };
+  poner("manifest", `/api/manifest?${q}`); // debe coincidir con tu firebase.json
+  // Diagnóstico: avisa en consola si el manifest no se puede instalar
+  fetch(`/api/manifest?${q}`)
+    .then(async (r) => {
+      if (!r.ok) return console.warn("[mozo] /api/manifest respondió", r.status, "(no se encontró el negocio o la función no está desplegada)");
+      const j = await r.json();
+      if (!j.icons?.length) console.warn("[mozo] manifest sin íconos: el negocio no tiene logo_tienda, Chrome no dejará instalar");
+      else if (!j.start_url) console.warn("[mozo] manifest sin start_url");
+      else console.info("[mozo] manifest OK", j.name, j.scope);
+    })
+    .catch((e) => console.warn("[mozo] no se pudo leer /api/manifest", e));
+  q.set("p", "1");
+  q.set("s", "180");
+  poner("apple-touch-icon", `/api/icon?${q}`);
+}
+
+// Color de la barra de la hora según el tema
+function pintarBarra() {
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.appendChild(meta);
+  }
+  meta.content =
+    document.documentElement.getAttribute("data-theme") === "light"
+      ? "#ffffff"
+      : "#12161f";
+}
+
+pintarBarra();
+on("btnTema", "click", pintarBarra);
+
+$("btnSonido")?.insertAdjacentHTML(
+  "beforebegin",
+  `<button id="btnInstalar" type="button" class="${$("btnSonido").className}" title="Instalar app">📲</button>`,
+);
+if (esApp() || esAdmin) $("btnInstalar")?.classList.add("hidden");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  promptInstalar = e;
+});
+window.addEventListener("appinstalled", () =>
+  $("btnInstalar")?.classList.add("hidden"),
+);
+
+on("btnInstalar", "click", async () => {
+  if (!promptInstalar)
+    return toast("En el menú del navegador elige «Instalar app» o «Agregar a inicio»");
+  promptInstalar.prompt();
+  await promptInstalar.userChoice;
+  promptInstalar = null;
+});
+
 /* ══════════════ Estado en memoria ══════════════ */
 const mesasMap = new Map();
 const gruposMap = new Map();
@@ -272,65 +470,26 @@ let firstLlamadosSnapshot = true;
 const mesaPedidoFirma = new Map();
 let filtroActual = "todas";
 
-/* ══════════════ Login de trabajadores (usuario + PIN) ══════════════ */
-const sesKey = () => `mozo_sess_${tiendaId}`;
-
-async function hashPin(pin, usuario) {
-  const b = new TextEncoder().encode(`${tiendaId}:${usuario}:${pin}`);
-  const h = await crypto.subtle.digest("SHA-256", b);
-  return [...new Uint8Array(h)]
-    .map((x) => x.toString(16).padStart(2, "0"))
-    .join("");
+/* ══════════════ Ubicación (solo modo admin embebido) ══════════════ */
+function aplicarUbicacion(src = {}) {
+  const q = new URLSearchParams(location.search);
+  const departamento =
+    src.departamento || q.get("departamento") ||
+    sessionStorage.getItem("departamento") || localStorage.getItem("departamento_pwa");
+  const provincia =
+    src.provincia || q.get("provincia") ||
+    sessionStorage.getItem("provincia") || localStorage.getItem("provincia_pwa");
+  if (departamento && provincia) setUbicacion({ departamento, provincia });
 }
 
+// Solo para el panel embebido en el dashboard del dueño.
+// Los trabajadores entran con alias + usuario + contraseña (ver más abajo).
 async function resolverTienda() {
-  // 1) Embebido en el dashboard del dueño
+  aplicarUbicacion(); // URL o sessionStorage
   if (esAdmin) {
     tiendaId = sessionStorage.getItem("tiendaId");
     localidad = sessionStorage.getItem("localidad");
     return !!(tiendaId && localidad);
-  }
-  // 2) Pruebas locales: ?id=...&localidad=...
-  const q = new URLSearchParams(location.search);
-  if (q.get("id") && q.get("localidad")) {
-    tiendaId = q.get("id");
-    localidad = q.get("localidad").trim().toLowerCase();
-    return true;
-  }
-  // 3) Dominio propio del negocio
-  const h = location.hostname;
-  if (
-    h !== "geinztech.com" &&
-    h !== "www.geinztech.com" &&
-    !h.startsWith("127.") &&
-    h !== "localhost"
-  ) {
-    try {
-      const s = await getDoc(doc(db, "dominio_web_tiendas", h));
-      if (s.exists() && s.data().id) {
-        tiendaId = s.data().id;
-        localidad = String(s.data().localidad).trim().toLowerCase();
-        return true;
-      }
-    } catch (e) {
-      console.warn("No se pudo resolver el dominio:", e);
-    }
-  }
-  // 4) geinztech.com/perfil/{alias}/trabajadores
-  const m = location.pathname.match(/^\/perfil\/([^/]+)\/trabajadores/);
-  if (m) {
-    try {
-      const s = await getDoc(
-        doc(db, "alias_tiendas", decodeURIComponent(m[1])),
-      );
-      if (s.exists() && s.data().id) {
-        tiendaId = s.data().id;
-        localidad = String(s.data().localidad).trim().toLowerCase();
-        return true;
-      }
-    } catch (e) {
-      console.warn("No se pudo resolver el alias:", e);
-    }
   }
   return false;
 }
@@ -341,70 +500,127 @@ function visibleParaMozo(m) {
   return !m.mozoAsignado || m.mozoAsignado.id === mozoActivo.id;
 }
 
+/* ══════════════ Login: alias del negocio + usuario + contraseña ══════════════ */
+const SES_KEY = "mozo_sess";
+let aliasSesion = null;
+
+const rolesColRef = () => tiendaSubCol(localidad, "tiendas", tiendaId, "roles");
+const hashPass = async (p) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p)))]
+    .map((x) => x.toString(16).padStart(2, "0")).join("");
+const permisoMozo = (d) =>
+  d.activo !== false && (d.esAdmin === true || (d.permisos || []).includes("mozo"));
+
+// /alias_tiendas/{alias} -> { id, localidad/distrito, provincia, departamento, pais }
+async function resolverAlias(alias) {
+  const s = await getDoc(doc(db, "alias_tiendas", alias));
+  if (!s.exists()) return null;
+  const d = s.data();
+  const loc = String(d.localidad || d.distrito || "").trim().toLowerCase();
+  if (!d.id || !loc || !d.departamento || !d.provincia) return null;
+  return {
+    alias,
+    id: d.id,
+    localidad: loc,
+    departamento: d.departamento,
+    provincia: d.provincia,
+    pais: d.pais || "peru",
+  };
+}
+
+// Deja listas las rutas:
+// Tiendas/peru/departamento/X/provincia/Y/distrito/Z/tiendas/{id}
+function fijarTienda(t) {
+  tiendaId = t.id;
+  localidad = t.localidad;
+  aliasSesion = t.alias || null;
+  setUbicacion({
+    pais: t.pais,
+    departamento: t.departamento,
+    provincia: t.provincia,
+  });
+  try {
+    localStorage.setItem("departamento_pwa", t.departamento);
+    localStorage.setItem("provincia_pwa", t.provincia);
+  } catch {}
+}
+
 function seleccionarMozo(id, nombre) {
   mozoActivo = { id, nombre };
   setText("mozoActivoNombre", nombre);
   closeOverlay("mozoSelectOverlay");
   $("app")?.classList.remove("hidden");
+  iniciarApp();
   renderMesaGrid();
 }
 
 async function loginMozo() {
   const err = $("mzError");
   err.classList.add("hidden");
+  const alias = $("mzAlias").value.trim().toLowerCase();
   const usuario = $("mzUser").value.trim().toLowerCase();
-  const pin = $("mzPin").value.trim();
+  const pass = $("mzPin").value;
   const fallo = (t) => {
     err.textContent = t;
     err.classList.remove("hidden");
   };
-  if (!usuario || !pin) return fallo("Escribe usuario y PIN");
+  if (!alias || !usuario || !pass)
+    return fallo("Completa alias, usuario y contraseña");
+
+  const btn = $("mzLoginBtn");
+  btn.disabled = true;
   try {
+    const t = await resolverAlias(alias);
+    if (!t) return fallo("No existe un negocio con ese alias");
+    fijarTienda(t);
+
+    const h = await hashPass(pass);
     const snap = await getDocs(
-      query(mozosColRef(), where("usuario", "==", usuario)),
+      query(rolesColRef(), where("usuario", "==", usuario)),
     );
-    const d = snap.docs[0];
-    const data = d?.data();
-    if (
-      !d ||
-      data.activo === false ||
-      (await hashPin(pin, usuario)) !== data.pinHash
-    )
-      return fallo("Usuario o PIN incorrecto");
+    const d = snap.docs.find((x) => x.data().passwordHash === h);
+    if (!d) return fallo("Usuario o contraseña incorrectos");
+    if (!permisoMozo(d.data()))
+      return fallo("Tu cuenta no tiene permiso de Mozo");
+
     localStorage.setItem(
-      sesKey(),
-      JSON.stringify({ id: d.id, pinHash: data.pinHash }),
+      SES_KEY,
+      JSON.stringify({ id: d.id, hash: h, tienda: t }),
     );
-    seleccionarMozo(d.id, data.nombre);
+    seleccionarMozo(d.id, d.data().nombre);
   } catch (e) {
     console.error(e);
     fallo("No se pudo iniciar sesión");
+  } finally {
+    btn.disabled = false;
   }
 }
-on("mzLoginBtn", "click", loginMozo);
-on("mzPin", "keydown", (e) => e.key === "Enter" && loginMozo());
 
 async function restaurarSesion() {
   try {
-    const s = JSON.parse(localStorage.getItem(sesKey()) || "null");
-    if (!s) return false;
-    const d = await getDoc(doc(mozosColRef(), s.id));
-    // si cambiaron el PIN o lo desactivaron, la sesión deja de valer
+    const s = JSON.parse(localStorage.getItem(SES_KEY) || "null");
+    if (!s?.tienda) return false;
+    fijarTienda(s.tienda);
+    const d = await getDoc(doc(rolesColRef(), s.id));
     if (
       !d.exists() ||
-      d.data().activo === false ||
-      d.data().pinHash !== s.pinHash
-    )
+      !permisoMozo(d.data()) ||
+      d.data().passwordHash !== s.hash
+    ) {
+      localStorage.removeItem(SES_KEY);
       return false;
+    }
     seleccionarMozo(d.id, d.data().nombre);
     return true;
   } catch {
     return false;
   }
 }
+on("mzLoginBtn", "click", loginMozo);
+on("mzPin", "keydown", (e) => e.key === "Enter" && loginMozo());
 
 on("btnCambiarMozo", "click", () => {
-  localStorage.removeItem(sesKey());
+  localStorage.removeItem(SES_KEY);
   location.reload();
 });
 
@@ -507,6 +723,7 @@ function getPedidoDeMesa(mesaDocId) {
     pedido: m.pedido,
     pedidoDocId: m.pedidoMesaDocId || null,
     esGrupo: false,
+    mesaDocId,
   };
 }
 
@@ -589,7 +806,38 @@ $("mzFiltros")
   );
 
 /* ══════════════ Tablero de mesas ══════════════ */
+let cuadroPendiente = 0;
+let firmaGrid = "";
+let firmaDetalle = "";
+// Varios listeners pueden pedir repintar a la vez: se hace una sola vez
 function renderMesaGrid() {
+  if (cuadroPendiente) return;
+  cuadroPendiente = requestAnimationFrame(() => {
+    cuadroPendiente = 0;
+    pintarMesaGrid();
+  });
+}
+// Repinta el detalle abierto solo si sus datos cambiaron
+function refrescarDetalle() {
+  if (!mesaAbiertaId || edicionSucia || !detalleAbierto()) return;
+  const m = mesasMap.get(mesaAbiertaId);
+  const info = getPedidoDeMesa(mesaAbiertaId);
+  const ts = info ? toDate(info.pedido.timestamp) : null;
+  const firma = JSON.stringify(
+    [
+      mesaAbiertaId,
+      m,
+      info?.pedido,
+      getLlamadoActivo(numsDeMesa(m)),
+      timeAgoCorto(ts),
+    ],
+    (k, v) => (k === "url" ? undefined : v), // sin las fotos: pesan mucho
+  );
+  if (firma === firmaDetalle) return;
+  firmaDetalle = firma;
+  pintarDetalleMesa(mesaAbiertaId);
+}
+function pintarMesaGrid() {
   const grid = $("mesaGrid");
   const empty = $("emptyMesas");
   if (!grid || !empty) return;
@@ -621,16 +869,20 @@ function renderMesaGrid() {
     return pasaFiltro(computeEstadoVisual(id));
   });
 
-  grid.innerHTML = "";
   if (!visibles.length) {
+    grid.innerHTML = "";
+    firmaGrid = "";
     empty.classList.remove("hidden");
     empty.classList.add("flex");
     actualizarIndicadores();
+    refrescarDetalle();
     return;
   }
   empty.classList.add("hidden");
   empty.classList.remove("flex");
 
+  const frag = document.createDocumentFragment();
+  let firma = "";
   visibles.forEach((bloque) => {
     const card = document.createElement("button");
     card.type = "button";
@@ -686,13 +938,17 @@ function renderMesaGrid() {
         : bloque.integrantes.map((x) => x[0]);
     if (modoUnir && idsCard.every((i) => selUnir.has(i)))
       card.classList.add("sel");
-    grid.appendChild(card);
+    firma += idsCard.join() + card.outerHTML;
+    frag.appendChild(card);
   });
+  if (firma !== firmaGrid) {
+    firmaGrid = firma;
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+  }
 
   actualizarIndicadores();
-  if (mesaAbiertaId && !edicionSucia && detalleAbierto()) {
-    pintarDetalleMesa(mesaAbiertaId);
-  }
+  refrescarDetalle();
 }
 
 function actualizarIndicadores() {
@@ -733,14 +989,122 @@ function actualizarIndicadores() {
   setText("ind-cuenta", cuentaPendientes);
 }
 
+/* ══════════════ Borrador temporal (si el mozo baja el diálogo sin querer) ══════════════ */
+const BORRADOR_MS = 20000; // tiempo que se conserva lo que estaba armando
+const borradores = new Map(); // por mesa o grupo
+let firmaBase = ""; // datos del servidor sobre los que se está editando
+
+const claveBorrador = (mesaDocId) =>
+  mesasMap.get(mesaDocId)?.grupoId || mesaDocId;
+
+// Si esto cambia mientras el diálogo está cerrado, el borrador ya no sirve
+function firmaServidor(mesaDocId) {
+  const m = mesasMap.get(mesaDocId);
+  const info = getPedidoDeMesa(mesaDocId);
+  const p = info?.pedido;
+  return JSON.stringify([
+    m?.estado, m?.grupoId || null, m?.personas ?? null,
+    info?.pedidoDocId || null,
+    p?.estadoMozo, p?.estadoMesa, p?.productos, p?.pendienteMozo, p?.notaInterna,
+  ]);
+}
+
+function borrarBorrador(clave) {
+  const b = borradores.get(clave);
+  clearTimeout(b?.timer);
+  b?.quitarAviso?.();
+  borradores.delete(clave);
+}
+
+function guardarBorrador() {
+  if (!edicionSucia || !mesasMap.has(mesaAbiertaId)) return;
+  const clave = claveBorrador(mesaAbiertaId);
+  const m = mesasMap.get(mesaAbiertaId);
+  const nombre = m.nombre_alias || `Mesa ${m.numero_mesa}`;
+  const mesaDocId = mesaAbiertaId;
+  const alTocar = () => irAMesa(mesaDocId);
+  borrarBorrador(clave);
+  borradores.set(clave, {
+    pedido: pedidoEnEdicion,
+    personas: $("det-personas").value,
+    nota: $("det-nota-interna").value,
+    firma: firmaBase,
+    expira: Date.now() + BORRADOR_MS,
+    timer: setTimeout(() => {
+      borrarBorrador(clave);
+      toast(`🗑️ ${nombre}: se descartaron los cambios. Toca para abrirla`, "", { alTocar });
+    }, BORRADOR_MS),
+    quitarAviso: toast(
+      `📝 ${nombre}: toca aquí para volver y recuperar los cambios (${BORRADOR_MS / 1000} s)`,
+      "",
+      { alTocar, duracion: BORRADOR_MS },
+    ),
+  });
+}
+
+function restaurarBorrador(mesaDocId) {
+  const clave = claveBorrador(mesaDocId);
+  const b = borradores.get(clave);
+  if (!b) return;
+  borrarBorrador(clave);
+  // el celular puede pausar los temporizadores: se verifica también la hora
+  if (Date.now() > b.expira) return;
+  if (b.firma !== firmaServidor(mesaDocId))
+    return toast("La mesa cambió mientras estaba cerrada. Revisa el pedido.", "error");
+  pedidoEnEdicion = b.pedido;
+  $("det-personas").value = b.personas;
+  $("det-nota-interna").value = b.nota;
+  pintarPersonas();
+  pintarProductosEdicion();
+  refrescarBotonConfirmar();
+  edicionSucia = true;
+  toast("↩️ Cambios recuperados");
+}
+
+// Detecta el cierre del diálogo, sea cual sea la forma de cerrarlo
+{
+  const ov = $("overlay-detalle");
+  if (ov) {
+    let estabaAbierto = false;
+    new MutationObserver(() => {
+      const abierto = ov.classList.contains("show");
+      if (estabaAbierto && !abierto) guardarBorrador();
+      estabaAbierto = abierto;
+    }).observe(ov, { attributes: true, attributeFilter: ["class"] });
+  }
+}
+
+/* ══════════════ Abrir una mesa desde un aviso ══════════════ */
+function irAMesa(mesaDocId) {
+  const m = mesasMap.get(mesaDocId);
+  if (!m || !visibleParaMozo(m))
+    return toast("Esa mesa ya no está disponible", "error");
+  if (detalleAbierto()) {
+    // ya está abierta: no se repinta para no borrar lo que se está armando
+    if (claveBorrador(mesaAbiertaId) === claveBorrador(mesaDocId)) return;
+    guardarBorrador(); // conserva lo de la mesa que se deja
+  }
+  ["overlay-confirm", "overlay-picker-opciones", "overlay-picker"].forEach(closeOverlay);
+  confirmCallback = null;
+  abrirDetalleMesa(mesaDocId);
+}
+const idMesaPorNumero = (numero) =>
+  [...mesasMap].find(([, m]) => Number(m.numero_mesa) === Number(numero))?.[0];
+const idMesaDeGrupo = (grupoId) =>
+  [...mesasMap].find(([, m]) => m.grupoId === grupoId)?.[0];
+
 /* ══════════════ Detalle de mesa ══════════════ */
 function abrirDetalleMesa(mesaDocId) {
   mesaAbiertaId = mesaDocId;
   const m = mesasMap.get(mesaDocId);
   grupoAbiertoId = m?.grupoId || null;
   edicionSucia = false;
+  firmaDetalle = "";
   pintarDetalleMesa(mesaDocId);
+  restaurarBorrador(mesaDocId);
   openOverlay("overlay-detalle");
+  const cuerpo = $("overlay-detalle")?.querySelector(".mz-body");
+  if (cuerpo) cuerpo.scrollTop = 0;
 }
 
 function pintarPersonas() {
@@ -876,6 +1240,7 @@ function pintarDetalleMesa(mesaDocId) {
   $("det-btn-prep").style.display = confirmado && gestion ? "" : "none";
   $("det-btn-entregado").style.display = confirmado && gestion ? "" : "none";
   pintarCobroMozo(info);
+  firmaBase = firmaServidor(mesaDocId);
   edicionSucia = false;
 }
 
@@ -885,7 +1250,7 @@ async function escribirCampoPedido(info, campos) {
   Object.entries(campos).forEach(([k, v]) => (pref["pedido." + k] = v));
   const tareas = [
     updateDoc(
-      info.esGrupo ? info.grupoRef : doc(mesasColRef(), mesaAbiertaId),
+      info.esGrupo ? info.grupoRef : doc(mesasColRef(), info.mesaDocId),
       pref,
     ),
   ];
@@ -908,6 +1273,7 @@ function pintarCobroMozo(info) {
   if (!box) return;
   if (!info || mesasCfg.compMozo === false) {
     box.innerHTML = "";
+    delete box.dataset.firma;
     return;
   }
   const comp = info.pedido.comprobante;
@@ -915,6 +1281,12 @@ function pintarCobroMozo(info) {
   const foto = info.pedido.comprobante_foto;
   const mp = info.pedido.pago_metodo;
   const metodos = metodosActivos();
+  const firmaCobro = JSON.stringify([
+    mesaAbiertaId, info.pedidoDocId, info.grupoId, info.pedido.total,
+    comp, vou?.ts, foto?.ts, mp, metodos,
+  ]);
+  if (box.dataset.firma === firmaCobro) return;
+  box.dataset.firma = firmaCobro;
   const metodosHtml = metodos.length
     ? `<span class="mz-label" style="margin:8px 0 4px;">¿Cómo pagó? ${mp ? "✔ " + escapeHtml(mp.label) : "(sin elegir)"}</span>
      <div class="mz-optbox">
@@ -932,10 +1304,10 @@ function pintarCobroMozo(info) {
         <button type="button" id="det-btn-voucher" class="mz-btn mz-btn-soft">💸 ${vou ? "Cambiar voucher" : "Subir voucher de pago"}</button>
       </div>
       <button type="button" id="det-btn-compfoto" class="mz-btn mz-btn-soft">📎 ${foto ? "Cambiar foto del comprobante" : "Adjuntar foto del comprobante / datos"}</button>
-      ${foto ? `<img src="${escCm(foto.url)}" alt="adjunto">` : ""}
+      ${foto ? `<img src="${escCm(foto.url)}" alt="adjunto" decoding="async">` : ""}
       ${
         vou
-          ? `<img src="${escCm(vou.url)}" alt="voucher">
+          ? `<img src="${escCm(vou.url)}" alt="voucher" decoding="async">
       <p style="margin:0;font-size:12px;color:var(--faint);">Enviado al negocio, ellos confirman el pago.</p>`
           : ""
       }
@@ -1173,18 +1545,271 @@ function refrescarBotonConfirmar() {
 /* ══════════════ Agregar producto desde catálogo ══════════════ */
 let pickerFiltroCategoria = "Todos";
 
+/* Estilos del selector (grid de categorías y productos) */
+(function estilosPicker() {
+  if (document.getElementById("mz-picker-css")) return;
+  const st = document.createElement("style");
+  st.id = "mz-picker-css";
+  st.textContent = `
+#picker-search::-webkit-search-cancel-button,#picker-search::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+#picker-lista.pk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 12px 96px;align-content:start;grid-auto-rows:max-content}
+@media(min-width:560px){#picker-lista.pk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){#picker-lista.pk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@keyframes pkShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.pk-shim{background:linear-gradient(100deg,var(--surface2,#1b2130) 30%,var(--line,#2a3140) 50%,var(--surface2,#1b2130) 70%);background-size:200% 100%;animation:pkShim 1.4s linear infinite}
+.pk-cat{position:relative;display:block;width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line,#2a3140);padding:0;text-align:left;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
+.pk-cat::before{content:"";display:block;padding-top:100%}
+.pk-cat:active{transform:scale(.98)}
+.pk-cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.pk-cat img.ok{opacity:1}
+.pk-cat .pk-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:46px;opacity:.55}
+.pk-cat .pk-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80),rgba(0,0,0,0) 62%)}
+.pk-cat .pk-txt{position:absolute;left:12px;right:12px;bottom:10px}
+.pk-cat b{display:block;font-size:16px;line-height:1.15;word-break:break-word}
+.pk-cat small{font-size:12px;opacity:.85}
+.pk-prod{display:flex;flex-direction:column;width:100%;border-radius:16px;overflow:hidden;border:1px solid var(--line,#2a3140);background:var(--surface,#161b26);padding:0;text-align:left;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.pk-prod:active{transform:scale(.98)}
+.pk-prod.off{opacity:.55}
+.pk-prod .pk-img{position:relative;width:100%;flex-shrink:0;background:var(--surface2,#1b2130)}
+.pk-prod .pk-img .pk-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.45}
+.pk-prod .pk-img::before{content:"";display:block;padding-top:100%}
+.pk-prod .pk-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.pk-prod .pk-img img.ok{opacity:1}
+.pk-prod .pk-info{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;min-height:74px}
+.pk-prod .pk-name{font-weight:700;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk-prod .pk-sub{font-size:11px;color:var(--faint,#8b93a7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-prod .pk-price{margin-top:auto;font-weight:800;font-size:15px}
+`;
+  document.head.appendChild(st);
+})();
+
+/* ── Carga diferida de imágenes: solo se descargan las que se ven en pantalla ── */
+const imgObs =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (ents) => {
+          ents.forEach((e) => {
+            if (!e.isIntersecting) return;
+            imgObs.unobserve(e.target);
+            cargarImg(e.target);
+          });
+        },
+        { rootMargin: "300px" },
+      )
+    : null;
+
+function cargarImg(im) {
+  const s = im.dataset.src;
+  if (!s) return;
+  delete im.dataset.src;
+  im.onload = () => {
+    im.classList.add("ok");
+    im.parentElement?.classList.remove("pk-shim");
+  };
+  im.onerror = () => {
+    im.parentElement?.classList.remove("pk-shim");
+    im.remove();
+  };
+  im.src = s;
+}
+
+function crearImgLazy(url) {
+  const im = document.createElement("img");
+  im.alt = "";
+  im.decoding = "async";
+  im.loading = "lazy";
+  im.dataset.src = url;
+  if (imgObs) imgObs.observe(im);
+  else cargarImg(im);
+  return im;
+}
+
+/* ── Render por tandas: no bloquea el hilo aunque haya cientos de productos ── */
+let pkToken = 0;
+let pkSiguiente = null;
+let pkSentObs = null;
+
+function renderEnTandas(wrap, items, crearNodo, tam = 16) {
+  const token = ++pkToken;
+  let i = 0;
+  pkSiguiente = null;
+  pkSentObs?.disconnect();
+
+  const sent = document.createElement("div");
+  sent.style.cssText = "grid-column:1/-1;height:1px;";
+  wrap.appendChild(sent);
+
+  const siguiente = () => {
+    if (token !== pkToken) return;
+    const frag = document.createDocumentFragment();
+    const fin = Math.min(i + tam, items.length);
+    for (; i < fin; i++) frag.appendChild(crearNodo(items[i]));
+    wrap.insertBefore(frag, sent);
+    if (i >= items.length) {
+      sent.remove();
+      pkSentObs?.disconnect();
+      pkSiguiente = null;
+    } else if (pkSentObs) {
+      // vuelve a medir: si el centinela sigue a la vista, pide otra tanda
+      pkSentObs.unobserve(sent);
+      pkSentObs.observe(sent);
+    } else {
+      requestAnimationFrame(siguiente);
+    }
+  };
+  pkSiguiente = siguiente;
+
+  if ("IntersectionObserver" in window) {
+    pkSentObs = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) pkSiguiente?.();
+      },
+      { rootMargin: "500px" },
+    );
+    pkSentObs.observe(sent);
+  }
+  siguiente();
+}
+
+/* ── Categorías (cuadros grandes) ── */
+function categoriasDelCatalogo() {
+  const m = new Map();
+  catalogo.forEach((p) => {
+    const c = m.get(p.categoria) || { nombre: p.categoria, n: 0, img: "" };
+    c.n++;
+    if (!c.img && p.imagen) c.img = p.imagen;
+    m.set(p.categoria, c);
+  });
+  return [...m.values()];
+}
+
+function crearTarjetaCategoria(c) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pk-cat pk-shim";
+  if (c.img) b.appendChild(crearImgLazy(c.img));
+  else {
+    b.classList.remove("pk-shim");
+    b.style.background = "var(--surface2,#1b2130)";
+    b.insertAdjacentHTML("beforeend", `<span class="pk-ph">🍽️</span>`);
+  }
+  b.insertAdjacentHTML(
+    "beforeend",
+    `<span class="pk-shade"></span>
+     <span class="pk-txt"><b>${escapeHtml(c.nombre)}</b><small>${c.n} producto${c.n === 1 ? "" : "s"}</small></span>`,
+  );
+  b.addEventListener("click", () => {
+    pickerFiltroCategoria = c.nombre;
+    pintarCategoriasPicker();
+    aplicarFiltroPicker();
+  });
+  return b;
+}
+
+/* ── Productos (grid) ── */
+function crearTarjetaProducto(p) {
+  const agotado = typeof p.stock === "number" && p.stock <= 0;
+  const condTxt = (p.condiciones || []).map((c) => c.nombre).join(" · ");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pk-prod" + (agotado ? " off" : "");
+  const img = document.createElement("div");
+  img.className = "pk-img" + (p.imagen ? " pk-shim" : "");
+  if (p.imagen) img.appendChild(crearImgLazy(p.imagen));
+  else img.insertAdjacentHTML("beforeend", '<span class="pk-ph">🍽️</span>');
+  b.appendChild(img);
+  b.insertAdjacentHTML(
+    "beforeend",
+    `<div class="pk-info">
+       <span class="pk-name">${escapeHtml(p.nombre)}</span>
+       <span class="pk-sub">${escapeHtml(p.categoria)}${condTxt ? " · " + escapeHtml(condTxt) : ""}</span>
+       <div>${stockBadgeHtml(p.stock)}</div>
+       <span class="pk-price mono">${fmtMoney(calcPrecioFinal(p, null))}</span>
+     </div>`,
+  );
+  b.addEventListener("click", () => elegirProductoPicker(p));
+  return b;
+}
+
+function elegirProductoPicker(p) {
+  const agotado = typeof p.stock === "number" && p.stock <= 0;
+  if (agotado) {
+    toast("Este producto está agotado", "error");
+    return;
+  }
+  if (p.condiciones && p.condiciones.length) {
+    abrirOpcionesProducto(p);
+  } else {
+    agregarProductoAlPedido(p);
+    closeOverlay("overlay-picker");
+  }
+}
+
+/* ── Vista del selector: categorías (inicio) o productos (categoría / búsqueda) ── */
+function pintarPickerVista() {
+  const wrap = $("picker-lista");
+  if (!wrap) return;
+  const q = $("picker-search").value.trim().toLowerCase();
+
+  imgObs?.disconnect();
+  pkToken++; // cancela tandas pendientes
+  wrap.innerHTML = "";
+  wrap.scrollTop = 0;
+
+  const verCategorias = pickerFiltroCategoria === "Todos" && !q;
+  if (verCategorias) {
+    const cats = categoriasDelCatalogo();
+    if (!cats.length) {
+      wrap.classList.remove("pk-grid");
+      wrap.innerHTML = `<p class="mz-note" style="text-align:center;">No hay productos disponibles</p>`;
+      return;
+    }
+    wrap.classList.add("pk-grid");
+    renderEnTandas(wrap, cats, crearTarjetaCategoria, 12);
+    return;
+  }
+
+  let lista = catalogo;
+  if (pickerFiltroCategoria !== "Todos")
+    lista = lista.filter((p) => p.categoria === pickerFiltroCategoria);
+  if (q) lista = lista.filter((p) => p.nombre.toLowerCase().includes(q));
+
+  if (!lista.length) {
+    wrap.classList.remove("pk-grid");
+    wrap.innerHTML = `<p class="mz-note" style="text-align:center;">Sin resultados</p>`;
+    return;
+  }
+  wrap.classList.add("pk-grid");
+  renderEnTandas(wrap, lista, crearTarjetaProducto, 16);
+}
+
 on("btn-agregar-producto", "click", async () => {
   if (!catalogoListo) {
     toast("Cargando catálogo, un momento…");
     await cargarCatalogo();
   }
   $("picker-search").value = "";
+  $("picker-search-clear")?.classList.add("hidden");
   pickerFiltroCategoria = "Todos";
   pintarCategoriasPicker();
-  pintarPicker(catalogo);
+  pintarPickerVista();
   openOverlay("overlay-picker");
 });
-on("picker-search", "input", aplicarFiltroPicker);
+
+let esperaBusqueda = 0;
+on("picker-search", "input", () => {
+  $("picker-search-clear")?.classList.toggle(
+    "hidden",
+    !$("picker-search").value,
+  );
+  clearTimeout(esperaBusqueda);
+  esperaBusqueda = setTimeout(aplicarFiltroPicker, 180);
+});
+$("picker-search-clear")?.addEventListener("click", () => {
+  $("picker-search").value = "";
+  $("picker-search-clear").classList.add("hidden");
+  aplicarFiltroPicker();
+});
 
 function pintarCategoriasPicker() {
   const categorias = [...new Set(catalogo.map((p) => p.categoria))];
@@ -1205,15 +1830,12 @@ function pintarCategoriasPicker() {
   };
   makeChip("Todos");
   categorias.forEach(makeChip);
+  wrap
+    .querySelector(".cat-chip.active")
+    ?.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function aplicarFiltroPicker() {
-  const q = $("picker-search").value.trim().toLowerCase();
-  let resultado = catalogo;
-  if (pickerFiltroCategoria !== "Todos")
-    resultado = resultado.filter((p) => p.categoria === pickerFiltroCategoria);
-  if (q)
-    resultado = resultado.filter((p) => p.nombre.toLowerCase().includes(q));
-  pintarPicker(resultado);
+  pintarPickerVista();
 }
 
 function stockBadgeHtml(stock) {
@@ -1222,44 +1844,6 @@ function stockBadgeHtml(stock) {
     stock <= 0 ? "stock-agotado" : stock < 5 ? "stock-bajo" : "stock-ok";
   const txt = stock <= 0 ? "Agotado" : `Stock: ${stock}`;
   return `<span class="stock-badge ${cls}">${txt}</span>`;
-}
-
-function pintarPicker(lista) {
-  const wrap = $("picker-lista");
-  wrap.innerHTML = "";
-  if (!lista.length) {
-    wrap.innerHTML = `<p class="mz-note" style="text-align:center;">Sin resultados</p>`;
-    return;
-  }
-  lista.forEach((p) => {
-    const agotado = typeof p.stock === "number" && p.stock <= 0;
-    const condTxt = (p.condiciones || []).map((c) => c.nombre).join(" · ");
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = "mz-pick" + (agotado ? " off" : "");
-    row.innerHTML = `
-      <div class="mz-pick-img">${p.imagen ? `<img src="${escapeHtml(p.imagen)}" alt="">` : ""}</div>
-      <div class="mz-pick-info">
-        <b>${escapeHtml(p.nombre)}</b>
-        <span>${escapeHtml(p.categoria)}${condTxt ? " · Opciones: " + escapeHtml(condTxt) : ""}</span>
-        <div>${stockBadgeHtml(p.stock)}</div>
-      </div>
-      <div class="mz-pick-price mono">${fmtMoney(calcPrecioFinal(p, null))}</div>
-    `;
-    row.addEventListener("click", () => {
-      if (agotado) {
-        toast("Este producto está agotado", "error");
-        return;
-      }
-      if (p.condiciones && p.condiciones.length) {
-        abrirOpcionesProducto(p);
-      } else {
-        agregarProductoAlPedido(p);
-        closeOverlay("overlay-picker");
-      }
-    });
-    wrap.appendChild(row);
-  });
 }
 
 /* ══════════════ Variantes / precio / stock (igual que el carrito) ══════════════ */
@@ -1824,6 +2408,7 @@ on("det-btn-cancelar-pedido", "click", () => {
       }
       await batch.commit();
       toast("Pedido cancelado");
+      edicionSucia = false; // ya no hay nada que recuperar
       closeOverlay("overlay-detalle");
     },
   );
@@ -1880,6 +2465,7 @@ on("det-btn-liberar", "click", () => {
       }
       await batch.commit();
       toast("🍽️ Mesa liberada");
+      edicionSucia = false; // ya no hay nada que recuperar
       closeOverlay("overlay-detalle");
     },
   );
@@ -1926,6 +2512,8 @@ function iniciarListenerLlamados() {
         nuevos.forEach((l) =>
           toast(
             `🔔 Mesa ${l.mesaNumero}: ${MOTIVO_LABEL[l.motivo] || l.motivo}`,
+            "",
+            { alTocar: () => irAMesa(idMesaPorNumero(l.mesaNumero)) },
           ),
         );
       }
@@ -1957,13 +2545,13 @@ function iniciarListenerMesas() {
               data.pedido.pendienteMozo?.length) &&
             visibleParaMozo(data)
           )
-            nuevosPedidos.push(data);
+            nuevosPedidos.push({ ...data, docId: d.id });
           if (
             anterior?.pedido?.estado !== "listo" &&
             data.pedido.estado === "listo" &&
             visibleParaMozo(data)
           )
-            listosNuevos.push(data);
+            listosNuevos.push({ ...data, docId: d.id });
           mesaPedidoFirma.set(d.id, firma);
         } else {
           mesaPedidoFirma.delete(d.id);
@@ -1987,6 +2575,8 @@ function iniciarListenerMesas() {
         nuevosPedidos.forEach((p) =>
           toast(
             `🍽️ Pedido nuevo en ${p.pedido?.mesa?.nombre || p.nombre_alias || "Mesa " + (p.numero_mesa ?? "")}`,
+            "",
+            { alTocar: () => irAMesa(p.docId) },
           ),
         );
       }
@@ -1996,6 +2586,8 @@ function iniciarListenerMesas() {
         listosNuevos.forEach((p) =>
           toast(
             `✅ Pedido listo en ${p.pedido?.mesa?.nombre || p.nombre_alias || "una mesa"}`,
+            "",
+            { alTocar: () => irAMesa(p.docId) },
           ),
         );
       }
@@ -2034,6 +2626,8 @@ function iniciarListenerGrupos() {
             bellRing();
             toast(
               `🍽️ Pedido nuevo en ${(g.mesas || []).map((m) => m.nombre).join(" + ")}`,
+              "",
+              { alTocar: () => irAMesa(idMesaDeGrupo(d.id)) },
             );
           }
           grupoFirma.set(d.id, f);
@@ -2254,29 +2848,123 @@ $("unirSep").onclick = async () => {
 };
 pintarUnirBar();
 
-/* ══════════════ Arranque ══════════════ */
-async function arrancar() {
-  const ok = await resolverTienda();
-  if (!ok) {
-    hideLoader();
-    toast("No se pudo identificar el negocio.", "error");
-    return;
+/* ══════════════ Foto: cámara o galería ══════════════ */
+async function comprimirFoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    let lado = 1280,
+      calidad = 0.75,
+      blob;
+    for (let i = 0; i < 7; i++) {
+      const k = Math.min(1, lado / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", calidad));
+      if (blob.size <= 150 * 1024) break; // Firestore: máx. 1 MB por documento
+      lado *= 0.85;
+      calidad = Math.max(0.5, calidad - 0.07);
+    }
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
   }
+}
+
+function elegirFotoMozo(subir, titulo) {
+  return new Promise((resolve) => {
+    const ov = document.createElement("div");
+    ov.className = "overlay mz-foto";
+    ov.innerHTML = `
+      <div class="mz-sheet sm">
+        <div class="mz-sheet-head"><h2>${escapeHtml(titulo)}</h2><p>Elige de dónde sacar la imagen</p></div>
+        <div class="mz-body">
+          <label class="mz-btn mz-btn-xl mz-btn-brand">📷 Tomar foto
+            <input type="file" accept="image/*" capture="environment" hidden></label>
+          <label class="mz-btn mz-btn-xl mz-btn-soft">🖼️ Abrir galería
+            <input type="file" accept="image/*" hidden></label>
+          <button type="button" class="mz-btn mz-btn-soft" data-x>Cancelar</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+    void ov.offsetWidth; // fuerza la animación de entrada
+    ov.classList.add("show");
+
+    let cerrado = false;
+    const cerrar = (valor) => {
+      if (cerrado) return;
+      cerrado = true;
+      ov.classList.remove("show");
+      setTimeout(() => ov.remove(), 320);
+      resolve(valor);
+    };
+    ov.querySelector("[data-x]").onclick = () => cerrar(null);
+    ov.addEventListener("click", (e) => e.target === ov && cerrar(null));
+    ov.querySelectorAll("input").forEach((inp) => {
+      inp.onchange = async () => {
+        const file = inp.files?.[0];
+        if (!file) return;
+        ov.querySelector("p").textContent = "Procesando foto…";
+        ov.querySelector(".mz-body").style.pointerEvents = "none";
+        try {
+          cerrar(await subir(await comprimirFoto(file)));
+        } catch (e) {
+          console.error(e);
+          toast("No se pudo leer esa imagen", "error");
+          cerrar(null);
+        }
+      };
+    });
+  });
+}
+
+/* ══════════════ Arranque ══════════════ */
+// Los listeners arrancan SOLO cuando ya se conoce la tienda
+// (modo admin: al abrir; trabajador: después de alias + usuario + contraseña).
+let appIniciada = false;
+function iniciarApp() {
+  if (appIniciada) return;
+  appIniciada = true;
+  if (!esAdmin) ponerManifest();
   iniciarListenerConfig();
   iniciarListenerMozos();
   iniciarListenerMesas();
   iniciarListenerGrupos();
   iniciarListenerLlamados();
   cargarCatalogo();
+}
 
+async function arrancar() {
+  // Modo admin embebido: la tienda viene del dashboard del dueño
   if (esAdmin) {
+    if (!(await resolverTienda())) {
+      hideLoader();
+      toast("No se pudo identificar el negocio.", "error");
+      return;
+    }
     mozoActivo = { id: "admin", nombre: "Administrador" };
     setText("mozoActivoNombre", "Administrador");
     $("btnCambiarMozo")?.classList.add("hidden");
     $("app")?.classList.remove("hidden");
-  } else if (!(await restaurarSesion())) {
-    hideLoader();
-    openOverlay("mozoSelectOverlay");
+    iniciarApp();
+    return;
   }
+
+  // Trabajador: sesión guardada, o pantalla de login (alias + usuario + contraseña)
+  if (await restaurarSesion()) return;
+
+  // Si entra por /perfil/{alias}/trabajadores, el alias ya viene rellenado
+  const a = location.pathname.match(/^\/perfil\/([^/]+)\/trabajadores/)?.[1];
+  if (a && $("mzAlias")) $("mzAlias").value = decodeURIComponent(a);
+
+  // El manifest debe existir YA (antes del login) para que el navegador permita instalar
+  ponerManifest();
+
+  hideLoader();
+  openOverlay("mozoSelectOverlay");
 }
 arrancar();

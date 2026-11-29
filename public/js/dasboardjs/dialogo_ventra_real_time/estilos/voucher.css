@@ -1,0 +1,10 @@
+
+.order-card.oc-pago-recibido{
+  border-color:#fbbf24 !important;
+  box-shadow:0 0 0 3px rgba(251,191,36,.18), 0 8px 26px rgba(251,191,36,.22);
+  animation: oc-pago-glow 1.4s ease-in-out infinite;
+}
+@keyframes oc-pago-glow{
+  0%,100%{box-shadow:0 0 0 3px rgba(251,191,36,.18), 0 8px 26px rgba(251,191,36,.22);}
+  50%{box-shadow:0 0 0 6px rgba(251,191,36,.3), 0 10px 30px rgba(251,191,36,.32);}
+}

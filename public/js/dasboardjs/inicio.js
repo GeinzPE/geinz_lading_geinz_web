@@ -4,6 +4,8 @@ import {
   where,
   getDocs,
   getDocsFromServer,
+  getDoc,
+  setDoc,
   addDoc,
   deleteDoc,
   updateDoc,
@@ -49,17 +51,25 @@ function guardarTienda() {
 // ── Ubicación (departamento/provincia): URL → sessionStorage → localStorage ──
 function resolverUbicacion() {
   const leerParams = (w) => {
-    try { return new URLSearchParams(w.location.search); } catch (e) { return new URLSearchParams(); }
+    try {
+      return new URLSearchParams(w.location.search);
+    } catch (e) {
+      return new URLSearchParams();
+    }
   };
   const propios = leerParams(window);
   const padre = leerParams(window.parent);
 
   let departamento =
-    propios.get("departamento") || padre.get("departamento") ||
-    sessionStorage.getItem("departamento") || localStorage.getItem("departamento_pwa");
+    propios.get("departamento") ||
+    padre.get("departamento") ||
+    sessionStorage.getItem("departamento") ||
+    localStorage.getItem("departamento_pwa");
   let provincia =
-    propios.get("provincia") || padre.get("provincia") ||
-    sessionStorage.getItem("provincia") || localStorage.getItem("provincia_pwa");
+    propios.get("provincia") ||
+    padre.get("provincia") ||
+    sessionStorage.getItem("provincia") ||
+    localStorage.getItem("provincia_pwa");
 
   if (departamento && provincia) {
     sessionStorage.setItem("departamento", departamento);
@@ -153,6 +163,19 @@ const PERMISOS_ESPECIALES = [
   { key: "ventas_ver_todas", label: "Ver las ventas de todos" },
 ];
 const KEYS_ESPECIALES = new Set(PERMISOS_ESPECIALES.map((p) => p.key));
+// Accesos especiales: NO abren el dashboard, abren otros paneles
+const ACCESOS_ESPECIALES = [
+  { key: "mozo", label: "Mozo (panel de mozos)" },
+  { key: "remitente_insumos", label: "Remitente de insumos" },
+];
+// Colección aparte dentro de la tienda por cada acceso especial
+const COL_ESPECIAL = { mozo: "mozos", remitente_insumos: "remitentes_insumos" };
+
+// Permisos que SÍ abren el dashboard
+const KEYS_DASHBOARD = SECCIONES.filter((s) => s.grupo).map((s) => s.key);
+const tieneAccesoDashboard = (s) =>
+  !!s &&
+  (!!s.esAdmin || (s.permisos || []).some((p) => KEYS_DASHBOARD.includes(p)));
 const TODOS_LOS_PERMISOS = [
   ...SECCIONES.map((s) => s.key),
   ...PERMISOS_ESPECIALES.map((p) => p.key),
@@ -183,10 +206,18 @@ const nodoActivo = (v) =>
 
 const leerRuta = (ruta) =>
   ruta.split(".").reduce((o, k) => (o == null ? undefined : o[k]), SERVICIOS);
+function buscarActivo(obj, re, depth = 0) {
+  if (!obj || typeof obj !== "object" || depth > 6) return false;
+  return Object.entries(obj).some(
+    ([k, v]) => (re.test(k) && nodoActivo(v)) || buscarActivo(v, re, depth + 1),
+  );
+}
 
 function planPermite(key) {
   if (!SERVICIOS) return false;
   if (key === "recargas") return true;
+  if (key === "mozo") return buscarActivo(SERVICIOS, /^mozos?$/i);
+  if (key === "remitente_insumos") return planPermite("avisoinsumo");
   if (key === "mispublicaciones") {
     return SERVICIOS.cliente_y_fidelizacion?.review?.activo === true;
   }
@@ -224,7 +255,8 @@ const esc = (s) =>
         c
       ],
   );
-
+// 999999 en la base significa "sin límite"
+const ilim = (n, txt = "Ilimitado") => (Number(n) >= 999999 ? txt : n);
 const oculto = (id) =>
   document.getElementById(id)?.classList.contains("hidden") ?? true;
 
@@ -331,6 +363,30 @@ function broadcastServicios() {
 function rolesRef() {
   return tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles");
 }
+const colEspecial = (n) => tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, n);
+const docEspecial = (n, id) => tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, n, id);
+
+// Lee el rol y deja las colecciones "mozos" / "remitentes_insumos" igual que sus permisos
+async function sincronizarEspeciales(roleId) {
+  let data = null;
+  try {
+    const s = await getDoc(docEspecial("roles", roleId));
+    data = s.exists() ? s.data() : null;
+  } catch (e) { return; }
+  for (const [perm, col] of Object.entries(COL_ESPECIAL)) {
+    try {
+      const ref = docEspecial(col, roleId);
+      if (data && data.activo !== false && (data.permisos || []).includes(perm)) {
+        await setDoc(ref, {
+          rolId: roleId, nombre: data.nombre, usuario: data.usuario,
+          activo: true, actualizadoEn: serverTimestamp(),
+        }, { merge: true });
+      } else {
+        await deleteDoc(ref);
+      }
+    } catch (e) { console.warn("sync especial", col, e); }
+  }
+}
 async function hashPassword(plain) {
   const enc = new TextEncoder().encode(plain);
   const buf = await crypto.subtle.digest("SHA-256", enc);
@@ -388,7 +444,9 @@ function irArriba() {
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-    try { window.parent.scrollTo(0, 0); } catch (e) {}
+    try {
+      window.parent.scrollTo(0, 0);
+    } catch (e) {}
   };
   subir();
   requestAnimationFrame(subir);
@@ -473,9 +531,13 @@ async function boot() {
   window.PanelNegocio.LOCALIDAD_TIENDA = LOCALIDAD;
 
   const sesion = getSession();
-  if (sesion) {
+  if (sesion && tieneAccesoDashboard(sesion)) {
     enterPanel(sesion);
     return;
+  }
+  if (sesion) {
+    sessionStorage.removeItem("rolActivo");
+    localStorage.removeItem("rolActivo_pwa");
   }
   broadcastRolActivo(null);
   resetAuthForms();
@@ -529,6 +591,11 @@ function listenMiRol(sesion) {
         nombre: d.nombre,
         permisos: sesion.esAdmin ? TODOS_LOS_PERMISOS : d.permisos || [],
       };
+      if (!tieneAccesoDashboard(nueva)) {
+        showToast("Tu cuenta ya no tiene acceso al dashboard.");
+        cerrarRol();
+        return;
+      }
       saveSession(nueva);
       broadcastRolActivo(nueva);
       aplicarVisibilidad();
@@ -629,6 +696,16 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       esAdmin: !!data.esAdmin,
       permisos: data.esAdmin ? TODOS_LOS_PERMISOS : data.permisos || [],
     };
+    if (!tieneAccesoDashboard(sesion)) {
+      setMsg(
+        "loMsg",
+        "Tu cuenta no tiene permiso para entrar al dashboard. Pide al administrador que te active un apartado.",
+        "error",
+      );
+      btn.disabled = false;
+      btn.textContent = "Ingresar";
+      return;
+    }
     saveSession(sesion);
 
     updateDoc(
@@ -887,7 +964,8 @@ function listenPedidos() {
         const p = docSnap.data();
         if (p.fecha !== hoy) return;
         const yo = getSession();
-        const verTodo = yo?.esAdmin || (yo?.permisos || []).includes("ventas_ver_todas");
+        const verTodo =
+          yo?.esAdmin || (yo?.permisos || []).includes("ventas_ver_todas");
         const esMio = verTodo || p.vendedor?.id === yo?.roleId;
         if (!esMio) return;
         const estado = (p.estado || "").toLowerCase();
@@ -992,9 +1070,23 @@ function buildPermGrid(gridId) {
     "beforeend",
     `<p class="perm-grupo-t">Ventas</p>` +
       PERMISOS_ESPECIALES.map(
-        (p) => `<label class="perm-chip"><input type="checkbox" value="${p.key}"> ${esc(p.label)}</label>`,
+        (p) =>
+          `<label class="perm-chip"><input type="checkbox" value="${p.key}"> ${esc(p.label)}</label>`,
       ).join(""),
   );
+    const especiales = ACCESOS_ESPECIALES.filter((p) => planPermite(p.key));
+  if (especiales.length) {
+    grid.insertAdjacentHTML(
+      "beforeend",
+      `<p class="perm-grupo-t">Accesos especiales</p>` +
+        especiales
+          .map(
+            (p) =>
+              `<label class="perm-chip"><input type="checkbox" value="${p.key}"> ${esc(p.label)}</label>`,
+          )
+          .join(""),
+    );
+  }
   grid
     .querySelectorAll("input")
     .forEach((i) => (i.checked = marcados.has(i.value)));
@@ -1016,7 +1108,7 @@ function renderRoles(docs) {
   const yo = getSession();
   const noAdmin = docs.filter((d) => !d.data().esAdmin);
   document.getElementById("countPill").textContent =
-    `${noAdmin.length} / ${MAX_ROLES}`;
+    `${noAdmin.length} / ${ilim(MAX_ROLES, "∞")}`;
   document.getElementById("formSubmit").disabled = noAdmin.length >= MAX_ROLES;
 
   if (!docs.length) {
@@ -1027,41 +1119,44 @@ function renderRoles(docs) {
   list.innerHTML = docs
     .map((d) => {
       const data = d.data();
+      const esYo = d.id === yo?.roleId;
+      const ini = esc((data.nombre || "?").trim().slice(0, 2).toUpperCase());
       const perms = data.esAdmin
         ? `<span class="admin-tag">Acceso total</span>`
         : (data.permisos || [])
             .map((p) => {
-              const found = [...SECCIONES, ...PERMISOS_ESPECIALES].find((x) => x.key === p);
+              const found = [
+                ...SECCIONES,
+                ...PERMISOS_ESPECIALES,
+                ...ACCESOS_ESPECIALES,
+              ].find((x) => x.key === p);
               return `<span class="perm-tag">${esc(found ? found.label : p)}</span>`;
             })
             .join("");
 
+      const btnPw = `<button class="rb" data-reset-id="${d.id}" data-reset-nombre="${esc(data.nombre)}">Nueva contraseña</button>`;
+      const btnDel = `<button class="rb delete-btn" data-id="${d.id}">Eliminar</button>`;
+      const btnEdit = `<button class="rb" data-edit-id="${d.id}" data-edit-nombre="${esc(data.nombre)}"
+          data-edit-permisos="${esc(JSON.stringify(data.permisos || []))}">Editar permisos</button>`;
+
       let acciones = "";
       if (data.esAdmin) {
-        // Admin: no puede eliminarse a sí mismo (siempre queda al menos uno)
-        if (d.id !== yo?.roleId) {
-          acciones = `<div style="display:flex;flex-direction:column;gap:6px;">
-                  <button class="delete-btn" data-id="${d.id}">Eliminar</button>
-                  <button class="back-btn" data-reset-id="${d.id}" data-reset-nombre="${esc(data.nombre)}">Nueva contraseña</button>
-                </div>`;
-        }
+        if (!esYo) acciones = btnPw + btnDel;
       } else {
-        acciones = `<div style="display:flex;flex-direction:column;gap:6px;">
-                  <button class="delete-btn" data-id="${d.id}">Eliminar</button>
-                  <button class="back-btn" data-edit-id="${d.id}" data-edit-nombre="${esc(data.nombre)}"
-                    data-edit-permisos="${esc(JSON.stringify(data.permisos || []))}">Editar permisos</button>
-                  <button class="back-btn" data-reset-id="${d.id}" data-reset-nombre="${esc(data.nombre)}">Nueva contraseña</button>
-                </div>`;
+        acciones = btnEdit + btnPw + btnDel;
       }
 
       return `
-        <div class="role-item">
-          <div>
-            <p class="role-name">${esc(data.nombre)}${d.id === yo?.roleId ? ' <span class="role-badge">Tú</span>' : ""}</p>
-            <p class="role-user">@${esc(data.usuario)}</p>
-            <div class="role-perms">${perms}</div>
+        <div class="role-card">
+          <div class="rc-top">
+            <div class="rc-av${data.esAdmin ? " adm" : ""}">${ini}</div>
+            <div>
+              <p class="rc-name">${esc(data.nombre)}${esYo ? ' <span class="role-badge">Tú</span>' : ""}</p>
+              <p class="rc-user">@${esc(data.usuario)}</p>
+            </div>
           </div>
-          ${acciones}
+          <div class="role-perms">${perms}</div>
+          ${acciones ? `<div class="rc-acts">${acciones}</div>` : ""}
         </div>`;
     })
     .join("");
@@ -1073,6 +1168,7 @@ function renderRoles(docs) {
       await deleteDoc(
         tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", btn.dataset.id),
       );
+            await sincronizarEspeciales(btn.dataset.id);
     });
   });
   list.querySelectorAll("[data-reset-id]").forEach((btn) => {
@@ -1109,7 +1205,7 @@ function openEditPermisos(roleId, nombre, permisosActuales) {
     input.checked = permisosActuales.includes(input.value);
   });
   document.getElementById("view-edit-permisos").classList.remove("hidden");
-  document.querySelector("#view-edit-permisos .card").scrollTop = 0;
+  document.querySelector("#view-edit-permisos .sheet-body")?.scrollTo(0, 0);
   window.ModalBack?.abrir("edit-permisos", cerrarEditPermisos);
 }
 
@@ -1118,7 +1214,12 @@ function cerrarEditPermisos() {
   editPermRoleId = null;
   window.ModalBack?.cerrado("edit-permisos");
 }
-document.getElementById("epCancel").addEventListener("click", cerrarEditPermisos);
+document
+  .getElementById("epCancel")
+  .addEventListener("click", cerrarEditPermisos);
+document.getElementById("view-edit-permisos").addEventListener("click", (e) => {
+  if (e.target.id === "view-edit-permisos") cerrarEditPermisos();
+});
 document
   .getElementById("editPermisosForm")
   .addEventListener("submit", async (e) => {
@@ -1149,6 +1250,7 @@ document
           permisos: nuevosPermisos,
         },
       );
+      await sincronizarEspeciales(editPermRoleId);
       showToast("Permisos actualizados correctamente.");
       cerrarEditPermisos();
     } catch (err) {
@@ -1166,7 +1268,7 @@ function openResetWorker(roleId, nombre) {
   document.getElementById("rwPassword").value = "";
   setMsg("rwMsg", "", "");
   document.getElementById("view-reset-worker").classList.remove("hidden");
-  document.querySelector("#view-reset-worker .card").scrollTop = 0;
+  document.getElementById("rwPassword").type = "password";
   window.ModalBack?.abrir("reset-worker", cerrarResetWorker);
 }
 function cerrarResetWorker() {
@@ -1174,7 +1276,16 @@ function cerrarResetWorker() {
   resetWorkerId = null;
   window.ModalBack?.cerrado("reset-worker");
 }
-document.getElementById("rwCancel").addEventListener("click", cerrarResetWorker);
+document
+  .getElementById("rwCancel")
+  .addEventListener("click", cerrarResetWorker);
+document.getElementById("view-reset-worker").addEventListener("click", (e) => {
+  if (e.target.id === "view-reset-worker") cerrarResetWorker();
+});
+document.getElementById("rwEye").addEventListener("click", () => {
+  const i = document.getElementById("rwPassword");
+  i.type = i.type === "password" ? "text" : "password";
+});
 document
   .getElementById("resetWorkerForm")
   .addEventListener("submit", async (e) => {
@@ -1288,7 +1399,8 @@ document.getElementById("roleForm").addEventListener("submit", async (e) => {
       data.recoveryCodeHash = await hashPassword(codigo);
     }
 
-    await addDoc(rolesRef(), data);
+    const nuevoRef = await addDoc(rolesRef(), data);
+    await sincronizarEspeciales(nuevoRef.id);
 
     setMsg(
       "formMsg",
@@ -1334,9 +1446,9 @@ function renderAjustes() {
   // ── Plan ──
   const r = resumenPlan(SERVICIOS);
   document.getElementById("ajPlan").textContent = r.plan || "—";
-  document.getElementById("ajCreditos").textContent = r.creditos;
+  document.getElementById("ajCreditos").textContent = ilim(r.creditos);
   document.getElementById("ajFechaFin").textContent = r.fechaFin || "—";
-  document.getElementById("ajRolesMax").textContent = r.rolesMax;
+  document.getElementById("ajRolesMax").textContent = ilim(r.rolesMax);
 
   const dominioRow = document.getElementById("ajDominioRow");
   if (r.dominio && r.dominioPersonalizado) {
@@ -1397,60 +1509,147 @@ on("installBtn", () => {
 //  Solo muestra lo que el plan Y el rol permiten
 // ══════════════════════════════════════════
 const BUSQUEDA = [
-  { key: "perfil", btn: "perfil", label: "Perfil", grupo: "Mi negocio",
+  {
+    key: "perfil",
+    btn: "perfil",
+    label: "Perfil",
+    grupo: "Mi negocio",
     desc: "Logo, descripción, horario, redes, fotos, colores, ubicación",
-    kw: "imagen tienda foto logo descripcion horario redes sociales instagram facebook tiktok fotos categorias colores web diseno dias especiales feriados ubicacion direccion mapa metodos pago yape plin efectivo editar tienda" },
-  { key: "comprobantes", btn: "comprobantes", label: "Comprobante", grupo: "Mi negocio",
+    kw: "imagen tienda foto logo descripcion horario redes sociales instagram facebook tiktok fotos categorias colores web diseno dias especiales feriados ubicacion direccion mapa metodos pago yape plin efectivo editar tienda",
+  },
+  {
+    key: "comprobantes",
+    btn: "comprobantes",
+    label: "Comprobante",
+    grupo: "Mi negocio",
     desc: "Diseña tu comprobante de pago",
-    kw: "comprobante boleta factura ticket recibo diseno editar formato imprimir ruc sunat" },
-  { key: "trabajadores", btn: "trabajadores", label: "Mis trabajadores", grupo: "Mi negocio",
+    kw: "comprobante boleta factura ticket recibo diseno editar formato imprimir ruc sunat",
+  },
+  {
+    key: "trabajadores",
+    btn: "trabajadores",
+    label: "Mis trabajadores",
+    grupo: "Mi negocio",
     desc: "Gestiona a tu equipo",
-    kw: "trabajadores empleados personal equipo staff cocineros mozos" },
-  { key: "legal", btn: "legal", label: "Legal", grupo: "Mi negocio",
+    kw: "trabajadores empleados personal equipo staff cocineros mozos",
+  },
+  {
+    key: "legal",
+    btn: "legal",
+    label: "Legal",
+    grupo: "Mi negocio",
     desc: "Libro de reclamaciones, términos, políticas y seguimiento de reclamos",
-    kw: "legal libro reclamaciones reclamos quejas terminos condiciones politica privacidad seguimiento cookies" },
+    kw: "legal libro reclamaciones reclamos quejas terminos condiciones politica privacidad seguimiento cookies",
+  },
 
-  { key: "pedidos", btn: "pedidos", label: "Pedidos en vivo", grupo: "Operación",
+  {
+    key: "pedidos",
+    btn: "pedidos",
+    label: "Pedidos en vivo",
+    grupo: "Operación",
     desc: "Registra una venta y mira los pedidos en tiempo real",
-    kw: "pedidos vivo en vivo registrar venta vender nueva venta caja cocina delivery ordenes atender tiempo real" },
-  { key: "productos", btn: "productos", label: "Productos", grupo: "Operación",
+    kw: "pedidos vivo en vivo registrar venta vender nueva venta caja cocina delivery ordenes atender tiempo real",
+  },
+  {
+    key: "productos",
+    btn: "productos",
+    label: "Productos",
+    grupo: "Operación",
     desc: "Stock, nombres, fotos, variantes, agregar o agotar productos",
-    kw: "productos stock inventario nombre foto imagen agregar nuevo variantes variante agotar agotado carta menu precio adicionales catalogo" },
-  { key: "historial", btn: "historial", label: "Historial de ventas", grupo: "Operación",
+    kw: "productos stock inventario nombre foto imagen agregar nuevo variantes variante agotar agotado carta menu precio adicionales catalogo",
+  },
+  {
+    key: "historial",
+    btn: "historial",
+    label: "Historial de ventas",
+    grupo: "Operación",
     desc: "Métricas de ventas, mejores pedidos e historial",
-    kw: "historial ventas metricas estadisticas reportes mejores pedidos mas vendidos ingresos ganancias vendido grafico" },
-  { key: "historialgasto", btn: "historialgasto", label: "Historial de gastos", grupo: "Operación",
+    kw: "historial ventas metricas estadisticas reportes mejores pedidos mas vendidos ingresos ganancias vendido grafico",
+  },
+  {
+    key: "historialgasto",
+    btn: "historialgasto",
+    label: "Historial de gastos",
+    grupo: "Operación",
     desc: "Revisa todos tus gastos",
-    kw: "historial gastos gasto egresos salidas compras caja pagos" },
-  { key: "avisoinsumo", btn: "avisoinsumo", label: "Aviso de insumos", grupo: "Operación",
+    kw: "historial gastos gasto egresos salidas compras caja pagos",
+  },
+  {
+    key: "avisoinsumo",
+    btn: "avisoinsumo",
+    label: "Aviso de insumos",
+    grupo: "Operación",
     desc: "Lo que tu equipo avisa que falta",
-    kw: "aviso insumos insumo falta faltante faltan reponer compras almacen avisos alertas" },
+    kw: "aviso insumos insumo falta faltante faltan reponer compras almacen avisos alertas",
+  },
 
-  { key: "usuarios", btn: "usuarios", label: "Mis usuarios", grupo: "Clientes",
+  {
+    key: "usuarios",
+    btn: "usuarios",
+    label: "Mis usuarios",
+    grupo: "Clientes",
     desc: "Clientes registrados y configuración de su registro/login",
-    kw: "usuarios clientes registrados registro login ingreso datos dni telefono correo base clientes" },
-  { key: "fidelizacion", btn: "fidelizacion", label: "Cupones y Puntos", grupo: "Clientes",
+    kw: "usuarios clientes registrados registro login ingreso datos dni telefono correo base clientes",
+  },
+  {
+    key: "fidelizacion",
+    btn: "fidelizacion",
+    label: "Cupones y Puntos",
+    grupo: "Clientes",
     desc: "Crea cupones, puntos y mira tus clientes más fieles",
-    kw: "cupones cupon descuento puntos fidelizacion fidelidad clientes fieles frecuentes mas compraron premios canje promociones" },
-  { key: "publicidad", btn: "publicidad", label: "Publicidad/Ofertas", grupo: "Clientes",
+    kw: "cupones cupon descuento puntos fidelizacion fidelidad clientes fieles frecuentes mas compraron premios canje promociones",
+  },
+  {
+    key: "publicidad",
+    btn: "publicidad",
+    label: "Publicidad/Ofertas",
+    grupo: "Clientes",
     desc: "Publica ofertas, banners y campañas",
-    kw: "publicidad ofertas oferta publicar banner anuncio promocion campana redes perfil popup publicaciones" },
-  { key: "mispublicaciones", btn: "mispublicaciones", label: "Reseñas", grupo: "Clientes",
+    kw: "publicidad ofertas oferta publicar banner anuncio promocion campana redes perfil popup publicaciones",
+  },
+  {
+    key: "mispublicaciones",
+    btn: "mispublicaciones",
+    label: "Reseñas",
+    grupo: "Clientes",
     desc: "Mira las reseñas de tus clientes",
-    kw: "resenas reseña opiniones comentarios estrellas calificaciones review valoraciones publicaciones" },
-  { key: "qr", btn: "qr", label: "Mi QR", grupo: "Clientes",
+    kw: "resenas reseña opiniones comentarios estrellas calificaciones review valoraciones publicaciones",
+  },
+  {
+    key: "qr",
+    btn: "qr",
+    label: "Mi QR",
+    grupo: "Clientes",
     desc: "QR de tu perfil, libro de reclamaciones y carrito",
-    kw: "qr codigo perfil libro reclamaciones carrito mi web enlace link compartir imprimir" },
-  { key: "formularios", btn: "formularios", label: "Formularios", grupo: "Clientes",
+    kw: "qr codigo perfil libro reclamaciones carrito mi web enlace link compartir imprimir",
+  },
+  {
+    key: "formularios",
+    btn: "formularios",
+    label: "Formularios",
+    grupo: "Clientes",
     desc: "Formularios para tus clientes",
-    kw: "formularios formulario encuesta registro fichas" },
+    kw: "formularios formulario encuesta registro fichas",
+  },
 
-  { key: "roles", btn: "__admin__", label: "Gestionar roles", grupo: "Admin", admin: true,
+  {
+    key: "roles",
+    btn: "__admin__",
+    label: "Gestionar roles",
+    grupo: "Admin",
+    admin: true,
     desc: "Crea roles y asigna permisos a tu equipo",
-    kw: "roles rol permisos trabajadores asignar acceso administrador contrasena usuarios equipo cuentas" },
-  { key: "ajustes", btn: "__ajustes__", label: "Ajustes", grupo: "Admin", admin: true,
+    kw: "roles rol permisos trabajadores asignar acceso administrador contrasena usuarios equipo cuentas",
+  },
+  {
+    key: "ajustes",
+    btn: "__ajustes__",
+    label: "Ajustes",
+    grupo: "Admin",
+    admin: true,
     desc: "Tu plan completo, créditos y vencimiento",
-    kw: "ajustes plan planes creditos vence vencimiento suscripcion dominio configuracion apartados disponibles" },
+    kw: "ajustes plan planes creditos vence vencimiento suscripcion dominio configuracion apartados disponibles",
+  },
 ];
 
 const normBusq = (s) =>
@@ -1631,6 +1830,45 @@ window.addEventListener("popstate", (e) => {
   else dlg.classList.add("hidden"); // segundo "atrás" = cancelar
   ponerGuarda(); // vuelve a armar la guarda
 });
+// ══════════════════════════════════════════
+//  Contadores en accesos directos (Legal e Insumos)
+// ══════════════════════════════════════════
+const contadores = { legal: 0, avisoinsumo: 0 };
 
+function pintarBadges() {
+  Object.entries(contadores).forEach(([perm, n]) => {
+    document
+      .querySelectorAll(`.action-btn[data-perm="${perm}"]`)
+      .forEach((btn) => {
+        let b = btn.querySelector(".btn-badge");
+        if (n > 0) {
+          if (!b) {
+            b = document.createElement("span");
+            b.className = "btn-badge";
+            btn.appendChild(b);
+          }
+          b.textContent = n > 99 ? "99+" : String(n);
+        } else {
+          b?.remove();
+        }
+      });
+  });
+}
+
+window.addEventListener("message", (e) => {
+  if (e.origin !== window.location.origin) return;
+  if (e.data?.tipo === "RECLAMOS_PENDIENTES") {
+    contadores.legal = Number(e.data.cantidad) || 0;
+    pintarBadges();
+  }
+  if (e.data?.tipo === "INSUMOS_NUEVOS") {
+    contadores.avisoinsumo = Number(e.data.cantidad) || 0;
+    pintarBadges();
+  }
+});
+window.parent.postMessage(
+  { tipo: "PEDIR_RECLAMOS_PENDIENTES" },
+  window.location.origin,
+);
 // ── Init ──
 boot();

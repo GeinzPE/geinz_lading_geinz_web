@@ -797,12 +797,23 @@ $("cl").onclick = () => $("dlg").close();
 function ctx() { let P; try { P = parent.PanelPerfil; } catch {}
   const p = new URLSearchParams(location.search);
   return { loc: P?.LOCALIDAD_TIENDA || p.get("localidad"), id: P?.TIENDA_ID || p.get("tienda") }; }
-
+// Avisa al panel la hora de cada insumo pendiente (para el contador de "nuevos")
+function avisarPendientes() {
+  try {
+    const creados = items
+      .filter((i) => !i.quitado && !i.repuesto)
+      .map((i) => ms(i.creado));
+    window.parent.postMessage(
+      { type: "INSUMOS_PENDIENTES", creados },
+      window.location.origin,
+    );
+  } catch (e) {}
+}
 function start(c) {
   C = c;
   const col = tiendaSubCol(c.loc, "tiendas", c.id, "insumos");
   onSnapshot(query(col, orderBy("creado", "desc")),
-    s => { items = s.docs.map(d => ({id: d.id, ...d.data()})); cargado = true; render(); },
+    s => { items = s.docs.map(d => ({id: d.id, ...d.data()})); cargado = true; render(); avisarPendientes(); },
     err => { $("list").innerHTML = `<div class="empty">No se pudieron leer los insumos (${esc(err.code)}). Revisa las reglas de Firestore.</div>`; ocultarSkel(); });
 }
 

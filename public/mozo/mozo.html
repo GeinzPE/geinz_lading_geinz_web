@@ -1,14 +1,19 @@
 ﻿<!DOCTYPE html>
 <html lang="es" data-theme="dark">
-
 <head>
-  <link rel="stylesheet" href="../style/desing/reset-tap.css">
-  <script src="../style/desing/reset-tap.js" defer></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mozo">
+  <meta name="theme-color" content="#12161f">
   <title>Modo Mozo</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
+
   <script>
-    /* Tema antes de pintar (evita parpadeo) */
     (function () {
       try {
         var t = localStorage.getItem("mozo_tema");
@@ -17,291 +22,31 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="../style/desing/reset-tap.css">
   <link rel="stylesheet" href="../style/tailwind.css">
-  <script type="module" src="../js/dasboardjs/mozo.js"></script>
-  <style>
-    /* ════════════════════════════════════════════════════════════════
-   MODO MOZO — rediseño
-   Pegar TODO esto dentro del <style> del HTML (reemplaza el CSS actual).
-   Las clases son las mismas: no hay que tocar el HTML ni el JS.
-   Reglas de rendimiento: solo se animan transform y opacity,
-   sin blur, sin sombras animadas, sin backdrop-filter.
-   ════════════════════════════════════════════════════════════════ */
-:root {
-  --bg: #0a0c10; --surface: #12151b; --surface2: #1a1e26; --line: #262c38;
-  --ink: #eef1f6; --dim: #a3adbf; --faint: #6f7a8f;
-  --brand: #7a6cff; --ok: #1fa35a; --danger: #e5484d;
-  --r: 8px; --r-sm: 6px;               /* esquinas finas */
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --shadow: 0 8px 24px rgba(0, 0, 0, .45);
-}
-[data-theme="light"] {
-  --bg: #eef1f6; --surface: #ffffff; --surface2: #f3f5f9; --line: #d8dee9;
-  --ink: #0f172a; --dim: #4b5668; --faint: #7b8699;
-  --shadow: 0 8px 24px rgba(15, 23, 42, .14);
-}
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: var(--bg); color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 16px; line-height: 1.35; overscroll-behavior-y: none;
-  -webkit-font-smoothing: antialiased; }
-button { font: inherit; color: inherit; border: 0; cursor: pointer; background: none; touch-action: manipulation; }
-input, select, textarea { font: inherit; color: var(--ink); }
-.hidden { display: none !important; }
-.mono { font-variant-numeric: tabular-nums; }
-.mz-grow { flex: 1; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-
-/* Todo lo que se toca responde igual: baja un poco y vuelve (solo transform) */
-.mz-mesa, .mz-btn, .mz-qbtn, .qty-btn, .mz-mini, .mz-add, .mz-fchip, .cat-chip,
-.toggle-opt, .mz-pick, .mz-icon-btn, .mz-text-btn, .mz-x, .mz-fab, .btn-primary, .btn-ghost, .btn-danger {
-  transition: transform .12s var(--ease), opacity .15s linear, background-color .15s linear, border-color .15s linear;
-}
-.mz-mesa:active, .mz-btn:active, .mz-qbtn:active, .qty-btn:active, .mz-mini:active, .mz-add:active,
-.mz-pick:active, .mz-icon-btn:active, .mz-x:active, .mz-fab:active { transform: scale(.97); }
-
-/* ═══ Colores de estado ═══ */
-.st-libre       { --c: #1fa35a; --ct: #fff; }
-.st-pendiente   { --c: #f0a020; --ct: #1c1200; }
-.st-preparacion { --c: #3b82f6; --ct: #fff; }
-.st-listo       { --c: #a855f7; --ct: #fff; }
-.st-cuenta      { --c: #ef4444; --ct: #fff; }
-.st-ayuda       { --c: #ec4899; --ct: #fff; }
-.st-reservada   { --c: #06b6d4; --ct: #fff; }
-.st-ocupada     { --c: #64748b; --ct: #fff; }
-
-/* ═══ Cabecera ═══ */
-.mz-top { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 14px; }
-.mz-top-in { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
-.mz-avatar { width: 40px; height: 40px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--line);
-  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-.mz-who { min-width: 0; flex: 1; }
-.mz-who b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
-.mz-who small { color: var(--dim); font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mz-icon-btn { width: 44px; height: 44px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--line);
-  font-size: 19px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.mz-text-btn { height: 44px; padding: 0 14px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--line); font-weight: 600; font-size: 13px; }
-
-.mz-main { max-width: 1200px; margin: 0 auto; padding: 12px 14px 110px; }
-
-/* ═══ Indicadores: número con color de estado, sin bloques saturados ═══ */
-.mz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-@media (min-width: 700px) { .mz-stats { grid-template-columns: repeat(5, 1fr); } }
-.mz-stat { border-radius: var(--r); padding: 9px 10px; background: var(--surface); border: 1px solid var(--line);
-  box-shadow: inset 0 -2px 0 var(--c); color: var(--ink); }
-.mz-stat b { display: block; font-size: 24px; line-height: 1.1; font-weight: 700; color: var(--c); font-variant-numeric: tabular-nums; }
-.st-pendiente.mz-stat b { color: #f0a020; }
-.mz-stat span { font-size: 11.5px; font-weight: 600; color: var(--dim); }
-
-/* ═══ Filtros ═══ */
-.mz-filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
-.mz-filters::-webkit-scrollbar { display: none; }
-.mz-fchip { flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: var(--r); background: var(--surface);
-  border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--dim); }
-.mz-fchip.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-
-/* ═══ Leyenda ═══ */
-.mz-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; font-size: 12px; color: var(--faint); font-weight: 500; }
-.mz-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); vertical-align: 0; margin-right: 5px; }
-
-/* ═══ Tablero ═══ */
-.mz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-@media (min-width: 560px) { .mz-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 900px) { .mz-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1150px) { .mz-grid { grid-template-columns: repeat(5, 1fr); } }
-
-/* Tarjeta: superficie neutra + barra fina de color a la izquierda + pastilla de estado */
-.mz-mesa { position: relative; text-align: left; border-radius: var(--r); padding: 12px 12px 12px 15px; min-height: 138px;
-  display: flex; flex-direction: column; gap: 3px; overflow: hidden; contain: content;
-  background: var(--surface); border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--c); color: var(--ink); }
-.mz-mesa-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.mz-mesa-name { font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mz-mesa-ico { font-size: 18px; flex-shrink: 0; opacity: .9; }
-.mz-mesa-state { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; background: var(--c); color: var(--ct); }
-.mz-mesa-meta { font-size: 12.5px; font-weight: 500; color: var(--dim); }
-.mz-mesa-total { margin-top: auto; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-.mz-mesa.sel { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--c), 0 0 0 1px var(--ink); }
-
-/* Lo que pide atención: un punto que late (solo opacity, cuesta casi nada) */
-.st-pendiente.mz-mesa::after, .st-cuenta.mz-mesa::after, .st-ayuda.mz-mesa::after, .st-listo.mz-mesa::after {
-  content: ""; position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--c); animation: mzDot 1.4s ease-in-out infinite; }
-.mz-mesa-top { padding-right: 10px; }
-@keyframes mzDot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-
-.mz-empty { flex-direction: column; align-items: center; text-align: center; padding: 70px 0; gap: 8px; color: var(--dim); font-weight: 600; }
-.mz-empty .big { font-size: 40px; opacity: .8; }
-
-/* ═══ Overlays / hojas: entran y salen suave (opacity + transform) ═══ */
-.overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(3, 5, 10, .66); visibility: hidden; opacity: 0; pointer-events: none;
-  transition: opacity .2s linear, visibility 0s linear .2s; }
-.overlay.show { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .2s linear; }
-@media (min-width: 700px) { .overlay { align-items: center; padding: 20px; } }
-.mz-sheet { width: 100%; max-width: 600px; max-height: 96vh; max-height: 96dvh; display: flex; flex-direction: column;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: var(--shadow);
-  transform: translate3d(0, 32px, 0); transition: transform .3s var(--ease); }
-.overlay.show .mz-sheet { transform: none; }
-@media (min-width: 700px) { .mz-sheet { border-radius: 12px; max-height: 92vh; } }
-.mz-sheet.sm { max-width: 400px; }
-/* encabezado: neutro, con una línea de color arriba que indica el estado */
-.mz-sheet-head { flex-shrink: 0; padding: 14px 16px 12px; background: var(--surface); color: var(--ink);
-  border-bottom: 1px solid var(--line); box-shadow: inset 0 3px 0 var(--c, var(--line)); }
-.mz-sheet-head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-.mz-sheet-head p { margin: 2px 0 0; font-size: 13px; color: var(--dim); font-weight: 500; }
-.mz-head-row { display: flex; align-items: flex-start; gap: 10px; }
-.mz-x { width: 44px; height: 44px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--line); color: var(--ink); font-size: 16px; font-weight: 700; flex-shrink: 0; }
-.mz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 600; padding: 4px 9px; border-radius: 4px; background: var(--surface2); border: 1px solid var(--line); color: var(--ink); }
-#det-chip-estado { background: var(--c); border-color: var(--c); color: var(--ct); }
-.mz-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 14px; }
-.mz-foot { flex-shrink: 0; padding: 10px 14px 14px; background: var(--surface); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-.mz-row { display: flex; gap: 8px; }
-.mz-row > .mz-btn { flex: 1; }
-
-.mz-label { font-size: 12px; font-weight: 600; color: var(--faint); margin: 0 0 6px; display: block; }
-.mz-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; }
-.mz-note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; font-size: 14px; color: var(--dim); }
-
-/* ═══ Botones ═══ */
-.mz-btn, .btn-primary, .btn-ghost, .btn-danger { min-height: 50px; padding: 0 14px; border-radius: var(--r); font-weight: 600; font-size: 15px;
-  display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
-.mz-btn:disabled, .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
-.mz-btn-xl { min-height: 58px; font-size: 17px; font-weight: 700; }
-.mz-btn-ok { background: var(--ok); color: #fff; }
-.mz-btn-brand, .btn-primary { background: var(--brand); color: #fff; }
-.mz-btn-blue { background: #3b82f6; color: #fff; }
-.mz-btn-purple { background: #a855f7; color: #fff; }
-.mz-btn-soft, .btn-ghost { background: var(--surface2); border: 1px solid var(--line); color: var(--ink); }
-.mz-btn-danger, .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
-
-/* ═══ Personas ═══ */
-.mz-pers { display: flex; align-items: center; gap: 10px; }
-.mz-pers .mz-qbtn { width: 52px; height: 52px; font-size: 26px; }
-.mz-pers-val { min-width: 52px; text-align: center; font-size: 28px; font-weight: 700; }
-.mz-pers-lbl { font-weight: 600; font-size: 15px; }
-.mz-pers-lbl small { display: block; color: var(--faint); font-weight: 500; font-size: 12px; }
-
-/* ═══ Llamado del cliente ═══ */
-.mz-alert { display: flex; align-items: center; gap: 10px; border-radius: var(--r); padding: 10px 12px; background: var(--surface);
-  border: 1px solid var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
-.mz-alert small { display: block; font-size: 12px; font-weight: 600; color: var(--danger); }
-.mz-alert b { font-size: 16px; }
-.mz-alert button { min-height: 46px; padding: 0 14px; border-radius: var(--r); background: var(--danger); color: #fff; font-weight: 700; flex-shrink: 0; }
-
-/* ═══ Productos del pedido ═══ */
-.mz-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.mz-add { min-height: 46px; padding: 0 16px; border-radius: var(--r); background: var(--brand); color: #fff; font-weight: 700; font-size: 15px; }
-.mz-grp { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--c); background: var(--surface); }
-.mz-grp-h { padding: 8px 12px 8px 15px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 14px; color: var(--ink); border-bottom: 1px solid var(--line); }
-.mz-grp-h small { font-weight: 500; font-size: 12px; color: var(--faint); }
-.g-nuevo { --c: #f0a020; } .g-conf { --c: #f97316; } .g-prep { --c: #3b82f6; } .g-ent { --c: #1fa35a; }
-.mz-item { padding: 12px 12px 12px 15px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-.mz-grp-h + .mz-item { border-top: 0; }
-.mz-item-top { display: flex; align-items: flex-start; gap: 10px; }
-.mz-item-main { flex: 1; min-width: 0; }
-.mz-item-name { font-weight: 600; font-size: 16px; line-height: 1.25; }
-.mz-item-opts { color: var(--dim); font-size: 13px; margin-top: 2px; }
-.mz-item-price { font-weight: 700; font-size: 16px; white-space: nowrap; }
-.mz-item-ctrl { display: flex; align-items: center; gap: 8px; }
-.mz-qty { display: flex; align-items: center; gap: 2px; background: var(--surface2); border: 1px solid var(--line); border-radius: var(--r); padding: 2px; }
-.mz-qty b { min-width: 34px; text-align: center; font-size: 17px; }
-.mz-qbtn, .qty-btn { width: 44px; height: 44px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line);
-  font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; color: var(--ink); }
-.mz-mini { min-height: 44px; padding: 0 12px; border-radius: var(--r); font-weight: 600; font-size: 13px; background: var(--surface2); border: 1px solid var(--line); }
-.mz-mini.red { background: transparent; color: var(--danger); border-color: var(--danger); }
-.field-input { width: 100%; background: var(--surface2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; font-size: 15px; outline: none; transition: border-color .15s linear; }
-.field-input:focus { border-color: var(--brand); }
-textarea.field-input { resize: none; }
-.mz-total { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; }
-.mz-total span { font-weight: 600; color: var(--dim); }
-.mz-total b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
-
-/* ═══ Selector de producto ═══ */
-.mz-search { padding: 12px 14px 6px; }
-.mz-cats { display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 10px; scrollbar-width: none; }
-.mz-cats::-webkit-scrollbar { display: none; }
-.cat-chip { flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--dim); white-space: nowrap; }
-.cat-chip.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.mz-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-.mz-pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; min-height: 68px; contain: content; }
-.mz-pick.off { opacity: .4; }
-.mz-pick-img { width: 52px; height: 52px; border-radius: var(--r-sm); background: var(--surface2); flex-shrink: 0; overflow: hidden; }
-.mz-pick-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mz-pick-info { flex: 1; min-width: 0; }
-.mz-pick-info b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.2; }
-.mz-pick-info span { font-size: 12.5px; color: var(--dim); }
-.mz-pick-price { font-weight: 700; font-size: 15px; }
-.stock-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; margin-top: 3px; }
-.stock-ok { background: #1fa35a; color: #fff; } .stock-bajo { background: #f0a020; color: #1c1200; } .stock-agotado { background: #e5484d; color: #fff; }
-
-/* ═══ Variantes ═══ */
-.mz-optbox { display: flex; flex-wrap: wrap; gap: 6px; }
-.toggle-opt { min-height: 46px; padding: 0 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 15px; color: var(--ink); display: flex; align-items: center; }
-.toggle-opt.active { background: var(--brand); border-color: var(--brand); color: #fff; }
-.mz-optrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 5px 5px 12px; font-weight: 600; }
-
-/* ═══ Cobro ═══ */
-.mz-cobro { display: flex; flex-direction: column; gap: 8px; }
-.mz-cobro img { max-width: 100%; max-height: 220px; border-radius: var(--r-sm); border: 1px solid var(--line); display: block; }
-.mz-cobro .mz-row { flex-wrap: wrap; }
-.mz-cobro .mz-btn { min-height: 50px; font-size: 14px; }
-
-/* ═══ Toast ═══ */
-#toastWrap { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 300; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-.mz-toast { width: 100%; max-width: 420px; border-radius: var(--r); padding: 12px 14px; font-weight: 600; font-size: 14.5px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow); animation: mzToast .25s var(--ease); }
-.mz-toast.err { background: var(--danger); color: #fff; }
-@keyframes mzToast { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
-
-/* ═══ Unir mesas ═══ */
-.mz-fab { position: fixed; right: 14px; bottom: 14px; z-index: 49; min-height: 52px; padding: 0 18px; border-radius: var(--r); background: var(--brand); color: #fff; font-weight: 700; font-size: 15px; box-shadow: var(--shadow); }
-.mz-unirbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: none; gap: 8px; align-items: center; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -2px 0 var(--brand); }
-.mz-unirbar span { flex: 1; font-weight: 600; font-size: 14px; }
-.mz-unirbar button { min-height: 48px; padding: 0 16px; border-radius: var(--r); font-weight: 700; }
-
-/* ═══ Login / loader / spinner ═══ */
-#pageLoader { position: fixed; inset: 0; z-index: 400; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.mz-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: spin .8s linear infinite; }
-.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.ring-anim { animation: ring .5s ease-in-out; }
-@keyframes ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
-.mz-login { padding: 22px; width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: auto; }
-.mz-login h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-.mz-login p { margin: 0 0 16px; color: var(--dim); font-size: 14px; }
-.mz-login .field-input { margin-bottom: 10px; font-size: 17px; }
-.mz-err { color: #ef4444; font-weight: 600; font-size: 14px; margin: 0 0 10px; }
-#mozoSelectOverlay { align-items: center; padding: 16px; }
-
-/* ═══ Cámara / foto del comprobante (lo usa mozo_camara.js) ═══ */
-.ft-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ft-opt { min-height: 118px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; }
-.ft-opt.main { background: var(--brand); border-color: var(--brand); color: #fff; }
-.ft-opt .ico { font-size: 34px; line-height: 1; }
-.ft-prev { width: 100%; max-height: 52vh; object-fit: contain; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface2); display: block; }
-.ft-hint { margin: 0; text-align: center; color: var(--dim); font-size: 13px; }
-  </style>
+  <link rel="stylesheet" href="mozo-mobile.css?v=3">
+  <script src="../style/desing/reset-tap.js" defer></script>
+  <script src="mozo-native-ui.js" defer></script>
+  <script type="module" src="../js/dasboardjs/mozo.js?v=6"></script>
 </head>
-
 <body>
 
   <div id="pageLoader">
     <div class="mz-spin"></div>
-    <p style="color:var(--faint);font-size:13px;font-weight:700;margin:0;">Cargando…</p>
+    <p>Cargando…</p>
   </div>
 
-  <!-- Login -->
+  <!-- Login: alias del negocio + usuario + contraseña -->
   <div id="mozoSelectOverlay" class="overlay">
     <div class="mz-login">
-      <h2>🧑‍🍳 Ingreso de trabajadores</h2>
-      <p>Usa el usuario y PIN que te dio el negocio.</p>
-      <input id="mzUser" type="text" placeholder="Usuario" class="field-input" autocomplete="username" autocapitalize="none">
-      <input id="mzPin" type="password" inputmode="numeric" placeholder="PIN" class="field-input" autocomplete="current-password">
+      <div class="login-icon">🧑‍🍳</div>
+      <h2>Ingreso de trabajadores</h2>
+      <p>Alias del negocio, usuario y contraseña</p>
+      <input id="mzAlias" type="text" placeholder="Alias del negocio (ej. granchifacentral2710)" class="field-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="mzUser" type="text" placeholder="Usuario" class="field-input" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="mzPin" type="password" placeholder="Contraseña" class="field-input" autocomplete="current-password">
       <p id="mzError" class="hidden mz-err"></p>
-      <button id="mzLoginBtn" class="btn-primary" style="width:100%;">Entrar</button>
+      <button id="mzLoginBtn" class="btn-primary">Entrar</button>
     </div>
   </div>
 
@@ -314,36 +59,53 @@ textarea.field-input { resize: none; }
           <b>Modo Mozo</b>
           <small>Atendiendo: <span id="mozoActivoNombre">—</span></small>
         </div>
-        <button id="btnTema" class="mz-icon-btn" title="Modo claro / oscuro">🌙</button>
+        <button id="btnTema" class="mz-icon-btn" title="Tema">🌙</button>
         <button id="btnSonido" class="mz-icon-btn" title="Sonido">🔔</button>
         <button id="btnCambiarMozo" class="mz-text-btn">Salir</button>
       </div>
     </header>
 
     <main class="mz-main">
+      <!-- Stats amplios en 1 fila -->
       <div class="mz-stats">
-        <div class="mz-stat st-ocupada"><b id="ind-ocupadas">0</b><span>Ocupadas</span></div>
-        <div class="mz-stat st-pendiente"><b id="ind-pendientes">0</b><span>Por confirmar</span></div>
-        <div class="mz-stat st-ayuda"><b id="ind-llamados">0</b><span>Llamados</span></div>
-        <div class="mz-stat st-listo"><b id="ind-listos">0</b><span>Listos</span></div>
-        <div class="mz-stat st-cuenta"><b id="ind-cuenta">0</b><span>Piden cuenta</span></div>
+        <div class="mz-stat st-ocupada">
+          <b id="ind-ocupadas">0</b>
+          <span>Ocupadas</span>
+        </div>
+        <div class="mz-stat st-pendiente">
+          <b id="ind-pendientes">0</b>
+          <span>Confirmar</span>
+        </div>
+        <div class="mz-stat st-ayuda">
+          <b id="ind-llamados">0</b>
+          <span>Llamados</span>
+        </div>
+        <div class="mz-stat st-listo">
+          <b id="ind-listos">0</b>
+          <span>Listos</span>
+        </div>
+        <div class="mz-stat st-cuenta">
+          <b id="ind-cuenta">0</b>
+          <span>Cuenta</span>
+        </div>
       </div>
 
+      <!-- Filtros -->
       <div class="mz-filters" id="mzFiltros">
         <button class="mz-fchip active" data-f="todas">Todas</button>
-        <button class="mz-fchip" data-f="atender">🔔 Atender ya</button>
+        <button class="mz-fchip" data-f="atender">🔔 Atender</button>
         <button class="mz-fchip" data-f="ocupadas">🍽️ Ocupadas</button>
         <button class="mz-fchip" data-f="libres">🟢 Libres</button>
       </div>
 
+      <!-- Leyenda -->
       <div class="mz-legend">
         <span class="st-libre"><i></i>Libre</span>
-        <span class="st-pendiente"><i></i>Por confirmar</span>
-        <span class="st-preparacion"><i></i>En preparación</span>
+        <span class="st-pendiente"><i></i>Confirmar</span>
+        <span class="st-preparacion"><i></i>Cocina</span>
         <span class="st-listo"><i></i>Listo</span>
-        <span class="st-cuenta"><i></i>Pide cuenta</span>
+        <span class="st-cuenta"><i></i>Cuenta</span>
         <span class="st-ayuda"><i></i>Llama</span>
-        <span class="st-reservada"><i></i>Reservada</span>
       </div>
 
       <div id="mesaGrid" class="mz-grid"></div>
@@ -355,24 +117,25 @@ textarea.field-input { resize: none; }
     </main>
   </div>
 
-  <!-- Detalle de mesa -->
+  <!-- Detalle de mesa: todo baja junto en el scroll; sticky solo Confirmar y Guardar -->
   <div class="overlay" id="overlay-detalle">
     <div class="mz-sheet">
-      <div class="mz-sheet-head" id="det-head">
-        <div class="mz-head-row">
-          <div class="mz-grow">
-            <h2 id="det-titulo">Mesa —</h2>
-            <p id="det-subtitulo">—</p>
-          </div>
-          <button data-close="overlay-detalle" class="mz-x">✕</button>
-        </div>
-        <div class="mz-chips">
-          <span class="chip" id="det-chip-estado">—</span>
-          <span class="chip" id="det-chip-tiempo">⏱ —</span>
-        </div>
-      </div>
-
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
       <div class="mz-body">
+        <div class="mz-sheet-head" id="det-head">
+          <div class="mz-head-row">
+            <div class="mz-grow">
+              <h2 id="det-titulo">Mesa —</h2>
+              <p id="det-subtitulo">—</p>
+            </div>
+            <button data-close="overlay-detalle" class="mz-x" aria-label="Cerrar">✕</button>
+          </div>
+          <div class="mz-chips">
+            <span class="chip" id="det-chip-estado">—</span>
+            <span class="chip" id="det-chip-tiempo">⏱ —</span>
+          </div>
+        </div>
+
         <div id="det-llamado-banner" class="hidden mz-alert">
           <div class="mz-grow">
             <small>Solicitud del cliente</small>
@@ -382,51 +145,66 @@ textarea.field-input { resize: none; }
         </div>
 
         <div>
-          <div class="mz-sec-h" style="margin-bottom:8px;">
-            <span class="mz-label" style="margin:0;">Pedido</span>
-            <button id="btn-agregar-producto" class="mz-add">＋ Agregar</button>
-          </div>
-          <div id="det-productos" style="display:flex;flex-direction:column;gap:10px;"></div>
-          <p id="det-sin-productos" class="hidden mz-note" style="text-align:center;">Aún no hay productos. Toca “＋ Agregar”.</p>
+          <span class="mz-label">Pedido</span>
+          <div id="det-productos"></div>
+          <p id="det-sin-productos" class="hidden mz-note">Aún no hay productos</p>
+          <button type="button" id="btn-agregar-producto" class="mz-add-big">
+            <span class="mz-add-plus">＋</span>
+            <b>Agregar pedido</b>
+            <small>Toca para añadir productos</small>
+          </button>
         </div>
 
-        <div class="mz-total"><span>Total</span><b class="mono" id="det-total">S/ 0.00</b></div>
+        <div class="mz-total">
+          <span>Total</span>
+          <b class="mono" id="det-total">S/ 0.00</b>
+        </div>
 
         <div class="mz-card">
           <div class="mz-pers">
             <button type="button" id="det-pers-menos" class="mz-qbtn">−</button>
             <div class="mz-pers-val" id="det-pers-val">—</div>
             <button type="button" id="det-pers-mas" class="mz-qbtn">+</button>
-            <div class="mz-pers-lbl">👥 Personas<small>en la mesa</small></div>
+            <div class="mz-pers-lbl">
+              Personas
+              <small>en la mesa</small>
+            </div>
           </div>
           <input id="det-personas" type="hidden">
         </div>
 
-        <div>
+        <div class="hidden">
           <span class="mz-label">Nota del cliente</span>
           <div class="mz-note" id="det-nota-cliente">—</div>
         </div>
 
         <div>
-          <span class="mz-label">Nota interna (el cliente no la ve)</span>
-          <textarea id="det-nota-interna" rows="2" placeholder="Ej. alérgico al maní, mesa VIP…" class="field-input"></textarea>
+          <span class="mz-label">Nota interna</span>
+          <textarea id="det-nota-interna" rows="2" placeholder="Ej. alérgico, sin cebolla…" class="field-input"></textarea>
         </div>
 
         <div id="det-cobro"></div>
+
+        <!-- Acciones que bajan junto con la mesa en el scroll -->
+        <div class="mz-sheet-actions-flow">
+          <div class="mz-row">
+            <button id="det-btn-prep" class="mz-btn mz-btn-sm mz-btn-blue">En preparación</button>
+            <button id="det-btn-entregado" class="mz-btn mz-btn-sm mz-btn-purple">Entregado</button>
+          </div>
+          <div class="mz-row">
+            <button id="det-btn-liberar" class="mz-btn mz-btn-sm mz-btn-soft">Liberar mesa</button>
+            <button id="det-btn-cancelar-pedido" class="mz-btn mz-btn-sm mz-btn-danger">Cancelar pedido</button>
+          </div>
+        </div>
       </div>
 
+      <!-- Sticky únicamente Confirmar y Guardar -->
       <div class="mz-foot">
-        <button id="det-btn-confirmar" class="mz-btn mz-btn-ok mz-btn-xl">
-          <span id="det-btn-confirmar-label">Confirmar y enviar a cocina</span>
-        </button>
-        <div class="mz-row">
-          <button id="det-btn-prep" class="mz-btn mz-btn-blue">🔥 En preparación</button>
-          <button id="det-btn-entregado" class="mz-btn mz-btn-purple">✅ Entregado</button>
-        </div>
-        <div class="mz-row">
-          <button id="det-btn-guardar" class="mz-btn mz-btn-soft">💾 Guardar</button>
-          <button id="det-btn-liberar" class="mz-btn mz-btn-soft">🪑 Liberar</button>
-          <button id="det-btn-cancelar-pedido" class="mz-btn mz-btn-danger">✕ Cancelar</button>
+        <div class="mz-foot-sticky-row">
+          <button id="det-btn-confirmar" class="mz-btn mz-btn-ok mz-btn-xl">
+            <span id="det-btn-confirmar-label">Confirmar y enviar a cocina</span>
+          </button>
+          <button id="det-btn-guardar" class="mz-btn mz-btn-sm mz-btn-soft mz-btn-save">Guardar</button>
         </div>
       </div>
     </div>
@@ -434,14 +212,18 @@ textarea.field-input { resize: none; }
 
   <!-- Agregar producto -->
   <div class="overlay" id="overlay-picker">
-    <div class="mz-sheet" style="height:92vh;height:92dvh;">
-      <div class="mz-sheet-head" style="background:var(--surface);color:var(--ink);">
+    <div class="mz-sheet sheet-full">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-sheet-head">
         <div class="mz-head-row">
-          <h2 class="mz-grow" style="font-size:20px;">Agregar producto</h2>
-          <button data-close="overlay-picker" class="mz-x" style="background:var(--surface2);">✕</button>
+          <h2 class="mz-grow">Agregar producto</h2>
+          <button data-close="overlay-picker" class="mz-x" aria-label="Cerrar">✕</button>
         </div>
       </div>
-      <div class="mz-search"><input id="picker-search" type="search" placeholder="🔍 Buscar producto…" class="field-input"></div>
+      <div class="mz-search">
+        <input id="picker-search" type="search" placeholder="Buscar plato o bebida…" class="field-input">
+        <button type="button" id="picker-search-clear" class="mz-search-clear hidden" aria-label="Limpiar">✕</button>
+      </div>
       <div id="picker-categorias" class="mz-cats"></div>
       <div id="picker-lista" class="mz-list"></div>
     </div>
@@ -450,31 +232,37 @@ textarea.field-input { resize: none; }
   <!-- Variantes -->
   <div class="overlay" id="overlay-picker-opciones" style="z-index:110;">
     <div class="mz-sheet">
-      <div class="mz-sheet-head" style="background:var(--surface);color:var(--ink);">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-sheet-head">
         <div class="mz-head-row">
           <div class="mz-grow">
-            <h2 id="opciones-prod-nombre" style="font-size:20px;">Opciones</h2>
-            <p>Elige antes de agregar</p>
+            <h2 id="opciones-prod-nombre">Opciones</h2>
+            <p id="opciones-prod-precio">Elige precio y variantes</p>
           </div>
-          <button data-close="overlay-picker-opciones" class="mz-x" style="background:var(--surface2);">✕</button>
+          <button data-close="overlay-picker-opciones" class="mz-x" aria-label="Cerrar">✕</button>
         </div>
       </div>
       <div class="mz-body" id="opciones-body"></div>
-      <div class="mz-foot"><button id="opciones-btn-agregar" class="mz-btn mz-btn-brand mz-btn-xl">Agregar</button></div>
+      <div class="mz-foot">
+        <button id="opciones-btn-agregar" class="mz-btn mz-btn-brand mz-btn-xl">Agregar al pedido</button>
+      </div>
     </div>
   </div>
 
   <!-- Confirmación -->
-  <div class="overlay" id="overlay-confirm" style="z-index:120;align-items:center;padding:16px;">
-    <div class="mz-sheet sm" style="border-radius:26px;">
-      <div class="mz-body" style="text-align:center;padding:24px 18px 10px;">
-        <h3 id="confirm-title" style="margin:0;font-size:20px;font-weight:900;">¿Confirmar?</h3>
-        <p id="confirm-body" style="margin:0;color:var(--dim);font-size:14px;">Esta acción no se puede deshacer.</p>
+  <div class="overlay" id="overlay-confirm" style="z-index:120;">
+    <div class="mz-sheet sm">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-body confirm-body">
+        <h3 id="confirm-title">¿Confirmar?</h3>
+        <p id="confirm-body">Esta acción no se puede deshacer.</p>
       </div>
-      <div class="mz-foot" style="border:0;background:var(--bg);">
+      <div class="mz-foot">
         <div class="mz-row">
           <button data-close="overlay-confirm" class="mz-btn mz-btn-soft">Volver</button>
-          <button id="btn-confirm-action" class="mz-btn mz-btn-ok"><span id="btn-confirm-action-label">Sí, continuar</span></button>
+          <button id="btn-confirm-action" class="mz-btn mz-btn-ok">
+            <span id="btn-confirm-action-label">Sí, continuar</span>
+          </button>
         </div>
       </div>
     </div>
@@ -482,5 +270,4 @@ textarea.field-input { resize: none; }
 
   <div id="toastWrap"></div>
 </body>
-
 </html>

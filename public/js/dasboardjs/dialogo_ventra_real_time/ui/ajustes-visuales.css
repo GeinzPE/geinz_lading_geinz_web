@@ -1,0 +1,13 @@
+
+#cfgPanel{overscroll-behavior:contain;}
+.dlv-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.dlv-box input[type="date"]{
+  width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+  font-size:16px;-webkit-appearance:none;appearance:none;
+}
+.dlv-box label{min-width:0;}
+.dlv-box .wf-grid .oc-btn{white-space:normal;line-height:1.2;padding:6px 8px;}
+@media (max-width:560px){
+  .dlv-box{max-height:88dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+  .dlv-box > div[style*="display:flex"]{flex-direction:column;}
+}

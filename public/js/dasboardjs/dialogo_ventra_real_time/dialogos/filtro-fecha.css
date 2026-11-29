@@ -1,0 +1,2 @@
+.wf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+.wf-grid .oc-btn{min-height:48px;width:100%;}

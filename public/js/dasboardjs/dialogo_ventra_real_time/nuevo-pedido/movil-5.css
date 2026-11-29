@@ -1,0 +1,9 @@
+
+@media (max-width:820px){
+  html:has(#nuevoPedidoWrap:not(.vista-oculta)),html:has(#nuevoPedidoWrap:not(.vista-oculta)) body{height:100%;overflow:hidden;}
+  body .app-shell:has(#nuevoPedidoWrap:not(.vista-oculta)){height:100vh;height:100dvh;overflow:hidden;}
+  .app-shell:has(#nuevoPedidoWrap:not(.vista-oculta)) > header{flex:0 0 auto;}
+  #nuevoPedidoWrap{flex:1 1 0 !important;min-height:0 !important;height:auto !important;overflow:hidden !important;}
+  #nuevoPedidoWrap .np-panel{flex:1 1 0 !important;min-height:0 !important;overflow:hidden;}
+  #nuevoPedidoWrap .np-grid{flex:1 1 0;min-height:0;max-height:none !important;overscroll-behavior:contain;}
+}

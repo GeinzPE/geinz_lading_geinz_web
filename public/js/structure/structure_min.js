@@ -190,7 +190,7 @@ const esMapaDB = (v) =>
   typeof v.toDate !== "function";
 
 // Campos técnicos que no aportan al dueño (timestamp_fin ya se ve en "Vence")
-const OCULTAR = new Set(["timestamp_fin", "modulos"]);
+const OCULTAR = new Set(["timestamp_fin", "modulos","creditos_ia"]);
 
 const ICONO_GRUPO = {
   panel_admin: "💎",
@@ -289,27 +289,32 @@ function fmtFechaFin(txt) {
   return `${larga}<span class="pl-resto${dias <= 7 ? " pl-urgente" : ""}">${resto}</span>`;
 }
 
+const LIMITE_ILIMITADO = 999999;
+
+// Lo "no incluido" no existe: solo se muestra lo que el plan sí tiene
+const hayAlgo = (v) =>
+  esMapaDB(v)
+    ? Object.entries(v).some(([k, x]) => !OCULTAR.has(k) && hayAlgo(x))
+    : v !== false && v !== null && v !== undefined && v !== "";
+
 function htmlValor(k, v) {
-  if (typeof v === "boolean")
-    return v
-      ? `<span class="pl-si">✓ Incluido</span>`
-      : `<span class="pl-no">No incluido</span>`;
+  if (v === true) return `<span class="pl-si">✓ Incluido</span>`;
   if (k === "fecha_fin") return fmtFechaFin(v);
   if (k === "plan")
     return `<span class="pl-plan">${e(String(v).toUpperCase())}</span>`;
+  if (typeof v === "number" && v >= LIMITE_ILIMITADO)
+    return `<span class="pl-ilim"><span aria-hidden="true">∞</span> Ilimitado</span>`;
   if (typeof v === "number") return `<b>${e(v)}</b>`;
   if (v && typeof v.toDate === "function")
     return e(v.toDate().toLocaleDateString("es-PE"));
   return e(v ?? "—");
 }
-
 function htmlNodo(obj) {
-  const entradas = Object.entries(obj || {}).filter(([k]) => !OCULTAR.has(k));
-  const filas = entradas.filter(([, v]) => !esMapaDB(v));
-  const mapas = entradas.filter(
-    ([, v]) => esMapaDB(v) && Object.keys(v).some((k) => !OCULTAR.has(k)),
+  const entradas = Object.entries(obj || {}).filter(
+    ([k, v]) => !OCULTAR.has(k) && hayAlgo(v),
   );
-
+  const filas = entradas.filter(([, v]) => !esMapaDB(v));
+  const mapas = entradas.filter(([, v]) => esMapaDB(v));
   const htmlFilas = filas
     .map(
       ([k, v]) =>
@@ -328,7 +333,7 @@ function htmlNodo(obj) {
 }
 
 export function htmlDetallePlan(s) {
-  return GRUPOS_DETALLE.filter((g) => esMapaDB(s?.[g]))
+  return GRUPOS_DETALLE.filter((g) => esMapaDB(s?.[g]) && hayAlgo(s[g]))
     .map(
       (g) => `
       <div class="pl-grupo">

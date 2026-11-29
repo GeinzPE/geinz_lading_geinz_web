@@ -1,0 +1,8 @@
+
+.np-img-wrap,.np-det-img{animation:none !important;background:#1a1a20 !important;}
+.np-img-wrap:has(img[data-fade]:not(.loaded)),
+.np-det-img:has(img[data-fade]:not(.loaded)){
+  animation:np-shimmer 1.2s linear infinite !important;
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%) !important;
+  background-size:200% 100% !important;
+}

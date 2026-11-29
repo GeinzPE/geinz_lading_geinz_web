@@ -1,0 +1,9 @@
+
+#clockTime,#clockDate{display:none !important;}
+.est-legend{display:none !important;}
+.stab[data-s="pendiente_pago"] .dot{background:#fbbf24 !important;}
+.stab[data-s="en_pausa"] .dot{background:#38bdf8 !important;}
+.board-col[data-status="pendiente_pago"]{border-top:3px solid #fbbf24;}
+.board-col[data-status="en_pausa"]{border-top:3px solid #38bdf8;}
+#waFechaBtn.on{border-color:#7c5cff;background:rgba(124,92,255,.18);}
+#waTopBtns .autorej-btn{white-space:nowrap;}

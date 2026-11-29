@@ -1,0 +1,48 @@
+
+@media (max-width:820px){
+  /* Menos aire en los bordes: todo pegado a los lados */
+  header{padding:10px 8px 8px !important;}
+  .head-top{margin-bottom:8px !important;}
+
+  /* Fila de botones de arriba (config, escanear, fecha, campana) */
+  .head-right{
+    display:flex !important;flex-wrap:nowrap !important;align-items:center;
+    gap:8px;padding:0 !important;width:100%;
+  }
+  .head-right .autorej-btn,#waTopBtns .autorej-btn,#bellBtn{
+    min-width:44px;height:44px;padding:0 12px;justify-content:center;border-radius:13px;
+  }
+  #waTopBtns{gap:8px;}
+  #waFechaBtn .lbl-text{display:inline !important;font-size:12px;}
+
+  /* WhatsApp / Nuevo pedido: reparten el ancho y se ven completos */
+  #originBar{
+    display:flex !important;flex-wrap:nowrap !important;gap:8px;
+    padding:0 !important;margin:0 0 8px;overflow:visible;
+  }
+  .origin-chip{
+    flex:1 1 0;min-width:0;justify-content:center;text-align:center;
+    min-height:44px;padding:8px 6px;font-size:11.5px;white-space:normal;line-height:1.15;
+  }
+
+  /* Pestañas de estado: más compactas, con scroll horizontal */
+  #statusTabs{
+    display:flex;overflow-x:auto;gap:6px;padding:0 !important;margin:0 0 8px;
+    scroll-snap-type:x proximity;scrollbar-width:none;
+  }
+  #statusTabs::-webkit-scrollbar{display:none;}
+  .stab{flex:0 0 auto;scroll-snap-align:start;min-height:42px;padding:7px 10px 7px 9px;gap:6px;}
+  .stab .money{display:none;} /* el monto ya sale en la cabecera de la columna */
+
+  /* Buscador a todo el ancho */
+  .pedido-search-wrap{margin:0 0 8px !important;padding:9px 12px;width:100%;}
+  .ps-result{position:static !important;display:inline-block;margin:0 0 8px;}
+
+  /* Tablero y tarjetas pegados a los bordes */
+  .board{padding:8px 8px 90px !important;}
+  .col-head{padding:10px 6px !important;}
+  .col-body{padding:8px 0 !important;}
+  .order-card{margin:0 !important;padding:14px 12px !important;}
+  .oc-btn{min-height:48px;font-size:14px;}
+  .oc-actions{gap:8px;}
+}

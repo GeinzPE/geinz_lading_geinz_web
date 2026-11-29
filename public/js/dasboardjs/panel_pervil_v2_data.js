@@ -253,7 +253,8 @@ function reenviarDatosAlIframe(iframe) {
     }
   });
 })();
-
+// ids reales de los frames cuando no coinciden con la clave del plan
+const SECCION_DOM = { comprobantes: "comprobante" };
 const LOADERS = {
   publicidad: "loadPublicidad",
   fidelizacion: "loadFidelizacion",
@@ -284,7 +285,8 @@ window.addEventListener("message", function (e) {
   if (P) {
     const fn = LOADERS[destino];
     if (fn && typeof P[fn] === "function") P[fn]();
-    else if (typeof P.showSection === "function") P.showSection(destino);
+    else if (typeof P.showSection === "function")
+      P.showSection(SECCION_DOM[destino] || destino);
   }
 
   if (destino === "recargas") {

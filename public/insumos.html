@@ -84,7 +84,7 @@ const fmt = t => { const d = new Date(ms(t)), n = new Date(), y = new Date(Date.
 const qty = i => ((i.cantidad || "") + " " + (i.unidad || "")).trim();
 const av = n => { n = n || "?"; let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return `<span class="av" style="background:hsl(${h} 45% 36%)">${esc(n.trim().slice(0,2).toUpperCase())}</span>`; };
 const hash = async p => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p)))].map(b => b.toString(16).padStart(2, "0")).join("");
-const permiso = d => d.activo !== false && (d.esAdmin === true || (d.permisos || []).includes("avisoinsumo"));
+const permiso = d => d.activo !== false && (d.esAdmin === true || (d.permisos || []).some(p => p === "avisoinsumo" || p === "remitente_insumos"));
 
 // ── 1. Validación estricta del enlace ──
 const path = location.pathname.replace(/\/+$/, "");

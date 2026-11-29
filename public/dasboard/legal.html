@@ -2,10 +2,10 @@
 <html lang="es">
 
 <head>
-  <link rel="stylesheet" href="../style/desing/native-app.css">
-  <script src="../style/desing/native-app.js" defer></script>
-  <link rel="stylesheet" href="../style/desing/reset-tap.css">
-  <script src="../style/desing/reset-tap.js" defer></script>
+    <link rel="stylesheet" href="../style/desing/native-app.css">
+    <script src="../style/desing/native-app.js" defer></script>
+    <link rel="stylesheet" href="../style/desing/reset-tap.css">
+    <script src="../style/desing/reset-tap.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Legal · Geinz</title>
@@ -742,6 +742,236 @@
             background-size: 200% 100%;
             animation: shimmer 1.4s infinite linear;
         }
+
+        /* ── Botón copiar ── */
+        .copy-btn {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .05);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .15s, color .15s, transform .1s, border-color .15s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, .09);
+            color: #fff
+        }
+
+        .copy-btn:active {
+            transform: scale(.9)
+        }
+
+        .copy-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor
+        }
+
+        .copy-btn.ok {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, .4);
+            background: rgba(52, 211, 153, .12)
+        }
+
+        .drawer-field-row span.value {
+            overflow-wrap: anywhere
+        }
+
+        .drawer-field-row .val-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            justify-content: flex-end
+        }
+
+        /* ── Selector nativo (botón) ── */
+        .pick-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .04);
+            color: #f2f2f5;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, border-color .15s, transform .1s;
+        }
+
+        .pick-btn:hover {
+            background: rgba(255, 255, 255, .07);
+            border-color: rgba(255, 255, 255, .16)
+        }
+
+        .pick-btn:active {
+            transform: scale(.98)
+        }
+
+        .pick-btn .pick-left {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .pick-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--muted);
+            flex-shrink: 0
+        }
+
+        .pick-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: #8b8b95
+        }
+
+        .pick-dot.pendiente {
+            background: #ffb020
+        }
+
+        .pick-dot.respondido,
+        .pick-dot.resuelto {
+            background: #34d399
+        }
+
+        .pick-dot.rechazado {
+            background: #ff6b6b
+        }
+
+        /* ── Bottom sheet (iOS/Android) ── */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .6);
+            backdrop-filter: blur(4px);
+            z-index: 60;
+            opacity: 0;
+            transition: opacity .25s;
+        }
+
+        .sheet-overlay.open {
+            opacity: 1
+        }
+
+        .sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 61;
+            background: #0c0c0f;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 22px 22px 0 0;
+            padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+            transform: translateY(100%);
+            transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .sheet.open {
+            transform: translateY(0)
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, .2);
+            margin: 0 auto 14px
+        }
+
+        .sheet-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--muted-2);
+            padding: 0 6px 10px
+        }
+
+        .sheet-opt {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 12px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #f2f2f5;
+            font-size: 14.5px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background .12s;
+        }
+
+        .sheet-opt:active {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .sheet-opt .pick-left {
+            display: flex;
+            align-items: center;
+            gap: 11px
+        }
+
+        .sheet-opt.sel {
+            background: rgba(var(--dr), var(--dg), var(--db), .12);
+            border-color: rgba(var(--dr), var(--dg), var(--db), .35)
+        }
+
+        .sheet-opt .chk {
+            width: 18px;
+            height: 18px;
+            stroke: rgb(var(--dr), var(--dg), var(--db));
+            opacity: 0
+        }
+
+        .sheet-opt.sel .chk {
+            opacity: 1
+        }
+
+        @media (min-width:768px) {
+            .sheet {
+                left: 50%;
+                right: auto;
+                bottom: auto;
+                top: 50%;
+                width: 380px;
+                border-radius: 20px;
+                border-bottom: 1px solid var(--border);
+                transform: translate(-50%, -46%) scale(.96);
+                opacity: 0;
+                transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .2s
+            }
+
+            .sheet.open {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1
+            }
+
+            .sheet-handle {
+                display: none
+            }
+        }
     </style>
 </head>
 
@@ -925,14 +1155,16 @@
                 <div class="flex items-center gap-3 mb-5 flex-wrap">
                     <h3 class="text-[15px] font-bold">Reclamos recibidos</h3>
                     <div class="flex items-center gap-2 flex-wrap ml-auto">
-                        <select class="field-select !w-auto text-xs" id="filtroEstadoReclamos">
+                        <select class="field-select !w-auto text-xs" id="filtroEstadoReclamos"
+                            data-title="Filtrar por estado" data-ancho="auto">
                             <option value="todos">Todos los estados</option>
                             <option value="pendiente">Pendientes</option>
                             <option value="respondido">Respondidos</option>
                             <option value="resuelto">Resueltos</option>
                             <option value="rechazado">Rechazados</option>
                         </select>
-                        <select class="field-select !w-auto text-xs" id="ordenReclamos">
+                        <select class="field-select !w-auto text-xs" id="ordenReclamos" data-title="Ordenar"
+                            data-ancho="auto">
                             <option value="recientes">Más recientes primero</option>
                             <option value="antiguos">Más antiguos primero</option>
                         </select>
@@ -1092,7 +1324,11 @@
             <div class="flex items-center justify-between card-tight px-4 py-3">
                 <div>
                     <span class="text-[color:var(--muted)] text-[11px] block">Código de seguimiento</span>
-                    <span class="font-bold" id="drawerCodigo">—</span>
+                    <span class="flex items-center gap-2 mt-0.5">
+                        <span class="font-bold" id="drawerCodigo">—</span>
+                        <button type="button" class="copy-btn" data-copy="drawerCodigo" data-label="Código"
+                            aria-label="Copiar código"></button>
+                    </span>
                 </div>
                 <span class="status-pill" id="drawerEstadoPill">—</span>
             </div>
@@ -1100,16 +1336,42 @@
             <div>
                 <p class="drawer-section-label">Consumidor</p>
                 <div class="card-tight p-4">
-                    <div class="drawer-field-row"><span class="label">Nombre</span><span class="value"
-                            id="drawerNombre">—</span></div>
-                    <div class="drawer-field-row"><span class="label">Documento</span><span class="value"
-                            id="drawerDocumento">—</span></div>
-                    <div class="drawer-field-row"><span class="label">Correo</span><span class="value"
-                            id="drawerCorreo">—</span></div>
-                    <div class="drawer-field-row"><span class="label">Dirección</span><span class="value"
-                            id="drawerDireccion">—</span></div>
-                    <div class="drawer-field-row"><span class="label">Padre/Madre/Apoderado</span><span class="value"
-                            id="drawerApoderado">—</span></div>
+                    <div class="drawer-field-row">
+                        <span class="label">Nombre</span>
+                        <span class="value" id="drawerNombre">—</span>
+                    </div>
+
+                    <div class="drawer-field-row">
+                        <span class="label">Documento</span>
+                        <div class="val-wrap">
+                            <span class="value" id="drawerDocumento">—</span>
+                            <button type="button" class="copy-btn" data-copy="drawerDocumento" data-label="Documento"
+                                aria-label="Copiar documento"></button>
+                        </div>
+                    </div>
+
+                    <div class="drawer-field-row">
+                        <span class="label">Correo</span>
+                        <div class="val-wrap">
+                            <span class="value" id="drawerCorreo">—</span>
+                            <button type="button" class="copy-btn" data-copy="drawerCorreo" data-label="Correo"
+                                aria-label="Copiar correo"></button>
+                        </div>
+                    </div>
+
+                    <div class="drawer-field-row">
+                        <span class="label">Dirección</span>
+                        <div class="val-wrap">
+                            <span class="value" id="drawerDireccion">—</span>
+                            <button type="button" class="copy-btn" data-copy="drawerDireccion" data-label="Dirección"
+                                aria-label="Copiar dirección"></button>
+                        </div>
+                    </div>
+
+                    <div class="drawer-field-row">
+                        <span class="label">Padre/Madre/Apoderado</span>
+                        <span class="value" id="drawerApoderado">—</span>
+                    </div>
                 </div>
             </div>
 
@@ -1130,7 +1392,7 @@
             <div>
                 <p class="drawer-section-label">Tu respuesta</p>
                 <label class="field-label">Cambiar estado</label>
-                <select class="field-select mb-3" id="drawerEstadoSelect">
+                <select class="field-select mb-3" id="drawerEstadoSelect" data-title="Cambiar estado">
                     <option value="pendiente">Pendiente</option>
                     <option value="respondido">Respondido</option>
                     <option value="resuelto">Resuelto</option>
@@ -1144,6 +1406,13 @@
             </div>
 
             <button class="btn-primary w-full" id="drawerGuardarBtn">Guardar respuesta y estado</button>
+            <button type="button" class="btn-ghost w-full flex items-center justify-center gap-2" id="drawerPdfBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14" />
+                </svg>
+                Descargar hoja en PDF
+            </button>
         </div>
     </aside>
 

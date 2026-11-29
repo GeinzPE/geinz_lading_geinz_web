@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="stylesheet" href="../style/desing/reset-tap.css">
-  <script src="../style/desing/reset-tap.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geinz Admin</title>
@@ -142,37 +140,10 @@ pre{background:var(--bg);padding:12px;border-radius:10px;overflow:auto;font-size
 </header>
 <main>
 
-<<<<<<< HEAD
-  <form id="f">
-    <label>País <input name="pais" value="peru"></label>
-    <label>Departamento <input name="departamento" value="lima"></label>
-    <label>Provincia <input name="provincia" value="barranca"></label>
-    <label>Localidad (distrito) <input name="localidad" value="barranca"></label>
-    <label>Negocio ID <input name="negocioId" value="loPE3dhhbkNgy2pvmkNx"></label>
-    <button type="submit" class="btn">Obtener datos</button>
-  </form>
-
-  <div id="estado"></div>
-
-  <div id="barra">
-    <input id="buscar" type="search" placeholder="Buscar en los datos: nombre, ruta o valor (ej: mesas, delivery, true, 10)" autocomplete="off">
-    <div class="chips" id="chips">
-      <button type="button" class="chip on" data-f="todos">Todos</button>
-      <button type="button" class="chip" data-f="true">Activados</button>
-      <button type="button" class="chip" data-f="false">Desactivados</button>
-    </div>
-    <button type="button" class="mini" id="expandir">Expandir todo</button>
-    <button type="button" class="mini" id="contraer">Contraer todo</button>
-    <button type="button" class="mini verde" id="completar" title="Crea los campos que le faltan a esta tienda según la estructura base, sin tocar los existentes">+ Completar estructura</button>
-    <span id="cuenta"></span>
-    <button id="guardarTodo" class="btn" type="button">Guardar todo lo modificado</button>
-    <small>"Guardar" reemplaza el apartado completo en Firestore con lo que ves aquí.</small>
-=======
 <section class="pane" id="p-conexion"><div class="box"><h2>🔑 Conexión</h2>
   <div class="grid">
     <div><label for="base">URL base de las funciones</label><input id="base" value="https://us-central1-geinzworkapp.cloudfunctions.net"></div>
     <div><label for="key">Clave de administrador</label><input id="key" type="password" autocomplete="off"></div>
->>>>>>> dc90f6059ae6744f76ee45127edc7d643837c816
   </div>
   <label class="chk"><input type="checkbox" id="remember"> Recordar la clave en este navegador</label>
   <p><button class="p" id="conn">Conectar y cargar tiendas</button></p></div></section>
@@ -966,8 +937,6 @@ $("plFileIn").addEventListener("change", async (e) => { const f = e.target.files
 $("plPegarBtn").onclick = () => { const w = $("plPegar"); w.style.display = w.style.display === "none" ? "" : "none"; };
 $("plUsar").onclick = () => importarJson($("plTxt").value);
 
-<<<<<<< HEAD
-=======
 
 // ═════════════ EDITOR DE FUNCIONES (árbol del JSON: activar / desactivar / editar) ═════════════
 const ETQ = {
@@ -1318,6 +1287,5 @@ pintarPlanes();
 renderTree();
 if ($("key").value) loadStores(); else goTab("conexion");
 </script>
->>>>>>> dc90f6059ae6744f76ee45127edc7d643837c816
 </body>
 </html>

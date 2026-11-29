@@ -1,0 +1,112 @@
+
+  .pt-ov{
+    position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;box-sizing:border-box;
+    background:rgba(0,0,0,.6);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;transition:opacity .22s ease;
+  }
+  .pt-ov.show{opacity:1}
+  .pt-ov *,.pt-ov *::before,.pt-ov *::after{box-sizing:border-box}
+
+  .pt-box{
+    width:100%;max-width:400px;
+    background:#13141a;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:22px;
+    padding:22px 20px 20px;
+    color:#f4f5f7;
+    font-family:inherit;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+    transform:translateY(14px) scale(.97);
+    transition:transform .25s cubic-bezier(.2,.9,.3,1.2);
+    overflow:hidden;               /* nada se sale del modal */
+  }
+  .pt-ov.show .pt-box{transform:none}
+
+  .pt-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+  .pt-ico{
+    flex:none;width:42px;height:42px;border-radius:13px;
+    display:grid;place-items:center;
+    background:rgba(34,197,94,.14);color:#22c55e;
+  }
+  .pt-ico svg{width:22px;height:22px}
+  .pt-ttl{flex:1;min-width:0}
+  .pt-ttl h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .pt-ttl p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#9a9eab}
+  .pt-x{
+    flex:none;width:32px;height:32px;border-radius:10px;border:0;cursor:pointer;
+    background:rgba(255,255,255,.06);color:#b4b8c4;font-size:15px;line-height:1;
+    transition:background .15s,color .15s;
+  }
+  .pt-x:hover{background:rgba(255,255,255,.12);color:#fff}
+
+  .pt-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;color:#c9ccd6;
+    background:rgba(255,255,255,.06);
+    padding:4px 10px;border-radius:999px;margin-bottom:14px;
+  }
+
+  .pt-range{
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:end;gap:10px;
+  }
+  .pt-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .pt-field label{font-size:12px;font-weight:600;color:#9a9eab}
+  .pt-inwrap{position:relative}
+  .pt-inp{
+    width:100%;min-width:0;height:54px;
+    padding:0 44px 0 14px;
+    background:#0a0b0f;color:#fff;
+    border:1.5px solid rgba(255,255,255,.1);border-radius:14px;
+    font:700 22px/1 inherit;font-family:inherit;
+    outline:none;transition:border-color .15s,box-shadow .15s;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  .pt-inp::-webkit-outer-spin-button,
+  .pt-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .pt-inp:focus{border-color:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+  .pt-inp.err{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
+  .pt-unit{
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    font-size:13px;font-weight:600;color:#6f7482;pointer-events:none;
+  }
+  .pt-sep{padding-bottom:18px;color:#6f7482;font-weight:600}
+
+  .pt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+  .pt-chip{
+    border:1px solid rgba(255,255,255,.1);background:transparent;color:#c9ccd6;
+    font:600 13px/1 inherit;font-family:inherit;
+    padding:9px 13px;border-radius:999px;cursor:pointer;
+    transition:all .15s;
+  }
+  .pt-chip:hover{border-color:rgba(34,197,94,.6);color:#fff}
+  .pt-chip.on{background:rgba(34,197,94,.16);border-color:#22c55e;color:#4ade80}
+
+  .pt-err{min-height:18px;margin:10px 0 0;font-size:12.5px;color:#f87171}
+
+  .pt-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .pt-btn{
+    width:100%;height:50px;border-radius:14px;border:0;cursor:pointer;
+    font:700 15px/1 inherit;font-family:inherit;
+    transition:transform .1s,filter .15s,background .15s;
+  }
+  .pt-btn:active{transform:scale(.98)}
+  .pt-btn.primary{background:#22c55e;color:#04210f}
+  .pt-btn.primary:hover{filter:brightness(1.08)}
+  .pt-btn.ghost{background:transparent;color:#9a9eab;font-weight:600;height:44px}
+  .pt-btn.ghost:hover{background:rgba(255,255,255,.06);color:#fff}
+
+  @keyframes pt-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .pt-box.shake{animation:pt-shake .28s}
+
+  @media (prefers-reduced-motion:reduce){
+    .pt-ov,.pt-box{transition:none}
+    .pt-box.shake{animation:none}
+  }
+  @media (max-width:360px){
+    .pt-inp{font-size:19px;padding-right:38px}
+  }
+  

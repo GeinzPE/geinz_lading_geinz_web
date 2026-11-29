@@ -1,0 +1,75 @@
+
+@media (max-width:820px){
+  /* Fondo: se oscurece y desenfoca poco a poco */
+  #nuevoPedidoWrap #npCartFondo{
+    display:block;opacity:0;visibility:hidden;
+    background:rgba(4,4,10,.62);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:opacity .35s ease,visibility 0s linear .35s;
+  }
+  #nuevoPedidoWrap.carrito-abierto #npCartFondo{
+    opacity:1;visibility:visible;transition:opacity .35s ease;
+  }
+
+  /* Panel: sube deslizándose */
+  #nuevoPedidoWrap .np-cart-panel{
+    padding-top:28px;border-radius:28px 28px 0 0;
+    background:linear-gradient(180deg,#181824,#0f0f16 55%);
+    border:1px solid rgba(255,255,255,.09);border-bottom:none;
+    box-shadow:0 -18px 50px rgba(0,0,0,.55);
+    overscroll-behavior:contain;will-change:transform;
+    transition:transform .34s cubic-bezier(.4,0,.2,1),visibility 0s linear .34s;
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel{
+    transition:transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  #nuevoPedidoWrap .np-cart-panel::before{
+    content:"";position:absolute;top:10px;left:50%;margin-left:-22px;
+    width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.2);
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :not(#npCartCerrar){
+    animation:npSube .42s cubic-bezier(.22,1,.36,1) both;
+  }
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :nth-child(2){animation-delay:.04s;}
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :nth-child(3){animation-delay:.08s;}
+  #nuevoPedidoWrap.carrito-abierto .np-cart-panel > :nth-child(n+4){animation-delay:.12s;}
+
+  /* Campos y botones */
+  #nuevoPedidoWrap .np-cliente-input{height:46px;border-radius:14px;font-size:16px;}
+  #nuevoPedidoWrap .np-pago-btn{min-height:46px;border-radius:14px;transition:all .22s ease;}
+  #nuevoPedidoWrap .np-cart-row{
+    padding:10px;border-radius:16px;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);
+    animation:npSube .3s ease both;
+  }
+  #nuevoPedidoWrap .npc-ico{border-radius:11px;transition:transform .15s ease;}
+  #nuevoPedidoWrap #npConfirmarBtn{
+    border-radius:18px;background:linear-gradient(135deg,#2ee06f,#16a34a);
+    box-shadow:0 10px 24px rgba(34,197,94,.25);transition:transform .15s ease,opacity .2s;
+  }
+
+  /* Barra de cobro */
+  #npBarraMovil{
+    border-radius:20px;background:linear-gradient(135deg,#2ee06f,#16a34a);
+    box-shadow:0 12px 30px rgba(34,197,94,.28),0 6px 16px rgba(0,0,0,.5);
+    transition:transform .18s ease,opacity .35s ease;
+    animation:npSube .45s cubic-bezier(.22,1,.36,1) both;
+  }
+  #npBarraMovil:disabled{
+    background:rgba(27,27,40,.9);box-shadow:0 6px 18px rgba(0,0,0,.45);
+    border:1px solid rgba(255,255,255,.08);font-size:12.5px;
+  }
+  #nuevoPedidoWrap.carrito-abierto #npBarraMovil{opacity:0;transform:translateY(14px);}
+
+  /* Respuesta al tocar */
+  #nuevoPedidoWrap .np-card{border-radius:16px;transition:transform .18s ease,border-color .25s,box-shadow .25s;}
+  #nuevoPedidoWrap .np-card:active{transform:scale(.94);}
+  #npBarraMovil:active:not(:disabled),
+  #nuevoPedidoWrap #npConfirmarBtn:active:not(:disabled),
+  #nuevoPedidoWrap .np-pago-btn:active,
+  #nuevoPedidoWrap .npc-ico:active{transform:scale(.95);}
+}
+@keyframes npSube{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){
+  #nuevoPedidoWrap *{animation:none !important;transition:none !important;}
+}
