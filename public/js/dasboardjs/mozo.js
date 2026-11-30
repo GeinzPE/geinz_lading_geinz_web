@@ -455,6 +455,7 @@ function iniciarListenerConfig() {
     const data = s.data() || {};
     mesasCfg = data.mesas_config || {};
     metodosPago = data.metodos_pago || {};
+    if (typeof pintarUnirBar === "function") pintarUnirBar();
     if (mesaAbiertaId && !edicionSucia && detalleAbierto())
       pintarDetalleMesa(mesaAbiertaId);
   });
@@ -758,7 +759,9 @@ function computeEstadoVisual(mesaDocId) {
   if (pedido.estadoMozo !== "confirmado" || pedido.pendienteMozo?.length)
     return "pendiente";
   if (pedido.estado === "listo") return "listo";
-  return "preparacion";
+  if (pedido.estadoMesa === "entregado") return "entregado";
+  if (pedido.estadoMesa === "en_preparacion") return "preparacion";
+  return "cola";
 }
 
 /* ══════════════ Estado visual de una mesa ══════════════ */
@@ -774,18 +777,28 @@ const ESTADO_META = {
   pendiente: { label: "Por confirmar", ico: "⏳", cls: "st-pendiente" },
   preparacion: { label: "En preparación", ico: "🔥", cls: "st-preparacion" },
   listo: { label: "Listo", ico: "✅", cls: "st-listo" },
+  cola: { label: "En cola · cocina", ico: "📋", cls: "st-cola" },
+  entregado: { label: "Entregado", ico: "🍽️", cls: "st-entregado" },
   cuenta: { label: "Pide la cuenta", ico: "💳", cls: "st-cuenta" },
   reservada: { label: "Reservada", ico: "📅", cls: "st-reservada" },
   ayuda: { label: "Llama al mozo", ico: "🙋", cls: "st-ayuda" },
   ocupada: { label: "Ocupada", ico: "🍽️", cls: "st-ocupada" },
 };
 
+(function estilosEstadosExtra() {
+  const st = document.createElement("style");
+  st.textContent = `
+.mz-mesa.st-cola{border-color:#f59e0b !important;background:rgba(245,158,11,.14) !important}
+.mz-mesa.st-entregado{border-color:#22c55e !important;background:rgba(34,197,94,.14) !important}
+`;
+  document.head.appendChild(st);
+})();
+
 /* ══════════════ Filtros del tablero ══════════════ */
 function pasaFiltro(estado) {
   switch (filtroActual) {
     case "atender":
-      return ["pendiente", "cuenta", "ayuda", "listo"].includes(estado);
-    case "ocupadas":
+      return ["pendiente", "cuenta", "ayuda", "listo", "cola"].includes(estado);    case "ocupadas":
       return !["libre", "reservada"].includes(estado);
     case "libres":
       return estado === "libre";
@@ -1100,6 +1113,7 @@ function abrirDetalleMesa(mesaDocId) {
   grupoAbiertoId = m?.grupoId || null;
   edicionSucia = false;
   firmaDetalle = "";
+  gruposAbiertos.clear();
   pintarDetalleMesa(mesaDocId);
   restaurarBorrador(mesaDocId);
   openOverlay("overlay-detalle");
@@ -1224,14 +1238,7 @@ function pintarDetalleMesa(mesaDocId) {
 
   pintarProductosEdicion();
 
-  const yaConfirmado = pedidoEnEdicion.estadoMozo === "confirmado";
-  const btnConfirmar = $("det-btn-confirmar");
-  setText(
-    "det-btn-confirmar-label",
-    yaConfirmado ? "Ya enviado a cocina ✓" : "Confirmar y enviar a cocina",
-  );
-  btnConfirmar.disabled =
-    yaConfirmado || pedidoEnEdicion.productos.length === 0;
+  refrescarBotonConfirmar();
 
   const gestion = puedeGestionar();
   const confirmado = !!info && pedidoEnEdicion.estadoMozo === "confirmado";
@@ -1301,10 +1308,9 @@ function pintarCobroMozo(info) {
       ${metodosHtml}
       <div class="mz-row">
         <button type="button" id="det-btn-comp" class="mz-btn mz-btn-soft">🧾 ${comp ? "Cambiar comprobante" : "Boleta / Factura"}</button>
-        <button type="button" id="det-btn-voucher" class="mz-btn mz-btn-soft">💸 ${vou ? "Cambiar voucher" : "Subir voucher de pago"}</button>
+        <button type="button" id="det-btn-voucher" class="mz-btn mz-btn-soft">💸 ${vou ? "Cambiar voucher / foto" : "Subir voucher / foto de pago"}</button>
       </div>
-      <button type="button" id="det-btn-compfoto" class="mz-btn mz-btn-soft">📎 ${foto ? "Cambiar foto del comprobante" : "Adjuntar foto del comprobante / datos"}</button>
-      ${foto ? `<img src="${escCm(foto.url)}" alt="adjunto" decoding="async">` : ""}
+    
       ${
         vou
           ? `<img src="${escCm(vou.url)}" alt="voucher" decoding="async">
@@ -1345,23 +1351,7 @@ function pintarCobroMozo(info) {
       }
     };
   });
-  $("det-btn-compfoto").onclick = async () => {
-    const url = await elegirFotoMozo(subirImagen, "Foto del comprobante");
-    if (!url) return;
-    try {
-      await escribirCampoPedido(info, {
-        comprobante_foto: {
-          url,
-          por: mozoActivo?.nombre || "Mozo",
-          ts: Date.now(),
-        },
-      });
-      toast("📎 Foto enviada al negocio");
-    } catch (e) {
-      console.error(e);
-      toast("No se pudo subir la foto", "error");
-    }
-  };
+
   $("det-btn-voucher").onclick = async () => {
     const url = await elegirFotoMozo(subirImagen, "Voucher de pago");
     if (!url) return;
@@ -1413,6 +1403,13 @@ function opcionesATexto(opciones) {
 /* ── Productos del pedido, agrupados por estado ── */
 function grupoDeItem(it) {
   const est = it.estadoItem || "aceptado";
+  if (it.porEnviar)
+    return {
+      key: "nuevo",
+      cls: "g-nuevo",
+      titulo: "🆕 Por enviar a cocina",
+      sub: "toca el botón verde de abajo",
+    };
   if (est === "entregado")
     return { key: "ent", cls: "g-ent", titulo: "✅ Entregado", sub: "" };
   if (est === "en_preparacion")
@@ -1430,6 +1427,44 @@ function grupoDeItem(it) {
     titulo: "📋 Enviado a cocina",
     sub: "en cola",
   };
+}
+
+const gruposAbiertos = new Map(); // grupo -> abierto/cerrado (se recuerda entre repintados)
+
+(function estilosGruposPlegables() {
+  const st = document.createElement("style");
+  st.textContent = `
+.mz-grp-h{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:8px}
+.mz-grp-h .mz-chev{margin-left:auto;font-style:normal;transition:transform .2s ease}
+.mz-grp.abierto .mz-chev{transform:rotate(180deg)}
+.mz-grp-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.mz-grp.abierto .mz-grp-wrap{grid-template-rows:1fr}
+.mz-grp-inner{overflow:hidden;min-height:0}
+.mz-grp.g-nuevo{scroll-margin-top:12px}
+@media (prefers-reduced-motion:reduce){.mz-grp-wrap,.mz-grp-h .mz-chev{transition:none}}
+`;
+  document.head.appendChild(st);
+})();
+
+on("det-productos", "click", (e) => {
+  const h = e.target.closest("[data-tog]");
+  if (!h) return;
+  const box = h.closest(".mz-grp");
+  const abierto = box.classList.toggle("abierto");
+  gruposAbiertos.set(h.dataset.tog, abierto);
+});
+
+/* Sube hasta el grupo "Por enviar" (siempre es el primero) y lo abre si estaba cerrado */
+function irAlNuevo() {
+  setTimeout(() => {
+    const g = $("det-productos")?.querySelector(".g-nuevo");
+    if (!g) return;
+    if (!g.classList.contains("abierto")) {
+      g.classList.add("abierto");
+      gruposAbiertos.set("nuevo", true);
+    }
+    g.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 80);
 }
 
 function pintarProductosEdicion() {
@@ -1452,7 +1487,12 @@ function pintarProductosEdicion() {
     if (!g) return;
     const box = document.createElement("div");
     box.className = `mz-grp ${g.cls}`;
-    box.innerHTML = `<div class="mz-grp-h"><span>${g.titulo} (${g.items.length})</span><small>${g.sub}</small></div>`;
+    const abierto = gruposAbiertos.has(g.key)
+      ? gruposAbiertos.get(g.key)
+      : g.key === "nuevo" || g.key === "conf";
+    if (abierto) box.classList.add("abierto");
+    box.innerHTML = `<div class="mz-grp-h" data-tog="${g.key}" role="button" tabindex="0"><span>${g.titulo} (${g.items.length})</span><small>${g.sub}</small><i class="mz-chev">▾</i></div><div class="mz-grp-wrap"><div class="mz-grp-inner"></div></div>`;
+    const inner = box.querySelector(".mz-grp-inner");
 
     g.items.forEach(([it, idx]) => {
       const row = document.createElement("div");
@@ -1481,7 +1521,7 @@ function pintarProductosEdicion() {
         </div>
         <input data-obs="${idx}" type="text" placeholder="Observación (ej. sin cebolla)" value="${escapeHtml(it.observacion || "")}" class="field-input">
       `;
-      box.appendChild(row);
+      inner.appendChild(row);
     });
     wrap.appendChild(box);
   });
@@ -1521,6 +1561,31 @@ function pintarProductosEdicion() {
 function cambiarCantidad(idx, delta) {
   const it = pedidoEnEdicion.productos[idx];
   if (!it) return;
+  if (delta > 0 && pedidoEnEdicion.estadoMozo === "confirmado" && !it.porEnviar) {
+    edicionSucia = true;
+    const k = claveSel(it.opciones);
+    const nuevo = pedidoEnEdicion.productos.find(
+      (x) => x.id === it.id && claveSel(x.opciones) === k && x.porEnviar,
+    );
+    if (nuevo) {
+      nuevo.cantidad += 1;
+      nuevo.subtotal = +(nuevo.cantidad * nuevo.precio_unitario).toFixed(2);
+    } else
+      pedidoEnEdicion.productos.push({
+        ...it,
+        cartKey: it.cartKey + "_n" + Date.now(),
+        cantidad: 1,
+        subtotal: +Number(it.precio_unitario || 0).toFixed(2),
+        estadoItem: "aceptado",
+        porEnviar: true,
+        observacion: "",
+      });
+    recalcularTotales();
+    pintarProductosEdicion();
+    refrescarBotonConfirmar();
+    irAlNuevo();
+    return;
+  }
   edicionSucia = true;
   it.cantidad = Math.max(1, (it.cantidad || 1) + delta);
   it.subtotal = +(it.cantidad * it.precio_unitario).toFixed(2);
@@ -1538,8 +1603,17 @@ function quitarProducto(idx) {
 
 function refrescarBotonConfirmar() {
   const btn = $("det-btn-confirmar");
-  const yaConfirmado = pedidoEnEdicion.estadoMozo === "confirmado";
-  btn.disabled = yaConfirmado || pedidoEnEdicion.productos.length === 0;
+  const yaConf = pedidoEnEdicion.estadoMozo === "confirmado";
+  const nuevos = pedidoEnEdicion.productos.filter((i) => i.porEnviar).length;
+  setText(
+    "det-btn-confirmar-label",
+    yaConf
+      ? nuevos
+        ? `Enviar ${nuevos} plato(s) nuevo(s) a cocina`
+        : "Ya enviado a cocina ✓"
+      : "Confirmar y enviar a cocina",
+  );
+  btn.disabled = pedidoEnEdicion.productos.length === 0 || (yaConf && !nuevos);
 }
 
 /* ══════════════ Agregar producto desde catálogo ══════════════ */
@@ -2019,7 +2093,7 @@ function abrirOpcionesProducto(p, selEx = null, editIdx = null) {
             sel[op.nombre] = c + 1;
             pintar();
           };
-          box.appendChild(row);
+          inner.appendChild(row);
           return;
         }
 
@@ -2092,7 +2166,8 @@ function agregarProductoAlPedido(p, seleccion = null) {
     (it) =>
       it.id === p.id &&
       claveSel(it.opciones) === key &&
-      (it.estadoItem || "aceptado") === "aceptado",
+      (it.estadoItem || "aceptado") === "aceptado" &&
+      (pedidoEnEdicion.estadoMozo !== "confirmado" || it.porEnviar),
   );
   const max = stockMax(p, seleccion);
   const enPedido =
@@ -2124,6 +2199,7 @@ function agregarProductoAlPedido(p, seleccion = null) {
       subtotal: precio,
       imagen: p.imagen || "",
       opciones: seleccion,
+      porEnviar: pedidoEnEdicion.estadoMozo === "confirmado",
       estadoItem: "aceptado",
       observacion: "",
     });
@@ -2132,6 +2208,7 @@ function agregarProductoAlPedido(p, seleccion = null) {
   pintarProductosEdicion();
   refrescarBotonConfirmar();
   toast(`${p.nombre} agregado`);
+  irAlNuevo();
 }
 
 /* ══════════════ Guardar cambios ══════════════ */
@@ -2143,7 +2220,65 @@ async function persistirPedido({ marcarConfirmado = false } = {}) {
   const personasVal = $("det-personas").value;
   recalcularTotales();
   delete pedidoEnEdicion.timestamp; // no pisar la hora original del pedido
-  // comprobante y voucher se escriben aparte: no pisar lo que haya cambiado el dashboard
+  {
+    const previo = getPedidoDeMesa(mesaAbiertaId)?.pedido?.productos || [];
+    const kk = (it) => it.id + "|" + claveSel(it.opciones);
+    const antes = new Map();
+    previo.forEach((it) =>
+      antes.set(kk(it), (antes.get(kk(it)) || 0) + Number(it.cantidad || 0)),
+    );
+    const total = new Map();
+    pedidoEnEdicion.productos.forEach((it) => {
+      const k = kk(it);
+      const e = total.get(k) || { it, cant: 0 };
+      e.cant += Number(it.cantidad || 0);
+      total.set(k, e);
+    });
+    const agregados = [];
+    total.forEach(({ it, cant }, k) => {
+      const dif = cant - (antes.get(k) || 0);
+      if (dif > 0)
+        agregados.push({
+          nombre: it.nombre,
+          cantidad: dif,
+          opciones: opcionesATexto(it.opciones),
+          observacion: it.observacion || "",
+        });
+    });
+    const quitados = [];
+    const confPrev =
+      getPedidoDeMesa(mesaAbiertaId)?.pedido?.estadoMozo === "confirmado";
+    if (confPrev)
+      antes.forEach((cantAntes, k) => {
+        const dif = (total.get(k)?.cant || 0) - cantAntes;
+        if (dif < 0) {
+          const ref = previo.find((x) => kk(x) === k);
+          quitados.push({
+            nombre: ref?.nombre || "Producto",
+            cantidad: -dif,
+            opciones: opcionesATexto(ref?.opciones),
+            estado: ref?.estadoItem || "aceptado",
+          });
+        }
+      });
+    if ((agregados.length && marcarConfirmado) || quitados.length)
+      pedidoEnEdicion.novedad = {
+        quitados,
+        visto: false,
+        ts: Date.now(),
+        hora: new Date().toLocaleTimeString("es-PE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        por: mozoActivo?.nombre || "Mozo",
+        mesa: m.nombre_alias || `Mesa ${m.numero_mesa}`,
+        items: marcarConfirmado ? agregados : [],
+      };
+    pedidoEnEdicion.estadoMesa = derivarEstadoMesa(
+      pedidoEnEdicion.productos,
+      pedidoEnEdicion.estadoMesa,
+    );
+  }  // comprobante y voucher se escriben aparte: no pisar lo que haya cambiado el dashboard
   delete pedidoEnEdicion.comprobante;
   delete pedidoEnEdicion.pago_voucher;
   delete pedidoEnEdicion.comprobante_foto;
@@ -2152,6 +2287,7 @@ async function persistirPedido({ marcarConfirmado = false } = {}) {
   if (marcarConfirmado) {
     pedidoEnEdicion.productos.forEach((i) => {
       if (!i.estadoItem) i.estadoItem = "aceptado";
+      i.porEnviar = false; // false, no delete: Firestore con merge no borra claves
     });
     pedidoEnEdicion.estadoMesa = derivarEstadoMesa(
       pedidoEnEdicion.productos,
@@ -2645,6 +2781,7 @@ function hideLoader() {
 }
 
 async function setEstadoMesa(nuevo) {
+  if (!puedeGestionar()) return toast("No tienes permiso para cambiar estados", "error");
   const info = getPedidoDeMesa(mesaAbiertaId);
   if (!info) return;
   const productos = (info.pedido.productos || []).map((it) => {
@@ -2711,7 +2848,7 @@ document.body.insertAdjacentHTML(
 
 function pintarUnirBar() {
   $("unirBar").style.display = modoUnir ? "flex" : "none";
-  $("unirToggle").style.display = modoUnir ? "none" : "";
+  $("unirToggle").style.display = modoUnir || !puedeGestionar() ? "none" : "";
   setText("unirTxt", `${selUnir.size} mesa(s) seleccionada(s)`);
 }
 function salirModoUnir() {
@@ -2721,6 +2858,7 @@ function salirModoUnir() {
   renderMesaGrid();
 }
 $("unirToggle").onclick = () => {
+  if (!puedeGestionar()) return toast("No tienes permiso para unir mesas", "error");
   modoUnir = true;
   pintarUnirBar();
   renderMesaGrid();

@@ -12,6 +12,7 @@ import {
   detenerSoundLoopParaReserva,
   encolarAlarmaReserva,
 } from "../sonidos/alarmas.js";
+import { mesasNuevas, pintarBadgesOrigen } from "../ui/badges-origen.js";
 import { pedidoEsperaMozo } from "./alertas.js";
 import { renderMesaGrid } from "./grid.js";
 import {
@@ -26,10 +27,11 @@ import {
            no toca ni depende del listener de "pedidos". Se suscribe una sola vez. */
 let mesasListenerIniciado = false;
 let mesasFirstSnapshot = true;
-const mesaPedidoSignatures = new Map(); // mesaDocId -> firma del último pedido ya notificado
+const compFirmas = new Map();
+const mesaPedidoSignatures = new Map();// mesaDocId -> firma del último pedido ya notificado
 
 function firmaPedidoMesa(pedido) {
-  return `${pedido?.total_items || 0}|${pedido?.total || 0}|${pedido?.estadoMozo || ""}`;
+  return `${pedido?.total_items || 0}|${pedido?.total || 0}|${pedido?.estadoMozo || ""}|${pedido?.novedad?.ts || 0}`;
 }
 
 export function iniciarListenerMesas() {
@@ -46,13 +48,20 @@ export function iniciarListenerMesas() {
     q,
     (snap) => {
       const nuevosPedidosMesa = [];
-      const reservasNuevasKeys = new Set();
+      const compNuevos = [];      const reservasNuevasKeys = new Set();
       const reservasNuevasParaAlertar = [];
 
       snap.forEach((d) => {
         const estadoAnterior = mesasMap.get(d.id)?.estado;
         const data = d.data();
         mesasMap.set(d.id, data);
+        const cmp = data.pedido?.comprobante;
+        if (cmp?.estado === "pendiente") {
+          const f = cmp.ts || 1;
+          if (!mesasFirstSnapshot && compFirmas.get(d.id) !== f)
+            compNuevos.push({ data, cmp });
+          compFirmas.set(d.id, f);
+        } else compFirmas.delete(d.id);
 
         if (
           data.estado === "reserva_pendiente" &&
@@ -87,14 +96,29 @@ export function iniciarListenerMesas() {
             !pedidoEsperaMozo(data.pedido)
           ) {
             nuevosPedidosMesa.push({ mesaId: d.id, data });
+            if (APP.originFilter !== "mesa") mesasNuevas.add(d.id);
           }
           mesaPedidoSignatures.set(d.id, firma);
         } else if (!data.pedido) {
           mesaPedidoSignatures.delete(d.id);
         }
       });
-
       mesasFirstSnapshot = false;
+      if (compNuevos.length) {
+        bellRingFeedback();
+        playMesaChime();
+        showToast(
+          compNuevos
+            .map(
+              ({ data, cmp }) =>
+                `🧾 ${data.mesaNombre || data.nombre_alias || "Mesa " + (data.numero_mesa ?? "")} pide ${cmp.tipo || "ticket"}`,
+            )
+            .join(" · "),
+        );
+      }
+
+      // Globito de "Mesas" en las pestañas de arriba
+      pintarBadgesOrigen();
 
       if (APP.originFilter === "mesa") renderMesaGrid();
       if (APP.activeModalId && String(APP.activeModalId).startsWith("mesa:")) {
@@ -109,13 +133,21 @@ export function iniciarListenerMesas() {
           const nombreMesa = data.mesaNombre || `Mesa ${numero ?? ""}`;
           notificarPedidoMesa(nombreMesa, data.pedido);
         });
-        const nombres = nuevosPedidosMesa
-          .map(({ data }) => data.mesaNombre || `Mesa ${data.mesaNumero ?? ""}`)
-          .join(", ");
         showToast(
-          nuevosPedidosMesa.length === 1
-            ? `🍽️ Pedido nuevo en ${nombres}`
-            : `🍽️ Pedidos nuevos en ${nombres}`,
+          nuevosPedidosMesa
+            .map(({ data }) => {
+              const nm =
+                data.mesaNombre ||
+                data.nombre_alias ||
+                `Mesa ${data.numero_mesa ?? ""}`;
+              const nov = data.pedido?.novedad;
+              if (nov?.quitados?.length)
+                return `🗑️ ${nm}: quitaron ${nov.quitados.map((i) => `${i.cantidad} ${i.nombre}`).join(", ")} (${nov.por}, ${nov.hora})`;
+              return nov?.items?.length
+                ? `🍽️ ${nm}: ${nov.items.map((i) => `+${i.cantidad} ${i.nombre}`).join(", ")} (${nov.por}, ${nov.hora})`
+                : `🍽️ Pedido nuevo en ${nm}`;
+            })
+            .join(" · "),
         );
         window.parent.postMessage(
           { type: "NUEVO_PEDIDO_VIVO" },

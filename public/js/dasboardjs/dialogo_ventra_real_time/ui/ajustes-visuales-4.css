@@ -34,3 +34,11 @@
 #pausaBody .np-opt-row{max-height:160px;overflow-y:auto;scrollbar-width:none;}
 #pausaBody .np-opt-row::-webkit-scrollbar{display:none;}
 #pausaBody .np-opt-btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

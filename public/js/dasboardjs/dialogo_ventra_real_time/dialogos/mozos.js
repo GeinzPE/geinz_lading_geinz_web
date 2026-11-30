@@ -10,7 +10,7 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/* ══════════════ MOZOS (solo en la vista Mesas) ══════════════ */
+/* ══════════════ MOZOS (se abre desde Config. mesas) ══════════════ */
 const mozosCol = () =>
   tiendaSubCol(APP.localidad, "tiendas", APP.tiendaId, "mozos");
 
@@ -21,6 +21,16 @@ async function mzHash(pin, usuario) {
     .map((x) => x.toString(16).padStart(2, "0"))
     .join("");
 }
+
+/* Íconos simples (en vez de emojis) */
+const svg = (p) =>
+  `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I_KEY = svg('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>');
+const I_PAUSA = svg('<path d="M8 5v14M16 5v14"/>');
+const I_PLAY = svg('<path d="M7 4l13 8-13 8z"/>');
+const I_BASURA = svg(
+  '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+);
 
 let mzLista = []; // mozos (/mozos)
 let mzTrab = []; // trabajadores (/trabajadores)
@@ -46,11 +56,11 @@ function mzPintar() {
               <div class="dlv-info"><b>${escapeHtml(t.nombre)}</b><small>${escapeHtml(t.cargo || "Trabajador")}</small></div>
               <button type="button" class="oc-btn ghost" data-mz-nuevo="${t.id}">Hacer mozo</button></div>`;
           return `<div class="dlv-item">${av}
-            <div class="dlv-info"><b>${escapeHtml(t.nombre)} <span style="font-size:10px;color:#a78bfa;">🧑‍🍳 Mozo</span></b>
+            <div class="dlv-info"><b>${escapeHtml(t.nombre)}<span class="mz-tag">Mozo</span></b>
               <small>@${escapeHtml(m.usuario || "")}${m.activo === false ? " · inactivo" : ""}</small></div>
-            <button class="dlv-mini" data-mz-pin="${m.id}" title="Cambiar PIN">🔑</button>
-            <button class="dlv-mini" data-mz-tog="${m.id}" title="Activar/desactivar">${m.activo === false ? "▶" : "⏸"}</button>
-            <button class="dlv-mini danger" data-mz-del="${m.id}" title="Quitar como mozo">🗑</button></div>`;
+            <button type="button" class="dlv-mini" data-mz-pin="${m.id}" title="Cambiar PIN">${I_KEY}</button>
+            <button type="button" class="dlv-mini" data-mz-tog="${m.id}" title="Activar/desactivar">${m.activo === false ? I_PLAY : I_PAUSA}</button>
+            <button type="button" class="dlv-mini danger" data-mz-del="${m.id}" title="Quitar como mozo">${I_BASURA}</button></div>`;
         })
         .join("")
     : `<div class="dlv-empty">Aún no tienes trabajadores. Regístralos primero en <b>Trabajadores y planilla</b>.</div>`;
@@ -65,13 +75,13 @@ function mzPintar() {
             <div class="dlv-info"><b>${escapeHtml(m.nombre)}</b><small>@${escapeHtml(m.usuario || "")}</small></div>
             ${
               libres.length
-                ? `<select class="deli-inp" data-mz-link="${m.id}" style="max-width:130px;">
+                ? `<select class="deli-inp" data-mz-link="${m.id}" style="max-width:120px;">
                      <option value="">Vincular a…</option>
                      ${libres.map((t) => `<option value="${t.id}">${escapeHtml(t.nombre)}</option>`).join("")}
                    </select>`
                 : ""
             }
-            <button class="dlv-mini danger" data-mz-del="${m.id}" title="Eliminar">🗑</button></div>`,
+            <button type="button" class="dlv-mini danger" data-mz-del="${m.id}" title="Eliminar">${I_BASURA}</button></div>`,
         )
         .join("")
     : "";
@@ -112,8 +122,9 @@ function mzCerrarForm() {
   document.getElementById("mzPin").value = "";
 }
 
+/* Enlace corto: solo /mozo (sin id ni localidad) */
 function mzLinkMozo() {
-  return `https://geinztech.com/mozo/mozo?id=${encodeURIComponent(APP.tiendaId)}&localidad=${encodeURIComponent(APP.localidad)}`;
+  return "https://geinztech.com/mozo/mozo";
 }
 
 async function mzAbrir() {
@@ -145,25 +156,30 @@ export let mzBtn;
 
 export function iniciarMozos() {
   mzOv = document.createElement("div");
-  mzOv.className = "dlv-ov";
+  mzOv.className = "dlv-ov dlv-nuevo";
   mzOv.innerHTML = `
   <div class="dlv-box">
-    <div class="dlv-head"><span>🧑‍🍳 Mozos</span><button type="button" data-x>✕</button></div>
-  <p class="dlv-cfg-sub">Elige cuáles de tus trabajadores son mozos. Comparte este enlace: cada mozo entra con su usuario y PIN.</p>
-<div class="dlv-item" style="gap:8px;">
-  <input type="text" id="mzLinkInput" readonly class="deli-inp" style="flex:1;min-width:0;font-size:12px;">
-  <button type="button" class="oc-btn ghost" id="mzCopiar">📋 Copiar</button>
-</div>
-<button type="button" class="oc-btn ghost" id="mzWsp" style="width:100%;margin-bottom:10px;">💬 Enviar por WhatsApp</button>
-    <div id="mzList"></div>
-    <div class="dlv-form" id="mzForm" style="display:none;">
-      <div class="dlv-prev-title" id="mzFormTitulo"></div>
-      <input type="text" id="mzUsuario" placeholder="Usuario (sin espacios)" maxlength="20" autocomplete="off">
-      <input type="tel" id="mzPin" placeholder="PIN (4 a 8 números)" inputmode="numeric" maxlength="8" autocomplete="off">
-      <button type="button" class="np-confirmar-btn" id="mzGuardar">Guardar mozo</button>
-      <button type="button" class="oc-btn ghost" id="mzCancelar" style="width:100%;">Cancelar</button>
+    <div class="dlv-head"><span>Mozos</span><button type="button" data-x>✕</button></div>
+    <div class="mz-body">
+      <p class="dlv-cfg-sub">Elige cuáles de tus trabajadores son mozos. Cada mozo entra con su usuario y PIN.</p>
+      <div class="mz-link">
+        <input type="text" id="mzLinkInput" readonly class="deli-inp">
+        <div class="mz-link-btns">
+          <button type="button" class="oc-btn ghost" id="mzCopiar">Copiar enlace</button>
+          <button type="button" class="oc-btn ghost" id="mzWsp">WhatsApp</button>
+        </div>
+      </div>
+      <div class="dlv-prev-title">Trabajadores</div>
+      <div id="mzList"></div>
+      <div class="dlv-form" id="mzForm" style="display:none;">
+        <div class="dlv-prev-title" id="mzFormTitulo" style="margin-top:0;"></div>
+        <input type="text" id="mzUsuario" placeholder="Usuario (sin espacios)" maxlength="20" autocomplete="off">
+        <input type="tel" id="mzPin" placeholder="PIN (4 a 8 números)" inputmode="numeric" maxlength="8" autocomplete="off">
+        <button type="button" class="np-confirmar-btn" id="mzGuardar">Guardar mozo</button>
+        <button type="button" class="oc-btn ghost" id="mzCancelar" style="width:100%;">Cancelar</button>
+      </div>
+      <div id="mzSueltos"></div>
     </div>
-    <div id="mzSueltos"></div>
   </div>`;
   document.body.appendChild(mzOv);
   mzOv.addEventListener("click", (e) => {
@@ -180,7 +196,7 @@ export function iniciarMozos() {
       inp.select();
       document.execCommand("copy");
     }
-    showToast("📋 Enlace copiado");
+    showToast("Enlace copiado");
   });
 
   document.getElementById("mzWsp").addEventListener("click", () => {
@@ -222,7 +238,7 @@ export function iniciarMozos() {
         if (!/^\d{4,8}$/.test(nuevoPin))
           return showToast("El PIN debe tener 4 a 8 números", true);
         await updateDoc(ref, { pinHash: await mzHash(nuevoPin, m.usuario) });
-        showToast("🔑 PIN actualizado");
+        showToast("PIN actualizado");
       } else if (tog) {
         await updateDoc(ref, { activo: m.activo === false });
       } else if (
@@ -259,7 +275,7 @@ export function iniciarMozos() {
         ),
         { trabajadorId: t.id, nombre: t.nombre },
       );
-      showToast(`🔗 Vinculado a ${t.nombre}`);
+      showToast(`Vinculado a ${t.nombre}`);
       mzCargar();
     } catch (err) {
       console.error(err);
@@ -299,11 +315,11 @@ export function iniciarMozos() {
     }
   });
 
-  // Botón dentro de la vista Mesas
+  // Botón (se mueve dentro de Config. mesas)
   mzBtn = document.createElement("button");
   mzBtn.type = "button";
   mzBtn.className = "mg-btn mg-reservar";
-  mzBtn.textContent = "🧑‍🍳 Mozos";
+  mzBtn.textContent = "Mozos";
   mzBtn.addEventListener("click", mzAbrir);
   document.querySelector(".mesas-panel-head")?.appendChild(mzBtn);
 }

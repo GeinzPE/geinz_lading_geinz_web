@@ -7,3 +7,11 @@
 .board-col[data-status="en_pausa"]{border-top:3px solid #38bdf8;}
 #waFechaBtn.on{border-color:#7c5cff;background:rgba(124,92,255,.18);}
 #waTopBtns .autorej-btn{white-space:nowrap;}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

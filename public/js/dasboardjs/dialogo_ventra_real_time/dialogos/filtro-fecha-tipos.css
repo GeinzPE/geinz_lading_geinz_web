@@ -1,1 +1,12 @@
-.wf-tipo.active{background:var(--violet-soft);border-color:rgba(124,92,255,.4);color:var(--violet);}
+/* Tipo de pedido dentro de la ventana de fecha.
+   El diseño de los chips (.wf-tipo y .wf-tipo.active) está en filtro-fecha.css;
+   aquí solo queda el espaciado propio de esta sección. */
+.dlv-ov.wf-ov #wfTipos{margin-bottom:2px;}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

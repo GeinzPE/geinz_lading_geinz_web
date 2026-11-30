@@ -11,3 +11,11 @@
 #cfgPanel .autorej-wrap:has(#autoresBtn[style*="none"]){display:none;}
 #cfgPanel .autorej-btn,#cfgPanel .oc-btn{width:100%;min-height:44px;justify-content:flex-start;white-space:nowrap;}
 @media (max-width:480px){#cfgPanel{grid-template-columns:1fr;top:64px;}}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

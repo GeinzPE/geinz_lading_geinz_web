@@ -37,7 +37,17 @@ export function mesaEsperaMozo(m) {
   const ped = g ? g.pedido : m.pedido;
   return !!ped && pedidoEsperaMozo(ped);
 }
-// cuenta > ayuda > esperando mozo > listo
+export function compPendienteDeMesa(m) {
+  const g = m.grupoId ? gruposMap.get(m.grupoId) : null;
+  const c = (g ? g.pedido : m.pedido)?.comprobante;
+  return c && c.estado === "pendiente" ? c : null;
+}
+export function quitadoPendienteDeMesa(m) {
+  const g = m.grupoId ? gruposMap.get(m.grupoId) : null;
+  const n = (g ? g.pedido : m.pedido)?.novedad;
+  return n?.quitados?.length && !n.visto ? n : null;
+}
+// cuenta > ayuda > comprobante > quitaron platos > esperando mozo > listo
 export function alertaDeMesas(lista) {
   if (!lista.some((m) => ["ocupado", "pedido_pendiente"].includes(m.estado)))
     return "";
@@ -47,6 +57,9 @@ export function alertaDeMesas(lista) {
   );
   if (ll.some((l) => l.motivo === "cuenta")) return "cuenta";
   if (ll.some((l) => l.motivo === "ayuda")) return "ayuda";
+  const cp = lista.map(compPendienteDeMesa).find(Boolean);
+  if (cp) return "comp_" + (["ticket", "boleta", "factura"].includes(cp.tipo) ? cp.tipo : "ticket");
+  if (lista.some(quitadoPendienteDeMesa)) return "quito";
   if (lista.some(mesaEsperaMozo)) return "mozo";
   if (
     lista.some(
@@ -63,6 +76,10 @@ const AL_LABEL = {
   ayuda: "🔔 Llama al mozo",
   mozo: "🧑‍🍳 Esperando al mozo",
   listo: "✅ Pedido listo",
+  quito: "🗑️ Quitaron platos",
+  comp_ticket: "🧾 Pide ticket",
+  comp_boleta: "📄 Pide boleta",
+  comp_factura: "🏢 Pide factura",
 };
 export function alertaBadgeHtml(al) {
   return al

@@ -18,7 +18,7 @@ import {
   query,
   where,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
+import { imprimirComprobanteTiquetera } from "../dialogos/tiquetera.js";
 async function resolverAliasNegocio(data) {
   // Si el doc de la tienda ya guarda el alias, se usa directo
   const directo = data?.alias || data?.alias_tienda || data?.alias_url;
@@ -76,7 +76,8 @@ export async function imprimirComprobantePedido(pedido) {
       datos,
       cfg,
     );
-    await imprimirComprobante(datos, cfg, { numero });
+    if (!(await imprimirComprobanteTiquetera(datos, cfg, { numero })))
+      await imprimirComprobante(datos, cfg, { numero });
   } catch (e) {
     console.error(e);
     showToast("❌ No se pudo imprimir el comprobante", true);

@@ -959,16 +959,21 @@ function listenPedidos() {
       const hoy = todayStr();
       let ventas = 0,
         atendidos = 0,
-        cocina = 0;
+        cocina = 0,
+        nuevos = 0;
       snap.forEach((docSnap) => {
         const p = docSnap.data();
+        const estado = (p.estado || "").toLowerCase();
+
+        // Pedidos nuevos por atender (WhatsApp o mesa) -> bolita en "Pedidos en vivo"
+        if (estado.includes("pendient") || estado.includes("nuevo")) nuevos++;
+
         if (p.fecha !== hoy) return;
         const yo = getSession();
         const verTodo =
           yo?.esAdmin || (yo?.permisos || []).includes("ventas_ver_todas");
         const esMio = verTodo || p.vendedor?.id === yo?.roleId;
         if (!esMio) return;
-        const estado = (p.estado || "").toLowerCase();
         const rechazado =
           estado.includes("rechaz") || estado.includes("cancel");
         const enCocina = estado.includes("cocina");
@@ -976,6 +981,10 @@ function listenPedidos() {
         if (enCocina) cocina++;
         else if (!rechazado) atendidos++;
       });
+
+      contadores.pedidos = nuevos;
+      pintarBadges();
+
       setTextPulse(
         document.getElementById("ventasValue"),
         `S/ ${ventas.toFixed(2)}`,
@@ -1833,7 +1842,7 @@ window.addEventListener("popstate", (e) => {
 // ══════════════════════════════════════════
 //  Contadores en accesos directos (Legal e Insumos)
 // ══════════════════════════════════════════
-const contadores = { legal: 0, avisoinsumo: 0 };
+const contadores = { legal: 0, avisoinsumo: 0, pedidos: 0 };
 
 function pintarBadges() {
   Object.entries(contadores).forEach(([perm, n]) => {

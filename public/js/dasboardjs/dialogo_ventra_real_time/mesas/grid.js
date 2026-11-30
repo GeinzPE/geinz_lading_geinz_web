@@ -67,6 +67,7 @@ export function getPedidosDeMesa(numeroMesa) {
         pago_metodo: grupo.pedido.pago_metodo || null,
         comprobante_foto: grupo.pedido.comprobante_foto || null,
         descuentoCupon: grupo.pedido.descuentoCupon || 0,
+        novedad: grupo.pedido.novedad || null,
       };
       activos.push([mesaDocId, pseudoPedido]);
       return;
@@ -108,6 +109,7 @@ export function getPedidosDeMesa(numeroMesa) {
       pago_metodo: m.pedido.pago_metodo || null,
       comprobante_foto: m.pedido.comprobante_foto || null,
       descuentoCupon: m.pedido.descuentoCupon || 0,
+      novedad: m.pedido.novedad || null,
     };
     activos.push([mesaDocId, pseudoPedido]);
   });

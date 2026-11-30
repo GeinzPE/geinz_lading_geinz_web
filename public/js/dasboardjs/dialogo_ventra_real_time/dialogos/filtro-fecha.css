@@ -1,2 +1,124 @@
-.wf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
-.wf-grid .oc-btn{min-height:48px;width:100%;}
+/* ═══════════════════════════════════════════════════════════
+   VENTANA "VER PEDIDOS DE…"
+   Todo cuelga de .dlv-ov.wf-ov para ganar sobre dlv.css y oc-btn.
+   ═══════════════════════════════════════════════════════════ */
+
+.dlv-ov.wf-ov .dlv-box{
+  width:min(440px,calc(100vw - 24px));
+  max-height:min(88vh,760px);
+  max-height:min(88dvh,760px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:16px 16px 18px;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.1);
+  background:
+    linear-gradient(180deg,rgba(124,92,255,.09),transparent 130px),
+    #0c0c13;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 28px 60px -16px rgba(0,0,0,.85);
+}
+
+/* ── Cabecera ─────────────────────────────────────────────── */
+.dlv-ov.wf-ov .dlv-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 0 14px;
+  font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--ink);
+}
+.dlv-ov.wf-ov .dlv-head button{
+  flex:none;width:32px;height:32px;padding:0;
+  border-radius:50%;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink-dim);
+  font-size:13px;line-height:1;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.dlv-ov.wf-ov .dlv-head button:hover{background:var(--surface-2);color:var(--ink);}
+
+/* ── Títulos de sección ───────────────────────────────────── */
+.dlv-ov.wf-ov .dlv-prev-title{
+  margin:18px 0 8px;
+  font-size:11px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--violet,#a78bfa);
+}
+
+/* ── Chips: períodos rápidos y tipo de pedido ─────────────── */
+.dlv-ov.wf-ov .wf-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;
+}
+.dlv-ov.wf-ov .wf-chip,
+.dlv-ov.wf-ov .wf-tipo{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:38px;min-height:38px;padding:0 10px;
+  border-radius:11px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink-dim);
+  font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;
+  cursor:pointer;touch-action:manipulation;
+  transition:border-color .15s,background .15s,color .15s,transform .12s;
+}
+.dlv-ov.wf-ov .wf-chip:hover,
+.dlv-ov.wf-ov .wf-tipo:hover{border-color:rgba(255,255,255,.2);color:var(--ink);}
+.dlv-ov.wf-ov .wf-chip:active,
+.dlv-ov.wf-ov .wf-tipo:active{transform:scale(.97);}
+.dlv-ov.wf-ov .wf-chip.active,
+.dlv-ov.wf-ov .wf-tipo.active{
+  background:var(--violet-soft);
+  border-color:rgba(124,92,255,.55);
+  color:var(--violet,#a78bfa);
+}
+
+/* ── Campos de fecha ──────────────────────────────────────── */
+.dlv-ov.wf-ov .wf-row{display:flex;gap:8px;}
+.dlv-ov.wf-ov .wf-row .wf-input{flex:1;min-width:0;}
+.dlv-ov.wf-ov .wf-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.dlv-ov.wf-ov .wf-lbl{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.dlv-ov.wf-ov .wf-lbl>span{font-size:11.5px;font-weight:600;color:var(--ink-faint);}
+
+.dlv-ov.wf-ov .wf-input{
+  width:100%;height:42px;padding:0 12px;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:11px;
+  font-family:inherit;font-size:13px;font-weight:600;
+  color-scheme:dark;outline:none;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.dlv-ov.wf-ov .wf-input:hover{border-color:rgba(255,255,255,.18);}
+.dlv-ov.wf-ov .wf-input:focus{
+  border-color:rgba(124,92,255,.6);
+  background:var(--surface-2);
+  box-shadow:0 0 0 3px var(--violet-soft);
+}
+.dlv-ov.wf-ov .wf-input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75;}
+.dlv-ov.wf-ov .wf-input::-webkit-calendar-picker-indicator:hover{opacity:1;}
+
+/* ── Botones de acción ────────────────────────────────────── */
+.dlv-ov.wf-ov .wf-btn{
+  flex:none;height:42px;padding:0 16px;
+  border-radius:11px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink);
+  font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  transition:filter .15s,transform .12s,background .15s;
+}
+.dlv-ov.wf-ov .wf-btn:hover{filter:brightness(1.15);}
+.dlv-ov.wf-ov .wf-btn:active{transform:scale(.98);}
+.dlv-ov.wf-ov .wf-btn.primary{
+  display:block;width:100%;border:0;
+  background:linear-gradient(135deg,#7c5cff,#6640ff);color:#fff;
+  box-shadow:0 12px 24px -12px rgba(124,92,255,.75);
+}
+
+.dlv-ov.wf-ov button:focus-visible,
+.dlv-ov.wf-ov input:focus-visible{outline:2px solid var(--violet,#a78bfa);outline-offset:2px;}
+
+/* Celular: 16px evita el zoom automático de iOS al tocar un campo */
+@media (max-width:640px){
+  .dlv-ov.wf-ov .wf-input{font-size:16px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .dlv-ov.wf-ov *{transition-duration:.01ms !important;}
+}* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

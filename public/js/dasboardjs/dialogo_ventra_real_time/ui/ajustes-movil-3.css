@@ -7,3 +7,11 @@
   .board-col{min-height:100% !important;}
   .board-col .col-body{min-height:200px;}
 }
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

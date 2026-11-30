@@ -1,1 +1,9 @@
-.plan-oculto{display:none !important;}
+.plan-oculto{display:none !important;}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

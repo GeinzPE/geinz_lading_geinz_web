@@ -1,65 +1,100 @@
+/* ══════════ Detalle del pedido: todo se desplaza junto, solo las acciones quedan fijas ══════════ */
 
-.wsc-box{
-  position:relative;width:min(380px,92vw);padding:22px 18px 18px;border-radius:28px;
-  background:linear-gradient(180deg,#181824,#0e0e15);
-  border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.6);
-  color:#fff;text-align:center;
-  opacity:0;transform:translateY(24px) scale(.95);
-  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+/* Sin blur (lo que más hace lagear en celular) */
+html body #detailOverlay{
+  background:rgba(0,0,0,.62);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
-.dlv-ov.show .wsc-box{opacity:1;transform:none;}
-.wsc-x{
-  position:absolute;top:12px;right:12px;width:34px;height:34px;border:none;border-radius:50%;
-  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background .15s;
+
+/* La hoja entera es la que se desplaza: cabecera + datos + productos */
+html body #detailModal{
+  display:block !important;
+  overflow-y:auto !important;overflow-x:hidden;
+  max-height:90dvh;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
-.wsc-x:hover{background:rgba(255,255,255,.16);}
-.wsc-ico{
-  width:44px;height:44px;margin:0 auto 8px;border-radius:14px;font-size:22px;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);
+html body #detailModal .dm-body{
+  overflow:visible !important;
+  flex:none;
+  padding-bottom:20px;
 }
-.wsc-title{font-size:17px;font-weight:800;letter-spacing:-.01em;}
-.wsc-sub{font-size:12.5px;color:var(--ink-dim);margin:3px 0 14px;}
-.wsc-cam{
-  position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#000;
-  box-shadow:0 0 0 1px rgba(255,255,255,.08);
+@media (max-width:639px){
+  html body #detailModal{transition:transform .36s cubic-bezier(.22,1,.36,1)}
 }
-.wsc-cam video{width:100%;height:100%;object-fit:cover;}
-.wsc-cam::after{ /* oscurece los bordes para resaltar el recuadro */
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at center,transparent 52%,rgba(0,0,0,.45) 100%);
+
+/* Barra de acciones: lo único que se queda fijo */
+html body #dmActions{
+  position:sticky;bottom:0;z-index:5;
+  background:#0c0c13;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -14px 18px -14px rgba(0,0,0,.7);
 }
-.wsc-c{position:absolute;width:34px;height:34px;border:3px solid #a78bfa;z-index:2;filter:drop-shadow(0 0 6px rgba(124,92,255,.7));}
-.wsc-c.tl{top:18px;left:18px;border-right:0;border-bottom:0;border-top-left-radius:14px;}
-.wsc-c.tr{top:18px;right:18px;border-left:0;border-bottom:0;border-top-right-radius:14px;}
-.wsc-c.bl{bottom:18px;left:18px;border-right:0;border-top:0;border-bottom-left-radius:14px;}
-.wsc-c.br{bottom:18px;right:18px;border-left:0;border-top:0;border-bottom-right-radius:14px;}
-.wsc-line{
-  position:absolute;left:14%;right:14%;top:50%;height:2px;z-index:2;border-radius:2px;
-  background:linear-gradient(90deg,transparent,#a78bfa,transparent);
-  box-shadow:0 0 14px #7c5cff;animation:wsc-scan 1.8s ease-in-out infinite;
+html body #dmActions .oc-btn.primary{flex:1.5 1 140px}
+
+/* Más aire entre bloques */
+html body #detailModal .dm-meta-grid{gap:12px}
+
+/* ── WhatsApp del cliente ── */
+.dm-wa-logo{width:15px;height:15px;flex:none;color:#25d366}
+.dm-wa-num{font-family:'JetBrains Mono',monospace;font-size:17px;letter-spacing:.01em}
+.dm-wa-acts{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px;
 }
-@keyframes wsc-scan{0%,100%{transform:translateY(-70px)}50%{transform:translateY(70px)}}
-.wsc-status{
-  margin:12px 0 4px;min-height:36px;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  background:rgba(255,255,255,.05);color:var(--ink-dim);transition:background .2s,color .2s;
+.dm-wa-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;padding:0 10px;border-radius:13px;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
+  font:700 13px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;
+  transition:transform .12s ease,background .15s ease;
 }
-.wsc-status.err{background:rgba(248,113,113,.14);color:#fca5a5;animation:wsc-shake .4s;}
-@keyframes wsc-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.wsc-or{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;}
-.wsc-or::before,.wsc-or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1);}
-.wsc-input{display:flex;gap:8px;}
-.wsc-input input{
-  flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;font-size:16px;color:#fff;
-  background:#0a0a0f;border:1.5px solid rgba(255,255,255,.1);outline:none;color-scheme:dark;
-  text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+.dm-wa-btn:active{transform:scale(.96)}
+.dm-wa-btn svg{width:18px;height:18px;flex:none}
+.dm-wa-btn.escribir{background:#25d366;border-color:#25d366;color:#04210f}
+.dm-wa-btn.llamar svg{color:#38bdf8}
+.dm-wa-btn.copiar svg{color:var(--ink-dim)}
+@media (max-width:360px){
+  .dm-wa-acts{grid-template-columns:1fr 1fr}
+  .dm-wa-btn.escribir{grid-column:1 / -1}
 }
-.wsc-input input::placeholder{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-faint);}
-.wsc-input input:focus{border-color:#7c5cff;box-shadow:0 0 0 4px rgba(124,92,255,.15);}
-.wsc-input button{
-  height:46px;padding:0 18px;border:none;border-radius:14px;cursor:pointer;font-weight:800;font-size:13px;color:#fff;
-  background:linear-gradient(135deg,#9a6bff,#7a45f0);transition:transform .12s;
+
+/* ── Ruta del negocio al cliente (se despliega) ── */
+.dm-ruta{padding:0 !important;overflow:hidden}
+.dm-ruta > summary{
+  list-style:none;display:flex;align-items:center;gap:11px;
+  padding:14px;cursor:pointer;user-select:none;
 }
-.wsc-input button:active{transform:scale(.95);}
-@media (prefers-reduced-motion:reduce){.wsc-line,.wsc-status.err{animation:none;}}
+.dm-ruta > summary::-webkit-details-marker{display:none}
+.dm-ruta-ico{
+  flex:none;width:34px;height:34px;border-radius:11px;
+  display:grid;place-items:center;font-size:16px;
+  background:rgba(255,255,255,.06);
+}
+.dm-ruta-tit{flex:1;min-width:0}
+.dm-ruta-tit b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+.dm-ruta-tit small{display:block;margin-top:2px;font-size:11.5px;color:var(--ink-faint)}
+.dm-ruta-chip{
+  flex:none;padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,.06);color:var(--ink);
+  font:700 12px/1 'JetBrains Mono',monospace;white-space:nowrap;
+}
+.dm-ruta-chip.gratis{background:var(--green-soft);color:var(--green)}
+.dm-ruta-chev{flex:none;color:var(--ink-faint);font-size:12px;transition:transform .2s ease}
+.dm-ruta[open] .dm-ruta-chev{transform:rotate(180deg)}
+.dm-ruta-body{
+  display:flex;flex-direction:column;gap:10px;
+  padding:12px 14px 14px;border-top:1px solid var(--line-soft);
+}
+
+/* ── Enviar a mi delivery: botón suelto, sin contenedor ── */
+.dm-dlv-btn{
+  grid-column:1 / -1;width:100%;min-height:52px;
+  border-radius:15px !important;font-size:14.5px !important;
+}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

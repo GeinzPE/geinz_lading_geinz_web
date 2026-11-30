@@ -296,3 +296,12 @@ img[data-fade].loaded{opacity:1;}
   box-shadow:0 4px 14px rgba(0,0,0,.4);
   opacity:1;
 }
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

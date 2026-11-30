@@ -10,7 +10,9 @@ import {
   mesasMap,
   pedidosMap,
 } from "../nucleo/datos.js";
+import { importarCss } from "../nucleo/css.js";
 import { APP } from "../nucleo/estado.js";
+import { logoHtml } from "../nucleo/iconos.js";
 import { imprimirComprobantePedido } from "../nucleo/negocio.js";
 import {
   escapeHtml,
@@ -43,9 +45,11 @@ import {
   requierePagoOnline,
 } from "../pedidos/estados-visibles.js";
 import { mensajeWaPedido } from "../pedidos/mensajes-wa.js";
+import { claveMetodoPorLabel, logoMetodoPago } from "../pedidos/metodos-pago.js";
 import { getOrigen } from "../pedidos/origen-cupones.js";
 import { getPuntosItemDesdeCache, getPuntosPedido } from "../pedidos/puntos.js";
 import { aplicarPagoExtra, textoLlegada } from "../pedidos/tarjeta.js";
+import { iniciarHojasMovil, registrarHoja } from "../ui/hojas-movil.js";
 import { rnAbrir } from "./direccion-negocio.js";
 import { dlvAbrirSelector } from "./gestion-repartidores.js";
 import {
@@ -57,6 +61,17 @@ import { puntoEntregaDetalleHTML } from "./punto-entrega.js";
 import { abrirModalTiempo } from "./tiempo-estimado.js";
 import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+const cssDetallePedido = importarCss(import.meta.url, "./detalle-pedido.css");
+
+/* ── Íconos de respaldo (SVG). Los logos reales se ponen en nucleo/iconos.js ── */
+const WA_ICONO = `<svg class="dm-wa-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>`;
+const ICO_LLAMAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>`;
+const ICO_COPIAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>`;
+
+let detailStyle;
+/* Bloques plegables que estaban abiertos ("ruta", "punto"): se conservan al refrescarse el detalle */
+const abiertos = new Set();
+
 export let detailOverlay;
 export let detailModal;
 
@@ -64,7 +79,9 @@ export function openDetail(id) {
   deliveryBrillo.delete(id);
   document.getElementById(`order-${id}`)?.classList.remove("oc-delivery-ok");
   APP.activeModalId = id;
+  abiertos.clear();
   renderDetail(id);
+  detailModal.scrollTop = 0;
   detailOverlay.classList.add("show");
   requestAnimationFrame(() => detailModal.classList.add("show"));
   document.body.style.overflow = "hidden";
@@ -131,6 +148,17 @@ function bloquesHtml(bloques) {
     )
     .join("");
 }
+
+/* Un grupo = una tarjeta con título. Si no tiene contenido, no se dibuja. */
+function grupo(icono, titulo, cuerpo) {
+  if (!String(cuerpo).trim()) return "";
+  return `
+    <section class="dm-grupo">
+      <h3 class="dm-grupo-tit">${logoHtml("ui", icono, { tam: 16 })}<span>${titulo}</span></h3>
+      <div class="dm-grupo-body">${cuerpo}</div>
+    </section>`;
+}
+
 export function renderDetail(id) {
   const p = pedidosMap.get(id);
   if (!p) return false;
@@ -147,7 +175,7 @@ export function renderDetail(id) {
   const pagoIco = ICONOS_PAGO[pago.metodo] || "💳";
   const origen = getOrigen(p);
 
-  // ── WhatsApp del cliente (ahora `cliente` ya está inicializado) ──
+  // ── WhatsApp del cliente ──
   const waLimpio = String(cliente.whatsapp || "").replace(/[^\d]/g, "");
   const linkPedido = linkSeguimientoPedido(id, p);
   const mensajeWa = mensajeWaPedido(id, p, estado, linkPedido);
@@ -157,19 +185,28 @@ export function renderDetail(id) {
     ["Delivery", "Recojo en local", "Recojo en punto"].includes(
       cliente.tipo_entrega,
     );
+  const waLogo = (tam) =>
+    logoHtml("ui", "whatsapp", {
+      tam,
+      fallback: WA_ICONO,
+      clase: "dm-wa-logo",
+    });
+  const llamarLogo = logoHtml("ui", "llamar", { tam: 16, fallback: ICO_LLAMAR });
+  const copiarLogo = logoHtml("ui", "copiar", { tam: 16, fallback: ICO_COPIAR });
+
   const whatsappBlock = waLimpio
-    ? `<div class="dm-meta-item full">
-       <div class="dm-meta-label">📱 WhatsApp del cliente</div>
-       <div class="dm-meta-value">${escapeHtml(cliente.whatsapp)}</div>
+    ? `<div class="dm-dato full dm-wa">
+       <div class="dm-meta-label">${waLogo(14)} WhatsApp del cliente</div>
+       <div class="dm-meta-value dm-wa-num">${escapeHtml(cliente.whatsapp)}</div>
        ${
          confirmarEfectivo
            ? `<div class="oc-puntos-aceptar" style="margin-top:8px;">📞 <strong>Llama al cliente para confirmar</strong> el pedido: es en efectivo y se paga contra entrega. Así evitas pedidos falsos.</div>`
            : ""
        }
-       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-         <a class="oc-btn ghost" style="text-decoration:none;text-align:center;flex:1;min-width:90px;color:#25d366;" href="https://wa.me/${waLimpio}?text=${encodeURIComponent(mensajeWa)}" target="_blank" rel="noopener">💬 Escribir</a>
-         <a class="oc-btn ghost" style="text-decoration:none;text-align:center;flex:1;min-width:90px;" href="tel:+${waLimpio}">📞 Llamar</a>
-         <button type="button" class="oc-btn ghost" style="flex:1;min-width:90px;" data-copiar-num="${waLimpio}">📋 Copiar</button>
+       <div class="dm-wa-acts">
+         <a class="dm-wa-btn escribir" href="https://wa.me/${waLimpio}?text=${encodeURIComponent(mensajeWa)}" target="_blank" rel="noopener">${waLogo(18)}<span>Escribir</span></a>
+         <a class="dm-wa-btn llamar" href="tel:+${waLimpio}">${llamarLogo}<span>Llamar</span></a>
+         <button type="button" class="dm-wa-btn copiar" data-copiar-num="${waLimpio}">${copiarLogo}<span>Copiar</span></button>
        </div>
      </div>`
     : "";
@@ -213,19 +250,31 @@ export function renderDetail(id) {
       })
       .join("") ||
     `<p style="font-size:12.5px;color:var(--ink-faint);padding:6px 2px;">Sin productos registrados</p>`;
+
   const autoNote =
     estado === "rechazado" && p.auto_rechazado
-      ? `<div class="dm-meta-item full"><div class="dm-meta-label">⏱️ Motivo</div><div class="dm-meta-value">Rechazado automáticamente por superar ${APP.autoRejectMinutes} min sin pasar a "En proceso"</div></div>`
+      ? `<div class="dm-dato full"><div class="dm-meta-label">⏱️ Motivo</div><div class="dm-meta-value">Rechazado automáticamente por superar ${APP.autoRejectMinutes} min sin pasar a "En proceso"</div></div>`
       : "";
 
   const mesaInfoBlock =
     origen.tipo === "mesa"
       ? `
-        <div class="dm-meta-item">
+        <div class="dm-dato">
           <div class="dm-meta-label">🍽️ Mesa</div>
           <div class="dm-meta-value">${escapeHtml(origen.nombre || mesasMap.get(origen.mesaId)?.nombre_alias || "Mesa " + origen.numero)}</div>
         </div>`
       : "";
+
+  const llegadaBlock = p.cliente_en_local
+    ? `<div class="dm-dato full">
+         <div class="dm-meta-label">📍 Aviso de llegada</div>
+         <div class="dm-meta-value" style="color:#ec4899;font-weight:800;">${escapeHtml(textoLlegada(p))}${
+           toDate(p.cliente_en_local_en)
+             ? ` · último aviso ${escapeHtml(timeAgo(toDate(p.cliente_en_local_en)))}`
+             : ""
+         }</div>
+       </div>`
+    : "";
 
   const vImg = (url, titulo) =>
     `<div style="flex:1;min-width:140px;">
@@ -236,7 +285,7 @@ export function renderDetail(id) {
      </div>`;
   const voucherBlock =
     p.pago?.voucher_url || p.pago_extra?.voucher_url
-      ? `<div class="dm-meta-item full">
+      ? `<div class="dm-dato full">
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             ${p.pago?.voucher_url ? vImg(p.pago.voucher_url, "💸 Comprobante de pago") : ""}
             ${p.pago_extra?.voucher_url ? vImg(p.pago_extra.voucher_url, `💸 Comprobante de la diferencia (${fmtMoney(p.pago_extra.monto)})`) : ""}
@@ -245,87 +294,119 @@ export function renderDetail(id) {
       : "";
   const subirPagoBlock =
     estado === "pendiente_pago"
-      ? `<div class="dm-meta-item full"><button type="button" class="oc-btn ghost" data-subir-pago style="width:100%;">📤 ${p.pago?.voucher_url ? "Cambiar comprobante de pago" : "Subir comprobante de pago"}</button></div>`
+      ? `<div class="dm-dato full"><button type="button" class="oc-btn ghost dm-fino" data-subir-pago style="width:100%;">📤 ${p.pago?.voucher_url ? "Cambiar comprobante de pago" : "Subir comprobante de pago"}</button></div>`
       : "";
-  const dlvBtnBlock =
-    origen.tipo !== "mesa" && cliente.tipo_entrega === "Delivery"
-      ? `<div class="dm-meta-item full">
-           <button type="button" class="oc-btn primary v-green" data-dlv-enviar style="width:100%;">🏍️ Enviar a mi delivery</button>
-         </div>`
-      : "";
-  document.getElementById("dmBody").innerHTML = `
-    ${detalleCuponHtml(p)}
-    <div>
-      <div class="dm-section-title">Datos del pedido</div>
-      <div class="dm-meta-grid">
-        <div class="dm-meta-item">
-          <div class="dm-meta-label">🗓️ Fecha y hora</div>
-          <div class="dm-meta-value">${escapeHtml(fechaHora || "Sin registrar")}</div>
-        </div>
-        ${mesaInfoBlock}
-        <div class="dm-meta-item">
-          <div class="dm-meta-label">${entregaIco} Tipo de entrega</div>
-          <div class="dm-meta-value">${escapeHtml(cliente.tipo_entrega || (origen.tipo === "mesa" ? "Consumo en mesa" : "Sin especificar"))}</div>
-        </div>
-        ${
-          cliente.tipo_entrega === "Delivery"
-            ? `
-        <div class="dm-meta-item full">
-          <div class="dm-meta-label">📍 Dirección de entrega</div>
-          <div class="dm-meta-value ${cliente.direccion ? "" : "dim"}">${cliente.direccion ? escapeHtml(cliente.direccion) : "Sin dirección registrada"}</div>
-        </div>`
-            : ""
-        }
-        ${whatsappBlock}
-        ${
-          p.cliente_en_local
-            ? `<div class="dm-meta-item full">
-                <div class="dm-meta-label">📍 Aviso de llegada</div>
-                <div class="dm-meta-value" style="color:#ec4899;font-weight:800;">${escapeHtml(textoLlegada(p))}${
-                  toDate(p.cliente_en_local_en)
-                    ? ` · último aviso ${escapeHtml(timeAgo(toDate(p.cliente_en_local_en)))}`
-                    : ""
-                }</div>
-              </div>`
-            : ""
-        }
-        <div class="dm-meta-item">
-          <div class="dm-meta-label">${pagoIco} Método de pago</div>
-                    <div class="dm-meta-value">${escapeHtml(pago.metodo || "Sin especificar")}${pago.metodo_anterior ? ` <small style="color:var(--ink-faint);">(antes: ${escapeHtml(pago.metodo_anterior)})</small>` : ""}</div>
-          ${origen.tipo !== "mesa" ? `<button type="button" class="oc-btn ghost" data-cambiar-pago style="margin-top:6px;width:100%;">🔄 Cambiar método de pago</button>` : ""}
-        </div>
-        <div class="dm-meta-item">
-          <div class="dm-meta-label">💰 Vuelto</div>
-          <div class="dm-meta-value ${pago.metodo === "Efectivo" && pago.vuelto ? "" : "dim"}">${pago.metodo === "Efectivo" && pago.vuelto ? "Paga con S/ " + escapeHtml(pago.vuelto) : "No aplica"}</div>
-        </div>
-        ${voucherBlock}
-                ${subirPagoBlock}
-               ${deliveryFijarHTML(p)}
-               ${mapaDeliveryHTML(p) || deliveryBlockSinMapa(p)}
-               ${puntoEntregaDetalleHTML(p)}
-             ${dlvBtnBlock}
-        <div class="dm-meta-item full">
-          <div class="dm-meta-label">📝 Nota del cliente</div>
-          <div class="dm-meta-value ${p.nota ? "" : "dim"}">${p.nota ? escapeHtml(p.nota) : "Sin especificaciones adicionales"}</div>
-        </div>
-        ${autoNote}
+
+  /* ═════════ GRUPO 1 · Cliente y pedido (a quién) ═════════ */
+  const cuerpoCliente = `
+    <div class="dm-fila-2">
+      <div class="dm-dato">
+        <div class="dm-meta-label">🗓️ Fecha y hora</div>
+        <div class="dm-meta-value">${escapeHtml(fechaHora || "Sin registrar")}</div>
+      </div>
+      <div class="dm-dato">
+        <div class="dm-meta-label">${entregaIco} Tipo de entrega</div>
+        <div class="dm-meta-value">${escapeHtml(cliente.tipo_entrega || (origen.tipo === "mesa" ? "Consumo en mesa" : "Sin especificar"))}</div>
+      </div>
+      ${mesaInfoBlock}
+    </div>
+    ${whatsappBlock}
+    ${llegadaBlock}
+    ${autoNote}`;
+
+  /* ═════════ GRUPO 2 · Pago y vuelto ═════════ */
+  const claveMetodo = claveMetodoPorLabel(pago.metodo);
+  const logoMetodo = claveMetodo
+    ? logoMetodoPago(claveMetodo, 22)
+    : `<span class="logo-fb">${pagoIco}</span>`;
+  const cuerpoPago = `
+    <div class="dm-fila-2">
+      <div class="dm-dato">
+        <div class="dm-meta-label">Método de pago</div>
+        <div class="dm-pago-metodo">${logoMetodo}<span class="dm-meta-value">${escapeHtml(pago.metodo || "Sin especificar")}</span></div>
+        ${pago.metodo_anterior ? `<small style="color:var(--ink-faint);">(antes: ${escapeHtml(pago.metodo_anterior)})</small>` : ""}
+        ${origen.tipo !== "mesa" ? `<button type="button" class="oc-btn ghost dm-mini-btn" data-cambiar-pago>🔄 Cambiar</button>` : ""}
+      </div>
+      <div class="dm-dato">
+        <div class="dm-meta-label">💰 Vuelto</div>
+        <div class="dm-meta-value ${pago.metodo === "Efectivo" && pago.vuelto ? "" : "dim"}">${pago.metodo === "Efectivo" && pago.vuelto ? "Paga con S/ " + escapeHtml(pago.vuelto) : "No aplica"}</div>
       </div>
     </div>
+    ${voucherBlock}
+    ${subirPagoBlock}`;
 
-    <div>
-      <div class="dm-section-title">Productos · ${totalItems} item${totalItems === 1 ? "" : "s"}</div>
-      ${
-        origen.tipo === "mesa" && Array.isArray(p.bloques) && p.bloques.length
-          ? bloquesHtml(p.bloques)
-          : `<div class="dm-products">${prodRows}</div>`
-      }
+  /* ═════════ GRUPO 3 · Entrega: dirección, precio, ruta o punto de recojo (a dónde) ═════════ */
+  const direccionBlock =
+    cliente.tipo_entrega === "Delivery"
+      ? `<div class="dm-dato full">
+           <div class="dm-meta-label">📍 Dirección de entrega</div>
+           <div class="dm-meta-value ${cliente.direccion ? "" : "dim"}">${cliente.direccion ? escapeHtml(cliente.direccion) : "Sin dirección registrada"}</div>
+         </div>`
+      : "";
+
+  /* Recojo en punto: se puede ocultar / mostrar igual que la ruta */
+  const puntoHtml = (puntoEntregaDetalleHTML(p) || "").trim();
+  const puntoBlock = puntoHtml
+    ? `<details class="dm-meta-item full dm-ruta dm-punto">
+         <summary>
+           <span class="dm-ruta-ico">📍</span>
+           <span class="dm-ruta-tit"><b>Recojo en punto destinado</b><small>Toca para ver el mapa</small></span>
+           <span class="dm-ruta-chev">▼</span>
+         </summary>
+         <div class="dm-ruta-body">${puntoHtml}</div>
+       </details>`
+    : "";
+
+  const dlvBtnBlock =
+    origen.tipo !== "mesa" && cliente.tipo_entrega === "Delivery"
+      ? `<button type="button" class="oc-btn primary v-green dm-dlv-btn" data-dlv-enviar>🏍️ Enviar a mi delivery</button>`
+      : "";
+
+  const cuerpoEntrega = `
+    ${direccionBlock}
+    ${deliveryFijarHTML(p)}
+    ${mapaDeliveryHTML(p) || deliveryBlockSinMapa(p)}
+    ${puntoBlock}
+    ${dlvBtnBlock}`;
+  const tituloEntrega =
+    cliente.tipo_entrega === "Delivery"
+      ? "Entrega a domicilio"
+      : cliente.tipo_entrega === "Recojo en punto"
+        ? "Recojo en punto"
+        : cliente.tipo_entrega === "Recojo en local"
+          ? "Recojo en local"
+          : "Entrega";
+
+  /* ═════════ GRUPO 4 · Productos, nota y total (qué lleva) ═════════ */
+  const cuerpoProductos = `
+    <div class="dm-nota">
+      <div class="dm-meta-label">📝 Nota del cliente</div>
+      <div class="dm-meta-value ${p.nota ? "" : "dim"}">${p.nota ? escapeHtml(p.nota) : "Sin especificaciones adicionales"}</div>
     </div>
-
+    ${
+      origen.tipo === "mesa" && Array.isArray(p.bloques) && p.bloques.length
+        ? bloquesHtml(p.bloques)
+        : `<div class="dm-products">${prodRows}</div>`
+    }
     <div class="dm-total-row">
       <span class="dm-total-lbl">Total del pedido</span>
       <span class="dm-total-val">${fmtMoney(p.total)}</span>
-    </div>
+    </div>`;
+
+  document.getElementById("dmBody").innerHTML = `
+    ${detalleCuponHtml(p)}
+    ${grupo("cliente", "Cliente y pedido", cuerpoCliente)}
+    ${grupo("pago", "Pago", cuerpoPago)}
+    ${origen.tipo === "mesa" ? "" : grupo(cliente.tipo_entrega === "Delivery" ? "entrega" : "recojo", tituloEntrega, cuerpoEntrega)}
+    ${grupo("productos", `Productos · ${totalItems} item${totalItems === 1 ? "" : "s"}`, cuerpoProductos)}
   `;
+
+  /* Recuerda qué bloques plegables estaban abiertos antes de refrescar */
+  document.querySelectorAll("#dmBody details.dm-ruta").forEach((d) => {
+    const k = d.classList.contains("dm-punto") ? "punto" : "ruta";
+    d.dataset.k = k;
+    if (abiertos.has(k)) d.setAttribute("open", "");
+  });
 
   bindMapaDeliveryClicks();
   document
@@ -453,6 +534,14 @@ export function iniciarDetallePedido() {
   /* ══════════════ Modal de detalle completo ══════════════ */
   detailOverlay = document.getElementById("detailOverlay");
   detailModal = document.getElementById("detailModal");
+
+  /* Estilos del detalle (grupos, botones finos y plegables incluidos) */
+  detailStyle = document.createElement("style");
+  detailStyle.textContent = cssDetallePedido();
+  document.head.appendChild(detailStyle);
+
+  /* Hojas del celular: arrastrar para cerrar y botón "atrás" */
+  iniciarHojasMovil();
 }
 
 export function iniciarDetallePedido2() {
@@ -460,4 +549,19 @@ export function iniciarDetallePedido2() {
   detailOverlay.addEventListener("click", (e) => {
     if (e.target === detailOverlay) closeDetail();
   });
+
+  /* El detalle también se cierra arrastrándolo hacia abajo o con "atrás" */
+  registrarHoja(detailOverlay, closeDetail, detailModal);
+
+  /* Recuerda qué bloques plegables (ruta / punto de recojo) están desplegados */
+  document.getElementById("dmBody").addEventListener(
+    "toggle",
+    (e) => {
+      const d = e.target;
+      if (!d.classList?.contains("dm-ruta") || !d.dataset.k) return;
+      if (d.open) abiertos.add(d.dataset.k);
+      else abiertos.delete(d.dataset.k);
+    },
+    true,
+  );
 }

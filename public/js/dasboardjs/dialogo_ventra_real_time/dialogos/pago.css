@@ -1,0 +1,28 @@
+/* Modal "Método de pago": una fila fina por método, con su logo */
+.pago-box .pago-op{
+  display:flex;align-items:center;gap:12px;
+  width:100%;min-height:44px;padding:6px 12px 6px 8px;margin-bottom:8px;
+  border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);
+  font-family:inherit;font-size:13.5px;font-weight:700;text-align:left;
+  cursor:pointer;touch-action:manipulation;
+  transition:border-color .15s,background .15s,transform .12s;
+}
+.pago-box .pago-op:hover{border-color:rgba(255,255,255,.2);background:var(--surface-2);}
+.pago-box .pago-op:active{transform:scale(.985);}
+.pago-box .pago-op.sel{border-color:rgba(124,92,255,.6);background:var(--violet-soft);}
+.pago-box .pago-op-ico{
+  flex:none;width:34px;height:34px;display:grid;place-items:center;
+  border-radius:10px;background:rgba(255,255,255,.06);overflow:hidden;font-size:18px;
+}
+.pago-box .pago-op-ico img{width:26px;height:26px;object-fit:contain;display:block;}
+.pago-box .pago-op-txt{flex:1;min-width:0;overflow-wrap:anywhere;}
+.pago-box .pago-op-ok{flex:none;color:var(--violet);font-weight:800;}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

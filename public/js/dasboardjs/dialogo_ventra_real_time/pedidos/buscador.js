@@ -1,4 +1,5 @@
-import { ESTADOS, pedidosMap } from "../nucleo/datos.js";
+import { ESTADOS, limiteCol, pedidosMap } from "../nucleo/datos.js";
+import { renderBoard } from "./tablero.js";
 import { APP } from "../nucleo/estado.js";
 import { toDate } from "../nucleo/utilidades.js";
 import { labelEstado } from "./cambiar-estado.js";
@@ -33,6 +34,25 @@ export function codigoCortoPedido(id) {
   return id.slice(0, 6).toUpperCase();
 }
 
+/* Si el pedido está más allá del límite de su columna (aún sin dibujar),
+   sube el límite justo lo necesario y repinta. Devuelve true si tuvo que repintar. */
+function asegurarTarjeta(id) {
+  const p = pedidosMap.get(id);
+  if (!p) return false;
+  const est = (x) => (ESTADOS.includes(x.estado) ? x.estado : "pendiente");
+  const e = est(p);
+  const t = toDate(p.timestamp)?.getTime() || 0;
+  let pos = 0; // cuántos pedidos más nuevos hay antes en su columna
+  pedidosMap.forEach((q, i) => {
+    if (i === id || est(q) !== e || !pedidoVisible(i, q)) return;
+    if ((toDate(q.timestamp)?.getTime() || 0) >= t) pos++;
+  });
+  if (pos < (limiteCol[e] || 30)) return false;
+  limiteCol[e] = pos + 2;
+  renderBoard();
+  return true;
+}
+
 export function limpiarResaltadoBusqueda() {
   document
     .querySelectorAll(".order-card.oc-search-match")
@@ -51,7 +71,13 @@ export function mostrarResultadoBusqueda(msg, tipo) {
 export function resaltarPedidoEncontrado(id, { scroll = true } = {}) {
   limpiarResaltadoBusqueda();
   const card = document.getElementById(`order-${id}`);
-  if (!card) return false;
+  if (!card) {
+    if (asegurarTarjeta(id)) {
+      requestAnimationFrame(() => resaltarPedidoEncontrado(id, { scroll }));
+      return true;
+    }
+    return false;
+  }
 
   card.classList.add("oc-search-match");
 
@@ -189,7 +215,12 @@ export function reaplicarBusqueda({ scroll = false } = {}) {
   busquedaIds.forEach((id) =>
     document.getElementById(`order-${id}`)?.classList.add("oc-search-match"),
   );
-  if (scroll) irAPedidoBusqueda(busquedaIds[busquedaIdx]);
+  if (scroll) {
+    const idAct = busquedaIds[busquedaIdx];
+    if (asegurarTarjeta(idAct))
+      requestAnimationFrame(() => irAPedidoBusqueda(idAct));
+    else irAPedidoBusqueda(idAct);
+  }
 
   const n = busquedaIds.length;
   mostrarResultadoBusqueda(

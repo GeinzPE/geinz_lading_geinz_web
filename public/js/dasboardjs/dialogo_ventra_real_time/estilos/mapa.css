@@ -105,3 +105,12 @@
   border-color:#22d3ee !important;
   box-shadow:0 0 0 3px rgba(34,211,238,.45), 0 8px 26px rgba(34,211,238,.3) !important;
 }
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

@@ -10,4 +10,14 @@
 @media (max-width:560px){
   .dlv-box{max-height:88dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom));}
   .dlv-box > div[style*="display:flex"]{flex-direction:column;}
-}
+}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+.order-card{content-visibility:auto;contain-intrinsic-size:auto 230px;}
+#mesaGrid .mesa-box{content-visibility:auto;contain-intrinsic-size:auto 168px;}

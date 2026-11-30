@@ -1,0 +1,96 @@
+/* ══════════ Menú de configuración: hoja que sube desde abajo ══════════
+   Solo anima transform + opacity (lo único que el celular hace sin trabarse).
+   Sin blur ni sombras animadas. Va DESPUÉS de menu-configuracion-2.css. */
+
+/* ── Base común (PC y celular) ── */
+html body #cfgPanel{
+  display:flex !important;flex-direction:column;gap:0 !important;
+  padding:0 !important;margin:0 !important;
+  z-index:200 !important;
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  opacity:0;visibility:hidden;pointer-events:none;
+  will-change:transform,opacity;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility 0s linear .3s;
+}
+html body #cfgPanel.show{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transform:translate3d(0,0,0) !important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility 0s;
+}
+
+/* Cabecera */
+#cfgPanel .cfg-head{
+  position:sticky;top:0;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:16px 16px 10px;
+  background:var(--surface,#14141c);
+}
+#cfgPanel .cfg-head h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+#cfgPanel .cfg-grab{
+  display:none;position:absolute;top:7px;left:50%;width:38px;height:4px;
+  margin-left:-19px;border-radius:4px;background:rgba(255,255,255,.18);
+}
+#cfgPanel .cfg-x{
+  flex:none;width:34px;height:34px;border-radius:11px;border:0;cursor:pointer;
+  background:rgba(255,255,255,.06);color:#b4b8c4;font-size:15px;line-height:1;
+}
+#cfgPanel .cfg-x:active{background:rgba(255,255,255,.14)}
+
+/* Secciones */
+#cfgPanel .cfg-sec{padding:4px 14px 6px}
+#cfgPanel .cfg-sec[hidden]{display:none}
+#cfgPanel .cfg-sec-t{
+  margin:10px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.02em;
+  color:var(--ink-dim,#9a9eab);
+}
+#cfgPanel .cfg-list{display:grid;grid-template-columns:1fr;gap:8px}
+#cfgPanel .cfg-list > *{min-width:0}
+#cfgPanel .cfg-list .autorej-btn,
+#cfgPanel .cfg-list .oc-btn{
+  min-height:50px;border-radius:14px;
+  white-space:normal;text-align:left;line-height:1.25;
+}
+/* Filas con interruptor (ej. Delivery gratis) ocupan todo el ancho */
+#cfgPanel .cfg-list > :has(input[type="checkbox"]){grid-column:1 / -1}
+#cfgPanel .cfg-sec:last-child{padding-bottom:14px}
+
+/* Fondo oscuro (sin blur) */
+#cfgBackdrop{
+  position:fixed;inset:0;z-index:199;
+  background:rgba(4,4,8,.55);
+  opacity:0;visibility:hidden;
+  transition:opacity .25s ease,visibility 0s linear .25s;
+}
+#cfgBackdrop.show{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s}
+
+/* ── PC: ventanita anclada al botón, aparece con un leve ascenso ── */
+@media (min-width:821px){
+  html body #cfgPanel{transform:translate3d(0,10px,0) !important;border-radius:18px !important}
+  #cfgPanel .cfg-list{grid-template-columns:1fr 1fr}
+  #cfgBackdrop{display:none}
+}
+
+/* ── Celular: hoja desde abajo ── */
+@media (max-width:820px){
+  html body #cfgPanel{
+    left:0 !important;right:0 !important;top:auto !important;bottom:0 !important;
+    width:100% !important;max-height:86dvh !important;
+    border-radius:22px 22px 0 0 !important;border-bottom:0 !important;
+    padding-bottom:env(safe-area-inset-bottom,0px) !important;
+    box-shadow:0 -10px 30px rgba(0,0,0,.45) !important;
+    transform:translate3d(0,100%,0) !important;
+  }
+  #cfgPanel .cfg-grab{display:block}
+  #cfgPanel .cfg-head{padding-top:22px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html body #cfgPanel,#cfgBackdrop{transition:none !important}
+}* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

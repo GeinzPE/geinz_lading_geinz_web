@@ -109,4 +109,13 @@
   @media (max-width:360px){
     .pt-inp{font-size:19px;padding-right:38px}
   }
-  
+  
+
+  * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

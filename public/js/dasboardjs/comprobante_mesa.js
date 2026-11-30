@@ -390,6 +390,7 @@ export function htmlRecuadroSunat(comp, pedido, mesaNombre, { acciones = false }
     ${cuerpo}${foto}
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
       ${comp.tipo !== "ticket" ? `<button type="button" data-cm-copy style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(139,92,246,.4);background:transparent;color:#c4b5fd;font-weight:800;font-size:12px;cursor:pointer;">📋 Copiar todo (texto)</button>` : ""}
+      ${acciones && comp.tipo === "ticket" ? `<button type="button" data-cm-print style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(139,92,246,.4);background:transparent;color:#c4b5fd;font-weight:800;font-size:12px;cursor:pointer;">🖨️ Imprimir ticket</button>` : ""}
       ${acciones && !emitido ? `<button type="button" data-cm-emitido style="flex:1;padding:9px;border-radius:10px;border:1px solid #22c55e;background:transparent;color:#4ade80;font-weight:800;font-size:12px;cursor:pointer;">✓ Marcar emitido</button>` : ""}
     </div>
   </div>`;

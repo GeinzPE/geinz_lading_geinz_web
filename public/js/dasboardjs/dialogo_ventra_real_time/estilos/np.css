@@ -47,7 +47,7 @@
 .np-cart-items{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
 .np-cart-row{display:flex;align-items:center;gap:8px;font-size:12px;}
 .np-cart-row .npc-name{flex:1;min-width:0;}
-.np-cart-row .npc-name .n{font-weight:700;display:block;truncate;}
+.np-cart-row .npc-name .n{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .np-cart-row .npc-name .p{color:var(--ink-dim);font-size:11px;}
 .np-cart-total{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px;}
 .np-confirmar-btn{width:100%;padding:12px 0;border-radius:12px;border:none;background:#22c55e;color:#04240f;font-weight:800;font-size:13px;cursor:pointer;}
@@ -166,3 +166,11 @@
   .app-shell{display:flex;flex-direction:column;height:100vh;height:100dvh;}
 }
   
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

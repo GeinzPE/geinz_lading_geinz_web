@@ -1,1 +1,10 @@
-#rnMap{height:280px;border-radius:14px;margin:10px 0;border:1px solid var(--line);isolation:isolate;}
+#rnMap{height:280px;border-radius:14px;margin:10px 0;border:1px solid var(--line);isolation:isolate;}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

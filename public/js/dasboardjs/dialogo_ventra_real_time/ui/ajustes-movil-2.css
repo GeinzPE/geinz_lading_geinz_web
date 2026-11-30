@@ -9,3 +9,11 @@
 #tabsToggleBtn.on{background:var(--violet-soft);border-color:rgba(124,92,255,.35);color:var(--violet);}
 #tabsToggleBtn:active{transform:scale(.96);}
 @media (max-width:520px){#tabsToggleBtn .tg-txt{display:none;}#tabsToggleBtn{padding:0 10px;}}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

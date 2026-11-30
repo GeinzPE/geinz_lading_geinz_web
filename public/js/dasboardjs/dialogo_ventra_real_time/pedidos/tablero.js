@@ -1,7 +1,13 @@
 import { renderMesaDetail } from "../dialogos/detalle-mesa.js";
 import { closeDetail, renderDetail } from "../dialogos/detalle-pedido.js";
 import { renderMesaGrid } from "../mesas/grid.js";
-import { ESTADOS, mesasMap, pedidosMap, prevMoney } from "../nucleo/datos.js";
+import {
+  ESTADOS,
+  limiteCol,
+  mesasMap,
+  pedidosMap,
+  prevMoney,
+} from "../nucleo/datos.js";
 import { APP } from "../nucleo/estado.js";
 import { autoRejectingIds, mesaFilter } from "../nucleo/filtros-estado.js";
 import { animateMoney, fmtMoney, toDate } from "../nucleo/utilidades.js";
@@ -12,7 +18,20 @@ import { buildCard } from "./tarjeta.js";
 import { pedidoVisible } from "./visibilidad-pedido.js";
 
 /* ══════════════ Render del tablero completo ══════════════ */
+const LIMITE_COL = 30;
+
+let rafBoard = 0;
+
+/* Agrupa varios snapshots seguidos en un solo repintado por frame */
 export function renderBoard() {
+  if (rafBoard) return;
+  rafBoard = requestAnimationFrame(() => {
+    rafBoard = 0;
+    renderBoardAhora();
+  });
+}
+
+function renderBoardAhora() {
   const grupos = {
     pendiente: [],
     pendiente_pago: [],
@@ -95,8 +114,23 @@ export function renderBoard() {
       return;
     }
 
+       const lim = limiteCol[estado] || LIMITE_COL;
     const frag = document.createDocumentFragment();
-    items.forEach(([id, p]) => frag.appendChild(buildCard(id, p)));
+    items
+      .slice(0, lim)
+      .forEach(([id, p]) => frag.appendChild(buildCard(id, p)));
+    if (count > lim) {
+      const mas = document.createElement("button");
+      mas.type = "button";
+      mas.className = "oc-btn ghost col-ver-mas";
+      mas.style.cssText = "width:100%;margin:8px 0;";
+      mas.textContent = `Ver más (${count - lim} restantes)`;
+      mas.addEventListener("click", () => {
+        limiteCol[estado] = lim + LIMITE_COL;
+        renderBoardAhora();
+      });
+      frag.appendChild(mas);
+    }
     body.appendChild(frag);
   });
 

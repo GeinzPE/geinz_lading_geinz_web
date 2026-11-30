@@ -1,0 +1,1002 @@
+MAPA DEL PROYECTO (generado automáticamente)
+Carpeta   : dialogo_ventra_real_time
+Generado  : 30/11/2026, 12:10:14 a. m.
+Archivos  : 143 (102 JS · 41 CSS · 0 otros) · 694.1 KB
+
+INSTRUCCIONES PARA LA IA:
+  Este texto describe la estructura del proyecto sin mostrar el código.
+  1) Lee el mapa.  2) Según el cambio que pida el usuario, responde con la lista
+     EXACTA de archivos que necesitas ver (usa las secciones 'importa' / 'lo usan' y
+     'CSS repartido' para no olvidar dependencias).  3) No pidas el proyecto entero.
+
+══════════════════════════════════════════════════════════════════════════════
+1. ARCHIVOS POR CARPETA  (tamaño · líneas · qué hace · exporta)
+══════════════════════════════════════════════════════════════════════════════
+
+▸ controles/
+  auto-rechazo.js  [2.4 KB, 67l]  — Control de auto-rechazo (popover) · exporta: autorejPop, topActionsEl, iniciarAutoRechazo
+  auto-reservas.js  [2.1 KB, 60l]  — Control de auto-liberación de reservas (popover) · exporta: autoresBtn, autoresPop, iniciarAutoReservas, iniciarAutoReservas2
+  campana.js  [1.6 KB, 45l]  — Botón de campana: sonido + permiso de notificaciones · exporta: bellBtn, iniciarCampana
+  delivery-gratis.js  [3.2 KB, 86l]  — DELIVERY GRATIS POR MONTO · exporta: peSyncGratis, iniciarDeliveryGratis
+  tarifa-delivery.js  [12.6 KB, 351l]  — Tarifa de delivery (base + km extra) · exporta: actualizarVisibilidadDeli, aplicarDeliveryDesdeDB, calcularPrecioDelivery, iniciarTarifaD…
+  vistas.js  [4.0 KB, 103l]  — Control de filtro de origen (Todos / WhatsApp / Mesas) · exporta: aplicarVista, originBar, iniciarVistas
+
+▸ delivery/
+  dlv.css  [12.8 KB]  (lo carga repartidores.js)
+  mapa.js  [8.7 KB, 218l]  — Distancia y mini-mapa de delivery (Google Maps embed gratis) · exporta: calcularDistanciaKm, deliveryBlockSinMapa, recalcularOrigenRuta, mapaDeliveryHTML, bindMa…
+  mensaje-repartidor.js  [3.0 KB, 95l]  — Mensaje de WhatsApp para el delivery · exporta: dlvMensaje
+  repartidores.js  [2.1 KB, 78l]  — Estilos · exporta: dlvLeer, dlvGuardar, dlvNumero, dlvAvatar, dlvComprimirFoto, iniciarRepartidores
+
+▸ dialogos/
+  ajuste-tiempos.css  [5.5 KB]  (lo carga ajuste-tiempos.js)
+  ajuste-tiempos.js  [8.7 KB, 257l]  — TIEMPOS ESTIMADOS · exporta: getTiemposCfg, tmpBtn, iniciarAjusteTiempos
+  config-mesas.js  [7.9 KB, 186l]  — Auto-liberación de reservas (antes estaba arriba en Mesas) · exporta: aplicarVisibilidadPorTipoTienda, mcBtn, iniciarConfigMesas
+  detalle-mesa.css  [6.4 KB]  (lo carga detalle-mesa.js)
+  detalle-mesa.js  [17.3 KB, 467l]  — DETALLE DE MESA — versión fácil de entender · exporta: openMesaDetail, renderMesaDetail, iniciarDetalleMesa
+  detalle-pedido.css  [6.3 KB]  (lo carga detalle-pedido.js)
+  detalle-pedido.js  [25.9 KB, 567l]  — Íconos de respaldo (SVG). Los logos reales se ponen en nucleo/iconos.js · exporta: detailOverlay, detailModal, openDetail, closeDetail, renderDetail, iniciarDetallePedido +1
+  direccion-negocio.css  [213 B]  (lo carga direccion-negocio.js)
+  direccion-negocio.js  [8.1 KB, 214l]  — DIRECCIÓN DEL NEGOCIO (solo para la ruta del delivery) · exporta: rnAbrir, iniciarDireccionNegocio
+  editor-mesa.js  [12.3 KB, 356l]  — Editor de productos de la mesa (admin del dashboard) · exporta: enlazarEditorMesa
+  escaner-celular.js  [6.4 KB, 195l]  — Celular sin cable: QR + clave · exporta: cerrarSesionCelular, abrirEmparejar, iniciarEscanerCelular
+  escaner-pedidos.css  [3.6 KB]  (lo carga escaner-pedidos.js)
+  escaner-pedidos.js  [6.0 KB, 179l]  — Escáner de pedidos · exporta: waMostrar, iniciarEscanerPedidos
+  filtro-fecha-tipos.css  [348 B]  (lo carga filtro-fecha-tipos.js)
+  filtro-fecha-tipos.js  [1.3 KB, 42l] · exporta: iniciarFiltroFechaTipos
+  filtro-fecha.css  [5.4 KB]  (lo carga filtro-fecha.js)
+  filtro-fecha.js  [5.8 KB, 147l]  — Filtro de fecha · exporta: diaLima, waPintarFecha, waFiltro, waFechaOv, iniciarFiltroFecha
+  gestion-repartidores.js  [12.1 KB, 340l]  — Gestión · exporta: dlvPintarContador, dlvPintarLista, dlvCfgLeer, dlvAbrirSelector, iniciarGestionRepartidor…
+  mensajes-whatsapp.js  [4.2 KB, 109l]  — MENSAJES DE WHATSAPP EDITABLES · exporta: iniciarMensajesWhatsapp
+  mozos.js  [12.2 KB, 325l]  — MOZOS (se abre desde Config. mesas) · exporta: mzBtn, iniciarMozos
+  nuevo-pedido-detalle.js  [17.7 KB, 489l]  — Líneas del carrito de ESTE producto, con controles grandes · exporta: NP_DETALLE
+  nuevo-pedido-dialogos.js  [1.9 KB, 39l]  — Diálogos (se inyectan solos, no tocas el HTML) · exporta: iniciarNuevoPedidoDialogos, iniciarNuevoPedidoDialogos2
+  nuevo-pedido-opciones.js  [10.7 KB, 280l] · exporta: NP_OPCIONES
+  pago.css  [1.2 KB]  (lo carga pago.js)
+  pago.js  [3.5 KB, 99l] · exporta: subirComprobantePagoNegocio, cambiarMetodoPagoPedido
+  pausa.js  [11.7 KB, 333l]  — Modal de pausa: elegir producto agotado + mensaje + tiempo · exporta: textoRespuestaCliente, abrirModalPausa, iniciarPausa
+  pedir-tiempo.css  [4.4 KB]  (lo carga pedir-tiempo.js)
+  pedir-tiempo.js  [6.1 KB, 181l]  — Modal al aceptar un pedido: pide/ajusta el tiempo · exporta: pedirTiempo
+  post-cobro.js  [4.0 KB, 98l]  — Foto fija de lo cobrado (la mesa se libera y su pedido sale de la mesa) · exporta: snapshotCobro, mostrarPostCobro
+  punto-entrega.css  [481 B]  (lo carga punto-entrega.js)
+  punto-entrega.js  [9.5 KB, 245l]  — PUNTO DE ENTREGA · exporta: puntoEntregaDetalleHTML, peCargarLeaflet, iniciarPuntoEntrega
+  selector-mesas.js  [4.4 KB, 133l]  — Selector de mesas (trasladar / unir) · exporta: abrirTrasladoMesas, iniciarSelectorMesas
+  tiempo-estimado.js  [1.2 KB, 35l] · exporta: abrirModalTiempo, iniciarTiempoEstimado
+
+▸ estilos/
+  deli.css  [9.0 KB]  (lo carga estilos-base.js)
+  estilos-base.js  [983 B, 29l]  — Estilos de reserva/grupo de mesas (inyectados) · exporta: iniciarEstilosBase
+  mapa.css  [4.6 KB]  (lo carga estilos-base.js)
+  mesa-admin.css  [4.7 KB]  (lo carga estilos-base.js)
+  np-ui.css  [13.8 KB]  (lo carga estilos-base.js)
+  np.css  [8.5 KB]  (lo carga estilos-base.js)
+  ps.css  [2.2 KB]  (lo carga estilos-base.js)
+  voucher.css  [514 B]  (lo carga estilos-base.js)
+
+▸ mesas/
+  alertas.js  [5.0 KB, 148l]  — Franja de mesas (solo visible cuando el filtro de origen = "mesa") · exporta: llamadosMap, pedidoEsperaMozo, mesaEsperaMozo, compPendienteDeMesa, quitadoPendienteDeMes…
+  cobro.js  [11.0 KB, 387l]  — Mesa agrupada: liberamos TODAS las mesas del grupo de una sola vez · exporta: liberarMesa, rechazarPedidoMesa, aceptarPedidoMesa
+  colores-grupo.js  [474 B, 7l]  — Colores fijos para grupos de mesas (ya no editable por el usuario) · exporta: colorParaEstadoGrupo
+  comprobante-voucher.js  [7.2 KB, 197l]  — Comprobante electrónico + voucher por mesa (dashboard manda) · exporta: _mesaNombreDe, escribirPedidoMesa, htmlComprobanteMesa, _pedidoEmitido, enlazarComprobant…
+  estado-admin.js  [2.6 KB, 79l]  — ESTADO DE MESA + CONFIG DE MESAS · exporta: setEstadoMesaAdmin
+  estado-visual.css  [725 B]  (lo carga estado-visual.js)
+  estado-visual.js  [2.1 KB, 60l]  — Estado visual de mesa (preparación / entregado) · exporta: estItem, derivarEstadoMesa, estadoItemTag, estadoMesaVis, iniciarEstadoVisual
+  grid.js  [19.4 KB, 452l]  — Actualiza en vivo (sin re-pintar todo el grid) los contadores de "tiempo restante" · exporta: getPedidosDeMesa, pintarTimersReserva, maxMesasPlan, renderMesaGrid
+  grupos-botones.js  [627 B, 17l] · exporta: iniciarGruposBotones
+  grupos.js  [15.8 KB, 519l]  — Reserva/ocupación grupal de mesas · exporta: toggleSeleccionMesa, toggleSeleccionGrupo, limpiarSeleccionMesas, pintarBarraSeleccion, a…
+  listener-grupos.js  [3.0 KB, 91l] · exporta: iniciarListenerGrupos
+  listener.js  [6.7 KB, 180l]  — Listener de mesas (independiente del de pedidos) · exporta: iniciarListenerMesas
+  reservas.js  [9.4 KB, 316l]  — Desagrupa un grupo de mesas y las devuelve al grid como celdas individuales. · exporta: toggleReservaMesa, rechazarReservaMesa, aceptarReservaMesa, aceptarReservaGrupo, rechazar…
+  tamano.js  [1.4 KB, 40l]  — Tamaño de los recuadros de mesa (ajustable, se recuerda) · exporta: iniciarTamano
+  traspaso.js  [15.3 KB, 497l]  — Utilidades · exporta: sinUndef, _pedidoRaw, traspasarMesa, unirMesasConPedidos, separarGrupoConPedidos
+
+▸ notificaciones/
+  notificaciones.js  [6.5 KB, 185l]  — Notificación del navegador (con imagen del producto) · exporta: notificarPedidoNuevo, playMesaChime, notificarPedidoMesa, notificarRespuestaCliente, noti…
+
+▸ nucleo/
+  arranque.js  [2.7 KB, 67l]  — Refresco periódico del filtro "Hoy" · exporta: iniciarArranque
+  css.js  [724 B, 24l]  — Cada módulo declara su propio .css con importarCss(import.meta.url, "./x.css"). · exporta: importarCss, cssListo
+  datos.js  [1002 B, 33l]  — Identificación del negocio · exporta: ESTADOS, prevMoney, limiteCol, pedidosMap, mesasMap, gruposMap +3
+  estado.js  [1.4 KB, 52l]  — Estado que se modifica desde más de un archivo. · exporta: APP
+  filtros-estado.js  [1.2 KB, 20l]  — Auto-rechazo por tiempo (configurable) · exporta: mesaFilter, mesasSeleccionadas, autoRejectingIds, autoResReleasingIds, iniciarFiltrosEsta…
+  iconos.js  [2.9 KB, 77l]  — ÚNICO LUGAR DE LOGOS DEL DASHBOARD · exporta: CARPETA_IMG, LOGOS, urlLogo, logoHtml, precargarLogos
+  loader.js  [295 B, 8l]  — Loader · exporta: hideLoader
+  negocio.js  [4.4 KB, 139l]  — Datos del negocio · exporta: imprimirComprobantePedido, cargarNegocio, iniciarNegocio
+  reloj.js  [1.2 KB, 37l]  — Reloj en vivo · exporta: iniciarReloj
+  sesion.js  [1.5 KB, 56l]  — Usuario logueado en inicio.js: se guarda en cada venta · exporta: PLAN_PED, scanDispositivos, URL_NOTIFICAR_CLIENTE, datosVendedor, iniciarSesion
+  utilidades.js  [3.4 KB, 106l]  — Utilidades · exporta: escapeHtml, entradasDeOpcion, opcionesDetalleLineas, opcionesDetalleHtmlLineas, fmtMoney,…
+  visibilidad-tienda.js  [3.0 KB, 86l]  — Si estaba viendo Mesas y ya no corresponde, vuelve a WhatsApp · exporta: aplicarVisibilidadMesas, aplicarVisibilidadPorCategoriaPedidos
+
+▸ nuevo-pedido/
+  adicionales.js  [861 B, 33l] · exporta: NPAdicionales, iniciarAdicionales
+  avisos-escaner.css  [979 B]  (lo carga avisos-escaner.js)
+  avisos-escaner.js  [2.0 KB, 62l]  — Sonido de confirmación del escáner · exporta: npBeep, iniciarAvisosEscaner
+  busqueda-codigo.js  [4.1 KB, 131l]  — Busca por código exacto: primero en memoria, luego en Firestore · exporta: NP_ESCANEO
+  carga-diferida.css  [63 B]  (lo carga carga-diferida.js)
+  carga-diferida.js  [332 B, 12l] · exporta: iniciarCargaDiferida
+  carrito.js  [6.5 KB, 167l]  — Si el panel estaba mostrando el mensaje "vacío", lo limpiamos antes de meter filas reales · exporta: NP_CARRITO
+  catalogo.js  [11.5 KB, 355l]  — Primera página de cada categoría, en paralelo · exporta: NP_CATALOGO
+  cobro.js  [9.3 KB, 273l]  — Refleja el descuento en el catálogo local para que la pantalla no muestre stock viejo · exporta: NP_COBRO
+  escaner-camara-usb.js  [1.8 KB, 58l]  — Cámara de esta misma pantalla · exporta: abrirCamara, iniciarEscanerCamaraUsb
+  inicio.js  [3.5 KB, 97l] · exporta: NP_INICIO
+  movil-2.css  [3.4 KB]  (lo carga movil.js)
+  movil-3.css  [2.7 KB]  (lo carga movil.js)
+  movil-4.css  [63 B]  (lo carga movil.js)
+  movil-5.css  [669 B]  (lo carga movil.js)
+  movil.css  [2.7 KB]  (lo carga movil.js)
+  movil.js  [8.5 KB, 236l]  — Nuevo pedido en celular: cuadrícula compacta + barra para cobrar · exporta: iniciarMovil
+  nuevo-pedido.js  [3.5 KB, 117l]  — NUEVO PEDIDO (POS directo, para negocios NO restaurante) · exporta: NuevoPedido, iniciarNuevoPedido
+  ofertas.js  [2.9 KB, 79l]  — Helpers copiados del carrito (descuentos / ofertas) · exporta: parseFechaHoraLimaOferta, descuentoVigente, seleccionATexto, precioCardHtml
+  precios-stock.js  [5.0 KB, 148l]  — Progreso de carga · exporta: NP_PRECIOS
+  promociones.js  [4.2 KB, 133l]  — Banner clickeable con precio · exporta: NP_PAGOS_PROMOS
+
+▸ pedidos/
+  accion-estado.js  [1014 B, 28l] · exporta: accionEstado
+  automaticos.js  [7.1 KB, 198l]  — Chequeo periódico de auto-rechazo · exporta: chequearAutoRechazo, iniciarAutomaticos
+  buscador.js  [9.0 KB, 273l]  — Buscador local de pedidos por código · exporta: linkSeguimientoPedido, codigoCortoPedido, limpiarResaltadoBusqueda, mostrarResultadoBusqu…
+  cambiar-estado.js  [8.8 KB, 227l]  — Notifica al cliente que su pedido cambió de estado · exporta: cambiarEstado, precargarSeguidores, labelEstado
+  delivery-por-fijar.css  [255 B]  (lo carga delivery-por-fijar.js)
+  delivery-por-fijar.js  [5.6 KB, 141l]  — Delivery por fijar (el negocio pone el precio) · exporta: deliveryBrillo, deliveryBloquea, bloquearAceptarDelivery, deliveryFijarHTML, enlazarDeliv…
+  detalle-cupones.js  [9.3 KB, 237l]  — Tarjeta colapsada (vista de columna) · exporta: ICONOS_ENTREGA, ICONOS_PAGO, detalleCuponHtml, canjeResumenCardHtml, precioLineaHtml, can…
+  estados-visibles.js  [1.4 KB, 44l] · exporta: estadoHabilitado, esPedidoCampana, requierePagoOnline, aplicarEstadosVisibles, quitarPaus…
+  filtro-fechas.js  [1.9 KB, 52l] · exporta: getDateFilterRange, labelDateFilter
+  listener.js  [12.3 KB, 331l]  — Listener en vivo de pedidos (acotado por fecha en el servidor) · exporta: suscribirPedidos
+  mensajes-wa.js  [1.6 KB, 39l] · exporta: WA_MSG_DEF, waPlantilla, mensajeWaPedido
+  metodos-pago.js  [1.8 KB, 51l]  — Las rutas de los logos ya NO están aquí: se editan en nucleo/iconos.js · exporta: iconoPago, metodosPagoActivos, claveMetodoPorLabel, logoMetodoPago, iniciarMetodosPago
+  origen-cupones.js  [4.3 KB, 130l]  — Origen del pedido: WhatsApp o Mesa · exporta: CANJE_DA_PUNTOS, cuponesDePedido, categoriasCupon, getTipoCuponPedido, detalleCanjesPedid…
+  puntos-cliente.js  [4.3 KB, 144l]  — Acreditar puntos al cliente en el doc de la TIENDA · exporta: devolverPuntosCuponSiAplica, acreditarPuntosCliente
+  puntos.js  [3.3 KB, 82l]  — Cálculo de puntos por pedido (respaldo) · exporta: puntosPedidoCache, getPuntosItemDesdeCache, getPuntosPedido
+  stock.js  [3.9 KB, 100l]  — Descuento de stock al entregar un pedido · exporta: descontarStockPedido
+  tablero.js  [7.2 KB, 191l]  — Render del tablero completo · exporta: renderBoard, iniciarTablero
+  tarjeta.js  [10.8 KB, 225l]  — Aviso "ya llegué" del cliente (puede avisar varias veces) · exporta: numAvisosLlegada, textoLlegada, esAvisoLlegadaNuevo, buildCard, aplicarPagoExtra
+  visibilidad-pedido.js  [1.1 KB, 33l] · exporta: pedidoVisible
+
+▸ sonidos/
+  alarmas.js  [10.5 KB, 323l]  — Cola global de alarmas de pedidos (evita que se crucen) · exporta: colaAlarmas, encolarAlarmaReserva, detenerSoundLoopParaReserva, detenerSoundLoopParaPedid…
+  sonidos.js  [2.4 KB, 66l] · exporta: SND_NUEVO_PEDIDO_DESCUENTO, SND_NUEVO_PEDIDO_CUPON_DESCUENTO, SND_CANJE_PUNTOS, SND_CLIEN…
+
+▸ ui/
+  ajustes-movil-2.css  [713 B]  (lo carga ajustes-movil.js)
+  ajustes-movil-3.css  [328 B]  (lo carga ajustes-movil.js)
+  ajustes-movil.css  [2.6 KB]  (lo carga ajustes-movil.js)
+  ajustes-movil.js  [1.7 KB, 48l]  — Estados plegables: botón junto al buscador · exporta: iniciarAjustesMovil
+  ajustes-visuales-2.css  [517 B]  (lo carga ajustes-visuales.js)
+  ajustes-visuales-3.css  [2.7 KB]  (lo carga ajustes-visuales.js)
+  ajustes-visuales-4.css  [1.8 KB]  (lo carga ajustes-visuales.js)
+  ajustes-visuales.css  [826 B]  (lo carga ajustes-visuales.js)
+  ajustes-visuales.js  [1.2 KB, 42l] · exporta: iniciarAjustesVisuales
+  animaciones.css  [2.2 KB]  (lo carga animaciones.js)
+  animaciones.js  [323 B, 12l] · exporta: iniciarAnimaciones
+  badges-origen.css  [1.0 KB]  (lo carga badges-origen.js)
+  badges-origen.js  [3.5 KB, 111l]  — Globitos en las pestañas de arriba · exporta: mesasNuevas, iniciarBadgesOrigen, pintarBadgesOrigen
+  botones-whatsapp.css  [587 B]  (lo carga botones-whatsapp.js)
+  botones-whatsapp.js  [1.7 KB, 48l]  — Escanear pedido + filtro de fecha (WhatsApp / carrito) · exporta: sincronizarBotonesWa, iniciarBotonesWhatsapp
+  hojas-movil.js  [7.1 KB, 235l]  — HOJAS (bottom sheets) en celular · exporta: registrarHoja, iniciarHojasMovil
+  menu-configuracion-2.css  [3.1 KB]  (lo carga menu-configuracion.js)
+  menu-configuracion-3.css  [3.7 KB]  (lo carga menu-configuracion.js)
+  menu-configuracion.css  [1.5 KB]  (lo carga menu-configuracion.js)
+  menu-configuracion.js  [10.5 KB, 282l]  — NUEVO: diseño de hoja que sube desde abajo (va después del -2) · exporta: iniciarMenuConfiguracion
+  plan.css  [148 B]  (lo carga plan.js)
+  plan.js  [4.0 KB, 118l] · exporta: PLAN_SERV, aplicarPlanPedidos, iniciarPlan
+
+══════════════════════════════════════════════════════════════════════════════
+2. CONEXIONES POR ARCHIVO  (importa → / ← lo usan)
+══════════════════════════════════════════════════════════════════════════════
+
+controles/auto-rechazo.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, controles/auto-reservas.js
+  lo usan : (4) controles/auto-reservas.js, controles/tarifa-delivery.js, controles/vistas.js, dialogos/ajuste-tiempos.js
+  ids DOM : autorejBtn, autorejPop, autorejToggle, autorejMinutes, autorejVal, autorejSave
+
+controles/auto-reservas.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, controles/auto-rechazo.js
+  lo usan : (4) controles/auto-rechazo.js, controles/tarifa-delivery.js, controles/vistas.js, nucleo/visibilidad-tienda.js
+  ids DOM : autoresBtn, autoresPop, autoresToggle, autoresMinutes, autoresVal, autoresSave
+
+controles/campana.js
+  importa : nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, sonidos/alarmas.js
+  lo usan : (1) notificaciones/notificaciones.js
+  ids DOM : bellBtn
+
+controles/delivery-gratis.js
+  importa : nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (1) controles/tarifa-delivery.js
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : dgToggle, dgMonto, dgBox, cfgPanel, peToggle, dgGuardar
+
+controles/tarifa-delivery.js
+  importa : dialogos/detalle-pedido.js, nucleo/datos.js, nucleo/estado.js, nucleo/sesion.js, nucleo/utilidades.js, controles/auto-rechazo.js, controles/auto-reservas.js, controles/delivery-gratis.js
+  lo usan : (5) controles/vistas.js, delivery/mapa.js, delivery/mensaje-repartidor.js, nucleo/negocio.js, nucleo/visibilidad-tienda.js
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : deliRecOn, deliRecDesde, deliRecHasta, deliRecMonto, deliRecBody, deliRecHint, deliZonasList, deliBtn, deliPop, deliToggle, deliBase, deliKmIncl +8
+
+controles/vistas.js
+  importa : nucleo/estado.js, pedidos/tablero.js, ui/badges-origen.js, ui/botones-whatsapp.js, controles/auto-rechazo.js, controles/auto-reservas.js, controles/tarifa-delivery.js
+  lo usan : (1) nucleo/visibilidad-tienda.js
+  ids DOM : cfgBtn, bellBtn, pedidoSearchWrap, cfgPanel, autoresBtn, mesaEmptyBanner, originBar, mesasStripWrap, autorejBtn
+
+delivery/mapa.js
+  importa : controles/tarifa-delivery.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/origen-cupones.js
+  lo usan : (4) delivery/mensaje-repartidor.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, nucleo/negocio.js
+  ids DOM : mapaDeliveryOverlay, mapaDeliveryIframe, mapaDeliveryClose
+
+delivery/mensaje-repartidor.js
+  importa : controles/tarifa-delivery.js, dialogos/gestion-repartidores.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/buscador.js, delivery/mapa.js
+  lo usan : (1) dialogos/gestion-repartidores.js
+
+delivery/repartidores.js
+  importa : nucleo/css.js, nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (1) dialogos/gestion-repartidores.js
+  css     : delivery/dlv.css
+
+dialogos/ajuste-tiempos.js
+  importa : controles/auto-rechazo.js, nucleo/css.js, nucleo/estado.js, nucleo/sesion.js, nucleo/utilidades.js
+  lo usan : (3) dialogos/pedir-tiempo.js, ui/menu-configuracion.js, ui/plan.js
+  css     : dialogos/ajuste-tiempos.css
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : at-styles, atErr
+
+dialogos/config-mesas.js
+  importa : mesas/grid.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, ui/plan.js, dialogos/mozos.js
+  lo usan : (2) ui/ajustes-visuales.js, ui/plan.js
+  firestore: mesas, tiendas (doc raíz)  [updateDoc, writeBatch]
+  ids DOM : mcMozosSlot, mesaSizeCtrl, mcSizeSlot, mcInter, mcPerm, mcCompCli, mcCompMozo, mcAutoOn, mcAutoMin, mcList, mcGuardar, autoresToggle +2
+
+dialogos/detalle-mesa.js
+  importa : mesas/alertas.js, mesas/cobro.js, mesas/comprobante-voucher.js, mesas/estado-admin.js, mesas/estado-visual.js, mesas/grid.js, mesas/traspaso.js, nucleo/css.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/metodos-pago.js, dialogos/detalle-pedido.js, dialogos/editor-mesa.js, dialogos/selector-mesas.js
+  lo usan : (6) mesas/alertas.js, mesas/estado-admin.js, mesas/grid.js, mesas/listener-grupos.js, mesas/listener.js, pedidos/tablero.js
+  css     : dialogos/detalle-mesa.css
+  ids DOM : dmId, dmName, dmTime, dmBody, dmAtenderLlamado, mxPago, dmActions
+
+dialogos/detalle-pedido.js
+  importa : delivery/mapa.js, nucleo/datos.js, nucleo/css.js, nucleo/estado.js, nucleo/iconos.js, nucleo/negocio.js, nucleo/utilidades.js, pedidos/accion-estado.js, pedidos/buscador.js, pedidos/delivery-por-fijar.js, pedidos/detalle-cupones.js, pedidos/estados-visibles.js, pedidos/mensajes-wa.js, pedidos/metodos-pago.js, pedidos/origen-cupones.js, pedidos/puntos.js, pedidos/tarjeta.js, ui/hojas-movil.js, dialogos/direccion-negocio.js, dialogos/gestion-repartidores.js, dialogos/pago.js, dialogos/pausa.js, dialogos/punto-entrega.js, dialogos/tiempo-estimado.js
+  lo usan : (10) controles/tarifa-delivery.js, dialogos/detalle-mesa.js, dialogos/direccion-negocio.js, dialogos/pausa.js, dialogos/post-cobro.js, dialogos/selector-mesas.js, mesas/cobro.js, pedidos/cambiar-estado.js, pedidos/tablero.js, pedidos/tarjeta.js
+  css     : dialogos/detalle-pedido.css
+  firestore: pedidos  [updateDoc]
+  ids DOM : dmId, dmName, dmTime, dmBody, dmActions, detailOverlay, detailModal, dmClose
+
+dialogos/direccion-negocio.js
+  importa : delivery/mapa.js, nucleo/css.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, dialogos/detalle-pedido.js, dialogos/punto-entrega.js
+  lo usan : (1) dialogos/detalle-pedido.js
+  css     : dialogos/direccion-negocio.css
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : rnCoords, rnBuscar, rnQuitar, cfgPanel, rnEstado, rnBuscarBtn, rnGpsBtn, rnGuardar, rnEdit, cfgBtn
+
+dialogos/editor-mesa.js
+  importa : mesas/comprobante-voucher.js, mesas/estado-visual.js, mesas/traspaso.js, nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (1) dialogos/detalle-mesa.js
+  firestore: productos  [getDocs]
+  ids DOM : dmAgregarProd, edLista, edBuscar, dmBody
+
+dialogos/escaner-celular.js
+  importa : nucleo/estado.js, nucleo/sesion.js, nucleo/utilidades.js, nuevo-pedido/nuevo-pedido.js
+  lo usan : (2) nucleo/visibilidad-tienda.js, nuevo-pedido/inicio.js
+  firestore: scan_sesiones  [onSnapshot, getDocs, setDoc, updateDoc, deleteDoc, writeBatch]
+  ids DOM : npPairEstado, npScanPhoneBtn, npPairOverlay, npPairBody, npPairFin, npOptClose
+
+dialogos/escaner-pedidos.js
+  importa : nucleo/css.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, nuevo-pedido/avisos-escaner.js, pedidos/buscador.js, dialogos/filtro-fecha.js
+  lo usan : (1) pedidos/listener.js
+  css     : dialogos/escaner-pedidos.css
+  firestore: pedidos  [getDoc]
+  ids DOM : waScanStatus, waScanBtn, waScanCode, waScanVideo, waScanX, waScanGo
+
+dialogos/filtro-fecha-tipos.js
+  importa : nucleo/css.js, nucleo/estado.js, pedidos/buscador.js, pedidos/tablero.js, dialogos/filtro-fecha.js
+  css     : dialogos/filtro-fecha-tipos.css
+
+dialogos/filtro-fecha.js
+  importa : nucleo/css.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/buscador.js, pedidos/filtro-fechas.js, pedidos/listener.js, pedidos/tablero.js
+  lo usan : (2) dialogos/escaner-pedidos.js, dialogos/filtro-fecha-tipos.js
+  css     : dialogos/filtro-fecha.css
+  ids DOM : waFechaLbl, waFechaBtn, waFechaInput, waDesde, waHasta, waFechaVer, waRangoVer
+
+dialogos/gestion-repartidores.js
+  importa : delivery/mensaje-repartidor.js, delivery/repartidores.js, mesas/grid.js, nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (3) delivery/mensaje-repartidor.js, dialogos/detalle-pedido.js, ui/plan.js
+  ids DOM : deliverysVal, dlvNombre, dlvNumero, dlvFoto, dlvFotoPrev, dlvGuardarBtn, dlvCancelarEdit, dlvList, dlvForm, dlvPrev, dlvCfgIntro, dlvCfgList +5
+
+dialogos/mensajes-whatsapp.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, pedidos/mensajes-wa.js
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : cfgPanel, waMsgReset, waMsgGuardar
+
+dialogos/mozos.js
+  importa : nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (2) dialogos/config-mesas.js, ui/plan.js
+  firestore: mozos, trabajadores  [getDocs, setDoc, updateDoc, deleteDoc]
+  ids DOM : mzList, mzSueltos, mzForm, mzUsuario, mzPin, mzLinkInput, mzFormTitulo, mzCopiar, mzWsp, mzGuardar
+
+dialogos/nuevo-pedido-detalle.js
+  importa : nucleo/utilidades.js, nuevo-pedido/ofertas.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  ids DOM : npDetBody, npDetOverlay, npDetLineas, npDetVars, npDetStockChip, npDetActions, npDetGuardar, npDetCancelEdit, npDetMenos, npDetMas, npDetAdd
+
+dialogos/nuevo-pedido-dialogos.js
+  importa : mesas/grupos.js, nuevo-pedido/nuevo-pedido.js
+  ids DOM : npDetX, npDetOverlay, npPairX, npPairOverlay, npOptOverlay, npOptConfirm, mesasGrupoReservarBtn
+
+dialogos/nuevo-pedido-opciones.js
+  importa : nucleo/utilidades.js, nuevo-pedido/ofertas.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  ids DOM : npOptOverlay, npOptProdNombre, npOptBody, npOptConfirm, npOptResumen
+
+dialogos/pago.js
+  importa : nucleo/css.js, nucleo/estado.js, nucleo/sesion.js, nucleo/utilidades.js, pedidos/metodos-pago.js
+  lo usan : (1) dialogos/detalle-pedido.js
+  css     : dialogos/pago.css
+  firestore: pedidos  [updateDoc]
+
+dialogos/pausa.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, nuevo-pedido/nuevo-pedido.js, sonidos/alarmas.js, dialogos/detalle-pedido.js
+  lo usan : (2) dialogos/detalle-pedido.js, pedidos/tarjeta.js
+  firestore: productos, pedidos  [getDoc, getDocs, updateDoc]
+  ids DOM : pausaBody, pausaConfirmarBtn, pausaTiempoValor, pausaTiempoUnidad, pausaMotivo, pausaOverlay, pausaClose, pausaProdRow, pausaProdList, pausaBuscar, pausaCatSel, pausaElegidosTxt
+
+dialogos/pedir-tiempo.js
+  importa : nucleo/css.js, nucleo/utilidades.js, dialogos/ajuste-tiempos.js
+  lo usan : (1) pedidos/accion-estado.js
+  css     : dialogos/pedir-tiempo.css
+  ids DOM : pt-styles, ptMin, ptMax, ptErr, ptKeep, ptOk
+
+dialogos/post-cobro.js
+  importa : mesas/comprobante-voucher.js, nucleo/datos.js, nucleo/estado.js, nucleo/negocio.js, nucleo/utilidades.js, dialogos/detalle-pedido.js
+  lo usan : (1) mesas/cobro.js
+  firestore: pedidos  [updateDoc]
+  ids DOM : dmId, dmName, dmTime, dmBody, dmActions
+
+dialogos/punto-entrega.js
+  importa : nucleo/css.js, nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (2) dialogos/detalle-pedido.js, dialogos/direccion-negocio.js
+  css     : dialogos/punto-entrega.css
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : peLeafletCss, peCoords, peNombre, peReferencia, peBuscar, cfgPanel, peToggle, peEdit, peBuscarBtn, peGpsBtn, peGuardar, cfgBtn
+
+dialogos/selector-mesas.js
+  importa : mesas/grid.js, mesas/traspaso.js, nucleo/datos.js, nucleo/utilidades.js, dialogos/detalle-pedido.js
+  lo usan : (1) dialogos/detalle-mesa.js
+  ids DOM : mtOk, mtTitulo, mtSub, mtList
+
+dialogos/tiempo-estimado.js
+  importa : pedidos/cambiar-estado.js
+  lo usan : (1) dialogos/detalle-pedido.js
+  ids DOM : tiempoOverlay, tiempoMinutos, tiempoOmitir, tiempoConfirmar, tiempoClose
+
+estilos/estilos-base.js
+  importa : nucleo/css.js
+  css     : estilos/mesa-admin.css, estilos/np-ui.css, estilos/deli.css, estilos/voucher.css, estilos/ps.css, estilos/np.css, estilos/mapa.css
+
+mesas/alertas.js
+  importa : dialogos/detalle-mesa.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, mesas/grid.js
+  lo usan : (5) dialogos/detalle-mesa.js, mesas/grid.js, mesas/listener-grupos.js, mesas/listener.js, nucleo/arranque.js
+  firestore: llamados_mesa  [onSnapshot, updateDoc]
+
+mesas/cobro.js
+  importa : dialogos/detalle-pedido.js, dialogos/post-cobro.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, nucleo/sesion.js, nucleo/utilidades.js, pedidos/puntos-cliente.js, pedidos/stock.js, sonidos/alarmas.js, sonidos/sonidos.js, mesas/grid.js
+  lo usan : (1) dialogos/detalle-mesa.js
+  firestore: mesas, grupos_mesas, pedidos  [updateDoc, writeBatch]
+
+mesas/colores-grupo.js
+  lo usan : (3) mesas/grid.js, mesas/grupos.js, mesas/traspaso.js
+
+mesas/comprobante-voucher.js
+  importa : nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (3) dialogos/detalle-mesa.js, dialogos/editor-mesa.js, dialogos/post-cobro.js
+  firestore: grupos_mesas, mesas, pedidos  [updateDoc]
+  ids DOM : dmBody, dmVoucherSubir, dmVoucherImg
+
+mesas/estado-admin.js
+  importa : dialogos/detalle-mesa.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, mesas/estado-visual.js, mesas/grid.js, mesas/traspaso.js
+  lo usan : (1) dialogos/detalle-mesa.js
+  firestore: grupos_mesas, mesas, pedidos  [writeBatch]
+
+mesas/estado-visual.js
+  importa : nucleo/css.js
+  lo usan : (6) dialogos/detalle-mesa.js, dialogos/editor-mesa.js, mesas/estado-admin.js, mesas/grid.js, mesas/traspaso.js, nucleo/utilidades.js
+  css     : mesas/estado-visual.css
+
+mesas/grid.js
+  importa : dialogos/detalle-mesa.js, nucleo/datos.js, nucleo/estado.js, nucleo/filtros-estado.js, nucleo/utilidades.js, ui/plan.js, mesas/alertas.js, mesas/colores-grupo.js, mesas/estado-visual.js, mesas/grupos.js, mesas/reservas.js
+  lo usan : (15) dialogos/config-mesas.js, dialogos/detalle-mesa.js, dialogos/gestion-repartidores.js, dialogos/selector-mesas.js, mesas/alertas.js, mesas/cobro.js, mesas/estado-admin.js, mesas/grupos.js, mesas/listener-grupos.js, mesas/listener.js, mesas/reservas.js, mesas/tamano.js, nucleo/reloj.js, pedidos/automaticos.js, pedidos/tablero.js
+  ids DOM : mesaGrid, mesaEstadoCtrl
+
+mesas/grupos-botones.js
+  importa : mesas/grupos.js
+  ids DOM : mesasGrupoOcuparBtn, mesasGrupoLiberarBtn, mesasGrupoDesagruparBtn, mesasGrupoCancelarBtn
+
+mesas/grupos.js
+  importa : nucleo/datos.js, nucleo/estado.js, nucleo/filtros-estado.js, nucleo/utilidades.js, mesas/colores-grupo.js, mesas/grid.js, mesas/traspaso.js
+  lo usan : (3) dialogos/nuevo-pedido-dialogos.js, mesas/grid.js, mesas/grupos-botones.js
+  firestore: mesas, grupos_mesas  [updateDoc, writeBatch]
+  ids DOM : mesasSelLabel, mesasSelTotal, mesasGrupoCancelarBtn, mesasGrupoReservarBtn, mesasGrupoOcuparBtn, mesasGrupoLiberarBtn, mesasGrupoDesagruparBtn
+
+mesas/listener-grupos.js
+  importa : dialogos/detalle-mesa.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, ui/badges-origen.js, nucleo/utilidades.js, mesas/alertas.js, mesas/grid.js
+  lo usan : (1) nucleo/arranque.js
+  firestore: grupos_mesas  [onSnapshot]
+
+mesas/listener.js
+  importa : dialogos/detalle-mesa.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, sonidos/alarmas.js, ui/badges-origen.js, mesas/alertas.js, mesas/grid.js
+  lo usan : (1) nucleo/arranque.js
+  firestore: mesas  [onSnapshot]
+
+mesas/reservas.js
+  importa : nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, sonidos/alarmas.js, mesas/grid.js, mesas/traspaso.js
+  lo usan : (2) mesas/grid.js, mesas/traspaso.js
+  firestore: mesas, grupos_mesas  [updateDoc, writeBatch]
+
+mesas/tamano.js
+  importa : nucleo/estado.js, mesas/grid.js
+  ids DOM : mesaSizeCtrl
+
+mesas/traspaso.js
+  importa : nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, mesas/colores-grupo.js, mesas/estado-visual.js, mesas/reservas.js
+  lo usan : (6) dialogos/detalle-mesa.js, dialogos/editor-mesa.js, dialogos/selector-mesas.js, mesas/estado-admin.js, mesas/grupos.js, mesas/reservas.js
+  firestore: mesas, pedidos, grupos_mesas  [writeBatch]
+
+notificaciones/notificaciones.js
+  importa : controles/campana.js, nucleo/estado.js, nucleo/utilidades.js, sonidos/alarmas.js
+  lo usan : (7) mesas/alertas.js, mesas/cobro.js, mesas/listener-grupos.js, mesas/listener.js, pedidos/automaticos.js, pedidos/cambiar-estado.js, pedidos/listener.js
+  ids DOM : waBadge, bellDot
+
+nucleo/arranque.js
+  importa : mesas/alertas.js, mesas/listener-grupos.js, mesas/listener.js, pedidos/listener.js, sonidos/sonidos.js, nucleo/datos.js, nucleo/estado.js, nucleo/negocio.js, nucleo/visibilidad-tienda.js
+
+nucleo/css.js
+  lo usan : (24) delivery/repartidores.js, dialogos/ajuste-tiempos.js, dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/escaner-pedidos.js, dialogos/filtro-fecha-tipos.js, dialogos/filtro-fecha.js, dialogos/pago.js, dialogos/pedir-tiempo.js, dialogos/punto-entrega.js, estilos/estilos-base.js, mesas/estado-visual.js, nuevo-pedido/avisos-escaner.js, nuevo-pedido/carga-di…
+  css     : nucleo/x.css
+
+nucleo/datos.js
+  importa : nucleo/estado.js
+  lo usan : (30) controles/campana.js, controles/tarifa-delivery.js, dialogos/config-mesas.js, dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/escaner-pedidos.js, dialogos/filtro-fecha.js, dialogos/post-cobro.js, dialogos/selector-mesas.js, mesas/alertas.js, mesas/cobro.js, mesas/estado-admin.js, mesas/grid.js, mesas/grupos.js, mesas/listener-grupos.js, mesas/listener…
+
+nucleo/estado.js
+  lo usan : (72) controles/auto-rechazo.js, controles/auto-reservas.js, controles/campana.js, controles/delivery-gratis.js, controles/tarifa-delivery.js, controles/vistas.js, delivery/mapa.js, delivery/mensaje-repartidor.js, delivery/repartidores.js, dialogos/ajuste-tiempos.js, dialogos/config-mesas.js, dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, d…
+
+nucleo/filtros-estado.js
+  importa : nucleo/estado.js
+  lo usan : (7) mesas/grid.js, mesas/grupos.js, pedidos/automaticos.js, pedidos/cambiar-estado.js, pedidos/listener.js, pedidos/tablero.js, pedidos/visibilidad-pedido.js
+
+nucleo/iconos.js
+  importa : nucleo/utilidades.js
+  lo usan : (2) dialogos/detalle-pedido.js, pedidos/metodos-pago.js
+
+nucleo/loader.js
+  lo usan : (1) pedidos/listener.js
+  ids DOM : pageLoader
+
+nucleo/negocio.js
+  importa : controles/tarifa-delivery.js, delivery/mapa.js, nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (4) dialogos/detalle-pedido.js, dialogos/post-cobro.js, nucleo/arranque.js, nuevo-pedido/cobro.js
+  firestore: alias_tiendas, tiendas (doc raíz)  [getDoc, getDocs]
+
+nucleo/reloj.js
+  importa : mesas/grid.js, nucleo/estado.js, nucleo/utilidades.js
+  ids DOM : clockTime, clockDate
+
+nucleo/sesion.js
+  importa : nucleo/estado.js
+  lo usan : (13) controles/tarifa-delivery.js, dialogos/ajuste-tiempos.js, dialogos/escaner-celular.js, dialogos/pago.js, mesas/cobro.js, nucleo/visibilidad-tienda.js, nuevo-pedido/cobro.js, pedidos/accion-estado.js, pedidos/automaticos.js, pedidos/cambiar-estado.js, pedidos/delivery-por-fijar.js, pedidos/estados-visibles.js, ui/plan.js
+
+nucleo/utilidades.js
+  importa : mesas/estado-visual.js
+  lo usan : (64) controles/auto-rechazo.js, controles/auto-reservas.js, controles/campana.js, controles/delivery-gratis.js, controles/tarifa-delivery.js, delivery/mapa.js, delivery/mensaje-repartidor.js, delivery/repartidores.js, dialogos/ajuste-tiempos.js, dialogos/config-mesas.js, dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, dialogos/escaner-celul…
+  ids DOM : toast
+
+nucleo/visibilidad-tienda.js
+  importa : controles/auto-reservas.js, controles/tarifa-delivery.js, controles/vistas.js, dialogos/escaner-celular.js, nuevo-pedido/nuevo-pedido.js, ui/plan.js, nucleo/estado.js, nucleo/sesion.js
+  lo usan : (2) nucleo/arranque.js, ui/plan.js
+  firestore: tiendas (doc raíz)  [getDoc]
+  ids DOM : nuevoPedidoWrap
+
+nuevo-pedido/adicionales.js
+  importa : nucleo/estado.js
+  lo usan : (1) nuevo-pedido/catalogo.js
+  firestore: adicionales  [onSnapshot]
+
+nuevo-pedido/avisos-escaner.js
+  importa : nucleo/css.js, sonidos/alarmas.js
+  lo usan : (2) dialogos/escaner-pedidos.js, nuevo-pedido/busqueda-codigo.js
+  css     : nuevo-pedido/avisos-escaner.css
+  ids DOM : npNoEncontrado
+
+nuevo-pedido/busqueda-codigo.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, nuevo-pedido/avisos-escaner.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  firestore: productos  [getDoc, getDocs]
+
+nuevo-pedido/carga-diferida.js
+  importa : nucleo/css.js
+  css     : nuevo-pedido/carga-diferida.css
+
+nuevo-pedido/carrito.js
+  importa : nucleo/utilidades.js, nuevo-pedido/ofertas.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  ids DOM : npCartItems, npCartTotal, npConfirmarBtn
+
+nuevo-pedido/catalogo.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, nuevo-pedido/adicionales.js, nuevo-pedido/ofertas.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  firestore: productos  [getDocs]
+  ids DOM : npGrid, npRefreshBtn, npFiltros, npEmpty
+
+nuevo-pedido/cobro.js
+  importa : nucleo/estado.js, nucleo/negocio.js, nucleo/sesion.js, nucleo/utilidades.js, sonidos/sonidos.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  firestore: productos, pedidos  [addDoc, runTransaction]
+  ids DOM : npClienteNombre, npConfirmarBtn
+
+nuevo-pedido/escaner-camara-usb.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, nuevo-pedido/nuevo-pedido.js
+  lo usan : (1) nuevo-pedido/inicio.js
+  ids DOM : npCamOverlay, npCamVideo, npCamX
+
+nuevo-pedido/inicio.js
+  importa : dialogos/escaner-celular.js, nuevo-pedido/escaner-camara-usb.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  ids DOM : npSearchInput, npClearSearch, npScanCamBtn, npScanPhoneBtn, npRefreshBtn, npConfirmarBtn, npGrid, npPagoRow, npCartItems
+
+nuevo-pedido/movil.js
+  importa : nucleo/css.js, nuevo-pedido/nuevo-pedido.js
+  css     : nuevo-pedido/movil.css, nuevo-pedido/movil-2.css, nuevo-pedido/movil-3.css, nuevo-pedido/movil-4.css, nuevo-pedido/movil-5.css
+  ids DOM : nuevoPedidoWrap, npCartTotal, npBarraMovil, npRefreshBtn, npSearchInput, npGrid
+
+nuevo-pedido/nuevo-pedido.js
+  importa : dialogos/nuevo-pedido-detalle.js, dialogos/nuevo-pedido-opciones.js, nucleo/estado.js, nucleo/utilidades.js, nuevo-pedido/busqueda-codigo.js, nuevo-pedido/carrito.js, nuevo-pedido/catalogo.js, nuevo-pedido/cobro.js, nuevo-pedido/inicio.js, nuevo-pedido/precios-stock.js, nuevo-pedido/promociones.js
+  lo usan : (6) dialogos/escaner-celular.js, dialogos/nuevo-pedido-dialogos.js, dialogos/pausa.js, nucleo/visibilidad-tienda.js, nuevo-pedido/escaner-camara-usb.js, nuevo-pedido/movil.js
+  firestore: adicionales  [getDocs]
+  ids DOM : npAdicionales
+
+nuevo-pedido/ofertas.js
+  importa : nucleo/utilidades.js
+  lo usan : (6) dialogos/nuevo-pedido-detalle.js, dialogos/nuevo-pedido-opciones.js, nuevo-pedido/carrito.js, nuevo-pedido/catalogo.js, nuevo-pedido/precios-stock.js, nuevo-pedido/promociones.js
+
+nuevo-pedido/precios-stock.js
+  importa : nucleo/utilidades.js, nuevo-pedido/ofertas.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  ids DOM : npGrid, npEmpty, npProgress, npProgressBar, npProgressTxt
+
+nuevo-pedido/promociones.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, pedidos/metodos-pago.js, nuevo-pedido/ofertas.js
+  lo usan : (1) nuevo-pedido/nuevo-pedido.js
+  firestore: promociones_geinz  [getDocs]
+  ids DOM : npPagoRow
+
+pedidos/accion-estado.js
+  importa : dialogos/pedir-tiempo.js, nucleo/sesion.js, nucleo/utilidades.js, pedidos/cambiar-estado.js, pedidos/delivery-por-fijar.js, pedidos/origen-cupones.js
+  lo usan : (2) dialogos/detalle-pedido.js, pedidos/tarjeta.js
+
+pedidos/automaticos.js
+  importa : mesas/grid.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, nucleo/filtros-estado.js, nucleo/sesion.js, nucleo/utilidades.js, sonidos/alarmas.js, pedidos/cambiar-estado.js, pedidos/origen-cupones.js
+  lo usan : (1) pedidos/listener.js
+  firestore: mesas, grupos_mesas  [writeBatch]
+
+pedidos/buscador.js
+  importa : nucleo/datos.js, pedidos/tablero.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/cambiar-estado.js, pedidos/origen-cupones.js, pedidos/visibilidad-pedido.js
+  lo usan : (7) delivery/mensaje-repartidor.js, dialogos/detalle-pedido.js, dialogos/escaner-pedidos.js, dialogos/filtro-fecha-tipos.js, dialogos/filtro-fecha.js, pedidos/tablero.js, pedidos/visibilidad-pedido.js
+  ids DOM : pedidoSearchResult, pedidoSearchClear, pedidoSearchInput
+
+pedidos/cambiar-estado.js
+  importa : dialogos/detalle-pedido.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, nucleo/filtros-estado.js, nucleo/sesion.js, nucleo/utilidades.js, sonidos/alarmas.js, sonidos/sonidos.js, pedidos/puntos-cliente.js, pedidos/puntos.js, pedidos/stock.js, pedidos/tablero.js
+  lo usan : (5) dialogos/tiempo-estimado.js, pedidos/accion-estado.js, pedidos/automaticos.js, pedidos/buscador.js, pedidos/listener.js
+  firestore: pedidos  [getDoc, updateDoc]
+
+pedidos/delivery-por-fijar.js
+  importa : nucleo/css.js, nucleo/estado.js, nucleo/sesion.js, nucleo/utilidades.js
+  lo usan : (4) dialogos/detalle-pedido.js, pedidos/accion-estado.js, pedidos/listener.js, pedidos/tarjeta.js
+  css     : pedidos/delivery-por-fijar.css
+  firestore: pedidos  [updateDoc]
+  ids DOM : fdInput, fdTotal, fdEnviar
+
+pedidos/detalle-cupones.js
+  importa : nucleo/datos.js, nucleo/utilidades.js, pedidos/estados-visibles.js, pedidos/origen-cupones.js
+  lo usan : (2) dialogos/detalle-pedido.js, pedidos/tarjeta.js
+
+pedidos/estados-visibles.js
+  importa : nucleo/datos.js, nucleo/estado.js, nucleo/sesion.js, pedidos/origen-cupones.js
+  lo usan : (5) dialogos/detalle-pedido.js, pedidos/detalle-cupones.js, pedidos/tablero.js, pedidos/tarjeta.js, ui/menu-configuracion.js
+
+pedidos/filtro-fechas.js
+  importa : nucleo/estado.js
+  lo usan : (3) dialogos/filtro-fecha.js, pedidos/listener.js, pedidos/tablero.js
+
+pedidos/listener.js
+  importa : dialogos/escaner-pedidos.js, notificaciones/notificaciones.js, nucleo/datos.js, nucleo/estado.js, nucleo/filtros-estado.js, nucleo/loader.js, nucleo/utilidades.js, sonidos/alarmas.js, sonidos/sonidos.js, pedidos/automaticos.js, pedidos/cambiar-estado.js, pedidos/delivery-por-fijar.js, pedidos/filtro-fechas.js, pedidos/origen-cupones.js, pedidos/tablero.js, pedidos/tarjeta.js
+  lo usan : (2) dialogos/filtro-fecha.js, nucleo/arranque.js
+  firestore: pedidos  [onSnapshot]
+
+pedidos/mensajes-wa.js
+  importa : nucleo/estado.js
+  lo usan : (2) dialogos/detalle-pedido.js, dialogos/mensajes-whatsapp.js
+
+pedidos/metodos-pago.js
+  importa : nucleo/estado.js, nucleo/iconos.js
+  lo usan : (4) dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/pago.js, nuevo-pedido/promociones.js
+
+pedidos/origen-cupones.js
+  importa : nucleo/utilidades.js
+  lo usan : (13) delivery/mapa.js, dialogos/detalle-pedido.js, pedidos/accion-estado.js, pedidos/automaticos.js, pedidos/buscador.js, pedidos/detalle-cupones.js, pedidos/estados-visibles.js, pedidos/listener.js, pedidos/puntos-cliente.js, pedidos/puntos.js, pedidos/visibilidad-pedido.js, sonidos/alarmas.js, ui/badges-origen.js
+
+pedidos/puntos-cliente.js
+  importa : nucleo/estado.js, nucleo/utilidades.js, pedidos/origen-cupones.js
+  lo usan : (2) mesas/cobro.js, pedidos/cambiar-estado.js
+  firestore: clientes, pedidos  [addDoc, runTransaction, writeBatch]
+
+pedidos/puntos.js
+  importa : nucleo/estado.js, pedidos/origen-cupones.js, pedidos/tablero.js
+  lo usan : (3) dialogos/detalle-pedido.js, pedidos/cambiar-estado.js, pedidos/tarjeta.js
+  firestore: productos  [getDoc]
+
+pedidos/stock.js
+  importa : nucleo/estado.js, nucleo/utilidades.js
+  lo usan : (2) mesas/cobro.js, pedidos/cambiar-estado.js
+  firestore: productos  [runTransaction]
+
+pedidos/tablero.js
+  importa : dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, mesas/grid.js, nucleo/datos.js, nucleo/estado.js, nucleo/filtros-estado.js, nucleo/utilidades.js, pedidos/buscador.js, pedidos/estados-visibles.js, pedidos/filtro-fechas.js, pedidos/tarjeta.js, pedidos/visibilidad-pedido.js
+  lo usan : (8) controles/vistas.js, dialogos/filtro-fecha-tipos.js, dialogos/filtro-fecha.js, pedidos/buscador.js, pedidos/cambiar-estado.js, pedidos/listener.js, pedidos/puntos.js, ui/menu-configuracion.js
+  ids DOM : mesaEmptyBanner, statusTabs
+
+pedidos/tarjeta.js
+  importa : dialogos/detalle-pedido.js, dialogos/pausa.js, nucleo/datos.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/accion-estado.js, pedidos/delivery-por-fijar.js, pedidos/detalle-cupones.js, pedidos/estados-visibles.js, pedidos/puntos.js
+  lo usan : (3) dialogos/detalle-pedido.js, pedidos/listener.js, pedidos/tablero.js
+
+pedidos/visibilidad-pedido.js
+  importa : nucleo/estado.js, nucleo/filtros-estado.js, pedidos/buscador.js, pedidos/origen-cupones.js
+  lo usan : (2) pedidos/buscador.js, pedidos/tablero.js
+
+sonidos/alarmas.js
+  importa : nucleo/datos.js, nucleo/estado.js, pedidos/origen-cupones.js, sonidos/sonidos.js
+  lo usan : (11) controles/campana.js, dialogos/pausa.js, mesas/cobro.js, mesas/listener.js, mesas/reservas.js, notificaciones/notificaciones.js, nuevo-pedido/avisos-escaner.js, pedidos/automaticos.js, pedidos/cambiar-estado.js, pedidos/listener.js, sonidos/sonidos.js
+
+sonidos/sonidos.js
+  importa : nucleo/estado.js, sonidos/alarmas.js
+  lo usan : (6) mesas/cobro.js, nucleo/arranque.js, nuevo-pedido/cobro.js, pedidos/cambiar-estado.js, pedidos/listener.js, sonidos/alarmas.js
+
+ui/ajustes-movil.js
+  importa : nucleo/css.js
+  css     : ui/ajustes-movil.css, ui/ajustes-movil-2.css, ui/ajustes-movil-3.css
+  ids DOM : statusTabs
+
+ui/ajustes-visuales.js
+  importa : dialogos/config-mesas.js, nucleo/css.js
+  css     : ui/ajustes-visuales.css, ui/ajustes-visuales-2.css, ui/ajustes-visuales-3.css, ui/ajustes-visuales-4.css
+
+ui/animaciones.js
+  importa : nucleo/css.js
+  css     : ui/animaciones.css
+
+ui/badges-origen.js
+  importa : nucleo/css.js, nucleo/datos.js, pedidos/origen-cupones.js
+  lo usan : (3) controles/vistas.js, mesas/listener-grupos.js, mesas/listener.js
+  css     : ui/badges-origen.css
+  ids DOM : originBar
+
+ui/botones-whatsapp.js
+  importa : nucleo/css.js, nucleo/estado.js
+  lo usan : (1) controles/vistas.js
+  css     : ui/botones-whatsapp.css
+  ids DOM : waTopBtns, tabsToggleBtn, clockTime, bellBtn
+
+ui/hojas-movil.js
+  lo usan : (2) dialogos/detalle-pedido.js, ui/menu-configuracion.js
+
+ui/menu-configuracion.js
+  importa : dialogos/ajuste-tiempos.js, nucleo/css.js, nucleo/estado.js, nucleo/utilidades.js, pedidos/estados-visibles.js, pedidos/tablero.js, ui/hojas-movil.js
+  css     : ui/menu-configuracion.css, ui/menu-configuracion-2.css, ui/menu-configuracion-3.css
+  firestore: tiendas (doc raíz)  [updateDoc]
+  ids DOM : bellBtn, estGuardar, deliverysBtn, statusTabs, cfgPanel, cfgBtn
+
+ui/plan.js
+  importa : dialogos/ajuste-tiempos.js, dialogos/config-mesas.js, dialogos/gestion-repartidores.js, dialogos/mozos.js, nucleo/css.js, nucleo/estado.js, nucleo/sesion.js, nucleo/visibilidad-tienda.js
+  lo usan : (3) dialogos/config-mesas.js, mesas/grid.js, nucleo/visibilidad-tienda.js
+  css     : ui/plan.css
+  ids DOM : estBtn, npScanCamBtn, npScanPhoneBtn
+
+══════════════════════════════════════════════════════════════════════════════
+3. FIRESTORE — colecciones y quién las toca
+══════════════════════════════════════════════════════════════════════════════
+Nota: las operaciones [..] son por ARCHIVO, no por colección; si un archivo toca varias colecciones, aparece en todas.
+
+■ pedidos  (14 archivos)
+  ESCRIBEN:
+    dialogos/detalle-pedido.js [updateDoc]
+    dialogos/pago.js [updateDoc]
+    dialogos/pausa.js [getDoc,getDocs,updateDoc]
+    dialogos/post-cobro.js [updateDoc]
+    mesas/cobro.js [updateDoc,writeBatch]
+    mesas/comprobante-voucher.js [updateDoc]
+    mesas/estado-admin.js [writeBatch]
+    mesas/traspaso.js [writeBatch]
+    nuevo-pedido/cobro.js [addDoc,runTransaction]
+    pedidos/cambiar-estado.js [getDoc,updateDoc]
+    pedidos/delivery-por-fijar.js [updateDoc]
+    pedidos/puntos-cliente.js [addDoc,runTransaction,writeBatch]
+  leen / solo referencian:
+    dialogos/escaner-pedidos.js [getDoc]
+    pedidos/listener.js [onSnapshot]
+
+■ mesas  (9 archivos)
+  ESCRIBEN:
+    dialogos/config-mesas.js [updateDoc,writeBatch]
+    mesas/cobro.js [updateDoc,writeBatch]
+    mesas/comprobante-voucher.js [updateDoc]
+    mesas/estado-admin.js [writeBatch]
+    mesas/grupos.js [updateDoc,writeBatch]
+    mesas/reservas.js [updateDoc,writeBatch]
+    mesas/traspaso.js [writeBatch]
+    pedidos/automaticos.js [writeBatch]
+  leen / solo referencian:
+    mesas/listener.js [onSnapshot]
+
+■ grupos_mesas  (8 archivos)
+  ESCRIBEN:
+    mesas/cobro.js [updateDoc,writeBatch]
+    mesas/comprobante-voucher.js [updateDoc]
+    mesas/estado-admin.js [writeBatch]
+    mesas/grupos.js [updateDoc,writeBatch]
+    mesas/reservas.js [updateDoc,writeBatch]
+    mesas/traspaso.js [writeBatch]
+    pedidos/automaticos.js [writeBatch]
+  leen / solo referencian:
+    mesas/listener-grupos.js [onSnapshot]
+
+■ productos  (7 archivos)
+  ESCRIBEN:
+    dialogos/pausa.js [getDoc,getDocs,updateDoc]
+    nuevo-pedido/cobro.js [addDoc,runTransaction]
+    pedidos/stock.js [runTransaction]
+  leen / solo referencian:
+    dialogos/editor-mesa.js [getDocs]
+    nuevo-pedido/busqueda-codigo.js [getDoc,getDocs]
+    nuevo-pedido/catalogo.js [getDocs]
+    pedidos/puntos.js [getDoc]
+
+■ adicionales  (2 archivos)
+  leen / solo referencian:
+    nuevo-pedido/adicionales.js [onSnapshot]
+    nuevo-pedido/nuevo-pedido.js [getDocs]
+
+■ scan_sesiones  (1 archivos)
+  ESCRIBEN:
+    dialogos/escaner-celular.js [onSnapshot,getDocs,setDoc,updateDoc,deleteDoc,writeBatch]
+
+■ mozos  (1 archivos)
+  ESCRIBEN:
+    dialogos/mozos.js [getDocs,setDoc,updateDoc,deleteDoc]
+
+■ trabajadores  (1 archivos)
+  ESCRIBEN:
+    dialogos/mozos.js [getDocs,setDoc,updateDoc,deleteDoc]
+
+■ llamados_mesa  (1 archivos)
+  ESCRIBEN:
+    mesas/alertas.js [onSnapshot,updateDoc]
+
+■ alias_tiendas  (1 archivos)
+  leen / solo referencian:
+    nucleo/negocio.js [getDoc,getDocs]
+
+■ promociones_geinz  (1 archivos)
+  leen / solo referencian:
+    nuevo-pedido/promociones.js [getDocs]
+
+■ clientes  (1 archivos)
+  ESCRIBEN:
+    pedidos/puntos-cliente.js [addDoc,runTransaction,writeBatch]
+
+══════════════════════════════════════════════════════════════════════════════
+4. ARCHIVOS MÁS IMPORTADOS (si los tocas, afecta a muchos)
+══════════════════════════════════════════════════════════════════════════════
+   72  nucleo/estado.js
+   64  nucleo/utilidades.js
+   30  nucleo/datos.js
+   24  nucleo/css.js
+   15  mesas/grid.js
+   13  nucleo/sesion.js
+   13  pedidos/origen-cupones.js
+   11  sonidos/alarmas.js
+   10  dialogos/detalle-pedido.js
+    8  pedidos/tablero.js
+    7  notificaciones/notificaciones.js
+    7  nucleo/filtros-estado.js
+    7  pedidos/buscador.js
+    6  dialogos/detalle-mesa.js
+    6  mesas/estado-visual.js
+
+══════════════════════════════════════════════════════════════════════════════
+5. MÓDULOS QUE NADIE IMPORTA (los activa algo externo: HTML o archivo de entrada)
+══════════════════════════════════════════════════════════════════════════════
+  dialogos/filtro-fecha-tipos.js  → iniciarFiltroFechaTipos
+  dialogos/mensajes-whatsapp.js  → iniciarMensajesWhatsapp
+  dialogos/nuevo-pedido-dialogos.js  → iniciarNuevoPedidoDialogos, iniciarNuevoPedidoDialogos2
+  estilos/estilos-base.js  → iniciarEstilosBase
+  mesas/grupos-botones.js  → iniciarGruposBotones
+  mesas/tamano.js  → iniciarTamano
+  nucleo/arranque.js  → iniciarArranque
+  nucleo/reloj.js  → iniciarReloj
+  nuevo-pedido/carga-diferida.js  → iniciarCargaDiferida
+  nuevo-pedido/movil.js  → iniciarMovil
+  ui/ajustes-movil.js  → iniciarAjustesMovil
+  ui/ajustes-visuales.js  → iniciarAjustesVisuales
+  ui/animaciones.js  → iniciarAnimaciones
+  ui/menu-configuracion.js  → iniciarMenuConfiguracion
+  (62 funciones iniciarXxx() en total)
+
+══════════════════════════════════════════════════════════════════════════════
+6. IMPORTS CIRCULARES (funcionan, pero cuidado al mover código)
+══════════════════════════════════════════════════════════════════════════════
+  ciclo 1: controles/auto-rechazo.js ↔ controles/auto-reservas.js
+  ciclo 2: sonidos/alarmas.js ↔ sonidos/sonidos.js
+  grupo entrelazado 3: 36 archivos que se importan unos a otros (indirectamente):
+    controles/tarifa-delivery.js, controles/vistas.js, delivery/mapa.js, delivery/mensaje-repartidor.js, dialogos/config-mesas.js, dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, dialogos/escaner-celular.js, dialogos/gestion-repartidores.js, dialogos/pausa.js, dialogos/post-cobro.js, dialogos/selector-mesas.js, dialogos/tiempo-estimado.js, mesas/alertas.js, mesas/cobro.js, mesas/estado-admin.js, mesas/grid.js, mesas/grupos.js, mesas/reservas.js, mesas/traspaso.js, nucleo/negocio.js, nucleo/visibilidad-tienda.js, nuevo-pedido/cobro.js, nuevo-pedido/escaner-camara-usb.js, nuevo-pedido/inicio.js, nuevo-pedido/nuevo-pedido.js, pedidos/accion-estado.js, pedidos/buscador.js, pedidos/cambiar-estado.js, pedidos/puntos.js, pedidos/tablero.js, pedidos/tarjeta.js, pedidos/visibilidad-pedido.js, ui/plan.js
+  ciclo 4: dialogos/escaner-pedidos.js ↔ dialogos/filtro-fecha.js ↔ pedidos/listener.js
+
+══════════════════════════════════════════════════════════════════════════════
+7. IMPORTS A ARCHIVOS QUE NO ESTÁN EN ESTA CARPETA (pídelos si el cambio los toca)
+══════════════════════════════════════════════════════════════════════════════
+  ../../../db/db.js  (fuera de la carpeta)
+      usado por: dialogos/config-mesas.js, dialogos/escaner-celular.js, mesas/cobro.js, mesas/estado-admin.js, mesas/grupos.js, mesas/reservas.js, mesas/traspaso.js, nucleo/negocio.js, nuevo-pedido/cobro.js, pedidos/automaticos.js, pedidos/puntos-cliente.js, pedidos/stock.js
+  ../../../rutas/rutas.js  (fuera de la carpeta)
+      usado por: controles/delivery-gratis.js, controles/tarifa-delivery.js, dialogos/ajuste-tiempos.js, dialogos/config-mesas.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, dialogos/escaner-celular.js, dialogos/escaner-pedidos.js, dialogos/mensajes-whatsapp.js, dialogos/moz…
+  ../../comprobante_mesa.js  (fuera de la carpeta)
+      usado por: dialogos/pago.js, dialogos/post-cobro.js, mesas/comprobante-voucher.js
+  ../../comprobantes.js  (fuera de la carpeta)
+      usado por: mesas/comprobante-voucher.js, nucleo/negocio.js
+  ../../scan_camara.js  (fuera de la carpeta)
+      usado por: dialogos/escaner-pedidos.js, nuevo-pedido/escaner-camara-usb.js
+
+  Librerías por URL:
+    https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js  (40 archivos)
+    https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm  (1 archivos)
+
+══════════════════════════════════════════════════════════════════════════════
+8. CSS REPARTIDO — clases definidas en varios .css (revisa TODOS antes de cambiar una)
+══════════════════════════════════════════════════════════════════════════════
+
+.show  → 12 archivos CSS
+  css: delivery/dlv.css, dialogos/ajuste-tiempos.css, dialogos/pedir-tiempo.css, estilos/deli.css, estilos/mapa.css, estilos/np-ui.css, estilos/np.css, nuevo-pedido/avisos-escaner.css, nuevo-pedido/movil-3.css, ui/menu-configuracion-2.css, ui/menu-configuracion-3.css, ui/menu-configuracion.css
+  js : controles/auto-rechazo.js, controles/auto-reservas.js, controles/tarifa-delivery.js, controles/vistas.js, delivery/mapa.js, dialogos/ajuste-tiempos.js, dialogos/config-mesas.js, dialogos/detalle-mesa.js
+
+.oc-btn  → 9 archivos CSS
+  css: delivery/dlv.css, dialogos/detalle-pedido.css, dialogos/escaner-pedidos.css, estilos/mesa-admin.css, ui/ajustes-movil.css, ui/ajustes-visuales.css, ui/animaciones.css, ui/menu-configuracion-3.css, ui/menu-configuracion.css
+  js : controles/delivery-gratis.js, delivery/mapa.js, dialogos/ajuste-tiempos.js, dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/escaner-celular.js, dialogos/filtro-fecha-tipos.js
+
+.order-card  → 8 archivos CSS
+  css: estilos/mapa.css, estilos/ps.css, estilos/voucher.css, pedidos/delivery-por-fijar.css, ui/ajustes-movil.css, ui/ajustes-visuales.css, ui/animaciones.css, ui/menu-configuracion.css
+  js : pedidos/buscador.js, pedidos/tarjeta.js
+
+.on  → 7 archivos CSS
+  css: dialogos/ajuste-tiempos.css, dialogos/detalle-mesa.css, dialogos/pedir-tiempo.css, estilos/deli.css, estilos/np-ui.css, ui/ajustes-movil-2.css, ui/botones-whatsapp.css
+  js : controles/auto-rechazo.js, controles/auto-reservas.js, controles/campana.js, controles/delivery-gratis.js, controles/tarifa-delivery.js, dialogos/ajuste-tiempos.js, dialogos/detalle-mesa.js, dialogos/direccion-negocio.js
+
+.mesa-box  → 5 archivos CSS
+  css: estilos/mesa-admin.css, mesas/estado-visual.css, ui/ajustes-visuales.css, ui/animaciones.css, ui/menu-configuracion-2.css
+  js : mesas/grid.js
+
+.np-grid  → 5 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil-3.css, nuevo-pedido/movil-5.css, nuevo-pedido/movil.css
+
+.np-cart-panel  → 5 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil-2.css, nuevo-pedido/movil-3.css, nuevo-pedido/movil.css
+  js : nuevo-pedido/movil.js
+
+.autorej-btn  → 5 archivos CSS
+  css: ui/ajustes-movil.css, ui/animaciones.css, ui/botones-whatsapp.css, ui/menu-configuracion-3.css, ui/menu-configuracion.css
+  js : ui/botones-whatsapp.js, ui/menu-configuracion.js
+
+.active  → 4 archivos CSS
+  css: delivery/dlv.css, dialogos/filtro-fecha.css, estilos/np-ui.css, estilos/np.css
+  js : controles/vistas.js, dialogos/filtro-fecha-tipos.js, dialogos/filtro-fecha.js, dialogos/gestion-repartidores.js, dialogos/nuevo-pedido-opciones.js, dialogos/pausa.js, mesas/grid.js, mesas/tamano.js
+
+.primary  → 4 archivos CSS
+  css: dialogos/detalle-pedido.css, dialogos/escaner-pedidos.css, dialogos/filtro-fecha.css, dialogos/pedir-tiempo.css
+  js : dialogos/detalle-pedido.js, dialogos/filtro-fecha.js, dialogos/pedir-tiempo.js, dialogos/post-cobro.js, pedidos/delivery-por-fijar.js, pedidos/tarjeta.js
+
+.dot  → 4 archivos CSS
+  css: estilos/mesa-admin.css, ui/animaciones.css, ui/botones-whatsapp.css, ui/menu-configuracion.css
+  js : mesas/grid.js, notificaciones/notificaciones.js
+
+.np-card  → 4 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil-2.css, nuevo-pedido/movil.css
+  js : nuevo-pedido/catalogo.js, nuevo-pedido/inicio.js
+
+.np-panel  → 4 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil-5.css, nuevo-pedido/movil.css
+
+.np-cart-items  → 4 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil-3.css, nuevo-pedido/movil.css
+
+.npc-ico  → 4 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil-2.css, nuevo-pedido/movil.css
+  js : dialogos/nuevo-pedido-opciones.js, nuevo-pedido/carrito.js
+
+.stab  → 4 archivos CSS
+  css: ui/ajustes-movil.css, ui/animaciones.css, ui/botones-whatsapp.css, ui/menu-configuracion.css
+  js : pedidos/buscador.js, pedidos/estados-visibles.js, pedidos/tablero.js
+
+.dlv-ov  → 3 archivos CSS
+  css: delivery/dlv.css, dialogos/filtro-fecha-tipos.css, dialogos/filtro-fecha.css
+  js : dialogos/config-mesas.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, dialogos/escaner-pedidos.js, dialogos/filtro-fecha.js, dialogos/gestion-repartidores.js, dialogos/mensajes-whatsapp.js, dialogos/mozos.js
+
+.dlv-box  → 3 archivos CSS
+  css: delivery/dlv.css, dialogos/filtro-fecha.css, ui/ajustes-visuales.css
+  js : dialogos/config-mesas.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, dialogos/filtro-fecha-tipos.js, dialogos/filtro-fecha.js, dialogos/gestion-repartidores.js, dialogos/mensajes-whatsapp.js, dialogos/mozos.js
+
+.danger  → 3 archivos CSS
+  css: delivery/dlv.css, dialogos/detalle-mesa.css, estilos/np.css
+  js : dialogos/detalle-mesa.js, dialogos/detalle-pedido.js, dialogos/direccion-negocio.js, dialogos/escaner-celular.js, dialogos/gestion-repartidores.js, dialogos/mozos.js, nucleo/utilidades.js, nuevo-pedido/carrito.js
+
+.np-confirmar-btn  → 3 archivos CSS
+  css: delivery/dlv.css, estilos/np-ui.css, estilos/np.css
+  js : dialogos/config-mesas.js, dialogos/direccion-negocio.js, dialogos/editor-mesa.js, dialogos/gestion-repartidores.js, dialogos/mensajes-whatsapp.js, dialogos/mozos.js, dialogos/nuevo-pedido-detalle.js, dialogos/pausa.js
+
+.off  → 3 archivos CSS
+  css: dialogos/ajuste-tiempos.css, estilos/deli.css, ui/ajustes-visuales-3.css
+  js : controles/tarifa-delivery.js, dialogos/ajuste-tiempos.js, dialogos/escaner-pedidos.js, dialogos/gestion-repartidores.js, dialogos/mozos.js, dialogos/nuevo-pedido-detalle.js, pedidos/filtro-fechas.js
+
+.shake  → 3 archivos CSS
+  css: dialogos/ajuste-tiempos.css, dialogos/pedir-tiempo.css, ui/ajustes-visuales-3.css
+  js : dialogos/ajuste-tiempos.js, dialogos/pedir-tiempo.js
+
+.gratis  → 3 archivos CSS
+  css: dialogos/detalle-pedido.css, dialogos/escaner-pedidos.css, estilos/mapa.css
+  js : controles/delivery-gratis.js, delivery/mapa.js, delivery/mensaje-repartidor.js, pedidos/delivery-por-fijar.js, pedidos/detalle-cupones.js
+
+.loaded  → 3 archivos CSS
+  css: estilos/mapa.css, estilos/np-ui.css, ui/ajustes-visuales-2.css
+  js : delivery/mapa.js, dialogos/nuevo-pedido-detalle.js, nuevo-pedido/catalogo.js
+
+.vista-oculta  → 3 archivos CSS
+  css: estilos/mapa.css, nuevo-pedido/movil-5.css, ui/menu-configuracion.css
+  js : controles/vistas.js, nuevo-pedido/movil.js, pedidos/estados-visibles.js
+
+.np-pago-btn  → 3 archivos CSS
+  css: estilos/mapa.css, estilos/np.css, nuevo-pedido/movil-2.css
+  js : nuevo-pedido/inicio.js, nuevo-pedido/promociones.js
+
+.mb-status  → 3 archivos CSS
+  css: estilos/mesa-admin.css, ui/animaciones.css, ui/menu-configuracion-2.css
+  js : mesas/grid.js
+
+.mesa-alerta-badge  → 3 archivos CSS
+  css: estilos/mesa-admin.css, mesas/estado-visual.css, ui/menu-configuracion-2.css
+  js : mesas/alertas.js, mesas/estado-visual.js
+
+.np-search-wrap  → 3 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil.css
+
+.np-img-wrap  → 3 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, ui/ajustes-visuales-2.css
+  js : nuevo-pedido/catalogo.js
+
+.np-name  → 3 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil.css
+  js : nuevo-pedido/catalogo.js, nuevo-pedido/movil.js
+
+.np-price  → 3 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil.css
+  js : nuevo-pedido/catalogo.js
+
+.ok  → 3 archivos CSS
+  css: estilos/np-ui.css, estilos/ps.css, ui/ajustes-visuales-3.css
+  js : controles/delivery-gratis.js, delivery/mapa.js, dialogos/editor-mesa.js, dialogos/escaner-celular.js, dialogos/nuevo-pedido-detalle.js, dialogos/selector-mesas.js, mesas/reservas.js, nucleo/css.js
+
+.np-filtros  → 3 archivos CSS
+  css: estilos/np-ui.css, estilos/np.css, nuevo-pedido/movil.css
+
+.np-cart-row  → 3 archivos CSS
+  css: estilos/np.css, nuevo-pedido/movil-2.css, nuevo-pedido/movil-3.css
+  js : nuevo-pedido/carrito.js
+
+.board-col  → 3 archivos CSS
+  css: ui/ajustes-movil-3.css, ui/animaciones.css, ui/botones-whatsapp.css
+  js : pedidos/buscador.js, pedidos/estados-visibles.js, pedidos/tablero.js
+
+.origin-chip  → 3 archivos CSS
+  css: ui/ajustes-movil.css, ui/animaciones.css, ui/badges-origen.css
+  js : controles/vistas.js, nucleo/visibilidad-tienda.js, ui/badges-origen.js, ui/plan.js
+
+══════════════════════════════════════════════════════════════════════════════
+9. CSS QUE NINGÚN JS CARGA con importarCss (¿los enlaza el HTML?)
+══════════════════════════════════════════════════════════════════════════════
+  ninguno

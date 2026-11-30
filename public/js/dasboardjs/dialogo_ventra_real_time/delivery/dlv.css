@@ -1,4 +1,6 @@
-
+/* ═══════════════════════════════════════════════════════════
+   BASE (la usan TODOS los diálogos: escáner, fecha, pausa, etc.)
+   ═══════════════════════════════════════════════════════════ */
 .dlv-ov{
   display:flex;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:95;
   align-items:center;justify-content:center;padding:12px;
@@ -57,74 +59,186 @@
   .dlv-ov.show .dlv-box{transform:none;}
 }
 
-/* ── Deliverys: versión compacta (pegar AL FINAL de delivery/dlv.css) ── */
-.dlv-nuevo.dlv-ov { padding: 8px; }
 
-.dlv-nuevo .dlv-box {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 420px;
-  overflow-x: hidden;
-  border-radius: 22px;
+/* ═══════════════════════════════════════════════════════════
+   DIÁLOGOS NUEVOS (.dlv-nuevo): Mis deliverys, Enviar a…,
+   Config. mesas y Mozos. Diseño plano y compacto.
+   No afecta al escáner, fecha, pausa, etc.
+   ═══════════════════════════════════════════════════════════ */
+.dlv-nuevo{
+  --dlv-accent:#ff4d6d;
+  --dlv-violet:#a78bfa;
+  --dlv-bg:#17171d;
+  --dlv-surface:#1f1f27;
+  --dlv-surface-2:#2a2a35;
+  --dlv-text:#f3f3f7;
+  --dlv-muted:#9a9aab;
+}
+.dlv-nuevo.dlv-ov{background:rgba(0,0,0,.7);padding:8px;}
+
+/* Caja */
+.dlv-nuevo .dlv-box{
+  box-sizing:border-box;width:100%;max-width:420px;max-height:88dvh;padding:0;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:var(--dlv-bg);color:var(--dlv-text);
+  border:1px solid rgba(255,255,255,.08);border-radius:22px;
 }
 
-/* Cabecera */
-.dlv-nuevo .dlv-head { padding: 12px 14px 8px; font-size: 16px; }
-.dlv-nuevo .dlv-head [data-x] { width: 30px; height: 30px; font-size: 12px; }
+/* Cabecera (se queda fija al hacer scroll) */
+.dlv-nuevo .dlv-head{
+  position:sticky;top:0;z-index:3;margin:0;padding:12px 14px 8px;
+  background:var(--dlv-bg);font-size:16px;
+}
+.dlv-nuevo .dlv-head [data-x]{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--dlv-surface-2);color:var(--dlv-muted);font-size:12px;
+}
+
+/* Contenido de cada diálogo */
+.dlv-nuevo #dlvTabContactos,
+.dlv-nuevo #dlvTabMensaje,
+.dlv-nuevo #dlvPickList,
+.dlv-nuevo #mcTab,
+.dlv-nuevo .mz-body{padding:0 12px 14px;}
 
 /* Tabs */
-.dlv-nuevo .dlv-tabs { margin: 0 12px 10px; padding: 3px; border-radius: 14px; }
-.dlv-nuevo .dlv-tab { padding: 8px 6px; font-size: 13px; border-radius: 11px; }
+.dlv-nuevo .dlv-tabs{margin:0 12px 10px;padding:3px;gap:4px;border:0;border-radius:14px;background:var(--dlv-surface);}
+.dlv-nuevo .dlv-tab{padding:8px 6px;border-radius:11px;font-size:13px;color:var(--dlv-muted);}
+.dlv-nuevo .dlv-tab.active{background:var(--dlv-accent) !important;color:#fff !important;}
 
-/* Contenido de cada pestaña */
-.dlv-nuevo #dlvTabContactos,
-.dlv-nuevo #dlvTabMensaje { padding: 0 12px 14px; }
-
-/* Lista */
-.dlv-nuevo #dlvList { gap: 6px; margin-bottom: 10px; }
-.dlv-nuevo .dlv-item {
-  box-sizing: border-box;
-  min-width: 0;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 16px;
+/* Filas de lista */
+.dlv-nuevo .dlv-item{
+  box-sizing:border-box;min-width:0;gap:10px;padding:8px 10px;margin:0 0 6px;
+  border:0;border-radius:16px;background:var(--dlv-surface);
 }
-.dlv-nuevo .dlv-av {
-  width: 42px;
-  height: 42px;
-  font-size: 17px;
-  box-shadow: 0 0 0 1.5px var(--dlv-bg), 0 0 0 3px rgba(255, 77, 109, 0.55);
+.dlv-nuevo .dlv-item.pick:hover{background:#272731;}
+.dlv-nuevo .dlv-item.pick:active{transform:none;opacity:.85;}
+.dlv-nuevo .dlv-av{
+  box-sizing:border-box;width:42px;height:42px;
+  border:2px solid var(--dlv-accent);background:var(--dlv-surface-2);
+  color:#fff;font-size:17px;
 }
-.dlv-nuevo .dlv-info b { font-size: 14px; }
-.dlv-nuevo .dlv-info small { font-size: 12px; }
-.dlv-nuevo .dlv-mini { width: 32px; height: 32px; border-radius: 10px; font-size: 13px; }
+.dlv-nuevo .dlv-info b{font-size:14px;}
+.dlv-nuevo .dlv-info small{font-size:12px;color:var(--dlv-muted);}
+.dlv-nuevo .dlv-mini{
+  display:grid;place-items:center;width:32px;height:32px;
+  border:0;border-radius:10px;background:var(--dlv-surface-2);color:#cfcfdb;font-size:13px;
+}
+.dlv-nuevo .dlv-mini svg{display:block;}
+.dlv-nuevo .dlv-mini.danger{color:#ff7b8f;}
+.dlv-nuevo .dlv-empty{color:var(--dlv-muted);}
 
 /* Formulario */
-.dlv-nuevo .dlv-form { gap: 8px; padding: 10px; border-radius: 18px; }
+.dlv-nuevo .dlv-form{margin-top:10px;padding:10px;gap:8px;border:0;border-radius:18px;background:var(--dlv-surface);}
 .dlv-nuevo .dlv-form input[type="text"],
 .dlv-nuevo .dlv-form input[type="tel"],
-.dlv-nuevo .dlv-cfg-intro {
-  padding: 10px 12px;
-  font-size: 16px;
-  border-radius: 12px;
+.dlv-nuevo .dlv-cfg-intro{
+  box-sizing:border-box;width:100%;padding:10px 12px;
+  border:1.5px solid transparent;border-radius:12px;
+  background:var(--dlv-surface-2);color:var(--dlv-text);font-size:16px;outline:none;
 }
-.dlv-nuevo .dlv-foto-row { gap: 10px; }
-.dlv-nuevo .dlv-foto-row .dlv-av { width: 40px; height: 40px; }
-.dlv-nuevo .dlv-foto-row label { padding: 7px 12px; font-size: 12.5px; }
-.dlv-nuevo .dlv-box .np-confirmar-btn { padding: 11px; font-size: 14px; border-radius: 14px; }
-.dlv-nuevo .dlv-box .oc-btn.ghost { padding: 9px; }
+.dlv-nuevo .dlv-form input::placeholder,
+.dlv-nuevo .dlv-cfg-intro::placeholder{color:#70707f;}
+.dlv-nuevo .dlv-form input:focus,
+.dlv-nuevo .dlv-cfg-intro:focus{border-color:var(--dlv-accent);box-shadow:none;}
+.dlv-nuevo .dlv-cfg-intro{margin:4px 0 8px;}
+.dlv-nuevo .dlv-foto-row{gap:10px;}
+.dlv-nuevo .dlv-foto-row .dlv-av{width:40px;height:40px;}
+.dlv-nuevo .dlv-foto-row label{
+  padding:7px 12px;border-radius:99px;background:var(--dlv-surface-2);
+  color:var(--dlv-text);font-size:12.5px;font-weight:700;
+}
 
-/* Pestaña Mensaje */
-.dlv-nuevo .dlv-cfg-sub { margin-bottom: 8px; font-size: 12.5px; }
-.dlv-nuevo .dlv-cfg-intro { margin-bottom: 8px; }
-.dlv-nuevo #dlvCfgList { gap: 6px; }
-.dlv-nuevo .dlv-cfg-row { padding: 7px 10px; border-radius: 13px; }
-.dlv-nuevo .dlv-cfg-row .l { gap: 8px; font-size: 13px; }
-.dlv-nuevo .dlv-cfg-row .l > span { width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
-.dlv-nuevo .dlv-prev-title { margin: 12px 0 6px 2px; font-size: 12px; }
-.dlv-nuevo .dlv-prev { padding: 10px 12px; font-size: 12.5px; border-radius: 14px 14px 14px 5px; }
+/* Botón principal (Guardar / Agregar) */
+.dlv-nuevo .dlv-box .np-confirmar-btn,
+.dlv-nuevo #mcGuardar{
+  display:block;width:100%;padding:12px;
+  background:var(--dlv-accent) !important;color:#fff !important;
+  border:0 !important;border-radius:14px;
+  font-size:14px;font-weight:800;box-shadow:none !important;opacity:1 !important;
+}
+.dlv-nuevo .dlv-box .np-confirmar-btn:active{opacity:.85 !important;transform:none;}
 
-@media (max-width: 560px) {
-  .dlv-nuevo.dlv-ov { padding: 0; }
-  .dlv-nuevo .dlv-box { max-width: none; max-height: 94dvh; border-radius: 22px 22px 0 0; }
+/* Botones secundarios */
+.dlv-nuevo .oc-btn.ghost{
+  min-height:42px;padding:10px 12px;border:0;border-radius:10px;
+  background:var(--dlv-surface-2);color:var(--dlv-text);
+  font-size:13px;font-weight:700;white-space:nowrap;
+}
+
+/* Campos de número / lista / texto corto (oscuros) */
+.dlv-nuevo .deli-inp,
+.dlv-nuevo input[type="number"],
+.dlv-nuevo select{
+  box-sizing:border-box;padding:8px 10px;border:0;border-radius:10px;
+  background:var(--dlv-surface-2);color:var(--dlv-text);
+  font:inherit;font-size:14px;font-weight:700;text-align:center;outline:none;color-scheme:dark;
+}
+.dlv-nuevo .deli-inp:focus,
+.dlv-nuevo input[type="number"]:focus{box-shadow:0 0 0 2px var(--dlv-accent);}
+.dlv-nuevo input[type="number"]{-moz-appearance:textfield;}
+.dlv-nuevo input[type="number"]::-webkit-inner-spin-button,
+.dlv-nuevo input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+.dlv-nuevo select.deli-inp{text-align:left;padding:8px;font-size:13px;}
+
+/* Filas con switch */
+.dlv-nuevo .dlv-cfg-sub{margin-bottom:8px;font-size:12.5px;color:var(--dlv-muted);}
+.dlv-nuevo .dlv-cfg-row{padding:7px 10px;margin-bottom:6px;border:0;border-radius:13px;background:var(--dlv-surface);}
+.dlv-nuevo .dlv-cfg-row .l{gap:8px;font-size:13px;}
+.dlv-nuevo .dlv-cfg-row .l > span{
+  width:28px;height:28px;flex:none;display:grid;place-items:center;
+  border-radius:9px;background:var(--dlv-surface-2);font-size:14px;
+}
+.dlv-nuevo .dlv-cfg-row .switch-track{background:#3a3a46;}
+.dlv-nuevo .dlv-cfg-row .switch-track::after{background:#fff;box-shadow:none;}
+.dlv-nuevo .dlv-cfg-row .switch input:checked + .switch-track{background:var(--dlv-accent) !important;}
+
+/* Títulos de sección */
+.dlv-nuevo .dlv-prev-title{margin:14px 0 6px 2px;font-size:11.5px;letter-spacing:.04em;color:#8f8fa3;}
+
+/* Vista previa tipo burbuja de WhatsApp */
+.dlv-nuevo .dlv-prev{padding:10px 12px;font-size:12.5px;border-radius:14px 14px 14px 5px;}
+
+/* ── Config. mesas ── */
+.dlv-nuevo #mcMozosSlot .mg-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:44px;border:0;border-radius:12px;
+  background:#7c5cff;color:#fff;font-size:14px;font-weight:700;box-shadow:none;white-space:nowrap;
+}
+.dlv-nuevo #mcMozosSlot .mg-btn:active{opacity:.85;}
+.dlv-nuevo #mcSizeSlot #mesaSizeCtrl{
+  display:flex;gap:4px;width:100%;padding:3px;border-radius:12px;background:var(--dlv-surface);
+}
+.dlv-nuevo #mcSizeSlot .ms-btn{
+  flex:1;padding:10px 6px;border:0;border-radius:9px;background:transparent;
+  color:var(--dlv-muted);font:inherit;font-size:13px;font-weight:700;box-shadow:none;
+}
+.dlv-nuevo #mcSizeSlot .ms-btn.active{background:var(--dlv-accent) !important;color:#fff !important;}
+
+/* Botón "Config. mesas" de la barra de Mesas: una sola línea */
+.mesas-panel-head > .mg-btn.mg-reservar{
+  flex:none;white-space:nowrap;min-width:max-content;padding:0 14px;height:40px;box-shadow:none;
+}
+
+/* ── Mozos ── */
+.dlv-nuevo .mz-link{
+  display:flex;flex-direction:column;gap:8px;padding:10px;margin-bottom:4px;
+  background:var(--dlv-surface);border-radius:14px;
+}
+.dlv-nuevo .mz-link input{width:100%;text-align:left;font-size:13px;font-weight:600;color:#cfcfdb;}
+.dlv-nuevo .mz-link-btns{display:flex;gap:8px;}
+.dlv-nuevo .mz-link-btns .oc-btn{flex:1;}
+.dlv-nuevo #mzWsp{background:#25d366 !important;color:#06240f !important;}
+.dlv-nuevo .mz-tag{
+  margin-left:6px;padding:2px 6px;border-radius:6px;
+  background:rgba(167,139,250,.16);color:var(--dlv-violet);font-size:10px;font-weight:800;
+}
+
+/* ── Celular: se abre como hoja desde abajo ── */
+@media (max-width:560px){
+  .dlv-nuevo.dlv-ov{padding:0;}
+  .dlv-nuevo .dlv-box{
+    max-width:none;max-height:94dvh;border-radius:22px 22px 0 0;
+    padding-bottom:env(safe-area-inset-bottom,0);
+  }
 }

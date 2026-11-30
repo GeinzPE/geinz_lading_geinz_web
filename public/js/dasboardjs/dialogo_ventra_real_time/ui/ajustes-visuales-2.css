@@ -5,4 +5,12 @@
   animation:np-shimmer 1.2s linear infinite !important;
   background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%) !important;
   background-size:200% 100% !important;
-}
+}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

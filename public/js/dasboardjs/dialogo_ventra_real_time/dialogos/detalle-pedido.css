@@ -1,0 +1,160 @@
+/* ══════════ Detalle del pedido: todo se desplaza junto, solo las acciones quedan fijas ══════════ */
+
+/* Sin blur (lo que más hace lagear en celular) */
+html body #detailOverlay{
+  background:rgba(0,0,0,.62);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+
+/* La hoja entera es la que se desplaza: cabecera + datos + productos */
+html body #detailModal{
+  display:block !important;
+  overflow-y:auto !important;overflow-x:hidden;
+  max-height:90dvh;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+html body #detailModal .dm-body{
+  overflow:visible !important;
+  flex:none;
+  padding-bottom:20px;
+}
+@media (max-width:639px){
+  html body #detailModal{transition:transform .36s cubic-bezier(.22,1,.36,1)}
+}
+
+/* Barra de acciones: lo único que se queda fijo */
+html body #dmActions{
+  position:sticky;bottom:0;z-index:5;
+  background:#0c0c13;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -14px 18px -14px rgba(0,0,0,.7);
+}
+html body #dmActions .oc-btn.primary{flex:1.5 1 140px}
+
+/* Botones de acción más finos (celular y computadora) */
+html body #detailModal #dmActions .oc-actions{gap:8px}
+html body #detailModal #dmActions .oc-btn{
+  min-height:40px;padding:8px 12px;
+  font-size:13px;line-height:1.15;border-radius:11px;
+}
+
+/* ══════════ Grupos: cada bloque de datos es una tarjeta con título ══════════ */
+#detailModal .dm-grupo{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px 14px 14px;
+  margin:0 0 10px;
+}
+#detailModal .dm-grupo-tit{
+  display:flex;align-items:center;gap:8px;
+  margin:0 0 10px;
+  font-size:11px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-faint);
+}
+#detailModal .dm-grupo-tit img{width:16px;height:16px;object-fit:contain;display:block}
+#detailModal .dm-grupo-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+/* Dos datos lado a lado (en pantallas muy angostas se apilan) */
+#detailModal .dm-fila-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+@media (max-width:340px){#detailModal .dm-fila-2{grid-template-columns:1fr}}
+#detailModal .dm-dato{min-width:0}
+#detailModal .dm-dato.full{grid-column:1/-1}
+#detailModal .dm-dato .dm-meta-label,
+#detailModal .dm-nota .dm-meta-label{margin-bottom:3px}
+
+/* Bloques con caja propia (dm-meta-item) dentro de un grupo: sin caja, ya la da el grupo */
+#detailModal .dm-grupo .dm-meta-item:not(.dm-ruta){
+  background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;
+}
+
+/* Pago */
+#detailModal .dm-pago-metodo{display:flex;align-items:center;gap:8px;min-width:0}
+#detailModal .dm-pago-metodo img{width:22px;height:22px;object-fit:contain;border-radius:6px;flex:none}
+#detailModal .dm-mini-btn{
+  height:30px;min-height:30px;width:auto;margin-top:6px;padding:0 10px;
+  font-size:12px;font-weight:700;border-radius:9px;
+}
+#detailModal .dm-fino{
+  min-height:40px;height:auto;padding:8px 14px;
+  font-size:13px;font-weight:700;border-radius:11px;
+}
+
+/* Productos y total dentro del grupo */
+#detailModal .dm-grupo .dm-products{background:transparent;border:0;border-radius:0;padding:0}
+#detailModal .dm-grupo .dm-total-row{
+  margin:2px 0 0;padding:12px 0 0;
+  background:transparent;border:0;border-top:1px dashed var(--line);border-radius:0;
+}
+
+/* ── WhatsApp del cliente ── */
+.dm-wa-logo{width:15px;height:15px;flex:none;color:#25d366;object-fit:contain}
+.dm-wa-num{font-family:'JetBrains Mono',monospace;font-size:17px;letter-spacing:.01em}
+.dm-wa-acts{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px;
+}
+.dm-wa-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  height:38px;min-height:38px;padding:0 10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
+  font:700 13px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;
+  white-space:nowrap;
+  transition:transform .12s ease,background .15s ease;
+}
+.dm-wa-btn:active{transform:scale(.96)}
+.dm-wa-btn svg,
+.dm-wa-btn img{width:16px;height:16px;flex:none;object-fit:contain}
+.dm-wa-btn.escribir{background:#25d366;border-color:#25d366;color:#04210f}
+.dm-wa-btn.escribir svg,
+.dm-wa-btn.escribir img{width:18px;height:18px}
+.dm-wa-btn.llamar svg{color:#38bdf8}
+.dm-wa-btn.copiar svg{color:var(--ink-dim)}
+@media (max-width:360px){
+  .dm-wa-acts{grid-template-columns:1fr 1fr}
+  .dm-wa-btn.escribir{grid-column:1 / -1}
+}
+
+/* ── Plegables: ruta del negocio al cliente y recojo en punto (se despliegan) ── */
+.dm-ruta{padding:0 !important;overflow:hidden}
+.dm-ruta > summary{
+  list-style:none;display:flex;align-items:center;gap:11px;
+  padding:12px 14px;cursor:pointer;user-select:none;
+}
+.dm-ruta > summary::-webkit-details-marker{display:none}
+.dm-ruta-ico{
+  flex:none;width:34px;height:34px;border-radius:11px;
+  display:grid;place-items:center;font-size:16px;
+  background:rgba(255,255,255,.06);
+}
+.dm-ruta-tit{flex:1;min-width:0}
+.dm-ruta-tit b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+.dm-ruta-tit small{display:block;margin-top:2px;font-size:11.5px;color:var(--ink-faint)}
+.dm-ruta-chip{
+  flex:none;padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,.06);color:var(--ink);
+  font:700 12px/1 'JetBrains Mono',monospace;white-space:nowrap;
+}
+.dm-ruta-chip.gratis{background:var(--green-soft);color:var(--green)}
+.dm-ruta-chev{flex:none;color:var(--ink-faint);font-size:12px;transition:transform .2s ease}
+.dm-ruta[open] .dm-ruta-chev{transform:rotate(180deg)}
+.dm-ruta-body{
+  display:flex;flex-direction:column;gap:10px;
+  padding:12px 14px 14px;border-top:1px solid var(--line-soft);
+}
+#detailModal .dm-grupo .dm-ruta{margin:0}
+/* El título del recojo en punto ya lo muestra el resumen del plegable */
+#detailModal .dm-punto .dm-ruta-body > .dm-meta-item > .dm-meta-label:first-child{display:none}
+
+/* ── Enviar a mi delivery: botón suelto, sin contenedor ── */
+.dm-dlv-btn{
+  grid-column:1 / -1;width:100%;min-height:40px;
+  border-radius:11px !important;font-size:13px !important;
+}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

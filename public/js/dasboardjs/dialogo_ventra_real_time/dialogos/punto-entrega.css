@@ -3,3 +3,11 @@
 .pe-search{display:flex;gap:8px;}
 .pe-search input,.pe-field{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#0a0a0f);color:#fff;font-size:16px;}
 .pe-coords{font-size:11.5px;color:var(--ink-dim);margin-bottom:10px;}
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

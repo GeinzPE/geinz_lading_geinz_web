@@ -197,3 +197,11 @@
 @media (prefers-reduced-motion:reduce){
   #deliPop,#deliPop *{transition-duration:.01ms !important;}
 }
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

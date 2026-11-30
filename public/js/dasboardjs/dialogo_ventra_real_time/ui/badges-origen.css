@@ -1,0 +1,29 @@
+/* Globito con la cantidad de pedidos sin atender, dentro de cada pestaña */
+.origin-chip .origin-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:19px;height:19px;padding:0 6px;margin-left:8px;
+  border-radius:999px;
+  background:var(--red,#f0475a);color:#fff;
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:11px;font-weight:800;line-height:1;
+  box-shadow:0 0 0 2px rgba(240,71,90,.22);
+  flex:none;
+}
+/* Salta una vez cada vez que cambia el número */
+.origin-chip .origin-badge.pop{animation:origin-badge-pop .42s cubic-bezier(.3,1.5,.5,1);}
+@keyframes origin-badge-pop{
+  0%{transform:scale(.4);opacity:.3;}
+  60%{transform:scale(1.25);opacity:1;}
+  100%{transform:scale(1);}
+}
+@media (prefers-reduced-motion:reduce){
+  .origin-chip .origin-badge.pop{animation:none;}
+}* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+.origin-chip .origin-badge.comp{background:#ec4899;box-shadow:0 0 0 2px rgba(236,72,153,.25);}

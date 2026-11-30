@@ -46,3 +46,29 @@
   .oc-btn{min-height:48px;font-size:14px;}
   .oc-actions{gap:8px;}
 }
+
+/* Pegar AL FINAL de ui/ajustes-movil.css
+   Pestañas de origen (WhatsApp / Mesas / Nuevo pedido): sin apretarse, con scroll horizontal */
+@media (max-width: 820px) {
+  #originBar {
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #originBar::-webkit-scrollbar { display: none; }
+  #originBar .origin-chip {
+    flex: 0 0 auto !important;
+    min-width: max-content;
+    white-space: nowrap !important;
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+}* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

@@ -5,6 +5,7 @@ import { APP } from "../nucleo/estado.js";
 import { showToast } from "../nucleo/utilidades.js";
 import { estadoHabilitado } from "../pedidos/estados-visibles.js";
 import { renderBoard } from "../pedidos/tablero.js";
+import { registrarHoja } from "./hojas-movil.js";
 import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const cssMenuConfiguracion = importarCss(
@@ -15,10 +16,16 @@ const cssMenuConfiguracion2 = importarCss(
   import.meta.url,
   "./menu-configuracion-2.css",
 );
+/* NUEVO: diseño de hoja que sube desde abajo (va después del -2) */
+const cssMenuConfiguracion3 = importarCss(
+  import.meta.url,
+  "./menu-configuracion-3.css",
+);
 
 let extraStyle;
 let cfgPanelEl;
 let fixStyle;
+let fix3Style;
 let popBackdrop;
 let popsEls;
 const syncBackdrop = () =>
@@ -26,6 +33,22 @@ const syncBackdrop = () =>
     "show",
     popsEls.some((p) => p.classList.contains("show")),
   );
+
+/* ── NUEVO: secciones del panel ── */
+const SECCIONES = [
+  ["pedidos", "Pedidos"],
+  ["mesas", "Mesas"],
+  ["delivery", "Delivery"],
+  ["mensajes", "Mensajes"],
+];
+/* Decide a qué sección va un botón según su texto */
+function seccionDe(el) {
+  const t = (el.textContent || "").toLowerCase();
+  if (/deliver|tarifa|repartidor/.test(t)) return "delivery";
+  if (/whatsapp|mensaje/.test(t)) return "mensajes";
+  if (/mesa|reserva/.test(t)) return "mesas";
+  return "pedidos";
+}
 
 export function iniciarMenuConfiguracion() {
   extraStyle = document.createElement("style");
@@ -38,7 +61,7 @@ export function iniciarMenuConfiguracion() {
 
     const box = document.createElement("div");
     box.style.position = "relative";
-    box.innerHTML = `<button type="button" class="autorej-btn" id="cfgBtn"><span class="ico">⚙️</span><span class="lbl-text">Configuración</span></button><div id="cfgPanel"></div>`;
+    box.innerHTML = `<button type="button" class="autorej-btn" id="cfgBtn"><span class="ico">⚙️</span><span class="lbl-text">Configuración</span></button><div id="cfgPanel" role="dialog" aria-label="Configuración"></div>`;
     headRight.insertBefore(box, document.getElementById("bellBtn"));
     const panel = box.querySelector("#cfgPanel");
 
@@ -116,9 +139,64 @@ export function iniciarMenuConfiguracion() {
       b?.addEventListener("click", () => panel.classList.remove("show")),
     );
 
+    /* ══════════ NUEVO: cabecera + secciones + fondo ══════════ */
+    const head = document.createElement("div");
+    head.className = "cfg-head";
+    head.innerHTML = `<span class="cfg-grab"></span><h3>Configuración</h3><button type="button" class="cfg-x" aria-label="Cerrar">✕</button>`;
+    head.querySelector(".cfg-x").addEventListener("click", () =>
+      panel.classList.remove("show"),
+    );
+    panel.prepend(head);
+
+    const secs = {};
+    SECCIONES.forEach(([id, titulo]) => {
+      const s = document.createElement("section");
+      s.className = "cfg-sec";
+      s.innerHTML = `<h4 class="cfg-sec-t">${titulo}</h4><div class="cfg-list"></div>`;
+      secs[id] = s;
+      panel.appendChild(s);
+    });
+
+    /* Reparte los botones en su sección. Se llama al abrir, así también
+       ordena los que otros archivos agreguen más tarde. */
+    function organizarPanel() {
+      [...panel.children]
+        .filter(
+          (c) =>
+            !c.classList.contains("cfg-head") &&
+            !c.classList.contains("cfg-sec"),
+        )
+        .forEach((el) => secs[seccionDe(el)].querySelector(".cfg-list").appendChild(el));
+      SECCIONES.forEach(([id]) => {
+        const items = [...secs[id].querySelector(".cfg-list").children];
+        secs[id].hidden = !items.some(
+          (c) => getComputedStyle(c).display !== "none",
+        );
+      });
+    }
+
+    /* Fondo oscuro liviano (sin blur) solo para celular */
+    const cfgBackdrop = document.createElement("div");
+    cfgBackdrop.id = "cfgBackdrop";
+    document.body.appendChild(cfgBackdrop);
+    new MutationObserver(() =>
+      cfgBackdrop.classList.toggle("show", panel.classList.contains("show")),
+    ).observe(panel, { attributes: true, attributeFilter: ["class"] });
+
+    /* Arrastrar hacia abajo / botón "atrás" cierran el panel en celular */
+    registrarHoja(panel, () => panel.classList.remove("show"), panel);
+
     const cfgBtnEl = box.querySelector("#cfgBtn");
+    const esMovil = () => window.matchMedia("(max-width:820px)").matches;
 
     function posCfgPanel() {
+      /* En celular la hoja va fija abajo (lo decide el CSS) */
+      if (esMovil()) {
+        ["top", "left", "right", "maxHeight"].forEach(
+          (p) => (panel.style[p] = ""),
+        );
+        return;
+      }
       const r = cfgBtnEl.getBoundingClientRect();
       const w = Math.min(440, window.innerWidth - 24);
       const top = r.bottom + 8;
@@ -132,12 +210,16 @@ export function iniciarMenuConfiguracion() {
 
     cfgBtnEl.addEventListener("click", (e) => {
       e.stopPropagation();
+      organizarPanel();
       posCfgPanel();
       panel.classList.toggle("show");
     });
     window.addEventListener("resize", posCfgPanel);
     document.addEventListener("click", (e) => {
       if (!panel.contains(e.target)) panel.classList.remove("show");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") panel.classList.remove("show");
     });
 
     /* Leyenda de colores bajo las pestañas de estado */
@@ -174,6 +256,11 @@ export function iniciarMenuConfiguracion() {
   fixStyle = document.createElement("style");
   fixStyle.textContent = cssMenuConfiguracion2();
   document.head.appendChild(fixStyle);
+
+  /* NUEVO: diseño hoja-desde-abajo, se inyecta al final para ganar la cascada */
+  fix3Style = document.createElement("style");
+  fix3Style.textContent = cssMenuConfiguracion3();
+  document.head.appendChild(fix3Style);
 
   /* Fondo oscuro que aparece cuando se abre cualquiera de los 3 cuadros */
   popBackdrop = document.createElement("div");

@@ -44,36 +44,58 @@ export function waFiltro(f, pendId = null) {
 export let waFechaOv;
 let wfStyle;
 
+/* Marca lo que está activo y rellena los campos con el filtro actual */
+function wfMarcarActivo() {
+  const f = APP.dateFilter || {};
+  waFechaOv.querySelectorAll(".wf-chip").forEach((b) => {
+    const on = b.dataset.f
+      ? f.type === b.dataset.f
+      : f.type === "ultimos" && Number(f.dias) === Number(b.dataset.ult);
+    b.classList.toggle("active", on);
+  });
+  waFechaOv
+    .querySelectorAll(".wf-tipo")
+    .forEach((b) =>
+      b.classList.toggle("active", b.dataset.tipo === APP.filtroTipoPedido),
+    );
+  const dia = document.getElementById("waFechaInput");
+  const desde = document.getElementById("waDesde");
+  const hasta = document.getElementById("waHasta");
+  dia.value = f.type === "custom" ? f.day || "" : "";
+  desde.value = f.type === "rango" ? f.desde || "" : "";
+  hasta.value = f.type === "rango" ? f.hasta || "" : "";
+}
+
 export function iniciarFiltroFecha() {
   waFechaOv = document.createElement("div");
-  waFechaOv.className = "dlv-ov";
+  waFechaOv.className = "dlv-ov wf-ov";
   waFechaOv.innerHTML = `
-  <div class="dlv-box">
-    <div class="dlv-head"><span>📅 Ver pedidos de…</span><button type="button" data-x>✕</button></div>
+  <div class="dlv-box wf-box" role="dialog" aria-label="Ver pedidos de">
+    <div class="dlv-head"><span>📅 Ver pedidos de…</span><button type="button" data-x aria-label="Cerrar">✕</button></div>
 
     <div class="wf-grid">
-      <button type="button" class="oc-btn ghost" data-f="hoy">Hoy</button>
-      <button type="button" class="oc-btn ghost" data-f="ayer">Ayer</button>
-      <button type="button" class="oc-btn ghost" data-f="anteayer">Anteayer</button>
-      <button type="button" class="oc-btn ghost" data-ult="3">Últimos 3 días</button>
-      <button type="button" class="oc-btn ghost" data-ult="5">Últimos 5 días</button>
-      <button type="button" class="oc-btn ghost" data-ult="7">Últimos 7 días</button>
-      <button type="button" class="oc-btn ghost" data-ult="15">Últimos 15 días</button>
-      <button type="button" class="oc-btn ghost" data-ult="30">Últimos 30 días</button>
+      <button type="button" class="wf-chip" data-f="hoy">Hoy</button>
+      <button type="button" class="wf-chip" data-f="ayer">Ayer</button>
+      <button type="button" class="wf-chip" data-f="anteayer">Anteayer</button>
+      <button type="button" class="wf-chip" data-ult="3">Últimos 3 días</button>
+      <button type="button" class="wf-chip" data-ult="5">Últimos 5 días</button>
+      <button type="button" class="wf-chip" data-ult="7">Últimos 7 días</button>
+      <button type="button" class="wf-chip" data-ult="15">Últimos 15 días</button>
+      <button type="button" class="wf-chip" data-ult="30">Últimos 30 días</button>
     </div>
 
     <div class="dlv-prev-title">Un día en específico</div>
-    <input type="date" id="waFechaInput" class="deli-inp" style="width:100%;height:46px;margin-bottom:8px;">
-    <button type="button" class="oc-btn ghost" id="waFechaVer" style="width:100%;min-height:46px;">Ver ese día</button>
-
-    <div class="dlv-prev-title">Rango de fechas (máx. 31 días)</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
-      <label style="flex:1;font-size:11px;color:var(--ink-dim);">Desde
-        <input type="date" id="waDesde" class="deli-inp" style="width:100%;height:46px;margin-top:4px;"></label>
-      <label style="flex:1;font-size:11px;color:var(--ink-dim);">Hasta
-        <input type="date" id="waHasta" class="deli-inp" style="width:100%;height:46px;margin-top:4px;"></label>
+    <div class="wf-row">
+      <input type="date" id="waFechaInput" class="wf-input" aria-label="Día">
+      <button type="button" class="wf-btn" id="waFechaVer">Ver día</button>
     </div>
-    <button type="button" class="np-confirmar-btn" id="waRangoVer">Ver rango</button>
+
+    <div class="dlv-prev-title">Rango de fechas · máx. 31 días</div>
+    <div class="wf-row2">
+      <label class="wf-lbl"><span>Desde</span><input type="date" id="waDesde" class="wf-input"></label>
+      <label class="wf-lbl"><span>Hasta</span><input type="date" id="waHasta" class="wf-input"></label>
+    </div>
+    <button type="button" class="wf-btn primary" id="waRangoVer">Ver rango</button>
   </div>`;
   document.body.appendChild(waFechaOv);
 
@@ -119,6 +141,7 @@ export function iniciarFiltroFecha() {
     ["waFechaInput", "waDesde", "waHasta"].forEach(
       (id) => (document.getElementById(id).max = hoy),
     );
+    wfMarcarActivo();
     waFechaOv.classList.add("show");
   });
 }

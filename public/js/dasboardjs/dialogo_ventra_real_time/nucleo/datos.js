@@ -20,6 +20,7 @@ export const prevMoney = {
   entregado: 0,
   rechazado: 0,
 };
+export const limiteCol = {}; // estado -> cuántas tarjetas se muestran en esa columna
 export const pedidosMap = new Map(); // id -> data
 export const mesasMap = new Map(); // docId -> data (numero_mesa, nombre_alias, ...)
 export const gruposMap = new Map();

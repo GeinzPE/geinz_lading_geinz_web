@@ -25,7 +25,9 @@ import {
 } from "../nucleo/utilidades.js";
 import { metodosPagoActivos } from "../pedidos/metodos-pago.js";
 import { closeDetail, detailModal, detailOverlay } from "./detalle-pedido.js";
+import { enlazarEditorMesa } from "./editor-mesa.js";
 import { abrirTrasladoMesas } from "./selector-mesas.js";
+import { abrirConfigTiquetera, enviarATiquetera } from "./tiquetera.js";
 
 const cssDetalleMesa = importarCss(import.meta.url, "./detalle-mesa.css");
 
@@ -33,6 +35,11 @@ export function openMesaDetail(numeroMesa) {
   APP.activeModalId = `mesa:${numeroMesa}`;
   mxEstado = { pago: null, mas: null };
   renderMesaDetail(numeroMesa);
+  {
+    const act = getPedidosDeMesa(numeroMesa);
+    if (act.some(([, p]) => p.novedad?.quitados?.length && !p.novedad.visto))
+      escribirPedidoMesa(act, { "novedad.visto": true }).catch(() => {});
+  }
   detailOverlay.classList.add("show");
   requestAnimationFrame(() => detailModal.classList.add("show"));
   document.body.style.overflow = "hidden";
@@ -123,9 +130,11 @@ export function renderMesaDetail(numeroMesa) {
           <div class="mx-info">
             <b>${escapeHtml(it.nombre)}</b>
             ${ops.map((o) => `<small>${escapeHtml(o)}</small>`).join("")}
+            ${it.observacion ? `<small class="obs">📝 ${escapeHtml(it.observacion)}</small>` : ""}
             ${org ? `<small class="org">🪑 ${escapeHtml(org)}</small>` : ""}
           </div>
-          <div class="mx-price">${fmtMoney(sub)}</div>
+                 <div class="mx-price">${fmtMoney(sub)}</div>
+          ${activos.length ? `<div class="mx-ed"><button type="button" data-ed="minus" data-ix="${(activos[0][1].productos || []).indexOf(it)}">−</button><button type="button" data-ed="plus" data-ix="${(activos[0][1].productos || []).indexOf(it)}">+</button><button type="button" data-ed="del" data-ix="${(activos[0][1].productos || []).indexOf(it)}" class="red">🗑 Quitar</button></div>` : ""}
         </div>`;
         })
         .join("")}
@@ -232,13 +241,36 @@ export function renderMesaDetail(numeroMesa) {
          </div>
        </div>`
       : "";
+  const nov = activos
+    .map(([, p]) => p.novedad)
+    .filter(Boolean)
+    .sort((a, b) => b.ts - a.ts)[0];
+  const novedadHtml = nov?.items?.length
+    ? `<div class="mx-nov"><b>🆕 Última adición · ${escapeHtml(nov.hora || "")} · ${escapeHtml(nov.por || "")}</b>${nov.items
+        .map(
+          (i) =>
+            `<span>+${i.cantidad} ${escapeHtml(i.nombre)}${i.opciones ? ` (${escapeHtml(i.opciones)})` : ""}${i.observacion ? ` · 📝 ${escapeHtml(i.observacion)}` : ""}</span>`,
+        )
+        .join("")}</div>`
+    : "";
+  const quitadosHtml = nov?.quitados?.length
+    ? `<div class="mx-nov quit"><b>🗑️ Quitaron platos · ${escapeHtml(nov.hora || "")} · ${escapeHtml(nov.por || "")}</b>${nov.quitados
+        .map(
+          (i) =>
+            `<span>−${i.cantidad} ${escapeHtml(i.nombre)}${i.opciones ? ` (${escapeHtml(i.opciones)})` : ""}${i.estado && i.estado !== "aceptado" ? ` · estaba ${i.estado === "en_preparacion" ? "en preparación" : "entregado"}` : ""}</span>`,
+        )
+        .join("")}</div>`
+    : "";
   document.getElementById("dmBody").innerHTML = `
     ${llamadosHtml}
+    ${quitadosHtml}
+    ${novedadHtml}
     ${hintHtml}
     ${stepsHtml}
     ${activos.length ? `<div class="mx-total"><span>Total a cobrar</span><b>${fmtMoney(total)}</b></div>` : ""}
     ${metodoHtml}
     ${notaHtml}
+${activos.length ? `<button type="button" class="oc-btn ghost" id="dmAgregarProd" style="width:100%;margin-bottom:12px;">➕ Agregar producto</button>` : ""}
     ${gruposHtml}
     ${puntosHtml}
     ${pagoHtml}
@@ -268,6 +300,7 @@ export function renderMesaDetail(numeroMesa) {
     ?.addEventListener("click", () => atenderLlamadosMesa(numsLlamado));
   mxRecordar(document.getElementById("mxPago"), "pago");
   if (activos.length) enlazarComprobanteMesa(activos, numeroMesa);
+  if (activos.length) enlazarEditorMesa(activos);
 
   /* ── Botones de abajo: UN botón principal + "Más opciones" ── */
   const dmActions = document.getElementById("dmActions");
@@ -286,7 +319,17 @@ export function renderMesaDetail(numeroMesa) {
   const cobrar = (b) => {
     const mp = activos.find(([, p]) => p.pago_metodo)?.[1].pago_metodo;
     if (metodosAct.length && activos.length && !mp)
-      return showToast("Elige primero cómo pagó el cliente 💳", true);
+      {
+        showToast("Elige primero cómo pagó el cliente 💳", true);
+        const caja = document.querySelector("#dmBody .mx-pay");
+        if (caja) {
+          caja.scrollIntoView({ behavior: "smooth", block: "center" });
+          caja.classList.remove("mx-pay-aviso");
+          void caja.offsetWidth; // reinicia la animación si se toca varias veces
+          caja.classList.add("mx-pay-aviso");
+        }
+        return;
+      }
     if (
       window.confirm(
         `¿El cliente ya pagó ${fmtMoney(total)}${mp ? ` con ${mp.label}` : ""}?\n\nSe marcará como pagado y la mesa quedará libre.`,
@@ -302,7 +345,31 @@ export function renderMesaDetail(numeroMesa) {
     )
       rechazarPedidoMesa(numeroMesa, b);
   };
-
+  const imprimir = async (soloNuevos) => {
+    const fuente = soloNuevos
+      ? porEstado.aceptado
+      : [
+          ...porEstado.aceptado,
+          ...porEstado.en_preparacion,
+          ...porEstado.entregado,
+        ];
+    if (!fuente.length) return showToast("No hay productos para imprimir", true);
+    const r = await enviarATiquetera({
+      titulo: soloNuevos ? "PEDIDO NUEVO" : "COPIA DE PEDIDO",
+      mesa: nombreMesa,
+      items: fuente.map((it) => ({
+        cantidad: it.cantidad,
+        nombre: it.nombre,
+        detalle: opcionesDetalleLineas(it).join(", "),
+        nota: it.observacion || "",
+      })),
+      nota: notas.join(" · "),
+    });
+    if (r.ok) return showToast("🖨️ Enviado a la tiquetera");
+    if (r.codigo === "sin_agente" || r.codigo === "sin_impresora")
+      return abrirConfigTiquetera();
+    showToast("❌ " + (r.error || "No se pudo imprimir"), true);
+  };
   if (esPendienteAceptar) {
     wrap.append(
       btn(
@@ -314,8 +381,14 @@ export function renderMesaDetail(numeroMesa) {
       btn("No aceptar este pedido", "ghost-red", cancelar),
     );
   } else if (activos.length) {
-    if (stage === 1)
+       if (stage === 1)
       wrap.append(
+        btn(
+          "🖨️ Enviar a tiquetera",
+          "violet",
+          () => imprimir(true),
+          "Imprime lo que falta preparar",
+        ),
         btn(
           "🔥 Ya empezaron a prepararlo",
           "blue",
@@ -396,7 +469,17 @@ export function renderMesaDetail(numeroMesa) {
       () => cancelar(null),
       true,
     ]);
-
+  if (activos.length && !esPendienteAceptar)
+    opts.push([
+      "🖨️ Reimprimir todo",
+      "Copia completa del pedido",
+      () => imprimir(false),
+    ]);
+  opts.push([
+    "⚙️ Configurar tiquetera",
+    "Descargar programa o cambiar de tiquetera",
+    () => abrirConfigTiquetera(),
+  ]);
   if (opts.length) {
     const det = document.createElement("details");
     det.className = "mx-more";

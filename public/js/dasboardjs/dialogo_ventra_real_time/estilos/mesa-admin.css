@@ -47,4 +47,18 @@
 .mesa-alerta-badge{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);}
 .mesa-alerta-badge.cuenta{color:#f87171;} .mesa-alerta-badge.ayuda{color:#fb923c;}
 .mesa-alerta-badge.mozo{color:#38bdf8;} .mesa-alerta-badge.listo{color:#a78bfa;}
-        
+        
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+#mesaGrid .mesa-box[class*="al-comp"]{border-color:#ec4899 !important;background:rgba(236,72,153,.18) !important;--pc:236,72,153;animation:mesa-al 1.2s ease-in-out infinite;}
+.mesa-alerta-badge[class*="comp_"]{color:#f472b6;background:rgba(236,72,153,.18);}
+#mesaGrid .mesa-box.al-quito{border:3px solid #ff1f3d !important;background:rgba(255,31,61,.28) !important;--pc:255,31,61;animation:mesa-al .7s ease-in-out infinite;}
+.mesa-alerta-badge.quito{color:#fff;background:#ff1f3d;font-weight:900;}

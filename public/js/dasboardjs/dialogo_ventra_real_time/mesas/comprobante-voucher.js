@@ -5,10 +5,15 @@ import {
   esc as escCm,
   htmlRecuadroSunat,
 } from "../../comprobante_mesa.js";
+import {
+  CSS_COMPROBANTE,
+  comprobanteHTML,
+  prepararCfgComprobante,
+} from "../../comprobantes.js";
 import { APP } from "../nucleo/estado.js";
 import { showToast } from "../nucleo/utilidades.js";
 import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
+import { imprimirComprobanteTiquetera } from "../dialogos/tiquetera.js";
 /* ═══ Comprobante electrónico + voucher por mesa (dashboard manda) ═══ */
 export function _mesaNombreDe(activos, numeroMesa) {
   const p = activos[0]?.[1];
@@ -117,6 +122,43 @@ export function enlazarComprobanteMesa(activos, numeroMesa) {
     if (!entry) return;
     const p = entry[1];
     enlazarCopiar(card, p.comprobante, p, nom, showToast);
+    card
+      .querySelector("[data-cm-print]")
+      ?.addEventListener("click", async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        try {
+          // el pedido de mesa lleva su id en pedidoDocId y el método en pago_metodo
+          const pedido = {
+            ...p,
+            id: p.pedidoDocId || "",
+            pago: { metodo: p.pago_metodo?.label || "" },
+          };
+          const cfg = await prepararCfgComprobante(
+            APP.tiendaId,
+            APP.localidad,
+            pedido,
+            { nombre: APP.bizNombreGlobal || "" },
+          );
+          const html = await comprobanteHTML(pedido, cfg);
+          if (await imprimirComprobanteTiquetera(pedido, cfg)) return;
+          const w = window.open("", "_blank", "width=380,height=700");
+          if (!w) throw new Error("Ventana bloqueada: permite pop-ups");
+          w.document.write(
+            `<!doctype html><html><head><meta charset="utf-8"><title>Ticket</title><style>${CSS_COMPROBANTE}@page{size:${cfg.papel === "a4" ? "A4" : cfg.papel + "mm auto"};margin:0}html,body{margin:0;background:#fff}body{display:flex;justify-content:center}</style></head><body>${html}</body></html>`,
+          );
+          w.document.close();
+          setTimeout(() => {
+            w.focus();
+            w.print();
+          }, 500);
+        } catch (err) {
+          console.error(err);
+          showToast("❌ No se pudo imprimir el ticket", true);
+        } finally {
+          b.disabled = false;
+        }
+      });
     card
       .querySelector("[data-cm-emitido]")
       ?.addEventListener("click", async () => {

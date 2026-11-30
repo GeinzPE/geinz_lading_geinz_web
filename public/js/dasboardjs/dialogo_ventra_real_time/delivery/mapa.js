@@ -78,15 +78,19 @@ export function mapaDeliveryHTML(p) {
     linkUrl,
     distHtml = "",
     avisoHtml = "",
-    etiqueta = "📍 Ubicación del cliente";
+    icono = "📍",
+    titulo = "Ubicación del cliente",
+    kmCorto = "";
 
   if (tieneNegocio) {
     // RUTA real: negocio → cliente
     mapsUrl = `https://www.google.com/maps?saddr=${APP.bizLat},${APP.bizLng}&daddr=${destino}&dirflg=d&output=embed`;
     linkUrl = `https://www.google.com/maps/dir/?api=1&origin=${APP.bizLat},${APP.bizLng}&destination=${destino}&travelmode=driving`;
-    etiqueta = "🛵 Ruta desde el negocio hasta el cliente";
+    icono = "🛵";
+    titulo = "Ruta del negocio al cliente";
     if (c) {
       const km = calcularDistanciaKm(APP.bizLat, APP.bizLng, c.lat, c.lng);
+      kmCorto = `${km.toFixed(1)} km en línea recta`;
       distHtml = `<div class="dm-meta-value">${km.toFixed(1)} km en línea recta desde el negocio</div>`;
     }
   } else {
@@ -95,11 +99,11 @@ export function mapaDeliveryHTML(p) {
       : `https://www.google.com/maps?q=${destino}&z=17&output=embed`;
     linkUrl = `https://www.google.com/maps/search/?api=1&query=${destino}`;
     avisoHtml = `
-      <div class="deli-rec-hint" style="margin:8px 0;">
+      <div class="deli-rec-hint" style="margin:0;">
         ⚠️ Para ver la ruta falta la dirección del negocio.
         <button type="button" class="oc-btn ghost" data-abrir-ruta-negocio style="width:100%;margin-top:6px;">🏠 Configurar dirección del negocio</button>
       </div>`;
-    if (!c) etiqueta = "📍 Ubicación aproximada (por dirección)";
+    if (!c) titulo = "Ubicación aproximada (por dirección)";
   }
 
   // Precio: se muestra TODO junto (gratis/costo) sin esconder la ruta
@@ -120,21 +124,47 @@ export function mapaDeliveryHTML(p) {
     precioHtml = "";
   else if (p.delivery?.costo != null) precioHtml = deliPrecioHtmlPedido(p);
 
+  /* Resumen que se ve con el bloque cerrado (mismo criterio que el precio) */
+  let chip = "",
+    chipGratis = false;
+  if (!(p.delivery_pendiente && p.delivery_pendiente.estado !== "aceptado")) {
+    if (p.delivery?.costo != null) {
+      chipGratis = !!p.delivery.gratis;
+      chip = chipGratis ? "Envío gratis" : fmtMoney(p.delivery.costo);
+    } else if (p.cupon?.envioGratis === true) {
+      chipGratis = true;
+      chip = "Envío gratis";
+    } else if (precioDeli !== null) {
+      chip = fmtMoney(precioDeli);
+    }
+  }
+
+  /* Bloque desplegable: cerrado al inicio, el mapa solo carga al abrirlo */
   return `
-    <div class="dm-meta-item full">
-      <div class="dm-meta-label">${etiqueta}</div>
-      ${precioHtml}
-      ${distHtml}
-      ${avisoHtml}
-      <div class="mapa-delivery-mini" data-maps-url="${escapeHtml(mapsUrl)}">
-        <iframe src="${mapsUrl}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        <div class="mapa-delivery-click-layer">🔍 Toca para ver el mapa completo</div>
+    <details class="dm-meta-item full dm-ruta">
+      <summary>
+        <span class="dm-ruta-ico">${icono}</span>
+        <span class="dm-ruta-tit">
+          <b>${titulo}</b>
+          <small>${kmCorto || "Toca para ver el mapa"}</small>
+        </span>
+        ${chip ? `<span class="dm-ruta-chip${chipGratis ? " gratis" : ""}">${chip}</span>` : ""}
+        <span class="dm-ruta-chev">▼</span>
+      </summary>
+      <div class="dm-ruta-body">
+        ${precioHtml}
+        ${distHtml}
+        ${avisoHtml}
+        <div class="mapa-delivery-mini" data-maps-url="${escapeHtml(mapsUrl)}">
+          <iframe src="${mapsUrl}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="mapa-delivery-click-layer">🔍 Toca para ver el mapa completo</div>
+        </div>
+        <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener"
+           class="oc-btn ghost" style="display:block;text-align:center;text-decoration:none;">
+          🧭 ${tieneNegocio ? "Abrir ruta en Google Maps" : "Abrir en Google Maps"}
+        </a>
       </div>
-      <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener"
-         class="oc-btn ghost" style="display:block;text-align:center;margin-top:8px;text-decoration:none;">
-        🧭 ${tieneNegocio ? "Abrir ruta en Google Maps" : "Abrir en Google Maps"}
-      </a>
-    </div>`;
+    </details>`;
 }
 let cerrarMapaTimer;
 

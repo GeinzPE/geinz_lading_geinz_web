@@ -1,6 +1,10 @@
-import { actualizarBadgeWhatsapp } from "../notificaciones/notificaciones.js";
 import { APP } from "../nucleo/estado.js";
 import { renderBoard } from "../pedidos/tablero.js";
+import {
+  iniciarBadgesOrigen,
+  mesasNuevas,
+  pintarBadgesOrigen,
+} from "../ui/badges-origen.js";
 import { sincronizarBotonesWa } from "../ui/botones-whatsapp.js";
 import { autorejPop } from "./auto-rechazo.js";
 import { autoresBtn, autoresPop } from "./auto-reservas.js";
@@ -33,11 +37,14 @@ export function aplicarVista(origen) {
     .querySelector(".head-top")
     ?.classList.toggle("vista-oculta", v.directo); // configuración y campanita
 
-  // En "Mesas" se oculta Configuración (la campana sigue visible)
+  // En "Mesas" se oculta Configuración
   // #cfgBtn aún puede no existir cuando se llama por primera vez: todo con ?.
   document
     .getElementById("cfgBtn")
     ?.parentElement?.classList.toggle("vista-oculta", v.mesas);
+
+  // La campanita es solo de WhatsApp / carrito: se oculta en Mesas
+  document.getElementById("bellBtn")?.classList.toggle("vista-oculta", v.mesas);
 
   // Buscador por código: oculto en "Nuevo pedido" y en "Mesas"
   document
@@ -47,18 +54,12 @@ export function aplicarVista(origen) {
   if (v.directo || v.mesas)
     document.getElementById("cfgPanel")?.classList.remove("show");
 
-  // Auto-liberación de reservas: su contenedor vive en .mesas-panel-head
-  const autoresWrap = document
+  // Auto-liberación de reservas: ahora se configura dentro de "Config. mesas",
+  // así que el botón viejo queda siempre oculto.
+  document
     .getElementById("autoresBtn")
-    ?.closest(".autorej-wrap");
-  if (autoresWrap) {
-    if (v.mesas) {
-      const head = document.querySelector(".mesas-panel-head");
-      if (head && autoresWrap.parentElement !== head)
-        head.appendChild(autoresWrap);
-    }
-    autoresWrap.classList.toggle("vista-oculta", !v.mesas);
-  }
+    ?.closest(".autorej-wrap")
+    ?.classList.add("vista-oculta");
 
   document.getElementById("mesaEmptyBanner")?.classList.add("vista-oculta");
   sincronizarBotonesWa();
@@ -70,6 +71,10 @@ export function iniciarVistas() {
   aplicarVista("whatsapp");
   originBar = document.getElementById("originBar");
   mesasStripWrap = document.getElementById("mesasStripWrap");
+
+  // Globitos con la cantidad de pedidos sin atender en cada pestaña
+  iniciarBadgesOrigen();
+  pintarBadgesOrigen();
 
   originBar.querySelectorAll(".origin-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -87,17 +92,12 @@ export function iniciarVistas() {
         autorejWrapEl.style.display =
           APP.originFilter === "mesa" ? "none" : "block";
       if (APP.originFilter === "mesa") autorejPop.classList.remove("show");
-      // El auto-liberación de reservas es exclusiva de Mesas
-      if (autoresBtn)
-        autoresBtn.style.display =
-          APP.originFilter === "mesa" ? "inline-flex" : "none";
-      if (APP.originFilter !== "mesa") autoresPop.classList.remove("show");
+      if (autoresBtn) autoresBtn.style.display = "none";
+      autoresPop.classList.remove("show");
 
-      if (APP.originFilter === "whatsapp") {
-        APP.whatsappUnseen = 0;
-        actualizarBadgeWhatsapp();
-      }
+      if (APP.originFilter === "mesa") mesasNuevas.clear();
       renderBoard();
+      pintarBadgesOrigen();
     });
   });
 }
