@@ -3,7 +3,7 @@ import { compartido } from "./00-variables-compartidas.js";
 import "./03-detalle-de-precios-y-presets-de-vaso.js"; // fija el orden de carga
 import { UL_REC, U_REC, baseInsumo, calcReceta, catDe, costoLinea, escR, insumosMap, nuevoItemReceta, opcionesCategorias, opcionesInsumos, primerInsumoDeCategoria, unidadesDeBase } from "./02-super-avanzado-receta-con-insumos.js";
 import { calcRecetaUI, htmlDetalleItem, htmlPresetsVaso, leerReceta } from "./03-detalle-de-precios-y-presets-de-vaso.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Súper avanzado: costo por variante ---------------- */
 const CLS_VAR_INPUT =
   "rounded-lg bg-[#05040a] border border-purple-900/30 px-2 py-1.5 text-xs text-purple-100 outline-none focus:border-violet-600";

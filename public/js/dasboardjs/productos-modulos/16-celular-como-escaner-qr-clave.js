@@ -7,7 +7,7 @@ import "./15-carta-digital-solo-comida-y-restaurantes.js"; // fija el orden de c
 import { localidad, tiendaId } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { closeOverlay, inputCodigo, llenarSelectCategorias, manejarCodigoEscaneado, openOverlay, soloDigitos } from "./05-codigo-numerico-escaner.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Celular como escáner (QR + clave) ---------------- */
 let scanSesion = null;
 
@@ -43,9 +43,9 @@ async function borrarSesionScan(sid) {
 function pintarEstadoCelular(conectado) {
   const el = document.getElementById("pair-estado");
   if (!el) return;
-  el.textContent = conectado
-    ? "✅ Celular conectado, ya puedes escanear"
-    : "⏳ Esperando al celular…";
+  el.innerHTML = conectado
+    ? `${ico("ok")} Celular conectado, ya puedes escanear`
+    : `${ico("espera")} Esperando al celular…`;
   el.className =
     "text-xs font-semibold rounded-lg px-3 py-2 mt-3 " +
     (conectado

@@ -7,7 +7,7 @@ import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { categoriasLista, closeOverlay, openOverlay } from "./05-codigo-numerico-escaner.js";
 import { sincronizarProductoEnCarritoPerfil } from "./07-carrito-de-perfil.js";
 import { chipCheck } from "./08-productos.js";
-
+import { ico } from "./00-iconos.js";
 /* ============ B) TAMBIÉN PUEDES AGREGAR A TODA LA CATEGORÍA ============ */
 let sugMasivoCatId = null;
 

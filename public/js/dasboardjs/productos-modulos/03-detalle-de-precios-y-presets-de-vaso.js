@@ -3,7 +3,7 @@ import { compartido } from "./00-variables-compartidas.js";
 import "./02-super-avanzado-receta-con-insumos.js"; // fija el orden de carga
 import { CLS_REC_INPUT, UL_REC, U_REC, baseInsumo, calcReceta, catDe, entradaVigenteInsumo, escR, iniciarInsumos, insumosMap, nuevoItemReceta, numR, opcionesCategorias, opcionesInsumos, primerInsumoDeCategoria, unidadesDeBase } from "./02-super-avanzado-receta-con-insumos.js";
 import { calcVariantesUI, toast } from "./04-super-avanzado-costo-por-variante.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------- Detalle de precios y presets de vaso ---------- */
 const OZ_ML = 29.5735;
 

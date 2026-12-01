@@ -5,7 +5,7 @@ import { PLAN_PRODUCTOS, textosActuales } from "./01-rendimiento-css-anti-lag-y-
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { categoriasLista } from "./05-codigo-numerico-escaner.js";
 import { sincronizarSwitchesDesdeGrupos } from "./09-produccion-stock-en-produccion.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Productos ---------------- */
 compartido.categoriaActivaParaProducto = null;
 
@@ -101,7 +101,7 @@ function validarConsistenciaStock() {
   aviso.id = "aviso-stock-inconsistente";
   aviso.className =
     "text-[11px] text-amber-300 bg-amber-950/30 border border-amber-500/20 rounded-lg px-3 py-2 mt-2 leading-relaxed";
-  aviso.textContent = `⚠️ El stock general (${stockGeneral}) no coincide con la suma del stock de las variantes (${sumaVariantes}). Revisa los números antes de guardar.`;
+    aviso.innerHTML = `${ico("alerta")} El stock general (${stockGeneral}) no coincide con la suma del stock de las variantes (${sumaVariantes}). Revisa los números antes de guardar.`;
   document.getElementById("condiciones-container").after(aviso);
 }
 
@@ -606,7 +606,7 @@ function renderCondiciones() {
         thumb.title = "Elegir una de las fotos del producto (opcional)";
         thumb.innerHTML = srcOp
           ? `<img src="${srcOp}" class="w-full h-full object-cover">`
-          : "📷";
+      : ico("camara", 20);
         thumb.addEventListener("click", () => abrirSelectorImagenOpcion(op));
         if (srcOp) {
           const x = document.createElement("button");

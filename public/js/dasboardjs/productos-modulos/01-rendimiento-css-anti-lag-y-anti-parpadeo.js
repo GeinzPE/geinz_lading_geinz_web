@@ -10,7 +10,7 @@ import { renderCondiciones } from "./08-productos.js";
 import { pintarContadorCategoria, pintarMaxCategorias } from "./13-render-categoria-shell.js";
 import { actualizarVisibilidadCarta, cartaLoaded, renderCartaColecciones } from "./15-carta-digital-solo-comida-y-restaurantes.js";
 import { actualizarVisibilidadAdicionales, renderAdicionales } from "./18-adicionales-taper-bolsa-platos.js";
-
+import { ico } from "./00-iconos.js";
 /* ══════════════════════════════════════════
    RENDIMIENTO: CSS anti-lag y anti-parpadeo
    (se inyecta solo, no tienes que tocar el HTML)
@@ -45,7 +45,22 @@ import { actualizarVisibilidadAdicionales, renderAdicionales } from "./18-adicio
   }
   /* Puntitos que laten sin parar = repintado constante */
   .filtros-scroll .animate-pulse{animation:none}
+
+  /* Sombras grandes = repintado caro al hacer scroll */
+  .categoria{box-shadow:none!important}
+  /* Táctil: sin retraso y sin recuadro al tocar */
+  .producto-card,.producto-card button,.btn-card-add,.categoria-head{
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:auto!important}
+  .producto-card .img-real-foto{transition:opacity .15s}
+    /* Sin saltos por la barra de scroll */
+  html{scrollbar-gutter:stable}
+  #overlay-producto .pm-body,#overlay-producto .sheet-body,
+  .sheet-overlay .sheet-body{scrollbar-gutter:stable}
+  /* El fondo de todos los modales sin blur */
+  .overlay,.sheet-overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   `;
+  
   document.head.appendChild(st);
 })();
 
@@ -400,10 +415,26 @@ const OPC_ADICIONAL = {
   maxBytes: 20 * 1024,
   modo: "cover",
 };
+// Miniatura pequeña para las tarjetas (~14 KB)
+const OPC_THUMB = {
+  w: 300,
+  h: 300,
+  quality: 0.75,
+  minQuality: 0.4,
+  maxBytes: 14 * 1024,
+  modo: "cover",
+};
 
+async function subirImagenConThumb(path, file, opciones) {
+  const [url, thumbUrl] = await Promise.all([
+    subirImagenComprimida(path, file, opciones),
+    subirImagenComprimida(path.replace(/\.webp$/, "_t.webp"), file, OPC_THUMB),
+  ]);
+  return { url, thumb: { url: thumbUrl } };
+}
 async function subirImagenComprimida(path, file, opciones) {
   const { blob } = await comprimirAWebp(file, opciones);
   return await subirWebp(storage, path, blob);
 }
 
-export { ADIC_MAX, CARTA_MAX_COLECCIONES, CARTA_MAX_FOTOS, OPC_ADICIONAL, OPC_CARTA, OPC_PRODUCTO, PLAN_PRODUCTOS, aplicarTextosPorCategoria, categoriasRef, descuentoVigente, esRestaurante, localidad, productosRef, storagePathProducto, subirImagenComprimida, tabInicialProducto, textosActuales, tiendaId };
+export { ADIC_MAX, CARTA_MAX_COLECCIONES, CARTA_MAX_FOTOS, OPC_ADICIONAL, OPC_CARTA, OPC_PRODUCTO, PLAN_PRODUCTOS, aplicarTextosPorCategoria, categoriasRef, descuentoVigente, esRestaurante, localidad, productosRef, storagePathProducto, subirImagenComprimida, subirImagenConThumb, tabInicialProducto, textosActuales, tiendaId };

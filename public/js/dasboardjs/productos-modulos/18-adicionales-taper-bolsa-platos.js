@@ -8,7 +8,7 @@ import { ADIC_MAX, OPC_ADICIONAL, PLAN_PRODUCTOS, esRestaurante, localidad, subi
 import { escR } from "./02-super-avanzado-receta-con-insumos.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { askConfirm, closeOverlay, openOverlay } from "./05-codigo-numerico-escaner.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Adicionales (taper, bolsa, platos…) ---------------- */
 let adicionalesMap = new Map();
 
@@ -76,7 +76,7 @@ function renderAdicionales() {
       ([id, a]) => `
       <div class="flex items-center gap-3 rounded-xl bg-[#05040a] border border-amber-500/15 p-2.5" data-ad-id="${id}">
         <div class="w-10 h-10 rounded-lg bg-[#0d0a17] overflow-hidden flex items-center justify-center shrink-0 text-lg">
-          ${a.imagen?.url && adicAbierto ? `<img src="${escAd(a.imagen.url)}" class="w-full h-full object-cover" style="opacity:0;transition:opacity .35s" onload="this.style.opacity=1" loading="lazy">` : "🛍️"}
+                 ${a.imagen?.url && adicAbierto ? `<img src="${escAd(a.imagen.url)}" class="w-full h-full object-cover" style="opacity:0;transition:opacity .35s" onload="this.style.opacity=1" loading="lazy">` : ico("bolsa", 24)}
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-semibold text-white truncate">${escAd(a.nombre)}</p>
@@ -133,13 +133,12 @@ document
   );
 
 document.getElementById("adic-toggle")?.addEventListener("click", () => {
+  openOverlay("overlay-sheet-adic");
   if (!adicAbierto) {
     adicAbierto = true;
-    renderAdicionales();
+    setTimeout(renderAdicionales, 380);
   }
-  openOverlay("overlay-sheet-adic");
 });
-
 document.getElementById("input-adic-foto")?.addEventListener("change", (e) => {
   const f = e.target.files[0];
   if (f) {

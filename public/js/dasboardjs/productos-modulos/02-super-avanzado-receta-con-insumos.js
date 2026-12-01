@@ -6,7 +6,7 @@ import "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js"; // fija el orden de c
 import { localidad, tiendaId } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { calcRecetaUI } from "./03-detalle-de-precios-y-presets-de-vaso.js";
 import { calcCombos } from "./04-super-avanzado-costo-por-variante.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Súper avanzado: receta con insumos ---------------- */
 const U_REC = {
   unid: { f: 1, b: "unid" },

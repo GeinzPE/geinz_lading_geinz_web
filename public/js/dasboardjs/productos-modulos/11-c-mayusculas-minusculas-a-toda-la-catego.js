@@ -4,7 +4,7 @@ import { db, storage } from "../../db/db.js";
 import { deleteObject, ref as storageRef } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 import { compartido } from "./00-variables-compartidas.js";
 import "./10-b-tambien-puedes-agregar-a-toda-la-categ.js"; // fija el orden de carga
-import { OPC_PRODUCTO, PLAN_PRODUCTOS, aplicarTextosPorCategoria, productosRef, storagePathProducto, subirImagenComprimida, tabInicialProducto } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
+import { OPC_PRODUCTO, PLAN_PRODUCTOS, aplicarTextosPorCategoria, productosRef, storagePathProducto, subirImagenComprimida, subirImagenConThumb, tabInicialProducto } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { calcReceta, numR } from "./02-super-avanzado-receta-con-insumos.js";
 import { cargarRecetaEnModal, recetaParaGuardar } from "./03-detalle-de-precios-y-presets-de-vaso.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
@@ -14,7 +14,7 @@ import { DIAS_DESCUENTO_LABEL, aplicarCaso, chipCheck, descuentoModoActivo, inDe
 import { actualizarVisibilidadCantidadPorOpcion, guardarMasivo, pintarResumenProduccion } from "./09-produccion-stock-en-produccion.js";
 import { categoriaCardsMap, programarConteos } from "./13-render-categoria-shell.js";
 import { enlazarImagenesNuevasAOpciones, subirImagenesOpciones } from "./15-carta-digital-solo-comida-y-restaurantes.js";
-
+import { ico } from "./00-iconos.js";
 /* ============ C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA ============ */
 let casoMasivoCatId = null;
 
@@ -583,8 +583,8 @@ document
         const subidas = [];
         for (const file of nuevas) {
           const path = `${storagePathProducto(compartido.productoEditandoId)}/${Date.now()}_${subidas.length}.webp`;
-          const url = await subirImagenComprimida(path, file, OPC_PRODUCTO);
-          subidas.push({ url, path });
+          const { url, thumb } = await subirImagenConThumb(path, file, OPC_PRODUCTO);
+          subidas.push({ url, thumb, path });
         }
         enlazarImagenesNuevasAOpciones(pendientesImg, nuevas, subidas);
         await updateDoc(docRef, {
@@ -679,8 +679,8 @@ document
         const imagenes = [];
         for (const file of archivos) {
           const path = `${storagePathProducto(nuevoDocRef.id)}/${Date.now()}_${imagenes.length}.webp`;
-          const url = await subirImagenComprimida(path, file, OPC_PRODUCTO);
-          imagenes.push({ url, path });
+          const { url, thumb } = await subirImagenConThumb(path, file, OPC_PRODUCTO);
+          imagenes.push({ url, thumb, path });
         }
         enlazarImagenesNuevasAOpciones(pendientesImg, archivos, imagenes);
         if (imagenes.length) {
@@ -736,7 +736,7 @@ function textoVigenciaDescuento(d, info) {
       "domingo",
     ];
     return (
-      "📅 " +
+      ico("calendario", 12) + " " +
       orden
         .filter((x) => (d.dias || []).includes(x))
         .map((x) => DIAS_DESCUENTO_LABEL[x])
@@ -748,12 +748,12 @@ function textoVigenciaDescuento(d, info) {
     const h = Math.floor(ms / 3600000);
     const m = Math.floor((ms % 3600000) / 60000);
     return h >= 24
-      ? `⏱️ Quedan ${Math.floor(h / 24)}d ${h % 24}h`
-      : `⏱️ Quedan ${h}h ${m}m`;
+      ? `${ico("reloj", 12)} Quedan ${Math.floor(h / 24)}d ${h % 24}h`
+      : `${ico("reloj", 12)} Quedan ${h}h ${m}m`;
   }
   if (d.modo === "fecha") {
     const f = (d.fechaFin || "").split("-").reverse().join("/");
-    return `🗓️ Hasta ${f} ${d.horaFin || ""}`;
+    return `${ico("fecha", 12)} Hasta ${f} ${d.horaFin || ""}`;
   }
   return "";
 }

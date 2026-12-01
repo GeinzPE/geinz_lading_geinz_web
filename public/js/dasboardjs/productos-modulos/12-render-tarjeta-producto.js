@@ -8,7 +8,7 @@ import { tieneReceta, toast } from "./04-super-avanzado-costo-por-variante.js";
 import { STOCK_BAJO_UMBRAL, askConfirm, loadedImageUrls } from "./05-codigo-numerico-escaner.js";
 import { carritoPerfilActual, parchePerfil, toggleProductoEnCarritoPerfil } from "./07-carrito-de-perfil.js";
 import { abrirModalEditarProducto, eliminarProducto, textoVigenciaDescuento } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Render Tarjeta Producto ---------------- */
 function renderProductoCard(categoriaId, productoId, data) {
   compartido._hayCardsNuevas = true;
@@ -35,7 +35,7 @@ function renderProductoCard(categoriaId, productoId, data) {
 
   const imagenes = data.imagenes || [];
   imagenes.forEach((img) => {
-    if (img.url) loadedImageUrls.add(img.url);
+    /* se marca al cargar la imagen */
   });
 
   const descuentoInfo = descuentoVigente(data.descuento);
@@ -55,14 +55,19 @@ function renderProductoCard(categoriaId, productoId, data) {
     </div>`;
   if (imagenes.length) {
     const imgEl = document.createElement("img");
-    imgEl.src = imagenes[0].thumb?.url || imagenes[0].url;
+    const src = imagenes[0].thumb?.url || imagenes[0].url;
+    imgEl.src = src;
     imgEl.loading = "lazy";
     imgEl.decoding = "async";
     imgEl.fetchPriority = "low";
     imgEl.width = 300;
     imgEl.height = 300;
-    imgEl.style.opacity = "0";
-    imgEl.onload = () => (imgEl.style.opacity = "1");
+    if (loadedImageUrls.has(src)) imgEl.style.opacity = "1";
+    else imgEl.style.opacity = "0";
+    imgEl.onload = () => {
+      imgEl.style.opacity = "1";
+      loadedImageUrls.add(src);
+    };
     imgEl.className = "img-real-foto w-full h-full object-cover block";
     imgEl.onerror = () => imgEl.classList.add("is-broken");
     imgWrap.appendChild(imgEl);
@@ -153,14 +158,14 @@ function renderProductoCard(categoriaId, productoId, data) {
     const promo = document.createElement("div");
     promo.className =
       "pc-promo rounded-lg bg-rose-950/40 border border-rose-500/30 px-2.5 py-1.5 text-[11px] text-rose-200 leading-snug";
-    promo.innerHTML = `<strong class="font-bold">🏷️ -${Math.round(descuentoInfo.porcentaje)}% OFF</strong>
+        promo.innerHTML = `<strong class="font-bold">${ico("descuento")} -${Math.round(descuentoInfo.porcentaje)}% OFF</strong>
       <span class="pc-promo-vig block text-[10px] text-rose-300/70 font-mono">${textoVigenciaDescuento(data.descuento, descuentoInfo)}</span>`;
     bottomSection.appendChild(promo);
   } else if (data.descuento?.activo && data.descuento.modo === "dias_semana") {
     const prog = document.createElement("div");
     prog.className =
       "pc-promo text-[10px] text-rose-300/50 font-mono leading-snug";
-    prog.textContent = `🏷️ -${Math.round(data.descuento.porcentaje)}% programado · ${textoVigenciaDescuento(data.descuento, {})}`;
+       prog.innerHTML = `${ico("descuento")} -${Math.round(data.descuento.porcentaje)}% programado · ${textoVigenciaDescuento(data.descuento, {})}`;
     bottomSection.appendChild(prog);
   }
 
@@ -210,7 +215,7 @@ function renderProductoCard(categoriaId, productoId, data) {
     if (hayProd) {
       const prodEl = document.createElement("span");
       prodEl.className = "pc-badge-prod";
-      prodEl.textContent = `🏭 Prod. ${data.produccion}`;
+        prodEl.innerHTML = `${ico("produccion")} Prod. ${data.produccion}`;
       prodEl.title = `Total: ${(Number(data.stock) || 0) + data.produccion}`;
       prodEl.classList.add("cursor-pointer");
       prodEl.addEventListener("click", (e) => {
@@ -279,7 +284,7 @@ function renderProductoCard(categoriaId, productoId, data) {
       ? "bg-orange-950/40 text-orange-400 border-orange-500/20 hover:bg-orange-900/40"
       : "bg-purple-950/30 text-purple-400/50 border-purple-800/20 hover:bg-purple-900/30"
   }`;
-  agotadoHoyBtn.innerHTML = `<span>🔸</span><span class="pc-agotadohoy-txt">${data.agotadoHoy ? "Agotado hoy" : "Agotar hoy"}</span>`;
+  agotadoHoyBtn.innerHTML = `<span>${ico("agotadoHoy")}</span><span class="pc-agotadohoy-txt">${data.agotadoHoy ? "Agotado hoy" : "Agotar hoy"}</span>`;
   agotadoHoyBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     abrirModalEditarProducto(categoriaId, productoId, data, {

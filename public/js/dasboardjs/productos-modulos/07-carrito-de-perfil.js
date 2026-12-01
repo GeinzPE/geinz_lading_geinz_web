@@ -5,7 +5,7 @@ import "./06-categorias.js"; // fija el orden de carga
 import { localidad, tiendaId } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { programarFiltro } from "./13-render-categoria-shell.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Carrito de Perfil ---------------- */
 const CARRITO_PERFIL_MAX = 20;
 

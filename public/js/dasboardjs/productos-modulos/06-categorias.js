@@ -6,7 +6,7 @@ import "./05-codigo-numerico-escaner.js"; // fija el orden de carga
 import { PLAN_PRODUCTOS, categoriasRef, productosRef } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { categoriasLista, closeOverlay, openOverlay } from "./05-codigo-numerico-escaner.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Categorías ---------------- */
 document
   .getElementById("btn-nueva-categoria")

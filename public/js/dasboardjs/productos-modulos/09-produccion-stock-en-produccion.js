@@ -10,7 +10,7 @@ import { activarTabProducto, closeOverlay, openOverlay } from "./05-codigo-numer
 import { sincronizarProductoEnCarritoPerfil } from "./07-carrito-de-perfil.js";
 import { aplicarCaso, renderCondiciones, renderImgDropSlots, validarConsistenciaStock } from "./08-productos.js";
 import { cerrarSeccionesAvanzado } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Producción: stock + en producción ---------------- */
 function pintarResumenProduccion() {
   const box = document.getElementById("produccion-resumen");
@@ -23,7 +23,7 @@ function pintarResumenProduccion() {
   }
   const s = Math.max(0, parseInt(sRaw, 10) || 0);
   const p = Math.max(0, parseInt(pRaw, 10) || 0);
-  box.innerHTML = `📦 En stock: <b>${s}</b> + 🏭 En producción: <b>${p}</b> = <b>${s + p}</b> en total`;
+box.innerHTML = `${ico("stock")} En stock: <b>${s}</b> + ${ico("produccion")} En producción: <b>${p}</b> = <b>${s + p}</b> en total`;
   box.classList.remove("hidden");
 }
 

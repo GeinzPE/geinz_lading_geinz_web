@@ -4,7 +4,7 @@ import "./16-celular-como-escaner-qr-clave.js"; // fija el orden de carga
 import { categoriasRef } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { closeOverlay, openOverlay } from "./05-codigo-numerico-escaner.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Horario por categoría ---------------- */
 const DIAS_HORARIO = [
   ["lunes", "Lunes"],

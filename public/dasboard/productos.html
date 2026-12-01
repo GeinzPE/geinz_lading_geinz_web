@@ -1303,17 +1303,13 @@
     transition: background .15s;
   }
   .carta-coleccion-head:active { background: #1d1d22; }
-  .carta-coleccion-head::before {
-    content: "📖";
+   .carta-coleccion-head::before {
+    content: "";
     flex: none;
     width: 40px;
     height: 40px;
     border-radius: 13px;
-    font-size: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--acc-soft);
+    background: var(--acc-soft) url("../img/iconos_productos/carta.png") center / 22px 22px no-repeat;
     border: 0;
   }
   .carta-coleccion-name { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: #fff; }
@@ -1588,6 +1584,7 @@
 </style>
 </head>
 <style id="perf-fix">
+  
   /* Sin blur: es lo más pesado en celulares */
   .backdrop-blur-sm,
   .backdrop-blur-md,
@@ -1787,23 +1784,23 @@
   }
 
   /* ===== DIÁLOGOS: sensación nativa (solo opacity + transform = GPU) ===== */
+  /* El fondo no hace fade por CSS: en celular lo anima el JS (una sola vez), en PC aparece directo */
   .overlay,
+  .sheet-overlay,
   #overlay-producto {
-    opacity: 0 !important;
+    opacity: 1 !important;
     visibility: hidden;
     pointer-events: none;
     background: rgba(0, 0, 0, .72) !important;
-    transition: opacity .14s ease, visibility 0s linear .14s !important;
+    transition: none !important;
   }
 
   .overlay.show,
+  .sheet-overlay.show,
   #overlay-producto.show {
-    opacity: 1 !important;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity .2s ease, visibility 0s !important;
   }
-
   /* Ventana: PC y diálogos centrados */
   .overlay .modal,
   #overlay-producto .modal {
@@ -1867,6 +1864,10 @@
       transition-duration: .01s !important;
     }
   }
+  /* Pestañas: sin fade propio; solo el slide (evita el reinicio al terminar) */
+  #overlay-producto .tab-panel-form.active-tab-panel { animation: none !important; }
+  #overlay-producto .tab-panel-form.active-tab-panel.slide-der { animation: tabEntraDer .22s cubic-bezier(.32,.72,0,1) !important; }
+  #overlay-producto .tab-panel-form.active-tab-panel.slide-izq { animation: tabEntraIzq .22s cubic-bezier(.32,.72,0,1) !important; }
 </style>
 
 <body class="font-sans antialiased min-h-screen relative overflow-x-hidden">
@@ -1904,11 +1905,11 @@
             <span id="menu-nueva-cat-label">Nueva categoría</span>
           </button>
           <button type="button" id="btn-escanear-producto" class="panel-actions-item">
-            <span>📷</span>
+     <span><img src="../img/iconos_dasboard/camara_icon.png" width="18" height="18" alt=""></span>
             <span>Escanear producto</span>
           </button>
           <button type="button" id="btn-celular-scanner" class="panel-actions-item">
-            <span>📱</span>
+    <span><img src="../img/icons_index/celular.png" width="18" height="18" alt=""></span>
             <span>Celular como escáner</span>
           </button>
           <!-- btn-importar-productos se inyecta aquí solo, desde import_producto.js -->
@@ -1991,7 +1992,7 @@
 
         <button type="button" id="btn-filter-carrito"
           class="filter-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-yellow-950/30 border border-yellow-500/20 text-yellow-400 hover:bg-yellow-900/40">
-          <span>🛍️</span>
+       <span><img src="../img/iconos_productos/bolsa.png" width="14" height="14" alt=""></span>
           <span>En carrito: <strong id="stat-carrito">0</strong></span>
         </button>
       </div>
@@ -2003,7 +2004,7 @@
     <div id="extras-row">
       <div class="hidden" id="carta-digital-section">
         <button type="button" id="carta-toggle" class="extra-btn">
-          <span class="extra-ico">📖</span>
+       <span class="extra-ico"><img src="../img/iconos_productos/carta.png" width="24" height="24" alt=""></span>
           <span class="extra-txt">
             <b>Carta digital</b>
             <small id="carta-sub">0 de 5 colecciones</small>
@@ -2012,7 +2013,7 @@
       </div>
       <div class="hidden" id="adicionales-section">
         <button type="button" id="adic-toggle" class="extra-btn">
-          <span class="extra-ico">🛍️</span>
+  <span class="extra-ico"><img src="../img/iconos_productos/bolsa.png" width="24" height="24" alt=""></span>
           <span class="extra-txt">
             <b>Adicionales</b>
             <small id="adic-sub">0 de 5 adicionales</small>
@@ -2680,7 +2681,7 @@
               <div class="pm-row">
                 <input type="text" id="input-prod-codigo" class="pm-input mono" inputmode="numeric" maxlength="30"
                   placeholder="Escanea o escribe el código">
-                <button type="button" id="btn-prod-scan-cam" class="pm-camera" title="Escanear con cámara">📷</button>
+                <button type="button" id="btn-prod-scan-cam" class="pm-camera" title="Escanear con cámara"><img src="../img/iconos_dasboard/camara_icon.png" width="22" height="22" alt=""></button>
               </div>
               <p id="prod-codigo-hint" class="pm-help"></p>
             </div>
@@ -2726,7 +2727,7 @@
                      <!-- 1. Inventario -->
             <details id="sec-inventario" class="pm-sec">
               <summary>
-                <span class="pm-ico">📦</span>
+          <span class="pm-ico"><img src="../img/iconos_productos/stok.png" width="22" height="22" alt=""></span>
                 <span><b>Inventario</b><small>Cuántas unidades tienes</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2764,7 +2765,7 @@
                <!-- 1.5 Producción -->
             <details id="sec-produccion" class="pm-sec">
               <summary>
-                <span class="pm-ico">🏭</span>
+           <span class="pm-ico"><img src="../img/iconos_productos/produccion.png" width="22" height="22" alt=""></span>
                 <span><b>Producción</b><small>Unidades que se están preparando</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2800,7 +2801,7 @@
                    <!-- 2. Disponibilidad -->
             <details id="sec-disponibilidad" class="pm-sec">
               <summary>
-                <span class="pm-ico">🕐</span>
+             <span class="pm-ico"><img src="../img/reloj_icon_hora_3d.webp" width="22" height="22" alt=""></span>
                 <span><b>Disponibilidad</b><small>Agotado hoy y horario</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2832,7 +2833,7 @@
             <!-- 3. Descuento -->
             <details class="pm-sec">
               <summary>
-                <span class="pm-ico">🏷️</span>
+                <span class="pm-ico"><img src="../img/iconos_productos/descuento.png" width="22" height="22" alt=""></span>
                 <span><b>Descuento</b><small>Oferta temporal para este producto</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2884,7 +2885,7 @@
                           <option value="dias">Días</option>
                         </select>
                       </div>
-                      <p class="pm-help">⏱️ Empieza a contar desde que guardes el producto.</p>
+                     <p class="pm-help"><img src="../img/reloj_icon_hora_3d.webp" width="14" height="14" alt="" style="display:inline-block;vertical-align:-2px"> Empieza a contar desde que guardes el producto.</p>
                     </div>
 
                     <div id="descuento-modo-fecha" class="hidden">
@@ -2909,7 +2910,7 @@
                     <!-- 4. Opciones -->
             <details id="sec-opciones" class="pm-sec pm-sec-opciones">
               <summary>
-                <span class="pm-ico">🧩</span>
+            <span class="pm-ico"><img src="../img/iconos_productos/variantes.png" width="22" height="22" alt=""></span>
                 <span><b>Opciones del producto</b><small>Tamaños, sabores, cremas, extras</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2957,7 +2958,7 @@
           <!-- ═════════════ SÚPER AVANZADO ═════════════ -->
           <div id="tab-super" class="tab-panel-form">
 
-            <p class="pm-intro">🧮 Calcula <strong>cuánto te cuesta</strong> hacer este producto y <strong>a cuánto
+           <p class="pm-intro"><img src="../img/iconos_productos/calculadora.png" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px"> Calculastrong>cuánto te cuesta</strong> hacer este producto y <strong>a cuánto
                 venderlo</strong>, según los insumos que gastas (fruta, vaso, tapa, bolsa…). El precio final siempre lo
               decides tú.</p>
             <p id="rec-sin-insumos" class="hidden">Aún no tienes insumos. Regístralos primero en «Insumos y gastos».</p>
@@ -3052,7 +3053,7 @@
     <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-carta-titulo">
       <div class="sheet-head">
         <div>
-          <h3 id="sheet-carta-titulo">📖 Carta digital</h3>
+     <h3 id="sheet-carta-titulo"><img src="../img/iconos_productos/carta.png" width="22" height="22" alt="" style="display:inline-block;vertical-align:-4px"> Carta digital</h3>
           <p id="carta-ayuda">Crea colecciones para tu carta digital (ej: Platos fuertes, Bebidas, Combos,
             Postres). Hasta 5 colecciones, con hasta 5 fotos cada una.</p>
         </div>
@@ -3072,7 +3073,7 @@
     <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-adic-titulo">
       <div class="sheet-head">
         <div>
-          <h3 id="sheet-adic-titulo">🛍️ Adicionales</h3>
+      <h3 id="sheet-adic-titulo"><img src="../img/iconos_productos/bolsa.png" width="22" height="22" alt="" style="display:inline-block;vertical-align:-4px"> Adicionales</h3>
           <p>Extras que se cobran aparte (taper, bolsa, platos descartables…). Solo llevan nombre y precio; la
             foto es opcional. Aparecen en el carrito del cliente y en "Nuevo pedido".</p>
         </div>
@@ -3156,8 +3157,7 @@
         class="w-full rounded-xl bg-[#05040a] border border-purple-900/30 px-3.5 py-2.5 text-sm text-purple-100 placeholder-purple-400/30 outline-none focus:border-violet-600 font-mono">
 
       <button type="button" id="scan-btn-cam"
-        class="mt-3 w-full rounded-xl px-4 py-2.5 text-sm font-medium text-purple-200 bg-violet-950/40 hover:bg-violet-900/50 border border-violet-800/30">📷
-        Usar cámara</button>
+        class="mt-3 w-full rounded-xl px-4 py-2.5 text-sm font-medium text-purple-200 bg-violet-950/40 hover:bg-violet-900/50 border border-violet-800/30"><img src="../img/iconos_dasboard/camara_icon.png" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px"> Usar cámara</button>
 
       <div id="scan-video-wrap" class="hidden relative mt-3 rounded-xl overflow-hidden bg-black aspect-[4/3]">
         <video id="scan-video" playsinline muted class="w-full h-full object-cover"></video>
@@ -3174,7 +3174,7 @@
   <div class="overlay fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
     id="overlay-pair">
     <div class="modal w-full max-w-sm rounded-2xl bg-[#0d0a17] border border-purple-900/30 shadow-2xl p-6 text-center">
-      <h3 class="text-lg font-bold text-white mb-3">📱 Celular como escáner</h3>
+      <h3 class="text-lg font-bold text-white mb-3"><img src="../img/icons_index/celular.png" width="22" height="22" alt="" style="display:inline-block;vertical-align:-4px"> Celular como escáner</h3>
       <div class="text-left mb-4">
         <label
           class="block text-[11px] font-semibold uppercase tracking-wider text-purple-300/70 mb-1.5 font-mono">Guardar
@@ -3310,7 +3310,7 @@
     id="overlay-horario-cat">
     <div
       class="modal w-full max-w-lg rounded-2xl bg-[#0d0a17] border border-purple-900/30 shadow-2xl p-6 max-h-[90vh] overflow-y-auto thin-scroll">
-      <h3 class="text-lg font-bold text-white mb-1">🕐 Horario de la categoría</h3>
+      <h3 class="text-lg font-bold text-white mb-1"><img src="../img/reloj_icon_hora_3d.webp" width="22" height="22" alt="" style="display:inline-block;vertical-align:-4px"> Horario de la categoría</h3>
       <p class="text-purple-300/60 text-xs mb-5">
         Categoría: <strong id="horario-cat-nombre" class="text-purple-200"></strong>.
         Los productos se verán siempre, pero solo se podrán comprar en el horario que definas.

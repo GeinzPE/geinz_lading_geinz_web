@@ -8,7 +8,7 @@ import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { STOCK_BAJO_UMBRAL, categoriasLista, filtroEstadoActual, quitarSkeletonInicial, updateSplashAndCheckDismiss } from "./05-codigo-numerico-escaner.js";
 import { carritoPerfilActual } from "./07-carrito-de-perfil.js";
 import { categoriaLimite, categoriaListeners, conteosGlobales, emptyGlobal, emptySearch, inputBusqueda, modoCompleto, mostrarCard, mostrarCategoria, ocultarCard, ocultarCategoria, pintarMaxCategorias, ponerNumero, programarConteos, programarFiltro, renderCategoriaShell, resaltarBusqueda } from "./13-render-categoria-shell.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Filtro + métricas ---------------- */
 function aplicarFiltroYMetricas() {
   const q = inputBusqueda.value.trim().toLowerCase();
@@ -133,15 +133,18 @@ onSnapshot(
     }
 
     const idsActuales = new Set();
+    const tamAntes = categoriasLista.size;
+    let cambioEstructura = false;
     snap.forEach((catDoc) => {
       idsActuales.add(catDoc.id);
       renderCategoriaShell(catDoc.id, catDoc.data());
     });
-    programarConteos(300);
+
 
     document.querySelectorAll(".categoria").forEach((el) => {
       const id = el.id.replace("cat-", "");
       if (!idsActuales.has(id)) {
+        cambioEstructura = true;
         if (categoriaListeners[id]) categoriaListeners[id]();
         delete categoriaListeners[id];
         delete categoriaLimite[id];
@@ -150,6 +153,8 @@ onSnapshot(
       }
     });
 
+    if (cambioEstructura || categoriasLista.size !== tamAntes)
+      programarConteos(300);
     programarFiltro();
   },
   (err) => {

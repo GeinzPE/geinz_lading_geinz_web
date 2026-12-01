@@ -10,7 +10,7 @@ import { renderRecVariantes, toast } from "./04-super-avanzado-costo-por-variant
 import { abrirModalEditarProducto, abrirModalNuevoProducto } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
 import { cargarTodo } from "./13-render-categoria-shell.js";
 import { aplicarFiltroYMetricas } from "./14-filtro-metricas.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Código numérico / escáner ---------------- */
 const categoriasLista = new Map();
 
@@ -234,10 +234,13 @@ const hojaDe = (ov) =>
   st.id = "sheet-polish-css";
   st.textContent = `
   #overlay-producto .pm-sec.pm-cerrando .pm-chev{transform:none}
+  #overlay-producto .pm-body,#overlay-producto .sheet-body{overflow-x:hidden}
   /* el CSS de la ventana usa #overlay-producto: hay que igualar su especificidad
      para que el slide entre pestañas se vea */
-  #overlay-producto .tab-panel-form.active-tab-panel.slide-der{animation:tabEntraDer .22s cubic-bezier(.32,.72,0,1)}
-  #overlay-producto .tab-panel-form.active-tab-panel.slide-izq{animation:tabEntraIzq .22s cubic-bezier(.32,.72,0,1)}
+  /* el panel activo no tiene animación propia: solo el slide (evita el reinicio/parpadeo al terminar) */
+  #overlay-producto .tab-panel-form.active-tab-panel{animation:none!important}
+  #overlay-producto .tab-panel-form.active-tab-panel.slide-der{animation:tabEntraDer .22s cubic-bezier(.32,.72,0,1)!important}
+  #overlay-producto .tab-panel-form.active-tab-panel.slide-izq{animation:tabEntraIzq .22s cubic-bezier(.32,.72,0,1)!important}
   @media (max-width:640px){
     .pm-head,.sheet-head{touch-action:none;-webkit-user-select:none;user-select:none}
   }`;
@@ -251,6 +254,15 @@ function limpiarHoja(ov, hoja) {
   ov.style.removeProperty("background-color");
   ov.style.removeProperty("transition");
 }
+// Limpia sin reactivar la animación CSS de entrada (eso causaba el parpadeo)
+function limpiarLigero(ov, hoja) {
+  ["transform", "transition", "will-change"].forEach((p) =>
+    hoja.style.removeProperty(p),
+  );
+  ov.style.removeProperty("background-color");
+  ov.style.removeProperty("transition");
+}
+
 
 function resetearAlCerrar(id) {
   if (id === "overlay-scan") detenerCamaraScan();
@@ -270,6 +282,26 @@ if (cierresPendientes.has(id)) {
   const hoja = hojaDe(ov);
   if (hoja) limpiarHoja(ov, hoja);
   document.body.classList.add("modal-abierto");
+  if (hoja && esMovil() && !sinMovimiento()) {
+    // Estado inicial fijo ANTES de mostrar: no hay primer cuadro "de golpe"
+    hoja.style.animation = "none";
+    hoja.style.setProperty("transition", "none", "important");
+    hoja.style.transform = "translate3d(0,100%,0)";
+    ov.style.setProperty("transition", "none", "important");
+    ov.style.setProperty("background-color", "rgba(0,0,0,0)", "important");
+    ov.classList.add("show");
+    void hoja.offsetHeight;
+    requestAnimationFrame(() => {
+      if (!ov.classList.contains("show") || cierresPendientes.has(ov.id)) return;
+      hoja.style.setProperty("transition", "transform .36s cubic-bezier(.32,.72,0,1)", "important");
+      hoja.style.transform = "translate3d(0,0,0)";
+      ov.style.setProperty("transition", "background-color .28s linear", "important");
+      ov.style.setProperty("background-color", "rgba(0,0,0,.9)", "important");
+      clearTimeout(ov._limpiar);
+      ov._limpiar = setTimeout(() => limpiarLigero(ov, hoja), 400);
+    });
+    return;
+  }
   ov.classList.add("show");
 }
 
@@ -282,6 +314,7 @@ function cerrarYa(id) {
 
 // Baja la hoja y el fondo se desvanece; luego cierra de verdad
 function cerrarAnimado(ov, hoja) {
+  clearTimeout(ov._limpiar);
   const id = ov.id;
   if (cierresPendientes.has(id)) return;
   hoja.style.animation = "none";
@@ -340,6 +373,7 @@ function activarArrastreHoja(ov) {
   function down(x, y, target) {
     if (!esMovil() || cierresPendientes.has(ov.id)) return false;
     clearTimeout(timer);
+    clearTimeout(ov._limpiar);
     const enCabeza = cabeza?.contains(target);
     const enCuerpo =
       cuerpo?.contains(target) &&
@@ -371,7 +405,7 @@ function activarArrastreHoja(ov) {
     const d = Math.max(0, dy);
     hoja.style.transform = `translate3d(0,${d}px,0)`;
     const p = Math.min(1, d / (hoja.offsetHeight || 1));
-    ov.style.setProperty("background-color", `rgba(0,0,0,${0.72 * (1 - p)})`, "important");
+    ov.style.setProperty("background-color", `rgba(0,0,0,${0.9 * (1 - p)})`, "important");
     const t = Date.now();
     vy = (y - ly) / Math.max(1, t - lt);
     ly = y; lt = t;
@@ -392,8 +426,8 @@ function activarArrastreHoja(ov) {
       hoja.style.setProperty("transition", "transform .42s cubic-bezier(.34,1.45,.64,1)", "important");
       hoja.style.transform = "translate3d(0,0,0)";
       ov.style.setProperty("transition", "background-color .3s ease", "important");
-      ov.style.setProperty("background-color", "rgba(0,0,0,.72)", "important");
-      timer = setTimeout(() => limpiarHoja(ov, hoja), 450);
+      ov.style.setProperty("background-color", "rgba(0,0,0,.9)", "important");
+      timer = setTimeout(() => limpiarLigero(ov, hoja), 450);
     }
   }
 
@@ -518,8 +552,8 @@ document.querySelectorAll(".overlay").forEach((ov) => {
   const st = document.createElement("style");
   st.id = "tab-swipe-css";
   st.textContent = `
-  @keyframes tabEntraDer{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-  @keyframes tabEntraIzq{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+  @keyframes tabEntraDer{from{transform:translate3d(28px,0,0)}to{transform:none}}
+  @keyframes tabEntraIzq{from{transform:translate3d(-28px,0,0)}to{transform:none}}
   .tab-panel-form.slide-der{animation:tabEntraDer .2s ease-out}
   .tab-panel-form.slide-izq{animation:tabEntraIzq .2s ease-out}
   `;
@@ -560,9 +594,15 @@ function activarTabProducto(targetId, dir) {
   }
 
   if (targetId === "tab-super") {
-    iniciarInsumos();
-    renderRecVariantes();
-    calcRecetaUI();
+    const trabajoPesado = () => {
+      if (!document.getElementById("tab-super")?.classList.contains("active-tab-panel")) return;
+      iniciarInsumos();
+      renderRecVariantes();
+      calcRecetaUI();
+    };
+    if (abierto && previa && previa !== targetId)
+      setTimeout(trabajoPesado, 240);
+    else trabajoPesado();
   }
 }
 

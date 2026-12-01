@@ -12,7 +12,7 @@ import { abrirModalCasoMasivo, abrirModalNuevoProducto, renderSkeletons } from "
 import { renderProductoCard } from "./12-render-tarjeta-producto.js";
 import { aplicarFiltroYMetricas } from "./14-filtro-metricas.js";
 import { abrirModalHorarioCategoria } from "./17-horario-por-categoria.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Render Categoria Shell ---------------- */
 const categoriasContainer = document.getElementById("categorias-container");
 
@@ -22,11 +22,54 @@ const emptySearch = document.getElementById("empty-search");
 
 const categoriaListeners = {};
 
-// Carga progresiva: 12 al inicio y 12 más al llegar al final de cada categoría.
-// Al buscar o filtrar se carga todo (hasta LIMITE_TODO por categoría).
-const PRODUCTOS_INICIAL = 12;
+/* ---- Expandir / colapsar categoría con animación suave (móvil) ---- */
+(() => {
+  if (document.getElementById("cat-anim-css")) return;
+  const st = document.createElement("style");
+  st.id = "cat-anim-css";
+  st.textContent = `
+  .categoria.cat-cerrada .productos-grid{display:none!important}
+  .categoria.cat-cerrada.cat-anim .productos-grid{display:grid!important}`;
+  document.head.appendChild(st);
+})();
 
-const PRODUCTOS_PASO = 12;
+const _mqMovilCat = matchMedia("(max-width:640px)");
+
+function animarCategoria(seccion) {
+  const grid = seccion.querySelector(".productos-grid");
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!grid || !_mqMovilCat.matches || reducir) {
+    seccion.classList.toggle("cat-cerrada");
+    return;
+  }
+  const abrir = seccion.classList.contains("cat-cerrada");
+  const desde = seccion._anim ? grid.offsetHeight : abrir ? 0 : grid.offsetHeight;
+  seccion._anim?.cancel();
+  seccion.classList.add("cat-anim");
+  seccion.classList.toggle("cat-cerrada", !abrir);
+  const hasta = abrir ? grid.offsetHeight : 0;
+  grid.style.overflow = "hidden";
+  const a = grid.animate(
+    [
+      { height: desde + "px", opacity: abrir ? 0 : 1 },
+      { height: hasta + "px", opacity: abrir ? 1 : 0 },
+    ],
+    { duration: abrir ? 320 : 240, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" },
+  );
+  seccion._anim = a;
+  a.onfinish = () => {
+    if (seccion._anim !== a) return;
+    seccion._anim = null;
+    grid.style.overflow = "";
+    seccion.classList.remove("cat-anim");
+    a.cancel();
+  };
+}
+
+// Carga progresiva: 12 al inicio y 12 más al llegar al final de cada categoría.
+// Más productos por tanda: menos re-suscripciones a Firestore
+const PRODUCTOS_INICIAL = 24;
+const PRODUCTOS_PASO = 24;
 
 const LIMITE_TODO = 1000;
 
@@ -40,9 +83,26 @@ let conteosGlobales = null;
 
 let conteosTimer = null;
 
+function claveConteo(x) {
+  return `${x.disponible}|${x.agotadoHoy}|${x.stock}`;
+}
 async function cargarConteos() {
   const ids = [...categoriasLista.keys()];
   if (!ids.length) return;
+  const todoCargado = ids.every((id) => {
+  const s = document.getElementById("cat-" + id);
+  return s && s.dataset.cargado && s.dataset.hayMas === "0";
+});
+if (todoCargado) {
+  conteosGlobales = null; // 14 usa los conteos locales
+  ids.forEach((id) => {
+    const s = document.getElementById("cat-" + id);
+    delete s.dataset.totalReal;
+    pintarContadorCategoria(s);
+  });
+  programarFiltro();
+  return;
+}
   const n = async (q) => (await getCountFromServer(q)).data().count;
   try {
     const filas = await Promise.all(
@@ -77,7 +137,8 @@ async function cargarConteos() {
   }
 }
 
-function programarConteos(ms = 800) {
+// Debounce más largo
+function programarConteos(ms = 1500) {
   clearTimeout(conteosTimer);
   conteosTimer = setTimeout(cargarConteos, ms);
 }
@@ -192,7 +253,8 @@ function suscribirProductos(categoriaId, grid, seccion) {
         snap.forEach((prodDoc) => {
           const d = prodDoc.data();
           const card = renderProductoCard(categoriaId, prodDoc.id, d);
-          card._sig = JSON.stringify(d);
+            card._sig = JSON.stringify(d);
+          card._k = claveConteo(d);
           cardsMap.set(prodDoc.id, card);
           frag.appendChild(card);
         });
@@ -213,8 +275,10 @@ function suscribirProductos(categoriaId, grid, seccion) {
           if (anterior && anterior._sig === sig) return;
           const nueva = renderProductoCard(categoriaId, id, d);
           nueva._sig = sig;
+          nueva._k = claveConteo(d);
           if (anterior) {
-            anterior.replaceWith(nueva);
+              anterior.replaceWith(nueva);
+            if (anterior._k !== nueva._k) programarConteos();
             programarConteos();
           } else {
             const ref = grid.children[change.newIndex + 1];
@@ -265,14 +329,14 @@ function renderCategoriaShell(categoriaId, data) {
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
           <h2 class="categoria-titulo text-lg sm:text-xl font-bold text-white tracking-tight break-words min-w-0"></h2>
           <span class="categoria-count font-mono text-xs px-2.5 py-0.5 rounded-full bg-purple-950/50 text-purple-300 border border-purple-800/30 shrink-0"></span>
-          <span class="categoria-horario-badge hidden shrink-0 font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-950/40 text-amber-300 border border-amber-500/20">🕐 Con horario</span>
+          <span class="categoria-horario-badge hidden shrink-0 font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-950/40 text-amber-300 border border-amber-500/20">${ico("horario",12)} Con horario</span>
         </div>
 
         <div class="categoria-actions grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
-          <button type="button" class="btn-horario-categoria ${B} text-amber-200 bg-amber-950/30 hover:bg-amber-900/40 border-amber-500/25">🕐 Horario</button>
-          <button type="button" class="btn-masivo-categoria ${B} text-violet-200 bg-violet-950/40 hover:bg-violet-900/50 border-violet-800/30">🧩 Variantes a todos</button>
-          <button type="button" class="btn-sug-categoria ${B} text-violet-200 bg-violet-950/40 hover:bg-violet-900/50 border-violet-800/30">➕ También puedes agregar</button>
-          <button type="button" class="btn-caso-categoria ${B} text-violet-200 bg-violet-950/40 hover:bg-violet-900/50 border-violet-800/30">🔠 Mayúsculas / minúsculas</button>
+          <button type="button" class="btn-horario-categoria ${B} text-amber-200 bg-amber-950/30 hover:bg-amber-900/40 border-amber-500/25">${ico("horario")} Horario</button>
+          <button type="button" class="btn-masivo-categoria ${B} text-violet-200 bg-violet-950/40 hover:bg-violet-900/50 border-violet-800/30">${ico("variantes")} Variantes a todos</button>
+          <button type="button" class="btn-sug-categoria ${B} text-violet-200 bg-violet-950/40 hover:bg-violet-900/50 border-violet-800/30">${ico("sugerir")} También puedes agregar</button>
+          <button type="button" class="btn-caso-categoria ${B} text-violet-200 bg-violet-950/40 hover:bg-violet-900/50 border-violet-800/30">${ico("mayus")} Mayúsculas / minúsculas</button>
           <button type="button" class="btn-add-producto ${B} col-span-2 sm:col-span-1 text-purple-100 bg-violet-800/60 hover:bg-violet-700/70 border-violet-600/40">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
             Agregar producto
@@ -288,7 +352,7 @@ function renderCategoriaShell(categoriaId, data) {
     seccion
       .querySelector(".categoria-titulo")
       .parentElement.addEventListener("click", () => {
-        seccion.classList.toggle("cat-cerrada");
+             animarCategoria(seccion);
       });
     seccion
       .querySelector(".btn-add-producto")

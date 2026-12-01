@@ -8,7 +8,7 @@ import { CARTA_MAX_COLECCIONES, CARTA_MAX_FOTOS, OPC_CARTA, PLAN_PRODUCTOS, esRe
 import { escR } from "./02-super-avanzado-receta-con-insumos.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { askConfirm, closeOverlay, openOverlay } from "./05-codigo-numerico-escaner.js";
-
+import { ico } from "./00-iconos.js";
 /* ---------------- Carta digital (solo Comida y Restaurantes) ---------------- */
 
 let cartaColecciones = {};
