@@ -1,0 +1,3 @@
+// Variables que se modifican desde varios archivos:
+// modoPromo, sugeridosModal, sugAbierto, sugSel, seleccionOpciones, productoParaOpciones, cartKeyEnEdicion, gruposModal, grupoActivo, cuponAplicado, pedidoActivoMesa, mozoAsignadoMesa, canjesPanelAbierto, usuarioLogeado, nombreUsuarioLogeado, siguiendoTienda, listaFiltrada, metodoPagoKey, metodoPago, tipoEntrega, bizData, bizNombre, _bizLogoUrl, _bizAliasKey, searchDebounce, filtroTexto, filtroCategoria, zonaDeliverySel, _clk, canjeEditCtx, prevCartCount, clienteLat, clienteLng, ubicDeCalle, pedidoEnviado, promosGlobal, guardEntryPushed, bizListaP, modoSinTodos, horarioEstado, catalogoPintado, todoCargadoP, tipoTiendaFisica
+export const estadoGlobal = {};

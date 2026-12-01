@@ -24,7 +24,12 @@ import {
   toDate,
 } from "../nucleo/utilidades.js";
 import { metodosPagoActivos } from "../pedidos/metodos-pago.js";
-import { closeDetail, detailModal, detailOverlay } from "./detalle-pedido.js";
+import {
+  closeDetail,
+  detailModal,
+  detailOverlay,
+  tabDetalle,
+} from "./detalle-pedido.js";
 import { enlazarEditorMesa } from "./editor-mesa.js";
 import { abrirTrasladoMesas } from "./selector-mesas.js";
 import { abrirConfigTiquetera, enviarATiquetera } from "./tiquetera.js";
@@ -33,7 +38,8 @@ const cssDetalleMesa = importarCss(import.meta.url, "./detalle-mesa.css");
 
 export function openMesaDetail(numeroMesa) {
   APP.activeModalId = `mesa:${numeroMesa}`;
-  mxEstado = { pago: null, mas: null };
+  mxEstado = { pago: null, masP: null, masC: null };
+  tabDetalle("productos");
   renderMesaDetail(numeroMesa);
   {
     const act = getPedidosDeMesa(numeroMesa);
@@ -45,8 +51,8 @@ export function openMesaDetail(numeroMesa) {
   document.body.style.overflow = "hidden";
 }
 
-/* ══════════════ DETALLE DE MESA — versión fácil de entender ══════════════ */
-let mxEstado = { pago: null, mas: null }; // recuerda si el usuario abrió/cerró las secciones
+/* ══════════════ DETALLE DE MESA — con pestañas como el pedido de WhatsApp ══════════════ */
+let mxEstado = { pago: null, masP: null, masC: null };
 let mxStyle;
 
 function mxRecordar(det, key) {
@@ -58,6 +64,13 @@ function mxNombreOrigen(it) {
   const m = it.mesaOrigenId ? mesasMap.get(it.mesaOrigenId) : null;
   return m ? m.nombre_alias || "Mesa " + m.numero_mesa : "";
 }
+const grp = (titulo, cuerpo) =>
+  String(cuerpo).trim()
+    ? `<section class="dm-grupo">
+         <h3 class="dm-grupo-tit"><span>${titulo}</span></h3>
+         <div class="dm-grupo-body">${cuerpo}</div>
+       </section>`
+    : "";
 
 export function renderMesaDetail(numeroMesa) {
   const mesaInfo = [...mesasMap.values()].find(
@@ -110,6 +123,11 @@ export function renderMesaDetail(numeroMesa) {
     : porEstado.en_preparacion.length
       ? 2
       : 3;
+  const totalItems = activos.reduce(
+    (s, [, p]) =>
+      s + (p.productos || []).reduce((a, i) => a + (Number(i.cantidad) || 0), 0),
+    0,
+  );
 
   const gruposHtml =
     GRUPOS.filter(([k]) => porEstado[k].length)
@@ -124,6 +142,7 @@ export function renderMesaDetail(numeroMesa) {
           const sub =
             it.subtotal ??
             Number(it.precio_unitario || 0) * Number(it.cantidad || 0);
+          const ix = (activos[0][1].productos || []).indexOf(it);
           return `
         <div class="mx-item">
           <div class="mx-qty">${it.cantidad}×</div>
@@ -133,8 +152,8 @@ export function renderMesaDetail(numeroMesa) {
             ${it.observacion ? `<small class="obs">📝 ${escapeHtml(it.observacion)}</small>` : ""}
             ${org ? `<small class="org">🪑 ${escapeHtml(org)}</small>` : ""}
           </div>
-                 <div class="mx-price">${fmtMoney(sub)}</div>
-          ${activos.length ? `<div class="mx-ed"><button type="button" data-ed="minus" data-ix="${(activos[0][1].productos || []).indexOf(it)}">−</button><button type="button" data-ed="plus" data-ix="${(activos[0][1].productos || []).indexOf(it)}">+</button><button type="button" data-ed="del" data-ix="${(activos[0][1].productos || []).indexOf(it)}" class="red">🗑 Quitar</button></div>` : ""}
+          <div class="mx-price">${fmtMoney(sub)}</div>
+          <div class="mx-ed"><button type="button" data-ed="minus" data-ix="${ix}">−</button><button type="button" data-ed="plus" data-ix="${ix}">+</button><button type="button" data-ed="del" data-ix="${ix}" class="red">🗑 Quitar</button></div>
         </div>`;
         })
         .join("")}
@@ -174,7 +193,7 @@ export function renderMesaDetail(numeroMesa) {
     hint = [
       "🍽️",
       "Todo fue entregado",
-      "Cuando el cliente pague, toca «Cobrar y liberar mesa».",
+      "Cuando el cliente pague, ve a «Cliente y pago» y toca «Cobrar y liberar mesa».",
     ];
   const hintHtml = `<div class="mx-hint"><div class="ic">${hint[0]}</div><div><b>${hint[1]}</b><span>${hint[2]}</span></div></div>`;
 
@@ -190,7 +209,7 @@ export function renderMesaDetail(numeroMesa) {
           .join("")}</div>`
       : "";
 
-  /* ── Llamados del cliente (cuenta / mozo) ── */
+  /* ── Llamados del cliente (cuenta / mozo): arriba de las pestañas, siempre visibles ── */
   const numsLlamado = esGrupoMulti
     ? mesasDelGrupo.map((m) => Number(m.numero))
     : [Number(numeroMesa)];
@@ -261,20 +280,67 @@ export function renderMesaDetail(numeroMesa) {
         )
         .join("")}</div>`
     : "";
-  document.getElementById("dmBody").innerHTML = `
-    ${llamadosHtml}
+
+  /* ═════════ Pestañas ═════════ */
+  const panelProductos = `
     ${quitadosHtml}
     ${novedadHtml}
     ${hintHtml}
     ${stepsHtml}
     ${activos.length ? `<div class="mx-total"><span>Total a cobrar</span><b>${fmtMoney(total)}</b></div>` : ""}
-    ${metodoHtml}
-    ${notaHtml}
-${activos.length ? `<button type="button" class="oc-btn ghost" id="dmAgregarProd" style="width:100%;margin-bottom:12px;">➕ Agregar producto</button>` : ""}
-    ${gruposHtml}
-    ${puntosHtml}
-    ${pagoHtml}
-  `;
+    ${
+      activos.length
+        ? grp(
+            `Productos · ${totalItems} item${totalItems === 1 ? "" : "s"}`,
+            `<button type="button" class="oc-btn ghost dm-fino" id="dmAgregarProd" style="width:100%;">➕ Agregar producto</button>${gruposHtml}`,
+          )
+        : gruposHtml
+    }
+    <div class="mx-actions" id="mxProdActs"></div>`;
+
+const resumenHtml = `
+  <div class="mx-resumen">
+    <div class="full"><span>Total a cobrar</span><b style="font-size:26px">${fmtMoney(total)}</b></div>
+    <div><span>Productos</span><b>${totalItems} item${totalItems === 1 ? "" : "s"}</b></div>
+    <div><span>Pedidos</span><b>${activos.length}</b></div>
+  </div>`;
+
+const panelCliente = `
+  ${resumenHtml}
+  ${grp("Pago", metodoHtml + pagoHtml)}
+  ${grp("Notas del cliente", notaHtml + puntosHtml)}
+  <div class="mx-actions" id="mxCliActs"></div>`;
+  let cuerpo;
+  if (activos.length) {
+    const tabs = [
+      { k: "cliente", t: "Cliente y pago", punto: !!metodosAct.length && !mpActual },
+      { k: "productos", t: "Productos", n: totalItems },
+    ];
+    let tab = tabDetalle();
+    if (!tabs.some((x) => x.k === tab)) tab = tabDetalle("productos");
+    const panel = (k, html) =>
+      `<div class="dm-panel${tab === k ? " activo" : ""}" data-panel="${k}">${html}</div>`;
+    cuerpo = `
+      ${llamadosHtml}
+      <div class="dm-tabs-wrap">
+        <div class="dm-tabs" role="tablist">
+          ${tabs
+            .map(
+              (x) =>
+                `<button type="button" role="tab" class="dm-tab${tab === x.k ? " activo" : ""}" data-tab="${x.k}" aria-selected="${tab === x.k}">${x.t}${x.n != null ? `<span class="dm-tab-n">${x.n}</span>` : ""}${x.punto ? `<span class="dm-tab-punto"></span>` : ""}</button>`,
+            )
+            .join("")}
+        </div>
+      </div>
+      <div class="dm-paneles">
+        ${panel("cliente", panelCliente)}
+        ${panel("productos", panelProductos)}
+      </div>`;
+  } else {
+    cuerpo = `${llamadosHtml}${hintHtml}`;
+  }
+  document.getElementById("dmBody").innerHTML = cuerpo;
+
   document.querySelectorAll("#dmBody [data-mp]").forEach((b) =>
     b.addEventListener("click", async () => {
       const m = metodosAct.find((x) => x.clave === b.dataset.mp);
@@ -302,12 +368,7 @@ ${activos.length ? `<button type="button" class="oc-btn ghost" id="dmAgregarProd
   if (activos.length) enlazarComprobanteMesa(activos, numeroMesa);
   if (activos.length) enlazarEditorMesa(activos);
 
-  /* ── Botones de abajo: UN botón principal + "Más opciones" ── */
-  const dmActions = document.getElementById("dmActions");
-  dmActions.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.className = "mx-actions";
-
+  /* ═════════ Acciones ═════════ */
   const btn = (txt, cls, fn, sub) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -318,18 +379,19 @@ ${activos.length ? `<button type="button" class="oc-btn ghost" id="dmAgregarProd
   };
   const cobrar = (b) => {
     const mp = activos.find(([, p]) => p.pago_metodo)?.[1].pago_metodo;
-    if (metodosAct.length && activos.length && !mp)
-      {
-        showToast("Elige primero cómo pagó el cliente 💳", true);
+    if (metodosAct.length && activos.length && !mp) {
+      showToast("Elige primero cómo pagó el cliente 💳", true);
+      document.querySelector('#dmBody [data-tab="cliente"]')?.click();
+      setTimeout(() => {
         const caja = document.querySelector("#dmBody .mx-pay");
-        if (caja) {
-          caja.scrollIntoView({ behavior: "smooth", block: "center" });
-          caja.classList.remove("mx-pay-aviso");
-          void caja.offsetWidth; // reinicia la animación si se toca varias veces
-          caja.classList.add("mx-pay-aviso");
-        }
-        return;
-      }
+        if (!caja) return;
+        caja.scrollIntoView({ behavior: "smooth", block: "center" });
+        caja.classList.remove("mx-pay-aviso");
+        void caja.offsetWidth;
+        caja.classList.add("mx-pay-aviso");
+      }, 60);
+      return;
+    }
     if (
       window.confirm(
         `¿El cliente ya pagó ${fmtMoney(total)}${mp ? ` con ${mp.label}` : ""}?\n\nSe marcará como pagado y la mesa quedará libre.`,
@@ -370,120 +432,13 @@ ${activos.length ? `<button type="button" class="oc-btn ghost" id="dmAgregarProd
       return abrirConfigTiquetera();
     showToast("❌ " + (r.error || "No se pudo imprimir"), true);
   };
-  if (esPendienteAceptar) {
-    wrap.append(
-      btn(
-        "✅ Aceptar pedido",
-        "green",
-        (b) => aceptarPedidoMesa(numeroMesa, b),
-        "Confirmas que lo vas a atender",
-      ),
-      btn("No aceptar este pedido", "ghost-red", cancelar),
-    );
-  } else if (activos.length) {
-       if (stage === 1)
-      wrap.append(
-        btn(
-          "🖨️ Enviar a tiquetera",
-          "violet",
-          () => imprimir(true),
-          "Imprime lo que falta preparar",
-        ),
-        btn(
-          "🔥 Ya empezaron a prepararlo",
-          "blue",
-          () => setEstadoMesaAdmin(numeroMesa, "en_preparacion"),
-          "Toca cuando cocina empiece",
-        ),
-        btn("💰 Cobrar y liberar mesa", "ghost-green", cobrar),
-      );
-    else if (stage === 2)
-      wrap.append(
-        btn(
-          "🍽️ Ya lo llevé a la mesa",
-          "violet",
-          () => setEstadoMesaAdmin(numeroMesa, "entregado"),
-          "Toca cuando el cliente ya tenga su pedido",
-        ),
-        btn("💰 Cobrar y liberar mesa", "ghost-green", cobrar),
-      );
-    else
-      wrap.append(
-        btn(
-          "💰 Cobrar y liberar mesa",
-          "green",
-          cobrar,
-          "Hazlo cuando el cliente ya pagó",
-        ),
-      );
-  } else if (ocupada) {
-    wrap.append(
-      btn(
-        "🔓 Liberar mesa",
-        "amber",
-        (b) => liberarMesa(numeroMesa, b),
-        "Esta mesa no tiene pedido",
-      ),
-    );
-  } else {
-    wrap.innerHTML = `<div class="oc-final-tag" style="width:100%;background:var(--green-soft);color:var(--green);">✅ Mesa libre</div>`;
-  }
 
-  /* ── Más opciones (lo menos usado, escondido) ── */
-  const mesaEntry = [...mesasMap.entries()].find(
-    ([, m]) => m.numero_mesa === numeroMesa,
-  );
-  const opts = [];
-  if (activos.length && !esPendienteAceptar && stage < 3)
-    opts.push([
-      "🍽️ Marcar todo como entregado",
-      "Si ya llevaste todo a la mesa",
-      () => setEstadoMesaAdmin(numeroMesa, "entregado"),
-    ]);
-  if (mesaEntry && (ocupada || mesaEntry[1].grupoId)) {
-    const [mesaDocIdTools, mTools] = mesaEntry;
-    opts.push([
-      "🔀 Cambiar de mesa",
-      "Mover este pedido a otra mesa libre",
-      () => abrirTrasladoMesas("traspasar", mesaDocIdTools),
-    ]);
-    opts.push([
-      "🔗 Juntar con otra mesa",
-      "Una sola cuenta para varias mesas",
-      () => abrirTrasladoMesas("unir", mesaDocIdTools),
-    ]);
-    if (mTools.grupoId)
-      opts.push([
-        "⇱ Separar mesas",
-        "Cada mesa vuelve a tener su propia cuenta",
-        async () => {
-          await separarGrupoConPedidos(mTools.grupoId);
-          closeDetail();
-        },
-      ]);
-  }
-  if (activos.length && !esPendienteAceptar)
-    opts.push([
-      "🗑️ Cancelar pedido",
-      "No se cobra nada y la mesa queda libre",
-      () => cancelar(null),
-      true,
-    ]);
-  if (activos.length && !esPendienteAceptar)
-    opts.push([
-      "🖨️ Reimprimir todo",
-      "Copia completa del pedido",
-      () => imprimir(false),
-    ]);
-  opts.push([
-    "⚙️ Configurar tiquetera",
-    "Descargar programa o cambiar de tiquetera",
-    () => abrirConfigTiquetera(),
-  ]);
-  if (opts.length) {
+  /* "Más opciones" reutilizable: cada pestaña tiene la suya */
+  const crearMas = (opts, key) => {
+    if (!opts.length) return null;
     const det = document.createElement("details");
     det.className = "mx-more";
-    if (mxEstado.mas) det.open = true;
+    if (mxEstado[key]) det.open = true;
     det.innerHTML = `<summary><span>⋯ Más opciones</span></summary><div class="mx-more-body"></div>`;
     const body = det.querySelector(".mx-more-body");
     opts.forEach(([t, sub, fn, danger]) => {
@@ -494,10 +449,132 @@ ${activos.length ? `<button type="button" class="oc-btn ghost" id="dmAgregarProd
       b.onclick = fn;
       body.appendChild(b);
     });
-    mxRecordar(det, "mas");
-    wrap.appendChild(det);
+    mxRecordar(det, key);
+    return det;
+  };
+
+  /* ── Barra fija de abajo: solo lo urgente ── */
+  const dmActions = document.getElementById("dmActions");
+  dmActions.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "mx-actions";
+  if (esPendienteAceptar) {
+    wrap.append(
+      btn(
+        "✅ Aceptar pedido",
+        "green",
+        (b) => aceptarPedidoMesa(numeroMesa, b),
+        "Confirmas que lo vas a atender",
+      ),
+      btn("No aceptar este pedido", "ghost-red", cancelar),
+    );
+    dmActions.appendChild(wrap);
+  } else if (!activos.length && ocupada) {
+    wrap.append(
+      btn(
+        "🔓 Liberar mesa",
+        "amber",
+        (b) => liberarMesa(numeroMesa, b),
+        "Esta mesa no tiene pedido",
+      ),
+    );
+    dmActions.appendChild(wrap);
+  } else if (!activos.length) {
+    wrap.innerHTML = `<div class="oc-final-tag" style="width:100%;background:var(--green-soft);color:var(--green);">✅ Mesa libre</div>`;
+    dmActions.appendChild(wrap);
   }
-  dmActions.appendChild(wrap);
+  if (!activos.length) return;
+
+  /* ── Pestaña PRODUCTOS: tiquetera, cocina y sus opciones ── */
+  const actsP = document.getElementById("mxProdActs");
+  if (!esPendienteAceptar) {
+    if (stage === 1)
+      actsP.append(
+        btn("🖨️ Enviar a tiquetera", "violet", () => imprimir(true), "Imprime lo que falta preparar"),
+        btn(
+          "🔥 Ya empezaron a prepararlo",
+          "blue",
+          () => setEstadoMesaAdmin(numeroMesa, "en_preparacion"),
+          "Toca cuando cocina empiece",
+        ),
+      );
+    else if (stage === 2)
+      actsP.append(
+        btn(
+          "🍽️ Ya lo llevé a la mesa",
+          "violet",
+          () => setEstadoMesaAdmin(numeroMesa, "entregado"),
+          "Toca cuando el cliente ya tenga su pedido",
+        ),
+      );
+  }
+  const optsP = [];
+  if (!esPendienteAceptar && stage < 3)
+    optsP.push([
+      "🍽️ Marcar todo como entregado",
+      "Si ya llevaste todo a la mesa",
+      () => setEstadoMesaAdmin(numeroMesa, "entregado"),
+    ]);
+  if (!esPendienteAceptar)
+    optsP.push([
+      "🖨️ Reimprimir todo",
+      "Copia completa del pedido",
+      () => imprimir(false),
+    ]);
+  optsP.push([
+    "⚙️ Configurar tiquetera",
+    "Descargar programa o cambiar de tiquetera",
+    () => abrirConfigTiquetera(),
+  ]);
+  const masP = crearMas(optsP, "masP");
+  if (masP) actsP.appendChild(masP);
+
+  /* ── Pestaña CLIENTE Y PAGO: cobrar y opciones de la mesa ── */
+  const actsC = document.getElementById("mxCliActs");
+  if (!esPendienteAceptar)
+    actsC.append(
+      btn(
+        "💰 Cobrar y liberar mesa",
+        stage === 3 ? "green" : "ghost-green",
+        cobrar,
+        stage === 3 ? "Hazlo cuando el cliente ya pagó" : "",
+      ),
+    );
+  const mesaEntry = [...mesasMap.entries()].find(
+    ([, m]) => m.numero_mesa === numeroMesa,
+  );
+  const optsC = [];
+  if (mesaEntry && (ocupada || mesaEntry[1].grupoId)) {
+    const [mesaDocIdTools, mTools] = mesaEntry;
+    optsC.push([
+      "🔀 Cambiar de mesa",
+      "Mover este pedido a otra mesa libre",
+      () => abrirTrasladoMesas("traspasar", mesaDocIdTools),
+    ]);
+    optsC.push([
+      "🔗 Juntar con otra mesa",
+      "Una sola cuenta para varias mesas",
+      () => abrirTrasladoMesas("unir", mesaDocIdTools),
+    ]);
+    if (mTools.grupoId)
+      optsC.push([
+        "⇱ Separar mesas",
+        "Cada mesa vuelve a tener su propia cuenta",
+        async () => {
+          await separarGrupoConPedidos(mTools.grupoId);
+          closeDetail();
+        },
+      ]);
+  }
+  if (!esPendienteAceptar)
+    optsC.push([
+      "🗑️ Cancelar pedido",
+      "No se cobra nada y la mesa queda libre",
+      () => cancelar(null),
+      true,
+    ]);
+  const masC = crearMas(optsC, "masC");
+  if (masC) actsC.appendChild(masC);
 }
 
 export function iniciarDetalleMesa() {

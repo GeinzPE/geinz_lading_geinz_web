@@ -108,3 +108,22 @@ export function pintarBadgesOrigen() {
     }
   });
 }
+
+export function actualizarBarraOrigen() {
+  const bar = document.getElementById("originBar");
+  if (!bar) return;
+  const visibles = [...bar.querySelectorAll(".origin-chip:not(.plan-oculto)")];
+  const unica = visibles.length <= 1;
+  bar.classList.toggle("origen-unica", unica);
+
+  // Si lo único activo es "Nuevo pedido", el header queda vacío: se oculta entero
+  const header = bar.closest("header") || bar.parentElement;
+  header?.classList.toggle(
+    "header-vacio",
+    unica && visibles[0]?.dataset.origin === "directo",
+  );
+
+  if (visibles.length === 1 && !visibles[0].classList.contains("active")) {
+    visibles[0].click(); // entra directo a la única opción
+  }
+}

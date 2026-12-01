@@ -5,7 +5,7 @@ import { pedidosMap } from "../nucleo/datos.js";
 import { APP } from "../nucleo/estado.js";
 import { showToast } from "../nucleo/utilidades.js";
 import { renderDetail } from "./detalle-pedido.js";
-import { peCargarLeaflet } from "./punto-entrega.js";
+import { peCargarLeaflet } from "../dialogos/punto-entrega.js";
 import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const cssDireccionNegocio = importarCss(

@@ -12,7 +12,7 @@ import { importarCss } from "../nucleo/css.js";
 import { APP } from "../nucleo/estado.js";
 import { PLAN_PED } from "../nucleo/sesion.js";
 import { aplicarVisibilidadMesas } from "../nucleo/visibilidad-tienda.js";
-
+import { actualizarBarraOrigen } from "../ui/badges-origen.js";
 const cssPlan = importarCss(import.meta.url, "./plan.css");
 
 const _on = (v) => {
@@ -95,6 +95,7 @@ export function aplicarPlanPedidos(servicios) {
   if (activo?.classList.contains("plan-oculto")) {
     document.querySelector(".origin-chip:not(.plan-oculto)")?.click();
   }
+  actualizarBarraOrigen(); // <- NUEVO
 }
 let planStyle;
 

@@ -8,3 +8,52 @@
 *::-webkit-scrollbar {
   display: none;
 }
+/* ══════════ Campo del precio del delivery ══════════ */
+.fd-campo{
+  display:flex;align-items:center;gap:10px;
+  height:58px;margin-top:10px;padding:0 18px;
+  background:var(--surface-2,#14141d);
+  border:1.5px solid var(--line);border-radius:16px;
+  cursor:text;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+.fd-campo:focus-within{
+  border-color:#22c55e;
+  box-shadow:0 0 0 4px rgba(34,197,94,.16);
+}
+.fd-pre{font-size:16px;font-weight:800;color:var(--ink-faint)}
+#detailModal .fd-campo .fd-inp{
+  flex:1;min-width:0;height:100%;
+  padding:0 !important;border:0 !important;outline:0 !important;
+  box-shadow:none !important;background:transparent !important;
+  -webkit-appearance:none;appearance:none;
+  color:var(--ink);
+  font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:800;
+}
+#detailModal .fd-campo .fd-inp::placeholder{color:var(--ink-faint);opacity:.4}
+
+.fd-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fd-chip{
+  height:34px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,background .15s ease,border-color .15s ease;
+}
+.fd-chip:active{transform:scale(.94)}
+.fd-chip.sel{
+  background:rgba(34,197,94,.16);border-color:#22c55e;color:#4ade80;
+}
+
+#detailModal .fd-enviar{width:100%;min-height:46px;margin-top:12px;border-radius:13px}
+#detailModal .fd-enviar:disabled{opacity:.45}
+
+.fd-resumen{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:12px;padding:11px 14px;border-radius:12px;
+  background:rgba(255,255,255,.04);
+  font-size:12.5px;color:var(--ink-dim,var(--ink-faint));
+}
+.fd-resumen strong{
+  font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--ink);
+}

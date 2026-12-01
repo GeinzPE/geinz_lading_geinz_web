@@ -8,7 +8,7 @@ import { autorejPop } from "./auto-rechazo.js";
 import { autoresPop } from "./auto-reservas.js";
 import { peSyncGratis } from "./delivery-gratis.js";
 import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
+import { iniciarCallesDelivery, callesCargar, mostrarCalles } from "./calles-delivery.js";
 /* ══════════════ Tarifa de delivery (base + km extra) ══════════════ */
 function leerNum(key, def) {
   const v = localStorage.getItem(key);
@@ -36,7 +36,7 @@ let deliFijaEl;
 let deliTextoEl;
 let deliZonas = [];
 let deliZonasBox;
-
+let deliCallesBox;
 function subtotalProductos(p) {
   return (Array.isArray(p.productos) ? p.productos : []).reduce(
     (s, it) => s + Number(it.subtotal ?? it.precio_unitario * it.cantidad ?? 0),
@@ -96,6 +96,7 @@ function pintarDeliModo() {
   const m = deliModoEl.value;
   deliFijaBox.style.display = m === "fija" ? "block" : "none";
   deliZonasBox.style.display = m === "zonas" ? "block" : "none";
+  mostrarCalles(m === "calles");
   [deliBaseInput, deliKmInclInput, deliPorKmInput].forEach(
     (i) =>
       (i.closest(".autorej-input-row").style.display =
@@ -108,8 +109,8 @@ export function aplicarDeliveryDesdeDB(d) {
   if (!d) return;
   deliHace = d.hace !== false;
   deliEnabled = d.tarifa_activa === true;
-  deliModo =
-    d.modo === "fija" ? "fija" : d.modo === "zonas" ? "zonas" : "distancia";
+deliModo =
+  d.modo === "fija" ? "fija" : d.modo === "zonas" ? "zonas" : d.modo === "calles" ? "calles" : "distancia";
   deliZonas = Array.isArray(d.zonas)
     ? d.zonas.map((z) => ({
         nombre: z.nombre || "",
@@ -147,8 +148,10 @@ export function aplicarDeliveryDesdeDB(d) {
 
 function paintDeliBtn() {
   deliBtn.classList.toggle("on", deliHace);
-  deliVal.textContent = !deliHace
-    ? "No"
+deliVal.textContent = !deliHace
+  ? "No"
+  : deliModo === "calles"
+    ? "Calles"
     : deliModo === "zonas"
       ? `${deliZonas.length} zonas`
       : deliModo === "fija"
@@ -196,7 +199,7 @@ export function calcularPrecioDelivery(distKm) {
   if (!deliEnabled || !deliHace) return null;
   const rec = recargoEnHora(deliRecargo);
   if (deliModo === "fija") return deliFija + rec;
-  if (deliModo === "zonas") return null;
+if (deliModo === "zonas" || deliModo === "calles") return null;
   const extra = Math.max(0, distKm - deliKmIncl);
   return Math.ceil((deliBase + extra * deliPorKm) * 2) / 2 + rec;
 }
@@ -221,7 +224,9 @@ export function iniciarTarifaDelivery() {
   deliTextoEl = document.getElementById("deliTexto");
   deliTextoEl.classList.add("deli-inp");
   if (!deliModoEl.querySelector('option[value="zonas"]'))
-    deliModoEl.add(new Option("Por zonas / lugares", "zonas"));
+  deliModoEl.add(new Option("Por zonas / lugares", "zonas"));
+  if (!deliModoEl.querySelector('option[value="calles"]'))
+    deliModoEl.add(new Option("Por calles", "calles"));
 
   deliZonasBox = document.createElement("div");
   deliZonasBox.style.display = "none";
@@ -229,7 +234,9 @@ export function iniciarTarifaDelivery() {
   <div id="deliZonasList"></div>
   <button type="button" id="deliZonaAdd" class="autorej-save"
     style="background:transparent;border:1px dashed var(--line);color:var(--ink-dim);margin-top:6px;">+ Agregar zona</button>`;
-  deliFijaBox.after(deliZonasBox);
+deliFijaBox.after(deliZonasBox);
+  deliCallesBox = iniciarCallesDelivery();
+  deliZonasBox.after(deliCallesBox);
   deliRecBox = document.createElement("div");
   deliRecBox.className = "deli-rec";
   deliRecBox.innerHTML = `
@@ -244,7 +251,7 @@ export function iniciarTarifaDelivery() {
     </div>
     <p class="deli-rec-hint" id="deliRecHint"></p>
   </div>`;
-  deliZonasBox.after(deliRecBox);
+deliCallesBox.after(deliRecBox);
   deliRecBox.addEventListener("input", () => {
     deliRecargo = {
       activo: document.getElementById("deliRecOn").checked,
@@ -288,7 +295,8 @@ export function iniciarTarifaDelivery() {
     e.stopPropagation();
     deliPop.classList.toggle("show");
     autorejPop.classList.remove("show");
-    autoresPop.classList.remove("show");
+autoresPop.classList.remove("show");
+    if (deliPop.classList.contains("show") && deliModoEl.value === "calles") callesCargar();
   });
   deliPop.addEventListener("click", (e) => e.stopPropagation());
   // captura: cierra este popover aunque otro botón haga stopPropagation
@@ -300,7 +308,10 @@ export function iniciarTarifaDelivery() {
     },
     true,
   );
-  deliModoEl.addEventListener("change", pintarDeliModo);
+deliModoEl.addEventListener("change", () => {
+    pintarDeliModo();
+    if (deliModoEl.value === "calles") callesCargar();
+  });
 
   deliSave.addEventListener("click", async () => {
     const num = (el) => Math.max(0, Number(el.value) || 0);

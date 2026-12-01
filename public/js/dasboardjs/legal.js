@@ -128,10 +128,22 @@ function aplicarPlanLegal(servicios) {
     ?.classList.toggle("plan-oculto", !alguno);
 }
 
+// ══════════════════════════════════════════
+//  MENSAJES DEL PADRE (dashboard)
+//  El listener se registra al INICIO para no perder la respuesta.
+// ══════════════════════════════════════════
+let _resolverNegocioPadre;
+const _negocioDelPadre = new Promise((res) => (_resolverNegocioPadre = res));
+
 window.addEventListener("message", (e) => {
   if (e.origin !== window.location.origin) return;
   if (e.data?.type === "SERVICIOS_UPDATE") aplicarPlanLegal(e.data.servicios);
+  if (e.data?.type === "DATOS_TIENDA") {
+    const { localidad, id } = e.data;
+    if (localidad && id) _resolverNegocioPadre({ localidad, id });
+  }
 });
+
 // pedir el doc al padre
 window.parent.postMessage(
   { type: "PEDIR_DATOS_TIENDA" },
@@ -651,28 +663,28 @@ function mostrarErrorNegocio(motivo, dataDebug) {
   wrap?.prepend(box);
 }
 
-function pedirNegocioAlPadre(timeoutMs = 10000) {
+// Pide el negocio al padre y REINTENTA cada 800 ms hasta que conteste
+function pedirNegocioAlPadre(timeoutMs = 15000) {
   return new Promise((resolve) => {
+    const pedir = () =>
+      window.parent.postMessage(
+        { type: "PEDIR_DATOS_TIENDA" },
+        window.location.origin,
+      );
+
+    pedir();
+    const intervalo = setInterval(pedir, 800);
+
     const t = setTimeout(() => {
-      window.removeEventListener("message", onMsg);
+      clearInterval(intervalo);
       resolve(null);
     }, timeoutMs);
 
-    function onMsg(e) {
-      if (e.origin !== window.location.origin) return;
-      if (e.data?.type !== "DATOS_TIENDA") return;
-      const { localidad, id } = e.data;
-      if (!localidad || !id) return;
+    _negocioDelPadre.then((n) => {
       clearTimeout(t);
-      window.removeEventListener("message", onMsg);
-      resolve({ localidad, id });
-    }
-
-    window.addEventListener("message", onMsg);
-    window.parent.postMessage(
-      { type: "PEDIR_DATOS_TIENDA" },
-      window.location.origin,
-    );
+      clearInterval(intervalo);
+      resolve(n);
+    });
   });
 }
 
@@ -985,7 +997,8 @@ function initReclamos() {
         ).length;
         badge.style.display = pendientes > 0 ? "inline-flex" : "none";
         badge.textContent = pendientes;
-                // avisa al panel (solo si cambió el número, así no hay mensajes de más)
+
+        // avisa al panel (solo si cambió el número, así no hay mensajes de más)
         if (pendientes !== _ultimoPendEnviado) {
           _ultimoPendEnviado = pendientes;
           window.parent.postMessage(
@@ -1062,11 +1075,11 @@ function abrirDrawerReclamo(id) {
 
   document.getElementById("reclamoDrawerOverlay").classList.add("open");
   document.getElementById("reclamoDrawerPanel").classList.add("open");
-  window.ModalBack?.abrir("drawerReclamo", cerrarDrawerReclamo); // ← NUEVO
+  window.ModalBack?.abrir("drawerReclamo", cerrarDrawerReclamo);
 }
 
 function cerrarDrawerReclamo() {
-  window.ModalBack?.cerrado("drawerReclamo"); // ← NUEVO (primera línea)
+  window.ModalBack?.cerrado("drawerReclamo");
   document.getElementById("reclamoDrawerOverlay").classList.remove("open");
   document.getElementById("reclamoDrawerPanel").classList.remove("open");
   _reclamoSeleccionadoId = null;
@@ -1210,6 +1223,7 @@ function initEditorLegalTexto({ ref, prefix }) {
       render();
     });
 }
+
 // ══════════════════════════════════════════
 //  COPIAR (correo, dirección, documento)
 // ══════════════════════════════════════════
@@ -1338,6 +1352,7 @@ function abrirSheet(sel) {
     }),
   );
 }
+
 // ══════════════════════════════════════════
 //  PDF DE LA HOJA DE RECLAMACIÓN
 // ══════════════════════════════════════════
@@ -1534,6 +1549,7 @@ async function descargarPdfReclamo() {
     btn.innerHTML = original;
   }
 }
+
 // ══════════════════════════════════════════
 //  5) TABS
 // ══════════════════════════════════════════
@@ -1555,7 +1571,12 @@ function bindTabs() {
   bindDrawerEvents();
   bindCopiar();
   initPickers();
-  document.getElementById("drawerPdfBtn")?.addEventListener("click", descargarPdfReclamo);  const seguro = setTimeout(ocultarSkeleton, 12000);
+  document
+    .getElementById("drawerPdfBtn")
+    ?.addEventListener("click", descargarPdfReclamo);
+
+  // seguro: si algo se cuelga, quita el skeleton (mayor al timeout del padre)
+  const seguro = setTimeout(ocultarSkeleton, 20000);
 
   const negocio = await resolverNegocioActual();
   if (!negocio) {

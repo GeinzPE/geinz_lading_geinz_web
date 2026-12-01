@@ -27,3 +27,10 @@
   display: none;
 }
 .origin-chip .origin-badge.comp{background:#ec4899;box-shadow:0 0 0 2px rgba(236,72,153,.25);}
+
+/* Una sola opción: no hay nada que elegir, se oculta la barra.
+   !important porque ajustes-movil.css fuerza display:flex en celular */
+#originBar.origen-unica{display:none !important;}
+
+/* Solo "Nuevo pedido" activo: el header no tiene nada que mostrar */
+.header-vacio{display:none !important;}

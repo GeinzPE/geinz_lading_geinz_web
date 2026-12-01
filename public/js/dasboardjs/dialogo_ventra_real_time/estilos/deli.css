@@ -3,200 +3,417 @@
    ═══════════════════════════════════════════════════════════ */
 
 /* ── Cascarón ─────────────────────────────────────────────── */
-#deliPop{
-  width:min(380px,calc(100vw - 24px));
-  max-height:min(80vh,680px);
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  padding:18px;
-  top:calc(100% + 10px);
+#deliPop {
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(80vh, 680px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  top: calc(100% + 10px);
   /* si en tu header se sale por la derecha: left:auto; right:0; */
-  border-radius:20px;
-  border:1px solid rgba(255,255,255,.1);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, .1);
   background:
-    linear-gradient(180deg,rgba(124,92,255,.09),transparent 140px),
+    linear-gradient(180deg, rgba(124, 92, 255, .09), transparent 140px),
     #0c0c13;
-  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 28px 60px -16px rgba(0,0,0,.85);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 28px 60px -16px rgba(0, 0, 0, .85);
 }
-#deliPop *{box-sizing:border-box;}
 
-#deliPop .autorej-pop-title{
-  font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;
-  letter-spacing:-.01em;margin-bottom:4px;
+#deliPop * {
+  box-sizing: border-box;
 }
-#deliPop .autorej-pop-sub{font-size:11.5px;line-height:1.45;margin-bottom:14px;}
+
+#deliPop .autorej-pop-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  margin-bottom: 4px;
+}
+
+#deliPop .autorej-pop-sub {
+  font-size: 11.5px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
 
 /* ── Filas con switch (tarjetas) ──────────────────────────── */
-#deliPop .autorej-toggle-row{
-  margin-bottom:8px;padding:11px 12px;
-  background:var(--surface);border:1px solid var(--line);border-radius:13px;
+#deliPop .autorej-toggle-row {
+  margin-bottom: 8px;
+  padding: 11px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
 }
-#deliPop .autorej-toggle-lbl{font-size:12.5px;font-weight:700;color:var(--ink);}
+
+#deliPop .autorej-toggle-lbl {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
 
 /* Switch violeta (el base es rojo, de auto-rechazo) */
-#deliPop .switch{width:42px;height:24px;}
-#deliPop .switch-track{background:rgba(255,255,255,.14);}
-#deliPop .switch-track::after{
-  width:18px;height:18px;left:3px;top:3px;
-  box-shadow:0 2px 6px rgba(0,0,0,.45);
-  transition:transform .22s cubic-bezier(.3,1.4,.5,1);
+#deliPop .switch {
+  width: 42px;
+  height: 24px;
 }
-#deliPop .switch input:checked+.switch-track{background:linear-gradient(135deg,#7c5cff,#6640ff);}
-#deliPop .switch input:checked+.switch-track::after{transform:translateX(18px);}
-#deliPop .switch input:focus-visible+.switch-track{box-shadow:0 0 0 3px var(--violet-soft);}
+
+#deliPop .switch-track {
+  background: rgba(255, 255, 255, .14);
+}
+
+#deliPop .switch-track::after {
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+  transition: transform .22s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+#deliPop .switch input:checked+.switch-track {
+  background: linear-gradient(135deg, #7c5cff, #6640ff);
+}
+
+#deliPop .switch input:checked+.switch-track::after {
+  transform: translateX(18px);
+}
+
+#deliPop .switch input:focus-visible+.switch-track {
+  box-shadow: 0 0 0 3px var(--violet-soft);
+}
+
 /* el del recargo en ámbar, igual que su aviso */
-#deliPop .deli-rec .switch input:checked+.switch-track{background:var(--amber);}
+#deliPop .deli-rec .switch input:checked+.switch-track {
+  background: var(--amber);
+}
 
 /* ── Campos ───────────────────────────────────────────────── */
 #deliPop select,
 #deliPop textarea,
 #deliPop input[type=text],
 #deliPop input[type=number],
-#deliPop input[type=time]{
-  width:100%;height:42px;padding:0 12px;
-  background:var(--surface);color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;
-  font-family:inherit;font-size:13px;font-weight:600;
-  outline:none;color-scheme:dark;
-  transition:border-color .18s,box-shadow .18s,background .18s;
+#deliPop input[type=time] {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  color-scheme: dark;
+  transition: border-color .18s, box-shadow .18s, background .18s;
 }
+
 #deliPop input[type=number],
-#deliPop input[type=time]{font-family:'JetBrains Mono',monospace;font-weight:700;}
-#deliPop textarea{height:auto;min-height:76px;padding:10px 12px;resize:vertical;}
-#deliPop input:hover,#deliPop select:hover,#deliPop textarea:hover{border-color:rgba(255,255,255,.16);}
-#deliPop input:focus,#deliPop select:focus,#deliPop textarea:focus{
-  border-color:rgba(124,92,255,.6);
-  background:var(--surface-2);
-  box-shadow:0 0 0 3px var(--violet-soft);
+#deliPop input[type=time] {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
 }
-#deliPop ::placeholder{color:var(--ink-faint);font-weight:500;}
-#deliPop select{
-  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2393939f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 13px center;
+
+#deliPop textarea {
+  height: auto;
+  min-height: 76px;
+  padding: 10px 12px;
+  resize: vertical;
 }
+
+#deliPop input:hover,
+#deliPop select:hover,
+#deliPop textarea:hover {
+  border-color: rgba(255, 255, 255, .16);
+}
+
+#deliPop input:focus,
+#deliPop select:focus,
+#deliPop textarea:focus {
+  border-color: rgba(124, 92, 255, .6);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--violet-soft);
+}
+
+#deliPop ::placeholder {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+#deliPop select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2393939f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
 #deliPop input[type=number]::-webkit-inner-spin-button,
-#deliPop input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
-#deliPop input[type=number]{-moz-appearance:textfield;}
+#deliPop input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#deliPop input[type=number] {
+  -moz-appearance: textfield;
+}
 
 /* Filas etiqueta + número (base, km incluidos, por km, fija) */
-#deliPop .autorej-input-row{gap:10px;margin-bottom:10px;}
-#deliPop .autorej-input-row input[type=number]{width:104px;flex:none;text-align:right;}
-#deliPop .autorej-input-row span{
-  flex:1;min-width:0;white-space:normal;
-  font-size:12.5px;font-weight:600;color:var(--ink-dim);
+#deliPop .autorej-input-row {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#deliPop .autorej-input-row input[type=number] {
+  width: 104px;
+  flex: none;
+  text-align: right;
+}
+
+#deliPop .autorej-input-row span {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-dim);
 }
 
 /* Tipo de tarifa: etiqueta arriba, select a todo el ancho */
-#deliPop .autorej-input-row:has(#deliModo){
-  flex-direction:column;align-items:stretch;gap:7px;margin:14px 0;
+#deliPop .autorej-input-row:has(#deliModo) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  margin: 14px 0;
 }
-#deliPop .autorej-input-row:has(#deliModo)>span{
-  flex:none;font-size:10.5px;font-weight:700;letter-spacing:.06em;
-  text-transform:uppercase;color:var(--ink-faint);
+
+#deliPop .autorej-input-row:has(#deliModo)>span {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
 }
-#deliModo{height:44px;}
+
+#deliModo {
+  height: 44px;
+}
 
 /* ── Zonas: nombre | precio | basurero ───────────────────── */
-#deliPop .deli-zona-row{
-  display:grid;grid-template-columns:minmax(0,1fr) 104px 42px;
-  gap:8px;align-items:center;margin-bottom:8px;
+#deliPop .deli-zona-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 42px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
 }
-#deliPop .deli-money{position:relative;display:flex;align-items:center;}
-#deliPop .deli-money>span{
-  position:absolute;left:12px;z-index:1;pointer-events:none;
-  font-size:12px;font-weight:700;color:var(--ink-faint);
+
+#deliPop .deli-money {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
-#deliPop .deli-money .deli-inp{padding-left:32px;text-align:right;}
-#deliPop .deli-trash{
-  width:100%;height:42px;padding:0;font-size:14px;cursor:pointer;
-  color:var(--red);background:var(--red-soft);
-  border:1px solid rgba(240,71,90,.3);border-radius:12px;
-  transition:background .15s,transform .15s;
+
+#deliPop .deli-money>span {
+  position: absolute;
+  left: 12px;
+  z-index: 1;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-faint);
 }
-#deliPop .deli-trash:hover{background:rgba(240,71,90,.22);}
-#deliPop .deli-trash:active{transform:scale(.94);}
+
+#deliPop .deli-money .deli-inp {
+  padding-left: 32px;
+  text-align: right;
+}
+
+#deliPop .deli-trash {
+  width: 100%;
+  height: 42px;
+  padding: 0;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--red);
+  background: var(--red-soft);
+  border: 1px solid rgba(240, 71, 90, .3);
+  border-radius: 12px;
+  transition: background .15s, transform .15s;
+}
+
+#deliPop .deli-trash:hover {
+  background: rgba(240, 71, 90, .22);
+}
+
+#deliPop .deli-trash:active {
+  transform: scale(.94);
+}
 
 /* "+ Agregar zona" (trae estilos inline, por eso !important) */
-#deliPop #deliZonaAdd{
-  height:42px;margin-top:4px !important;
-  background:transparent !important;
-  border:1px dashed rgba(255,255,255,.18) !important;
-  color:var(--ink-dim) !important;
-  border-radius:12px;font-size:12.5px;font-weight:700;cursor:pointer;
-  transition:all .18s ease;
+#deliPop #deliZonaAdd {
+  height: 42px;
+  margin-top: 4px !important;
+  background: transparent !important;
+  border: 1px dashed rgba(255, 255, 255, .18) !important;
+  color: var(--ink-dim) !important;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .18s ease;
 }
-#deliPop #deliZonaAdd:hover{
-  background:var(--violet-soft) !important;
-  border-color:rgba(124,92,255,.5) !important;
-  color:var(--violet) !important;
+
+#deliPop #deliZonaAdd:hover {
+  background: var(--violet-soft) !important;
+  border-color: rgba(124, 92, 255, .5) !important;
+  color: var(--violet) !important;
 }
 
 /* ── Recargo por horario ─────────────────────────────────── */
-#deliPop .deli-rec{
-  margin-top:14px;padding:14px;border-radius:16px;
-  background:var(--surface);border:1px solid var(--line);
+#deliPop .deli-rec {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
-#deliPop .deli-rec-head{font-size:13px;font-weight:800;}
-#deliPop .deli-rec-body{margin-top:12px;}
-#deliPop .deli-rec-body.off{display:none;}
-#deliPop .deli-rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-#deliPop .deli-rec-grid label{
-  display:flex;flex-direction:column;gap:6px;
-  font-size:10.5px;font-weight:700;letter-spacing:.05em;
-  text-transform:uppercase;color:var(--ink-faint);
+
+#deliPop .deli-rec-head {
+  font-size: 13px;
+  font-weight: 800;
 }
-#deliPop .deli-rec-grid label:nth-child(3){grid-column:1/-1;}
-#deliPop .deli-rec-hint{
-  margin-top:12px;padding:9px 11px;border-radius:10px;
-  background:var(--amber-soft);color:var(--amber);
-  font-size:11.5px;font-weight:600;line-height:1.45;
+
+#deliPop .deli-rec-body {
+  margin-top: 12px;
+}
+
+#deliPop .deli-rec-body.off {
+  display: none;
+}
+
+#deliPop .deli-rec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+#deliPop .deli-rec-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+#deliPop .deli-rec-grid label:nth-child(3) {
+  grid-column: 1/-1;
+}
+
+#deliPop .deli-rec-hint {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 /* ── Guardar (violeta; el .autorej-save base es rojo) ────── */
-#deliSave{
-  display:block;width:100%;height:46px;margin-top:16px;padding:0 16px;
-  border:0;border-radius:13px;cursor:pointer;
-  background:linear-gradient(135deg,#7c5cff,#6640ff);color:#fff;
-  font-size:13px;font-weight:800;
-  box-shadow:0 12px 24px -12px rgba(124,92,255,.75);
-  transition:filter .15s,transform .15s;
+#deliSave {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 13px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #7c5cff, #6640ff);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 12px 24px -12px rgba(124, 92, 255, .75);
+  transition: filter .15s, transform .15s;
 }
-#deliSave:hover{filter:brightness(1.1);}
-#deliSave:active{transform:scale(.98);}
+
+#deliSave:hover {
+  filter: brightness(1.1);
+}
+
+#deliSave:active {
+  transform: scale(.98);
+}
 
 /* ── Botón que abre el popover: violeta en vez de rojo ───── */
-#deliBtn.on{
-  color:var(--violet);
-  border-color:rgba(124,92,255,.35);
-  background:var(--violet-soft);
+#deliBtn.on {
+  color: var(--violet);
+  border-color: rgba(124, 92, 255, .35);
+  background: var(--violet-soft);
 }
 
 /* ── Celular / tablet: panel inferior ────────────────────────
    Bajo 980px .head-right tiene overflow y recortaría un popover
    absoluto; con position:fixed el panel nunca se corta.        */
-@media (max-width:979px){
-  #deliPop{
-    position:fixed;top:auto;left:0;right:0;bottom:0;
-    width:100%;max-height:88vh;max-height:88dvh;
-    padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));
-    border-radius:24px 24px 0 0;border-bottom:0;
-    transform:translateY(100%);
-    box-shadow:0 0 0 100vmax rgba(0,0,0,.6);   /* fondo oscuro detrás */
+@media (max-width:979px) {
+  #deliPop {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 88vh;
+    max-height: 88dvh;
+    padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    transform: translateY(100%);
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6);
+    /* fondo oscuro detrás */
   }
-  #deliPop.show{transform:none;}
-  #deliPop::before{
-    content:"";display:block;width:40px;height:4px;
-    margin:2px auto 16px;border-radius:99px;background:rgba(255,255,255,.18);
+
+  #deliPop.show {
+    transform: none;
   }
+
+  #deliPop::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 2px auto 16px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .18);
+  }
+
   /* evita el zoom de iOS al tocar un campo */
-  #deliPop select,#deliPop textarea,
-  #deliPop input[type=text],#deliPop input[type=number],#deliPop input[type=time]{font-size:16px;}
+  #deliPop select,
+  #deliPop textarea,
+  #deliPop input[type=text],
+  #deliPop input[type=number],
+  #deliPop input[type=time] {
+    font-size: 16px;
+  }
 }
 
-@media (prefers-reduced-motion:reduce){
-  #deliPop,#deliPop *{transition-duration:.01ms !important;}
+@media (prefers-reduced-motion:reduce) {
+
+  #deliPop,
+  #deliPop * {
+    transition-duration: .01ms !important;
+  }
 }
+
 * {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -204,4 +421,624 @@
 
 *::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Tarifa por calles ── */
+#deliPop .calles-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+#deliPop .calles-actions .oc-btn {
+  height: 42px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+#deliPop .calles-titulo {
+  margin: 12px 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+#deliPop .calles-vacio {
+  font-size: 12px;
+  color: var(--ink-faint);
+  padding: 6px 0;
+}
+
+#deliPop #callesList {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+#deliPop .calles-disp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#deliPop .calles-add {
+  color: var(--violet);
+  background: var(--violet-soft);
+  border-color: rgba(124, 92, 255, .35);
+  font-size: 16px;
+}
+
+/* ═══ Modal del mapa de calles (fuera de #deliPop) ═══ */
+.dlv-ov .calles-box {
+  display: flex;
+    overscroll-behavior: contain;
+  flex-direction: column;
+  width: min(580px, 100%);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: linear-gradient(180deg, rgba(124, 92, 255, .09), transparent 130px), #0c0c13;
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, .85);
+}
+
+.dlv-ov .calles-box.full {
+  width: 100%;
+  height: calc(100dvh - 24px);
+  max-height: none;
+  border-radius: 16px;
+}
+
+/* Cabecera */
+.dlv-ov .calles-head {
+  gap: 8px;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+  flex: none;
+}
+
+.dlv-ov .calles-head > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.dlv-ov .calles-head button {
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+
+.dlv-ov .calles-head button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, .2);
+}
+
+.dlv-ov .calles-head [data-back] {
+  width: auto;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Buscador + resultados (desplegable sobre el mapa) */
+.calles-mapbar {
+  position: relative;
+  flex: none;
+  z-index: 5;
+}
+
+.calles-mapbar #callesMapBuscar {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  color-scheme: dark;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.calles-mapbar #callesMapBuscar::placeholder {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.calles-mapbar #callesMapBuscar:hover {
+  border-color: rgba(255, 255, 255, .16);
+}
+
+.calles-mapbar #callesMapBuscar:focus {
+  border-color: rgba(124, 92, 255, .6);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--violet-soft);
+}
+
+#callesMapRes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  max-height: min(300px, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 14px;
+  background: #14141d;
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .8);
+}
+
+#callesMapRes:empty {
+  display: none;
+}
+
+#callesMapRes button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .12s;
+}
+
+#callesMapRes button:hover,
+#callesMapRes button:focus-visible {
+  background: var(--violet-soft);
+  outline: none;
+}
+
+#callesMapRes button > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#callesMapRes button > small {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: rgba(255, 255, 255, .08);
+  color: var(--ink-dim);
+}
+
+#callesMapRes .t-precio > small {
+  background: rgba(124, 92, 255, .2);
+  color: #a78bfa;
+}
+
+#callesMapRes .t-sin > small {
+  background: rgba(245, 165, 36, .16);
+  color: #f5a524;
+}
+
+#callesMapRes .t-nuevo > small {
+  background: rgba(255, 255, 255, .08);
+  color: var(--ink-dim);
+}
+
+.calles-res-vacio {
+  padding: 12px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+#callesMap {
+  height: min(56vh, 440px);
+  flex: none;
+  margin: 10px 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  isolation: isolate;
+
+  overscroll-behavior: contain;  /* NUEVO */
+}
+
+.calles-box.full #callesMap {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* Leyenda */
+.calles-leyenda {
+  flex: none;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-dim);
+}
+
+.calles-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin: 0 4px 0 10px;
+}
+
+.calles-dot:first-child {
+  margin-left: 0;
+}
+
+/* Popup de cada pin (Leaflet) */
+.calles-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 190px;
+  font-family: inherit;
+}
+
+.calles-pop b {
+  font-size: 13px;
+}
+
+.calles-pop label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.calles-pop input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.calles-pop-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.calles-pop-btns button {
+  flex: 1;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #6640ff;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.calles-pop-btns button.danger {
+  background: #f0475a;
+}
+
+/* Celular: hoja desde abajo; pantalla completa = toda la pantalla */
+@media (max-width:560px) {
+  .dlv-ov .calles-box {
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dlv-ov .calles-box.full {
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .dlv-ov .calles-head [data-back] {
+    padding: 0 10px;
+  }
+
+  #callesMap {
+    height: min(50vh, 380px);
+  }
+}
+/* ═══ Zonas dibujadas en el mapa de calles (pegar al final de deli.css) ═══ */
+.calles-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  margin-top: 10px;
+}
+
+.calles-tools .calles-draw {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(124, 92, 255, .55);
+  background: var(--violet-soft);
+  color: var(--violet);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter .15s, transform .15s;
+}
+
+.calles-tools .calles-draw:hover { filter: brightness(1.15); }
+.calles-tools .calles-draw:active { transform: scale(.97); }
+
+.calles-tools .calles-draw.on {
+  border-style: solid;
+  background: linear-gradient(135deg, #7c5cff, #6640ff);
+  color: #fff;
+}
+
+.calles-tools small {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-faint);
+}
+
+.calles-dot-zona {
+  background: rgba(124, 92, 255, .25);
+  border: 1.5px dashed #7c5cff;
+}
+
+/* etiqueta de la zona sobre el mapa */
+.leaflet-tooltip.calles-zona-lbl {
+  background: rgba(12, 12, 19, .82);
+  color: #fff;
+  border: 1px solid rgba(124, 92, 255, .6);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.leaflet-tooltip.calles-zona-lbl::before { display: none; }
+
+/* popups */
+.calles-pop-zona {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #efeaff;
+  color: #4a2fd0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.calles-pop input[type=text] {
+  flex: none;
+  width: 100%;
+}
+
+.calles-pop-main {
+  padding: 9px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #6640ff;
+  color: #fff;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+.calles-pop-btns button.alt {
+  background: #e5e5ee;
+  color: #333;
+}
+
+@media (max-width:560px) {
+  .calles-tools { flex-direction: column; align-items: stretch; gap: 6px; }
+  .calles-tools .calles-draw { width: 100%; }
+}
+
+/* ── Dibujando: nada del mapa intercepta el mouse ── */
+#callesMap.calles-dibujando,
+#callesMap.calles-dibujando * {
+  cursor: crosshair !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#callesMap.calles-dibujando .leaflet-interactive {
+  pointer-events: none !important;
+}
+
+/* ── Panel «Mis zonas» ── */
+.calles-tools {
+  position: relative;
+  z-index: 5;
+}
+
+.calles-tools .calles-zbtn {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#callesZonas {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  width: min(340px, 100%);
+  max-height: min(300px, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 14px;
+  background: #14141d;
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .8);
+}
+
+#callesZonas.show { display: block; }
+
+.calles-zrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px 38px;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#callesZonas button {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#callesZonas [data-zver] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  text-align: left;
+}
+
+#callesZonas [data-zver] span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#callesZonas [data-zver] small {
+  flex: none;
+  color: #a78bfa;
+  font-weight: 800;
+}
+
+#callesZonas [data-zdel],
+#callesZonas .calles-zall {
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: rgba(240, 71, 90, .3);
+}
+
+#callesZonas .calles-zall { width: 100%; }
+
+/* ── Diálogo de borrado ── */
+.dlv-ov .calles-box { position: relative; }
+
+#callesDlg {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, .65);
+}
+
+#callesDlg.show { display: flex; }
+
+.calles-dlg-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(340px, 100%);
+  padding: 18px;
+  border-radius: 16px;
+  background: #14141d;
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: var(--ink);
+}
+
+.calles-dlg-box b { font-size: 15px; }
+
+.calles-dlg-box p {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.calles-dlg-box button {
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: #6640ff;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.calles-dlg-box button.danger { background: #f0475a; }
+
+.calles-dlg-box button.alt {
+  background: rgba(255, 255, 255, .1);
+  color: var(--ink);
+}
+
+.calles-dlg-box button:disabled { opacity: .5; cursor: wait; }
+
+@media (max-width:560px) {
+  .calles-tools .calles-zbtn { width: 100%; }
 }

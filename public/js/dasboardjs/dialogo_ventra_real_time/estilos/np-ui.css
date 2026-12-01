@@ -305,3 +305,22 @@ img[data-fade].loaded{opacity:1;}
 *::-webkit-scrollbar {
   display: none;
 }
+/* Modal de detalle SIN foto: el logo se ve como en la cuadrícula (círculo centrado, logo completo) */
+.np-det-img .np-logo-circle{
+  width:auto;
+  height:62%;
+  aspect-ratio:1/1;
+  max-height:240px;
+}
+.np-det-img .np-logo-circle img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  display:block;
+}
+/* Sin foto: quita el brillo de "cargando" y deja el fondo morado suave */
+.np-det-img:has(.np-logo-circle){
+  animation:none;
+  background:radial-gradient(circle at center, rgba(124,92,255,.18), rgba(124,92,255,.05)), #14101f;
+}

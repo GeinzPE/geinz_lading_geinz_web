@@ -216,7 +216,10 @@ function buscarActivo(obj, re, depth = 0) {
 function planPermite(key) {
   if (!SERVICIOS) return false;
   if (key === "recargas") return true;
-  if (key === "mozo") return buscarActivo(SERVICIOS, /^mozos?$/i);
+  if (key === "mozo") {
+    const mesa = SERVICIOS.operacion_ventas?.pedidos_vivos?.mesa;
+    return nodoActivo(mesa?.activo) && nodoActivo(mesa?.mozos);
+  }
   if (key === "remitente_insumos") return planPermite("avisoinsumo");
   if (key === "mispublicaciones") {
     return SERVICIOS.cliente_y_fidelizacion?.review?.activo === true;
@@ -269,7 +272,9 @@ function aplicarVisibilidad() {
     const p = btn.dataset.perm;
     let ok;
     if (p === "__admin__" || p === "__ajustes__") ok = esAdmin;
-    else if (cargando) ok = rolPermite(resolverClave(p), sesion);
+    else if (cargando)
+      ok =
+        !COL_ESPECIAL[resolverClave(p)] && rolPermite(resolverClave(p), sesion);
     else ok = seccionVisible(resolverClave(p), sesion);
 
     btn.style.display = ok ? "" : "none";
@@ -364,7 +369,8 @@ function rolesRef() {
   return tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles");
 }
 const colEspecial = (n) => tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, n);
-const docEspecial = (n, id) => tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, n, id);
+const docEspecial = (n, id) =>
+  tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, n, id);
 
 // Lee el rol y deja las colecciones "mozos" / "remitentes_insumos" igual que sus permisos
 async function sincronizarEspeciales(roleId) {
@@ -372,19 +378,35 @@ async function sincronizarEspeciales(roleId) {
   try {
     const s = await getDoc(docEspecial("roles", roleId));
     data = s.exists() ? s.data() : null;
-  } catch (e) { return; }
+  } catch (e) {
+    return;
+  }
   for (const [perm, col] of Object.entries(COL_ESPECIAL)) {
     try {
       const ref = docEspecial(col, roleId);
-      if (data && data.activo !== false && (data.permisos || []).includes(perm)) {
-        await setDoc(ref, {
-          rolId: roleId, nombre: data.nombre, usuario: data.usuario,
-          activo: true, actualizadoEn: serverTimestamp(),
-        }, { merge: true });
+      if (
+        data &&
+        data.activo !== false &&
+        (data.permisos || []).includes(perm) &&
+        planPermite(perm)
+      ) {
+        await setDoc(
+          ref,
+          {
+            rolId: roleId,
+            nombre: data.nombre,
+            usuario: data.usuario,
+            activo: true,
+            actualizadoEn: serverTimestamp(),
+          },
+          { merge: true },
+        );
       } else {
         await deleteDoc(ref);
       }
-    } catch (e) { console.warn("sync especial", col, e); }
+    } catch (e) {
+      console.warn("sync especial", col, e);
+    }
   }
 }
 async function hashPassword(plain) {
@@ -1083,7 +1105,7 @@ function buildPermGrid(gridId) {
           `<label class="perm-chip"><input type="checkbox" value="${p.key}"> ${esc(p.label)}</label>`,
       ).join(""),
   );
-    const especiales = ACCESOS_ESPECIALES.filter((p) => planPermite(p.key));
+  const especiales = ACCESOS_ESPECIALES.filter((p) => planPermite(p.key));
   if (especiales.length) {
     grid.insertAdjacentHTML(
       "beforeend",
@@ -1133,6 +1155,7 @@ function renderRoles(docs) {
       const perms = data.esAdmin
         ? `<span class="admin-tag">Acceso total</span>`
         : (data.permisos || [])
+            .filter((p) => !COL_ESPECIAL[p] || planPermite(p))
             .map((p) => {
               const found = [
                 ...SECCIONES,
@@ -1177,7 +1200,7 @@ function renderRoles(docs) {
       await deleteDoc(
         tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", btn.dataset.id),
       );
-            await sincronizarEspeciales(btn.dataset.id);
+      await sincronizarEspeciales(btn.dataset.id);
     });
   });
   list.querySelectorAll("[data-reset-id]").forEach((btn) => {

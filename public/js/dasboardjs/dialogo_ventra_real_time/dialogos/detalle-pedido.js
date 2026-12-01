@@ -18,10 +18,12 @@ import {
   escapeHtml,
   fmtMoney,
   opcionesDetalleHtmlLineas,
+  opcionesDetalleLineas, // ← nuevo
   showToast,
   timeAgo,
   toDate,
 } from "../nucleo/utilidades.js";
+import { abrirConfigTiquetera, enviarATiquetera } from "./tiquetera.js";
 import { accionEstado } from "../pedidos/accion-estado.js";
 import { linkSeguimientoPedido } from "../pedidos/buscador.js";
 import {
@@ -29,6 +31,7 @@ import {
   deliveryBrillo,
   deliveryFijarHTML,
   enlazarDeliveryFijar,
+  deliveryBloquea,
 } from "../pedidos/delivery-por-fijar.js";
 import {
   ICONOS_ENTREGA,
@@ -45,7 +48,10 @@ import {
   requierePagoOnline,
 } from "../pedidos/estados-visibles.js";
 import { mensajeWaPedido } from "../pedidos/mensajes-wa.js";
-import { claveMetodoPorLabel, logoMetodoPago } from "../pedidos/metodos-pago.js";
+import {
+  claveMetodoPorLabel,
+  logoMetodoPago,
+} from "../pedidos/metodos-pago.js";
 import { getOrigen } from "../pedidos/origen-cupones.js";
 import { getPuntosItemDesdeCache, getPuntosPedido } from "../pedidos/puntos.js";
 import { aplicarPagoExtra, textoLlegada } from "../pedidos/tarjeta.js";
@@ -71,7 +77,11 @@ const ICO_COPIAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 let detailStyle;
 /* Bloques plegables que estaban abiertos ("ruta", "punto"): se conservan al refrescarse el detalle */
 const abiertos = new Set();
-
+let tabActiva = "cliente";
+export function tabDetalle(k) {
+  if (k) tabActiva = k;
+  return tabActiva;
+}
 export let detailOverlay;
 export let detailModal;
 
@@ -80,6 +90,7 @@ export function openDetail(id) {
   document.getElementById(`order-${id}`)?.classList.remove("oc-delivery-ok");
   APP.activeModalId = id;
   abiertos.clear();
+  tabActiva = "cliente";
   renderDetail(id);
   detailModal.scrollTop = 0;
   detailOverlay.classList.add("show");
@@ -191,8 +202,14 @@ export function renderDetail(id) {
       fallback: WA_ICONO,
       clase: "dm-wa-logo",
     });
-  const llamarLogo = logoHtml("ui", "llamar", { tam: 16, fallback: ICO_LLAMAR });
-  const copiarLogo = logoHtml("ui", "copiar", { tam: 16, fallback: ICO_COPIAR });
+  const llamarLogo = logoHtml("ui", "llamar", {
+    tam: 16,
+    fallback: ICO_LLAMAR,
+  });
+  const copiarLogo = logoHtml("ui", "copiar", {
+    tam: 16,
+    fallback: ICO_COPIAR,
+  });
 
   const whatsappBlock = waLimpio
     ? `<div class="dm-dato full dm-wa">
@@ -325,8 +342,7 @@ export function renderDetail(id) {
         <div class="dm-meta-label">Método de pago</div>
         <div class="dm-pago-metodo">${logoMetodo}<span class="dm-meta-value">${escapeHtml(pago.metodo || "Sin especificar")}</span></div>
         ${pago.metodo_anterior ? `<small style="color:var(--ink-faint);">(antes: ${escapeHtml(pago.metodo_anterior)})</small>` : ""}
-        ${origen.tipo !== "mesa" ? `<button type="button" class="oc-btn ghost dm-mini-btn" data-cambiar-pago>🔄 Cambiar</button>` : ""}
-      </div>
+        ${origen.tipo !== "mesa" ? `<button type="button" class="dm-cambiar" data-cambiar-pago><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Cambiar</span></button>` : ""}      </div>
       <div class="dm-dato">
         <div class="dm-meta-label">💰 Vuelto</div>
         <div class="dm-meta-value ${pago.metodo === "Efectivo" && pago.vuelto ? "" : "dim"}">${pago.metodo === "Efectivo" && pago.vuelto ? "Paga con S/ " + escapeHtml(pago.vuelto) : "No aplica"}</div>
@@ -392,15 +408,61 @@ export function renderDetail(id) {
       <span class="dm-total-lbl">Total del pedido</span>
       <span class="dm-total-val">${fmtMoney(p.total)}</span>
     </div>`;
+const tqBlock = ["pendiente", "pendiente_pago", "en_proceso", "listo", "entregado"].includes(estado)
+    ? `<button type="button" class="mx-btn violet fino" data-tq-enviar>🖨️ Enviar a tiquetera<small>Imprime el pedido para cocina</small></button>`
+    : "";
+  const entregaHtml =
+    origen.tipo === "mesa"
+      ? ""
+      : grupo(
+          cliente.tipo_entrega === "Delivery" ? "entrega" : "recojo",
+          tituloEntrega,
+          cuerpoEntrega,
+        );
+  const hayEntrega = !!entregaHtml.trim();
+  const entregaPendiente =
+    deliveryBloquea(p) && cliente.tipo_entrega === "Delivery";
+  const tabs = [
+    { k: "cliente", t: "Cliente y pago" },
+    ...(hayEntrega
+      ? [{ k: "entrega", t: "Entrega", punto: entregaPendiente }]
+      : []),
+    { k: "productos", t: "Productos", n: totalItems },
+  ];
+  if (!tabs.some((x) => x.k === tabActiva)) tabActiva = "cliente";
+  const panel = (k, html) =>
+    `<div class="dm-panel${tabActiva === k ? " activo" : ""}" data-panel="${k}">${html}</div>`;
 
   document.getElementById("dmBody").innerHTML = `
-    ${detalleCuponHtml(p)}
-    ${grupo("cliente", "Cliente y pedido", cuerpoCliente)}
-    ${grupo("pago", "Pago", cuerpoPago)}
-    ${origen.tipo === "mesa" ? "" : grupo(cliente.tipo_entrega === "Delivery" ? "entrega" : "recojo", tituloEntrega, cuerpoEntrega)}
-    ${grupo("productos", `Productos · ${totalItems} item${totalItems === 1 ? "" : "s"}`, cuerpoProductos)}
+    <div class="dm-tabs-wrap">
+      <div class="dm-tabs" role="tablist">
+        ${tabs
+          .map(
+            (x) =>
+              `<button type="button" role="tab" class="dm-tab${tabActiva === x.k ? " activo" : ""}" data-tab="${x.k}" aria-selected="${tabActiva === x.k}">${x.t}${x.n != null ? `<span class="dm-tab-n">${x.n}</span>` : ""}${x.punto ? `<span class="dm-tab-punto"></span>` : ""}</button>`,
+          )
+          .join("")}
+      </div>
+    </div>
+        <div class="dm-paneles">
+      ${panel(
+        "cliente",
+        grupo("cliente", "Cliente y pedido", cuerpoCliente) +
+          grupo("pago", "Pago", cuerpoPago),
+      )}
+      ${hayEntrega ? panel("entrega", entregaHtml) : ""}
+      ${panel(
+        "productos",
+        detalleCuponHtml(p) +
+          grupo(
+            "productos",
+            `Productos · ${totalItems} item${totalItems === 1 ? "" : "s"}`,
+            cuerpoProductos,
+          ) +
+          tqBlock,
+      )}
+    </div>
   `;
-
   /* Recuerda qué bloques plegables estaban abiertos antes de refrescar */
   document.querySelectorAll("#dmBody details.dm-ruta").forEach((d) => {
     const k = d.classList.contains("dm-punto") ? "punto" : "ruta";
@@ -433,6 +495,9 @@ export function renderDetail(id) {
   document
     .querySelector("[data-subir-pago]")
     ?.addEventListener("click", () => subirComprobantePagoNegocio(id));
+    document
+  .querySelector("[data-tq-enviar]")
+  ?.addEventListener("click", () => imprimirPedidoTiquetera(p));
   const actionsWrap = document.createElement("div");
   actionsWrap.className = "oc-actions";
   renderModalActions(actionsWrap, id, estado, p);
@@ -440,7 +505,26 @@ export function renderDetail(id) {
   dmActions.innerHTML = "";
   dmActions.appendChild(actionsWrap);
 }
-
+async function imprimirPedidoTiquetera(p) {
+  const items = (Array.isArray(p.productos) ? p.productos : []).map((it) => ({
+    cantidad: it.cantidad,
+    nombre: it.nombre,
+    detalle: opcionesDetalleLineas(it).join(", "),
+    nota: it.observacion || "",
+  }));
+  if (!items.length) return showToast("No hay productos para imprimir", true);
+  const c = p.cliente || {};
+  const r = await enviarATiquetera({
+    titulo: "PEDIDO WHATSAPP",
+    mesa: [c.tipo_entrega, c.nombre].filter(Boolean).join(" · ") || "WhatsApp",
+    items,
+    nota: p.nota || "",
+  });
+  if (r.ok) return showToast("🖨️ Enviado a la tiquetera");
+  if (r.codigo === "sin_agente" || r.codigo === "sin_impresora")
+    return abrirConfigTiquetera();
+  showToast("❌ " + (r.error || "No se pudo imprimir"), true);
+}
 function renderModalActions(container, id, estado, p) {
   container.innerHTML = "";
 
@@ -543,7 +627,99 @@ export function iniciarDetallePedido() {
   /* Hojas del celular: arrastrar para cerrar y botón "atrás" */
   iniciarHojasMovil();
 }
+/* ── Pestañas: cambiar con clic o arrastrando hacia los lados (móvil y PC) ── */
+let swipeT = 0;
 
+function irTab(k) {
+  const body = document.getElementById("dmBody");
+  const tabs = [...body.querySelectorAll(".dm-tab")];
+  if (k === tabActiva || !tabs.some((t) => t.dataset.tab === k)) return;
+  const orden = tabs.map((t) => t.dataset.tab);
+  const dir = orden.indexOf(k) > orden.indexOf(tabActiva) ? "der" : "izq";
+  tabActiva = k;
+  tabs.forEach((t) => {
+    const on = t.dataset.tab === k;
+    t.classList.toggle("activo", on);
+    t.setAttribute("aria-selected", on);
+  });
+  body.querySelectorAll(".dm-panel").forEach((pn) => {
+    pn.classList.remove("activo", "de-der", "de-izq");
+    if (pn.dataset.panel === k) {
+      void pn.offsetWidth;
+      pn.classList.add("activo", "de-" + dir);
+    }
+  });
+  detailModal.scrollTop = 0;
+}
+
+function enlazarTabs() {
+  const body = document.getElementById("dmBody");
+
+  body.addEventListener(
+    "click",
+    (e) => {
+      /* Si acaba de ser un arrastre, no dejamos pasar el clic */
+      if (Date.now() - swipeT < 350) {
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
+      const b = e.target.closest("[data-tab]");
+      if (b) irTab(b.dataset.tab);
+    },
+    true,
+  );
+
+  let id = null,
+    x0 = 0,
+    y0 = 0,
+    horiz = false,
+    vert = false;
+  body.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest("input,textarea,select,iframe,.mapa-delivery-mini")) {
+      id = null;
+      return;
+    }
+    id = e.pointerId;
+    x0 = e.clientX;
+    y0 = e.clientY;
+    horiz = false;
+    vert = false;
+  });
+  body.addEventListener("pointermove", (e) => {
+    if (id !== e.pointerId || vert) return;
+    const dx = e.clientX - x0;
+    const dy = e.clientY - y0;
+    if (!horiz) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+        vert = true;
+        return;
+      }
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) horiz = true;
+      else return;
+    }
+    if (e.pointerType === "mouse") window.getSelection()?.removeAllRanges();
+  });
+  body.addEventListener("pointerup", (e) => {
+    if (id !== e.pointerId) return;
+    const dx = e.clientX - x0;
+    const era = horiz;
+    id = null;
+    horiz = false;
+    if (!era || Math.abs(dx) < 60) return;
+    swipeT = Date.now();
+    const orden = [...body.querySelectorAll(".dm-tab")].map(
+      (t) => t.dataset.tab,
+    );
+    const sig = orden[orden.indexOf(tabActiva) + (dx < 0 ? 1 : -1)];
+    if (sig) irTab(sig);
+  });
+  body.addEventListener("pointercancel", () => {
+    id = null;
+    horiz = false;
+  });
+}
 export function iniciarDetallePedido2() {
   document.getElementById("dmClose").addEventListener("click", closeDetail);
   detailOverlay.addEventListener("click", (e) => {
@@ -552,7 +728,7 @@ export function iniciarDetallePedido2() {
 
   /* El detalle también se cierra arrastrándolo hacia abajo o con "atrás" */
   registrarHoja(detailOverlay, closeDetail, detailModal);
-
+  enlazarTabs();
   /* Recuerda qué bloques plegables (ruta / punto de recojo) están desplegados */
   document.getElementById("dmBody").addEventListener(
     "toggle",

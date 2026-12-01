@@ -50,35 +50,56 @@ export function deliveryFijarHTML(p) {
     return `<div class="dm-meta-item full"><div class="deli-precio gratis">✅ El cliente aceptó el delivery · ${fmtMoney(d.costo)}</div></div>`;
   const esperando = d.estado === "propuesto";
   return `
-    <div class="dm-meta-item full">
+    <div class="dm-meta-item full fd-card">
       <div class="dm-meta-label">🛵 Precio del delivery</div>
       ${esperando ? `<div class="deli-precio total"><span>⏳ Propuesto: esperando respuesta del cliente</span><strong>${fmtMoney(d.costo)}</strong></div>` : ""}
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-        <span style="font-size:13px;font-weight:700;">S/</span>
-        <input type="number" id="fdInput" class="deli-inp" min="0" step="0.5" inputmode="decimal"
-          placeholder="${esperando ? "Nuevo precio" : "Ej: 5"}" style="flex:1;height:44px;">
-        <button type="button" class="oc-btn primary v-green" id="fdEnviar" style="min-height:44px;">${esperando ? "Cambiar" : "Enviar al cliente"}</button>
+      <label class="fd-campo" for="fdInput">
+        <span class="fd-pre">S/</span>
+        <input type="text" id="fdInput" class="fd-inp" inputmode="decimal"
+          autocomplete="off" maxlength="6" placeholder="0.00" aria-label="Precio del delivery">
+      </label>
+      <div class="fd-chips">
+        ${[3, 4, 5, 6, 8, 10].map((n) => `<button type="button" class="fd-chip" data-fd-chip="${n}">S/ ${n}</button>`).join("")}
       </div>
-      <div class="deli-precio total" style="margin-top:8px;"><span>Productos ${fmtMoney(base)} + delivery = Nuevo total</span><strong id="fdTotal">—</strong></div>
+      <button type="button" class="oc-btn primary v-green fd-enviar" id="fdEnviar" disabled>${esperando ? "Cambiar precio" : "Enviar al cliente"}</button>
+      <div class="fd-resumen"><span>Productos ${fmtMoney(base)} + delivery</span><strong id="fdTotal">—</strong></div>
     </div>`;
 }
 export function enlazarDeliveryFijar(id, p) {
   const inp = document.getElementById("fdInput");
   if (!inp) return;
   const base = Number(p.total) || 0;
+  const btn = document.getElementById("fdEnviar");
+  const chips = [...document.querySelectorAll("[data-fd-chip]")];
   if (dlvDraft.id === id && dlvDraft.v !== "") inp.value = dlvDraft.v;
   const act = () => {
+    const limpio = inp.value.replace(/[^\d.,]/g, "");
+    if (limpio !== inp.value) inp.value = limpio;
     dlvDraft = { id, v: inp.value };
-    const c = parseFloat(String(inp.value).replace(",", "."));
+    const c = parseFloat(inp.value.replace(",", "."));
+    const ok = Number.isFinite(c) && c >= 0 && c <= 500;
     const t = document.getElementById("fdTotal");
-    if (t)
-      t.textContent = Number.isFinite(c) && c >= 0 ? fmtMoney(base + c) : "—";
+    if (t) t.textContent = ok ? fmtMoney(base + c) : "—";
+    if (btn) btn.disabled = !ok;
+    chips.forEach((b) =>
+      b.classList.toggle("sel", ok && Number(b.dataset.fdChip) === c),
+    );
   };
   inp.addEventListener("input", act);
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      btn?.click();
+    }
+  });
+  chips.forEach((b) =>
+    b.addEventListener("click", () => {
+      inp.value = b.dataset.fdChip;
+      act();
+    }),
+  );
   act();
-  document
-    .getElementById("fdEnviar")
-    ?.addEventListener("click", () => fijarDeliveryPedido(id, p));
+  btn?.addEventListener("click", () => fijarDeliveryPedido(id, p));
 }
 async function fijarDeliveryPedido(id, p) {
   const c = parseFloat(

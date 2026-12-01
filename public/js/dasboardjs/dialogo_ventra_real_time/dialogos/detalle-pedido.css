@@ -158,3 +158,71 @@ html body #detailModal #dmActions .oc-btn{
 *::-webkit-scrollbar {
   display: none;
 }
+/* ══════════ Pestañas del detalle ══════════ */
+#detailModal #dmBody{touch-action:pan-y}
+
+#detailModal .dm-tabs-wrap{
+  position:sticky;top:0;z-index:4;
+  background:#0c0c13;
+  padding:10px 0;margin:0 0 4px;
+}
+#detailModal .dm-tabs{
+  display:flex;gap:4px;padding:4px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+#detailModal .dm-tab{
+  position:relative;flex:1 1 0;min-width:0;height:36px;padding:0 8px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:10px;background:transparent;
+  color:var(--ink-faint);font-family:inherit;font-size:12.5px;font-weight:700;
+  white-space:nowrap;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .18s ease,color .18s ease,transform .12s ease;
+}
+#detailModal .dm-tab:active{transform:scale(.96)}
+#detailModal .dm-tab.activo{
+  background:rgba(124,92,255,.2);color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(124,92,255,.5);
+}
+#detailModal .dm-tab-n{
+  min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  display:inline-grid;place-items:center;
+  background:rgba(255,255,255,.1);
+  font-size:10.5px;font-weight:800;
+}
+#detailModal .dm-tab.activo .dm-tab-n{background:rgba(255,255,255,.2)}
+#detailModal .dm-tab-punto{
+  width:7px;height:7px;border-radius:50%;background:#fbbf24;
+  box-shadow:0 0 0 0 rgba(251,191,36,.6);
+  animation:dmTabPulso 1.6s ease-out infinite;
+}
+@keyframes dmTabPulso{
+  0%{box-shadow:0 0 0 0 rgba(251,191,36,.55)}
+  100%{box-shadow:0 0 0 7px rgba(251,191,36,0)}
+}
+
+#detailModal .dm-panel{display:none}
+#detailModal .dm-panel.activo{display:block}
+#detailModal .dm-panel.de-der{animation:dmTabDer .26s cubic-bezier(.22,1,.36,1)}
+#detailModal .dm-panel.de-izq{animation:dmTabIzq .26s cubic-bezier(.22,1,.36,1)}
+@keyframes dmTabDer{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes dmTabIzq{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+/* ── Botón "Cambiar" del método de pago ── */
+#detailModal .dm-cambiar{
+  display:inline-flex;align-items:center;gap:8px;
+  height:40px;margin-top:8px;padding:0 16px 0 12px;
+  border:1px solid rgba(124,92,255,.4);border-radius:999px;
+  background:linear-gradient(180deg,rgba(124,92,255,.22),rgba(124,92,255,.1));
+  color:#d8ccff;font-family:inherit;font-size:13px;font-weight:700;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,border-color .15s ease;
+}
+#detailModal .dm-cambiar svg{
+  width:16px;height:16px;flex:none;color:#a78bfa;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+#detailModal .dm-cambiar:hover{border-color:rgba(124,92,255,.65)}
+#detailModal .dm-cambiar:active{transform:scale(.95)}
+#detailModal .dm-cambiar:active svg{transform:rotate(180deg)}
