@@ -982,12 +982,22 @@ function listenPedidos() {
       let ventas = 0,
         atendidos = 0,
         cocina = 0,
-        nuevos = 0;
+        nuevos = 0,
+        anulados = 0;
       snap.forEach((docSnap) => {
-        const p = docSnap.data();
+        const raw = docSnap.data();
+        // Los pedidos de mesa guardan los datos reales dentro de `pedido`
+        const p = raw.pedido
+          ? {
+              ...raw.pedido,
+              vendedor: raw.vendedor || raw.pedido.vendedor,
+              anulada: raw.anulada ?? raw.pedido.anulada,
+              estado: raw.estado ?? raw.pedido.estado,
+            }
+          : raw;
         const estado = (p.estado || "").toLowerCase();
 
-        // Pedidos nuevos por atender (WhatsApp o mesa) -> bolita en "Pedidos en vivo"
+        // Pedidos nuevos por atender -> bolita en "Pedidos en vivo"
         if (estado.includes("pendient") || estado.includes("nuevo")) nuevos++;
 
         if (p.fecha !== hoy) return;
@@ -996,12 +1006,25 @@ function listenPedidos() {
           yo?.esAdmin || (yo?.permisos || []).includes("ventas_ver_todas");
         const esMio = verTodo || p.vendedor?.id === yo?.roleId;
         if (!esMio) return;
+
+        const anulado = !!p.anulada || estado === "anulado";
         const rechazado =
           estado.includes("rechaz") || estado.includes("cancel");
         const enCocina = estado.includes("cocina");
-        if (!rechazado) ventas += Number(p.total) || 0;
-        if (enCocina) cocina++;
-        else if (!rechazado) atendidos++;
+        const entregado = estado === "entregado";
+
+        if (anulado) {
+          anulados++;
+          return; // no suma a nada
+        }
+        if (rechazado) return;
+
+        if (enCocina) {
+          cocina++;
+        } else if (entregado) {
+          atendidos++;
+          ventas += Number(p.total) || 0; // solo suma lo aprobado/entregado
+        }
       });
 
       contadores.pedidos = nuevos;
@@ -1016,6 +1039,8 @@ function listenPedidos() {
         String(atendidos),
       );
       setTextPulse(document.getElementById("cocinaValue"), String(cocina));
+      const anuEl = document.getElementById("anuladosValue");
+      if (anuEl) setTextPulse(anuEl, String(anulados));
       document
         .getElementById("urgentCard")
         .classList.toggle("active", cocina > 0);
@@ -1068,7 +1093,17 @@ document.getElementById("actionsGrid").addEventListener("click", (e) => {
 
 on("backToPanel", () => showView("view-panel"));
 on("backToPanelAjustes", () => showView("view-panel"));
-
+// Tarjetas de resumen que llevan al historial (igual que el botón "Historial de ventas")
+document.querySelectorAll(".stat-card[data-goto]").forEach((card) => {
+  const ir = () => navigateTo(card.dataset.goto);
+  card.addEventListener("click", ir);
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      ir();
+    }
+  });
+});
 // ══════════════════════════════════════════
 //  Gestión de roles (solo admin)
 // ══════════════════════════════════════════

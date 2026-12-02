@@ -1,14 +1,32 @@
 // Producción: stock + en producción  (líneas 2456-2669 del original)
-import { getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getDocs,
+  writeBatch,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "../../db/db.js";
 import { compartido } from "./00-variables-compartidas.js";
 import "./08-productos.js"; // fija el orden de carga
-import { PLAN_PRODUCTOS, productosRef } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
+import {
+  PLAN_PRODUCTOS,
+  productosRef,
+} from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { calcRecetaUI } from "./03-detalle-de-precios-y-presets-de-vaso.js";
-import { renderRecVariantes, toast } from "./04-super-avanzado-costo-por-variante.js";
-import { activarTabProducto, closeOverlay, openOverlay } from "./05-codigo-numerico-escaner.js";
+import {
+  renderRecVariantes,
+  toast,
+} from "./04-super-avanzado-costo-por-variante.js";
+import {
+  activarTabProducto,
+  closeOverlay,
+  openOverlay,
+} from "./05-codigo-numerico-escaner.js";
 import { sincronizarProductoEnCarritoPerfil } from "./07-carrito-de-perfil.js";
-import { aplicarCaso, renderCondiciones, renderImgDropSlots, validarConsistenciaStock } from "./08-productos.js";
+import {
+  aplicarCaso,
+  renderCondiciones,
+  renderImgDropSlots,
+  validarConsistenciaStock,
+} from "./08-productos.js";
 import { cerrarSeccionesAvanzado } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
 import { ico } from "./00-iconos.js";
 /* ---------------- Producción: stock + en producción ---------------- */
@@ -23,11 +41,11 @@ function pintarResumenProduccion() {
   }
   const s = Math.max(0, parseInt(sRaw, 10) || 0);
   const p = Math.max(0, parseInt(pRaw, 10) || 0);
-box.innerHTML = `${ico("stock")} En stock: <b>${s}</b> + ${ico("produccion")} En producción: <b>${p}</b> = <b>${s + p}</b> en total`;
+  box.innerHTML = `${ico("stock")} En stock: <b>${s}</b> + ${ico("produccion")} En producción: <b>${p}</b> = <b>${s + p}</b> en total`;
   box.classList.remove("hidden");
 }
 
-;["input-prod-stock", "input-prod-produccion"].forEach((id) =>
+["input-prod-stock", "input-prod-produccion"].forEach((id) =>
   document
     .getElementById(id)
     .addEventListener("input", pintarResumenProduccion),
@@ -47,6 +65,20 @@ document.getElementById("btn-prod-mover").addEventListener("click", () => {
   validarConsistenciaStock();
   pintarResumenProduccion();
   toast(`${cant} pasaron a stock. Pulsa «Guardar cambios» para confirmar.`);
+});
+document.getElementById("btn-moldes-usar").addEventListener("click", () => {
+  const moldes =
+    parseInt(document.getElementById("input-moldes").value, 10) || 0;
+  const tajadas =
+    parseInt(document.getElementById("input-tajadas-molde").value, 10) || 0;
+  if (moldes <= 0 || tajadas <= 0)
+    return toast("Escribe los moldes y las tajadas por molde.", "error");
+  document.getElementById("input-prod-produccion").value = moldes * tajadas;
+  validarConsistenciaStock();
+  pintarResumenProduccion();
+  toast(
+    `${moldes * tajadas} tajadas puestas en producción. Pulsa «Guardar cambios».`,
+  );
 });
 
 document.getElementById("input-prod-imgs").addEventListener("change", (e) => {
@@ -234,4 +266,10 @@ async function guardarMasivo() {
   }
 }
 
-export { abrirModalMasivo, actualizarVisibilidadCantidadPorOpcion, guardarMasivo, pintarResumenProduccion, sincronizarSwitchesDesdeGrupos };
+export {
+  abrirModalMasivo,
+  actualizarVisibilidadCantidadPorOpcion,
+  guardarMasivo,
+  pintarResumenProduccion,
+  sincronizarSwitchesDesdeGrupos,
+};

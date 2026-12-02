@@ -2724,10 +2724,10 @@
               toques
               nada y pulsa «Crear producto». Toca cada título para abrir o cerrar su sección.</p>
 
-                     <!-- 1. Inventario -->
+            <!-- 1. Inventario -->
             <details id="sec-inventario" class="pm-sec">
               <summary>
-          <span class="pm-ico"><img src="../img/iconos_productos/stok.png" width="22" height="22" alt=""></span>
+                <span class="pm-ico"><img src="../img/iconos_productos/stok.png" width="22" height="22" alt=""></span>
                 <span><b>Inventario</b><small>Cuántas unidades tienes</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2739,8 +2739,8 @@
                   <label class="pm-label" for="input-prod-stock">Stock disponible <em>(opcional)</em></label>
                   <input type="number" id="input-prod-stock" class="pm-input mono" inputmode="numeric" step="1" min="0"
                     placeholder="Vacío = sin control de stock">
-                  <p class="pm-help">Es el total de unidades de este producto. Si más abajo pones stock por cada opción
-                    (sabor, talla…), esos números deben sumar este total.</p>
+                  <p class="pm-help">Son las unidades que tienes listas para vender ahora (ej. en vitrina). Si más
+                    abajo pones stock por cada opción (sabor, talla…), esos números deben sumar este total.</p>
                 </div>
 
                 <label class="pm-opt">
@@ -2762,10 +2762,11 @@
                 </div>
               </div>
             </details>
-               <!-- 1.5 Producción -->
+
+            <!-- 1.5 Producción -->
             <details id="sec-produccion" class="pm-sec">
               <summary>
-           <span class="pm-ico"><img src="../img/iconos_productos/produccion.png" width="22" height="22" alt=""></span>
+                <span class="pm-ico"><img src="../img/iconos_productos/produccion.png" width="22" height="22" alt=""></span>
                 <span><b>Producción</b><small>Unidades que se están preparando</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2785,6 +2786,22 @@
                   <p class="pm-help">Son las unidades que se están preparando y todavía no están en el stock.</p>
                 </div>
 
+                <div class="pm-field">
+                  <span class="pm-label">Calcular por moldes <em>(opcional)</em></span>
+                  <div class="pm-grid2">
+                    <div>
+                      <span class="pm-sub">Moldes</span>
+                      <input type="number" id="input-moldes" class="pm-input mono" inputmode="numeric" min="0" step="1" placeholder="2">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Tajadas por molde</span>
+                      <input type="number" id="input-tajadas-molde" class="pm-input mono" inputmode="numeric" min="1" step="1" placeholder="6">
+                    </div>
+                  </div>
+                  <button type="button" id="btn-moldes-usar" class="pm-addbtn" style="margin-top:10px">Poner en «En producción»</button>
+                  <p class="pm-help">Ejemplo: 2 moldes × 6 tajadas = 12 en producción.</p>
+                </div>
+
                 <div id="produccion-resumen" class="pm-tip hidden"></div>
 
                 <div class="pm-field">
@@ -2798,10 +2815,11 @@
                 </div>
               </div>
             </details>
-                   <!-- 2. Disponibilidad -->
+
+            <!-- 2. Disponibilidad -->
             <details id="sec-disponibilidad" class="pm-sec">
               <summary>
-             <span class="pm-ico"><img src="../img/reloj_icon_hora_3d.webp" width="22" height="22" alt=""></span>
+                <span class="pm-ico"><img src="../img/reloj_icon_hora_3d.webp" width="22" height="22" alt=""></span>
                 <span><b>Disponibilidad</b><small>Agotado hoy y horario</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2885,7 +2903,7 @@
                           <option value="dias">Días</option>
                         </select>
                       </div>
-                     <p class="pm-help"><img src="../img/reloj_icon_hora_3d.webp" width="14" height="14" alt="" style="display:inline-block;vertical-align:-2px"> Empieza a contar desde que guardes el producto.</p>
+                      <p class="pm-help"><img src="../img/reloj_icon_hora_3d.webp" width="14" height="14" alt="" style="display:inline-block;vertical-align:-2px"> Empieza a contar desde que guardes el producto.</p>
                     </div>
 
                     <div id="descuento-modo-fecha" class="hidden">
@@ -2907,10 +2925,10 @@
               </div>
             </details>
 
-                    <!-- 4. Opciones -->
+            <!-- 4. Opciones -->
             <details id="sec-opciones" class="pm-sec pm-sec-opciones">
               <summary>
-            <span class="pm-ico"><img src="../img/iconos_productos/variantes.png" width="22" height="22" alt=""></span>
+                <span class="pm-ico"><img src="../img/iconos_productos/variantes.png" width="22" height="22" alt=""></span>
                 <span><b>Opciones del producto</b><small>Tamaños, sabores, cremas, extras</small></span>
                 <svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2958,7 +2976,7 @@
           <!-- ═════════════ SÚPER AVANZADO ═════════════ -->
           <div id="tab-super" class="tab-panel-form">
 
-           <p class="pm-intro"><img src="../img/iconos_productos/calculadora.png" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px"> Calculastrong>cuánto te cuesta</strong> hacer este producto y <strong>a cuánto
+            <p class="pm-intro"><img src="../img/iconos_productos/calculadora.png" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px"> Calcula <strong>cuánto te cuesta</strong> hacer este producto y <strong>a cuánto
                 venderlo</strong>, según los insumos que gastas (fruta, vaso, tapa, bolsa…). El precio final siempre lo
               decides tú.</p>
             <p id="rec-sin-insumos" class="hidden">Aún no tienes insumos. Regístralos primero en «Insumos y gastos».</p>

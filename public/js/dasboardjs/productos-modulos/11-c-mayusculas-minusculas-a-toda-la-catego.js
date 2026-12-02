@@ -1,19 +1,77 @@
 // C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA  (líneas 2754-3487 del original)
-import { getDocs, writeBatch, doc, updateDoc, setDoc, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getDocs,
+  writeBatch,
+  doc,
+  updateDoc,
+  setDoc,
+  serverTimestamp,
+  deleteDoc,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db, storage } from "../../db/db.js";
-import { deleteObject, ref as storageRef } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+import {
+  deleteObject,
+  ref as storageRef,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 import { compartido } from "./00-variables-compartidas.js";
 import "./10-b-tambien-puedes-agregar-a-toda-la-categ.js"; // fija el orden de carga
-import { OPC_PRODUCTO, PLAN_PRODUCTOS, aplicarTextosPorCategoria, productosRef, storagePathProducto, subirImagenComprimida, subirImagenConThumb, tabInicialProducto } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
+import {
+  OPC_PRODUCTO,
+  PLAN_PRODUCTOS,
+  aplicarTextosPorCategoria,
+  productosRef,
+  storagePathProducto,
+  subirImagenComprimida,
+  subirImagenConThumb,
+  tabInicialProducto,
+} from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { calcReceta, numR } from "./02-super-avanzado-receta-con-insumos.js";
-import { cargarRecetaEnModal, recetaParaGuardar } from "./03-detalle-de-precios-y-presets-de-vaso.js";
+import {
+  cargarRecetaEnModal,
+  recetaParaGuardar,
+} from "./03-detalle-de-precios-y-presets-de-vaso.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
-import { activarTabProducto, buscarProductoPorCodigo, categoriasLista, closeOverlay, generarCodigoNumerico, inputCodigo, openOverlay, soloDigitos } from "./05-codigo-numerico-escaner.js";
-import { quitarProductoDeCarritoPerfilSiExiste, sincronizarProductoEnCarritoPerfil } from "./07-carrito-de-perfil.js";
-import { DIAS_DESCUENTO_LABEL, aplicarCaso, chipCheck, descuentoModoActivo, inDescFinal, lblDescCalculo, renderCondiciones, renderDiasDescuentoChips, renderImgDropSlots, renderSugerencias, setDescuentoModo, sincronizarDescuentoDesdePct } from "./08-productos.js";
-import { actualizarVisibilidadCantidadPorOpcion, guardarMasivo, pintarResumenProduccion } from "./09-produccion-stock-en-produccion.js";
-import { categoriaCardsMap, programarConteos } from "./13-render-categoria-shell.js";
-import { enlazarImagenesNuevasAOpciones, subirImagenesOpciones } from "./15-carta-digital-solo-comida-y-restaurantes.js";
+import {
+  activarTabProducto,
+  buscarProductoPorCodigo,
+  categoriasLista,
+  closeOverlay,
+  generarCodigoNumerico,
+  inputCodigo,
+  openOverlay,
+  soloDigitos,
+} from "./05-codigo-numerico-escaner.js";
+import {
+  quitarProductoDeCarritoPerfilSiExiste,
+  sincronizarProductoEnCarritoPerfil,
+} from "./07-carrito-de-perfil.js";
+import {
+  DIAS_DESCUENTO_LABEL,
+  aplicarCaso,
+  chipCheck,
+  descuentoModoActivo,
+  inDescFinal,
+  lblDescCalculo,
+  renderCondiciones,
+  renderDiasDescuentoChips,
+  renderImgDropSlots,
+  renderSugerencias,
+  setDescuentoModo,
+  sincronizarDescuentoDesdePct,
+} from "./08-productos.js";
+import {
+  actualizarVisibilidadCantidadPorOpcion,
+  guardarMasivo,
+  pintarResumenProduccion,
+} from "./09-produccion-stock-en-produccion.js";
+import {
+  categoriaCardsMap,
+  programarConteos,
+} from "./13-render-categoria-shell.js";
+import {
+  enlazarImagenesNuevasAOpciones,
+  subirImagenesOpciones,
+} from "./15-carta-digital-solo-comida-y-restaurantes.js";
 import { ico } from "./00-iconos.js";
 /* ============ C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA ============ */
 let casoMasivoCatId = null;
@@ -218,7 +276,12 @@ function abrirModalNuevoProducto(
   openOverlay("overlay-producto");
 }
 
-function abrirModalEditarProducto(categoriaId, productoId, data, destino = null) {
+function abrirModalEditarProducto(
+  categoriaId,
+  productoId,
+  data,
+  destino = null,
+) {
   compartido.categoriaActivaParaProducto = categoriaId;
   compartido.productoEditandoId = productoId;
   compartido.productoEditandoCategoriaId = categoriaId;
@@ -490,7 +553,8 @@ document
         const seMantiene =
           compartido.descuentoOriginalEditando?.modo === "duracion" &&
           compartido.descuentoOriginalEditando?.activo &&
-          Number(compartido.descuentoOriginalEditando?.duracionCantidad) === cantidad &&
+          Number(compartido.descuentoOriginalEditando?.duracionCantidad) ===
+            cantidad &&
           compartido.descuentoOriginalEditando?.duracionUnidad === unidad &&
           Number(compartido.descuentoOriginalEditando?.expiraEn) > Date.now();
 
@@ -583,7 +647,11 @@ document
         const subidas = [];
         for (const file of nuevas) {
           const path = `${storagePathProducto(compartido.productoEditandoId)}/${Date.now()}_${subidas.length}.webp`;
-          const { url, thumb } = await subirImagenConThumb(path, file, OPC_PRODUCTO);
+          const { url, thumb } = await subirImagenConThumb(
+            path,
+            file,
+            OPC_PRODUCTO,
+          );
           subidas.push({ url, thumb, path });
         }
         enlazarImagenesNuevasAOpciones(pendientesImg, nuevas, subidas);
@@ -659,6 +727,7 @@ document
           condiciones,
           caso: compartido.casoProducto,
           stock,
+          produccion,
           autoDesactivar,
           agotadoHoy,
           unidadMedida,
@@ -679,7 +748,11 @@ document
         const imagenes = [];
         for (const file of archivos) {
           const path = `${storagePathProducto(nuevoDocRef.id)}/${Date.now()}_${imagenes.length}.webp`;
-          const { url, thumb } = await subirImagenConThumb(path, file, OPC_PRODUCTO);
+          const { url, thumb } = await subirImagenConThumb(
+            path,
+            file,
+            OPC_PRODUCTO,
+          );
           imagenes.push({ url, thumb, path });
         }
         enlazarImagenesNuevasAOpciones(pendientesImg, archivos, imagenes);
@@ -697,7 +770,9 @@ document
       toast("No se pudo guardar el producto.", "error");
     } finally {
       btn.disabled = false;
-      label.textContent = compartido.productoEditandoId ? "Guardar cambios" : originalText;
+      label.textContent = compartido.productoEditandoId
+        ? "Guardar cambios"
+        : originalText;
     }
   });
 
@@ -736,7 +811,8 @@ function textoVigenciaDescuento(d, info) {
       "domingo",
     ];
     return (
-      ico("calendario", 12) + " " +
+      ico("calendario", 12) +
+      " " +
       orden
         .filter((x) => (d.dias || []).includes(x))
         .map((x) => DIAS_DESCUENTO_LABEL[x])
@@ -758,4 +834,12 @@ function textoVigenciaDescuento(d, info) {
   return "";
 }
 
-export { abrirModalCasoMasivo, abrirModalEditarProducto, abrirModalNuevoProducto, cerrarSeccionesAvanzado, eliminarProducto, renderSkeletons, textoVigenciaDescuento };
+export {
+  abrirModalCasoMasivo,
+  abrirModalEditarProducto,
+  abrirModalNuevoProducto,
+  cerrarSeccionesAvanzado,
+  eliminarProducto,
+  renderSkeletons,
+  textoVigenciaDescuento,
+};
