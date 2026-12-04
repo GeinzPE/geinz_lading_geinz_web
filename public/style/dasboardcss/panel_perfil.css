@@ -4423,6 +4423,39 @@ input:checked+.slider:before {
     font-size: 14px;
 }
 
+/* ── Botón "Actualizar app" (trae la última versión, no cierra sesión) ── */
+.mobile-menu-items .sidebar-actualizar-btn {
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mobile-menu-items .sidebar-actualizar-btn .collapse-label {
+    opacity: 1;
+    width: auto;
+    font-size: 14px;
+}
+
+.sidebar-actualizar-btn.actualizando {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.sidebar-actualizar-btn.actualizando svg {
+    animation: girarActualizar 0.9s linear infinite;
+}
+
+@keyframes girarActualizar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 
 
 /* Scrollbar elegante, negra, delgada y redondeada */

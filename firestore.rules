@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// ════════════════════════════════════════════════════════════════════
+//  GEINZ (geinzworkapp) · REGLAS FASE 1
+//  Objetivo: cerrar lo más peligroso SIN romper la web ni la app Android.
+//   - Nadie sin sesión puede MODIFICAR ni BORRAR datos existentes.
+//   - Borrar exige cuenta real (no anónima).
+//   - Precios / planes / config: solo se editan desde la consola o Functions.
+//   - Tokens de notificación: cada usuario solo toca el suyo.
+//  Lectura y creación siguen abiertas (pedidos, reseñas, reclamos de clientes).
+//  Fase 2: limitar cada tienda a su dueño y cerrar lecturas de datos personales.
+//
+//  Nota: la consola de Firebase y Cloud Functions (Admin SDK) NO pasan por
+//  estas reglas, así que tus ediciones manuales siguen funcionando.
+// ════════════════════════════════════════════════════════════════════
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() {
+      return request.auth != null;
+    }
+    function cuentaReal() {
+      return logueado()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // ── Configuración y precios: solo lectura desde las apps ──
+    match /precios_planes_geinz/{doc=**} { allow read: if true; allow write: if false; }
+    match /precio_apartado/{doc=**}      { allow read: if true; allow write: if false; }
+    match /costos_geinz_saas/{doc=**}    { allow read: if true; allow write: if false; }
+
+    // ── Tokens de notificación (FCM): cada usuario solo escribe el suyo ──
+    match /Trabajadores_Usuarios_Drivers/users/tokens/{uid} {
+      allow read: if logueado();
+      allow write: if logueado() && request.auth.uid == uid;
+    }
+
+    // ── Perfil de usuario: solo el propio usuario lo crea o borra ──
+    match /Trabajadores_Usuarios_Drivers/users/users/{uid} {
+      allow read: if true;
+      allow create, delete: if logueado() && request.auth.uid == uid;
+      allow update: if logueado();   // FASE 2: limitar a request.auth.uid == uid
+    }
+
+    // ── Libro de reclamaciones: el cliente crea, nadie edita ni borra ──
+    match /Reclamaciones/{id} {
+      allow create: if true;
+      allow read: if logueado();
+      allow update, delete: if false;
+    }
+
+    // ── Todo lo demás (regla general de la fase 1) ──
+    match /{document=**} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if logueado();
+      allow delete: if cuentaReal();
+    }
+  }
+}

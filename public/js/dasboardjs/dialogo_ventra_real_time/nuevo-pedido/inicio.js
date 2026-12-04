@@ -1,5 +1,7 @@
 import { abrirEmparejar } from "../dialogos/escaner-celular.js";
 import { abrirCamara } from "./escaner-camara-usb.js";
+import { abrirQrPago, enlazarQrPago } from "../dialogos/qr-pago.js";
+import { iniciarVentaAtrasada } from "./venta-atrasada.js";
 
 export const NP_INICIO = {
   async init() {
@@ -7,9 +9,11 @@ export const NP_INICIO = {
 
     if (this.listenersListos) return; // evita re-registrar listeners
     this.listenersListos = true;
+    iniciarVentaAtrasada(this);
     this.cargarAdicionales();
-    const inp = document.getElementById("npSearchInput");
 
+    // ── Buscador ──
+    const inp = document.getElementById("npSearchInput");
     const clr = document.getElementById("npClearSearch");
     const limpiar = () => {
       if (inp) inp.value = "";
@@ -18,16 +22,14 @@ export const NP_INICIO = {
       this.renderGrid();
     };
     inp?.addEventListener("input", (e) => {
-      if (clr) clr.style.display = e.target.value ? "flex" : "none";
       const v = e.target.value;
+      if (clr) clr.style.display = v ? "flex" : "none";
       clearTimeout(this._tBusca);
       this._tBusca = setTimeout(() => {
         if (inp.value !== v) return;
         this.filtroTexto = this.normalizeText(v);
         this.renderGrid();
       }, 180);
-      if (clr) clr.style.display = e.target.value ? "flex" : "none";
-      this.renderGrid();
     });
     inp?.addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
@@ -44,6 +46,7 @@ export const NP_INICIO = {
       inp?.focus();
     });
 
+    // ── Botones de arriba ──
     document
       .getElementById("npScanCamBtn")
       ?.addEventListener("click", abrirCamara);
@@ -57,21 +60,32 @@ export const NP_INICIO = {
       .getElementById("npConfirmarBtn")
       ?.addEventListener("click", () => this.confirmar());
 
+    // ── Catálogo ──
     document.getElementById("npGrid")?.addEventListener("click", (e) => {
       const c = e.target.closest(".np-card");
       if (c) this.abrirDetalle(c.dataset.id);
     });
 
+    // ── Métodos de pago (+ QR de Yape / Plin / Agora) ──
     this.renderMetodosPago();
-    document.getElementById("npPagoRow")?.addEventListener("click", (e) => {
+    const rowPago = document.getElementById("npPagoRow");
+    const seleccionarPago = (btn) => {
+      this.metodoPago = btn.dataset.pago;
+      rowPago
+        ?.querySelectorAll(".np-pago-btn")
+        .forEach((b) => b.classList.toggle("active", b === btn));
+    };
+    rowPago?.addEventListener("click", (e) => {
       const btn = e.target.closest(".np-pago-btn");
       if (!btn) return;
-      this.metodoPago = btn.dataset.pago;
-      document
-        .querySelectorAll("#npPagoRow .np-pago-btn")
-        .forEach((b) => b.classList.toggle("active", b === btn));
+      seleccionarPago(btn);
+      // tocó los tres puntitos → muestra el QR y el número
+      if (e.target.closest("[data-qr-pago]")) abrirQrPago(btn.dataset.clave);
     });
+    // mantener presionado el botón → también muestra el QR
+    enlazarQrPago(rowPago, seleccionarPago);
 
+    // ── Carrito ──
     document.getElementById("npCartItems")?.addEventListener("click", (e) => {
       const plusBtn = e.target.closest("[data-cart-plus]");
       const minusBtn = e.target.closest("[data-cart-minus]");

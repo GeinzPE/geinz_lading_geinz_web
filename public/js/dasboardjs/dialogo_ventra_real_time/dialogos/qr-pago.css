@@ -1,0 +1,119 @@
+/* Botón de pago: base para los puntitos y sin menú al mantener presionado */
+.np-pago-btn{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+
+/* Tres puntitos en la esquina */
+.np-pago-mas{
+  position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;line-height:1;color:currentColor;
+  background:rgba(255,255,255,.08);
+}
+.np-pago-mas::after{content:"";position:absolute;inset:-8px;} /* área de toque más grande */
+.np-pago-btn.active .np-pago-mas{background:rgba(255,255,255,.22);}
+
+/* ══════════ Diálogo ══════════ */
+.qrp-ov{
+  --qrp-color:#7c5cff;
+  position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(4,4,10,.74);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .25s ease,visibility 0s linear .25s;
+}
+.qrp-ov.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease;}
+.qrp-box{
+  position:relative;width:400px;max-width:100%;max-height:94vh;overflow-y:auto;
+  padding:18px 18px 20px;border-radius:26px;color:#fff;
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb,var(--qrp-color) 30%,transparent), transparent 70%),
+    linear-gradient(180deg,#191922,#101016);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transform:scale(.95) translateY(10px);transition:transform .34s cubic-bezier(.22,1,.36,1);
+}
+.qrp-ov.show .qrp-box{transform:none;}
+.qrp-x{
+  position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);
+  color:#fff;font-size:15px;cursor:pointer;
+}
+.qrp-head{display:flex;align-items:center;gap:12px;margin:0 46px 16px 2px;text-align:left;}
+.qrp-head > :first-child{flex-shrink:0;}
+.qrp-titulo{font-weight:800;font-size:17px;line-height:1.2;}
+.qrp-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px;}
+
+/* Imagen del QR: completa, sin fondo blanco, el marco toma la forma de la imagen */
+.qrp-img{
+  position:relative;display:block;width:fit-content;max-width:100%;margin:0 auto;
+  padding:0;border:none;cursor:zoom-in;
+  border-radius:20px;overflow:hidden;background:#0b0b10;
+  min-height:260px;min-width:220px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 36px color-mix(in srgb,var(--qrp-color) 35%,transparent);
+}
+.qrp-img img{
+  display:block;width:auto;height:auto;max-width:100%;max-height:min(62vh,560px);
+  opacity:0;transition:opacity .3s ease;
+}
+.qrp-img img.listo{opacity:1;}
+.qrp-img:has(img.listo){min-height:0;min-width:0;}
+.qrp-img-sk{
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,#15151d 0%,#22222e 50%,#15151d 100%);background-size:200% 100%;
+  animation:qrp-sk 1.2s infinite;
+}
+.qrp-img:has(img.listo) .qrp-img-sk{display:none;}
+@keyframes qrp-sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.qrp-lupa{
+  position:absolute;right:10px;bottom:10px;padding:6px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;
+}
+
+/* Número + titular */
+.qrp-datos{margin-top:14px;text-align:center;}
+.qrp-num{
+  display:inline-flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);
+  color:#fff;cursor:pointer;font:inherit;
+}
+.qrp-num span{font-size:26px;font-weight:900;letter-spacing:.05em;}
+.qrp-copiar{
+  font-size:11px;font-weight:800;padding:5px 9px;border-radius:10px;
+  background:var(--qrp-color);color:#fff;
+}
+.qrp-nombre{margin-top:8px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.6);text-transform:capitalize;}
+.qrp-sinqr{padding:18px;border-radius:16px;border:1px dashed rgba(255,255,255,.15);color:rgba(255,255,255,.6);font-size:13px;line-height:1.5;text-align:center;}
+
+/* Celular: hoja que sube desde abajo (se puede arrastrar para cerrar) */
+@media (max-width:820px){
+  .qrp-ov{align-items:flex-end;padding:0;}
+  .qrp-box{
+    width:100%;max-height:96vh;border-radius:28px 28px 0 0;border-bottom:none;
+    padding:26px 16px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(100%);transition:transform .38s cubic-bezier(.22,1,.36,1);
+  }
+  .qrp-box::before{
+    content:"";position:absolute;top:9px;left:50%;margin-left:-22px;
+    width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.2);
+  }
+  .qrp-img img{max-height:58vh;}
+}
+
+/* ══════════ Zoom (imagen completa en pantalla) ══════════ */
+.qrz-ov{
+  position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.94);cursor:zoom-out;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,visibility 0s linear .22s;
+}
+.qrz-ov.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease;}
+.qrz-box{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14px;}
+.qrz-box img{
+  max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;
+  transform:scale(.94);transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+.qrz-ov.show .qrz-box img{transform:none;}
+.qrz-x{
+  position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;
+  border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer;
+}

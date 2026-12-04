@@ -42,9 +42,20 @@ function onPop(e) {
   if (entradas > 0 && pila.length) {
     e.stopImmediatePropagation();
     entradas--;
-    const reg = pila.pop();
-    reg.cerrar();
+    /* Saltamos las que ya se cerraron o se borraron solas (ej. ov.remove()) */
+    let reg = pila.pop();
+    while (reg && !estaAbierta(reg.overlay)) {
+      reg.abierta = false;
+      reg = pila.pop();
+    }
+    if (reg) reg.cerrar();
+    reconciliar();
   }
+}
+
+/* Abierta = sigue en la página y tiene la clase "show" */
+function estaAbierta(el) {
+  return el.isConnected && el.classList.contains("show");
 }
 
 function empujar(reg) {
@@ -58,7 +69,7 @@ function quitar(reg) {
 }
 
 function sync(reg) {
-  const abierta = reg.overlay.classList.contains("show");
+  const abierta = estaAbierta(reg.overlay);
   if (abierta && !reg.abierta) {
     reg.abierta = true;
     empujar(reg);
@@ -72,7 +83,7 @@ function sync(reg) {
    así cada diálogo ejecuta su lógica normal ── */
 function cerrarPorDefecto(overlay) {
   const x = overlay.querySelector(
-    "[data-x], .pt-x, .at-x, .cfg-x, [id$='Close'], [id$='close']",
+    "[data-x], .pt-x, .at-x, .cfg-x, [id$='Close'], [id$='close'], button[id$='X']",
   );
   if (x) x.click();
   else overlay.classList.remove("show");
@@ -212,24 +223,45 @@ export function registrarHoja(overlay, cerrar, sheet) {
     attributes: true,
     attributeFilter: ["class"],
   });
-  enlazarArrastre(reg);
+  /* Los popovers de arriba solo se cierran con "atrás" (no se arrastran) */
+  if (!/Pop$/.test(overlay.id || "")) enlazarArrastre(reg);
   sync(reg);
 }
 
+/* Ventanas que "atrás" debe cerrar primero:
+   - diálogos: id que termina en Overlay / Ov, o clase "...-ov" / "...overlay"
+   - popovers de arriba: id que termina en Pop (autorejPop, autoresPop, deliPop) */
 function esOverlay(el) {
   if (el.nodeType !== 1) return false;
-  if (/(Overlay|Ov)$/.test(el.id || "")) return true;
+  if (/(Overlay|Ov|Pop)$/.test(el.id || "")) return true;
   return [...el.classList].some((c) => /(^|-)ov$|overlay$/i.test(c));
+}
+const CANDIDATOS =
+  "[id$='Overlay'],[id$='Ov'],[id$='Pop'],[class*='overlay'],[class*='ov']";
+
+function registrarEn(nodo) {
+  if (nodo.nodeType !== 1) return;
+  if (esOverlay(nodo)) registrarHoja(nodo);
+  nodo.querySelectorAll(CANDIDATOS).forEach((n) => esOverlay(n) && registrarHoja(n));
 }
 
 export function iniciarHojasMovil() {
   if (iniciado) return;
   iniciado = true;
   window.addEventListener("popstate", onPop, true);
-  [...document.body.children].forEach((n) => esOverlay(n) && registrarHoja(n));
+  /* Busca en TODA la página (no solo hijos directos del <body>),
+     así entran también los diálogos que viven dentro de otras secciones */
+  registrarEn(document.body);
   new MutationObserver((muts) => {
-    muts.forEach((m) =>
-      m.addedNodes.forEach((n) => esOverlay(n) && registrarHoja(n)),
-    );
-  }).observe(document.body, { childList: true });
+    let huboBorrados = false;
+    muts.forEach((m) => {
+      m.addedNodes.forEach(registrarEn);
+      if (m.removedNodes.length) huboBorrados = true;
+    });
+    /* Diálogos que se borran con .remove() sin quitarles "show":
+       se dan por cerrados para que el historial no quede desfasado */
+    if (huboBorrados && pila.length)
+      pila.slice().forEach((reg) => !reg.overlay.isConnected && sync(reg));
+  }).observe(document.body, { childList: true, subtree: true });
 }
+

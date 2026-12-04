@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// GEINZ (geinzworkapp) · STORAGE · FASE 1
+// Lectura pública (imágenes de tiendas y productos).
+// Subir/borrar exige sesión; máximo 15 MB por archivo.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Foto de perfil: solo su dueño la cambia
+    match /avatars/{archivo} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && archivo.matches(request.auth.uid + '.*')
+        && (request.resource == null || request.resource.size < 5 * 1024 * 1024);
+    }
+
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && (request.resource == null || request.resource.size < 15 * 1024 * 1024);
+    }
+  }
+}

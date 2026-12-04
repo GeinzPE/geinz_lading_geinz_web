@@ -162,14 +162,15 @@ export const NP_COBRO = {
     });
     this.renderGrid();
   },
-  async confirmar() {
+  // fechaVenta: solo para ventas de otra fecha (sin ella, es una venta de ahora)
+  async confirmar(fechaVenta = null, imprimir = true) {
     const items = [...this.carrito.values()];
-    if (!items.length) return;
+    if (!items.length) return false;
     const nombre =
       document.getElementById("npClienteNombre").value.trim() ||
       "Cliente en mostrador";
     const total = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
-    const now = new Date();
+    const now = fechaVenta || new Date();
     const btn = document.getElementById("npConfirmarBtn");
     btn.disabled = true;
     btn.textContent = "Verificando stock…";
@@ -185,7 +186,7 @@ export const NP_COBRO = {
           : "⚠️ No se pudo verificar el stock",
         true,
       );
-      return;
+      return false;
     }
 
     btn.textContent = "Registrando…";
@@ -201,12 +202,17 @@ export const NP_COBRO = {
         estado: "entregado",
         stock_descontado: true, // ya lo descontamos arriba, cambiarEstado no lo vuelve a tocar
         ...datosVendedor(),
-        fecha: now.toLocaleDateString("es-PE"),
+        fecha: now.toLocaleDateString("es-PE", { timeZone: "America/Lima" }),
         hora: now.toLocaleTimeString("es-PE", {
           hour: "2-digit",
           minute: "2-digit",
+          timeZone: "America/Lima",
         }),
-        timestamp: serverTimestamp(),
+        timestamp: fechaVenta ? Timestamp.fromDate(fechaVenta) : serverTimestamp(),
+        ...(fechaVenta && {
+          registro_atrasado: true,
+          registrado_en: serverTimestamp(),
+        }),
         cliente: { nombre, tipo_entrega: "Venta directa", direccion: "" },
         pago: { metodo: this.metodoPago, vuelto: "" },
         nota: "",
@@ -233,11 +239,12 @@ export const NP_COBRO = {
       const ref = await addDoc(pedidosRef, payload);
 
       // Comprobante automático (sin await: no bloquea el registro)
-      imprimirComprobantePedido({
-        ...payload,
-        id: ref.id,
-        timestamp: Timestamp.now(),
-      });
+      if (imprimir)
+        imprimirComprobantePedido({
+          ...payload,
+          id: ref.id,
+          timestamp: fechaVenta ? payload.timestamp : Timestamp.now(),
+        });
 
       this.sincronizarStockLocal(items);
       if (stockCheck.agotados?.length) {
@@ -254,7 +261,7 @@ export const NP_COBRO = {
       this.renderMetodosPago();
       this.renderGrid();
       this.renderCarrito();
-      showToast("✅ Pedido registrado");
+      return true;
     } catch (err) {
       console.error("Error registrando pedido directo:", err);
       // El pedido no se guardó: devolvemos el stock que ya se había descontado
@@ -264,8 +271,9 @@ export const NP_COBRO = {
         "❌ No se pudo registrar el pedido, el stock se restauró",
         true,
       );
+      return false;
     } finally {
-      btn.disabled = false;
+      btn.disabled = !this.carrito.size;
       btn.textContent = "Registrar pedido";
     }
   },

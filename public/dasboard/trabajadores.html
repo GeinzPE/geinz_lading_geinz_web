@@ -177,6 +177,17 @@
       transition: background .15s, color .15s;
     }
 
+    /* área táctil más grande sin cambiar el tamaño visible */
+    .qm {
+      position: relative;
+    }
+
+    .qm::after {
+      content: "";
+      position: absolute;
+      inset: -11px;
+    }
+
     .qm:hover,
     .qm:focus-visible {
       background: rgba(136, 85, 255, .35);
@@ -278,6 +289,10 @@
       padding: 8px 16px !important;
       border-radius: 999px !important;
       font-weight: 600;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background .2s var(--w-ease), color .15s, border-color .15s, box-shadow .2s, transform .1s;
     }
 
@@ -345,7 +360,7 @@
     }
 
     #customRangeBox .field {
-      min-height: 40px;
+      min-height: 44px;
       padding: .5rem .85rem !important;
       border-radius: 14px;
     }
@@ -905,6 +920,200 @@
       gap: .4rem;
     }
 
+    .g3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .4rem;
+    }
+
+    /* Porcentaje de cada turno */
+    .pct-box {
+      position: relative;
+    }
+
+    .pct-box>span {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--w-dim);
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .pct-box .field {
+      padding-right: 40px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .turno-lbl {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: 12px;
+      color: #d4d4d8;
+      font-weight: 600;
+      margin-bottom: .35rem;
+    }
+
+    .aviso {
+      background: rgba(245, 158, 11, .1);
+      border: 1px solid rgba(245, 158, 11, .3);
+      color: #fcd34d;
+      border-radius: 14px;
+      padding: .6rem .75rem;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Imágenes de métodos de pago */
+    .metodo-img {
+      display: inline-block;
+      vertical-align: -4px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .pick .pi .metodo-img {
+      vertical-align: middle;
+    }
+
+    /* Automático / Lo pongo yo */
+    .opt.modo-opt {
+      align-items: flex-start;
+      padding: .8rem .9rem;
+    }
+
+    .opt.modo-opt>input[type="radio"] {
+      margin-top: .15rem;
+    }
+
+    .modo-tx {
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .modo-tx b {
+      color: #fff;
+      font-size: .875rem;
+    }
+
+    .modo-tx small {
+      font-size: 12px;
+      color: var(--w-dim);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .modo-tx small b {
+      font-size: 12px;
+    }
+
+    .modo-fila {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      font-size: 12.5px;
+      color: #d4d4d8;
+      margin-top: .2rem;
+    }
+
+    .opt .modo-fila input.field {
+      width: 5.5rem;
+      height: auto;
+      min-height: 44px;
+      padding: .4rem .7rem;
+    }
+
+    .opt .modo-fila input.field.off {
+      opacity: .45;
+    }
+
+    /* Banner de modo prueba */
+    .demo-banner {
+      position: relative;
+      z-index: 35;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem .9rem;
+      padding: .55rem 1rem;
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: #1c1404;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .demo-banner button {
+      min-height: 36px;
+      padding: .3rem .9rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .8);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Asistencia rápida en cada tarjeta */
+    .hoy-box {
+      background: var(--w-field);
+      border: 1px solid var(--w-line);
+      border-radius: 18px;
+      padding: .7rem .8rem .8rem;
+      margin-bottom: .75rem;
+    }
+
+    .rapido {
+      min-height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--w-line-strong);
+      background: transparent;
+      color: #d4d4d8;
+      font-size: .8125rem;
+      font-weight: 700;
+      transition: background .15s, border-color .15s, color .15s, transform .1s;
+    }
+
+    .rapido:active {
+      transform: scale(.96);
+    }
+
+    .rapido.vino.on {
+      background: rgba(48, 199, 106, .16);
+      border-color: rgba(48, 199, 106, .55);
+      color: #6ee7a0;
+    }
+
+    .rapido.falta.on {
+      background: rgba(244, 63, 94, .16);
+      border-color: rgba(244, 63, 94, .55);
+      color: #fda4af;
+    }
+
+    @media (hover: hover) {
+      .rapido:hover {
+        border-color: rgba(136, 85, 255, .6);
+        color: #fff;
+      }
+    }
+
+    .chip .cnt {
+      margin-left: .35rem;
+      font-size: 11px;
+      opacity: .75;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-44 {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
     .pick {
       position: relative;
       display: flex;
@@ -1410,8 +1619,12 @@
     <details class="guide">
       <summary>💡 ¿Cómo funciona? (léelo una vez, es corto)</summary>
       <ol>
-        <li><i>1</i><span><b>Marca los días.</b> En cada trabajador toca <b>📅 Marcar días</b> y señala si vino, faltó o
-            descansó. Solo se pagan los días que vino.</span></li>
+        <li><i>1</i><span><b>Toma asistencia.</b> Cada día, en la tarjeta de cada trabajador toca <b>✅ Vino</b> o
+            <b>❌ Faltó</b>. Listo, eso es todo. Solo se pagan los días que vino. Para casos especiales (vacaciones,
+            medio día, otro mes) usa <b>📅 Marcar días</b>.</span></li>
+        <li><i>🕐</i><span><b>Turnos.</b> Si alguien solo vino en la mañana o en la tarde, márcalo con <b>🌅 Turno
+            mañana</b> o <b>🌇 Turno tarde</b>. Si en el mismo día marcas los dos, cuenta como día completo. Cuánto vale
+            cada turno lo eliges en <b>✏️ Editar</b> (normalmente 50% y 50%).</span></li>
         <li><i>2</i><span><b>Mira cuánto le debes.</b> En la tarjeta de cada trabajador sale <b>"Le debes"</b>: es lo
             que ya trabajó y todavía no le pagas.</span></li>
         <li><i>3</i><span><b>Págale.</b> Toca <b>💸 Pagar / adelanto</b>, elige <b>"Pagarle su sueldo"</b> y confirma.
@@ -1423,6 +1636,8 @@
       </ol>
       <p class="help" style="margin-top:.8rem">Ejemplo: gana S/ 300 en la semana y le diste un adelanto de S/ 50. El
         sistema te dirá que le debes S/ 250.</p>
+      <p class="help" style="margin-top:.4rem">Ejemplo de turnos: gana S/ 50 por día y cada turno vale 50%. Si un día
+        solo vino en la tarde, ese día gana S/ 25.</p>
     </details>
 
     <div id="metricsWrap" class="space-y-6">
@@ -1440,7 +1655,7 @@
           <div class="bg-panel border border-line rounded-2xl p-4">
             <p class="text-[11px] text-inkdim font-semibold mb-1">Sueldos que se ganaron<button type="button"
                 class="qm" aria-label="¿Para qué sirve?"
-                data-ayuda="Lo que tus trabajadores ganaron en este rango por los días que trabajaron (más bonos, menos descuentos). Es lo que cuesta tu planilla, aunque todavía no se haya pagado.">?</button></p>
+                data-ayuda="Lo que tus trabajadores ganaron en este rango por los días y turnos que trabajaron (más bonos, menos descuentos). Es lo que cuesta tu planilla, aunque todavía no se haya pagado.">?</button></p>
             <p class="font-display font-extrabold text-2xl sm:text-3xl text-white" id="kpiPlanilla">S/ 0.00</p>
             <p class="text-[11px] text-inkfaint mt-1" id="kpiPlanillaPct">0% de las ventas</p>
           </div>
@@ -1501,7 +1716,7 @@
           <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
             <h2 class="font-display font-bold text-lg text-white">Ventas vs. sueldos por día<button type="button"
                 class="qm" aria-label="¿Para qué sirve?"
-                data-ayuda="Compara día por día lo que vendiste (barra morada) con lo que cuestan los sueldos de ese día (barra blanca). Sirve para ver si tus días de poca venta tienen demasiado personal.">?</button>
+                data-ayuda="Compara día por día lo que vendiste (barra morada) con lo que cuestan los sueldos de ese día (barra blanca), contando los turnos de mañana y tarde. Sirve para ver si tus días de poca venta tienen demasiado personal.">?</button>
             </h2>
             <div class="flex items-center gap-3 text-[11px] text-inkdim">
               <span class="flex items-center gap-1.5"><i
@@ -1545,14 +1760,29 @@
         <h2 class="font-display font-bold text-xl text-white">Trabajadores <span id="workerCount"
             class="text-inkfaint font-body font-normal text-base"></span><button type="button" class="qm"
             aria-label="¿Para qué sirve?"
-            data-ayuda="Aquí está la tarjeta de cada trabajador: cuánto le debes, cuándo le toca cobrar y los botones para marcar sus días, pagarle, editarlo o eliminarlo. Puedes buscar por nombre o DNI.">?</button>
+            data-ayuda="Aquí está la tarjeta de cada trabajador: cuánto le debes, cuándo le toca cobrar, su turno habitual y los botones para marcar sus días, pagarle, editarlo o eliminarlo. Puedes buscar por nombre o DNI.">?</button>
         </h2>
         <div class="relative w-full sm:w-64">
           <input id="searchWorker" type="text" placeholder="Buscar nombre o DNI…" class="field !pl-8 !py-1.5">
           <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-inkfaint text-sm">🔍</span>
         </div>
       </div>
+      <div class="bg-panel border border-line rounded-2xl p-4 mb-3" id="rapidoPanel">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] text-inkfaint font-semibold">Asistencia del día<button type="button" class="qm"
+              aria-label="¿Para qué sirve?"
+              data-ayuda="La forma rápida de tomar asistencia. Elige el día (normalmente hoy) y en cada tarjeta toca ✅ Vino o ❌ Faltó. “Vino” marca su turno de siempre (día completo, mañana o tarde). Si te equivocas, toca el mismo botón otra vez y se quita. Para casos especiales (mañana y tarde, medio día, vacaciones) usa 📅 Marcar días.">?</button></span>
+          <input type="date" id="diaRapido" class="field font-mono !w-auto" aria-label="Día a marcar">
+          <button type="button" id="diaHoy" class="chip text-sm">Hoy</button>
+          <button type="button" id="diaAyer" class="chip text-sm">Ayer</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3" id="filtroChips"></div>
+      </div>
       <div id="workersGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      <div id="emptyFiltro" class="hidden text-center py-10 text-inkfaint">
+        <p class="text-2xl mb-1">🔎</p>
+        <p class="text-sm">Nadie coincide con este filtro.</p>
+      </div>
       <div id="emptyWorkers" class="hidden text-center py-16 text-inkfaint">
         <p class="text-3xl mb-2">👷</p>
         <p class="font-medium text-white">Aún no hay trabajadores</p>
@@ -1587,7 +1817,18 @@
        frecuencia, monto, diasPeriodo, diasTrabajo, modoDias, fechaIngreso,
        ultimoPago ("YYYY-MM-DD" del último pago/adelanto),
        proximoPago ("YYYY-MM-DD" de la próxima fecha de pago del ciclo),
-       asistencia { d20260928: "trabajo" | "medio" | "vacaciones" | "falta" | "descanso" },
+       asistencia { d20260928: "trabajo" | "manana" | "tarde" | "ambos" | "medio"
+                               | "vacaciones" | "falta" | "descanso" },
+         ("manana" = solo turno mañana, "tarde" = solo turno tarde,
+          "ambos" = mañana y tarde el mismo día = día completo)
+
+       TURNOS (campos nuevos, opcionales; si no existen se usa 50 / 50 / "completo"):
+       turnoHabitual  "completo" | "manana" | "tarde"  -> su jornada normal
+       valorManana    % del día que vale el turno mañana (0-100)
+       valorTarde     % del día que vale el turno tarde  (siempre suma 100 con la mañana)
+       turnosHist     [{ desde: "YYYYMMDD", m, t, h }]  -> historial de esos valores.
+                      Cada día usa los valores que estaban vigentes ESE día, así al
+                      cambiar los % no cambia lo que ya ganó (ni los pagos ya hechos).
        pagos { p<timestamp>: {
           tipo: "pago" | "adelanto" | "descuento" | "bono",
           fecha, monto, nota, metodo, ts,
@@ -1599,6 +1840,14 @@
 
        CÓMO SE CALCULA:
        saldo = (días trabajados × tarifa) + bonos − descuentos − pagos − adelantos
+       - tarifa = monto ÷ diasPeriodo = lo que vale UNA jornada normal del trabajador.
+       - "días trabajados" se cuentan en jornadas:
+           Trabajó / Vacaciones = 1 · Medio día = 0.5 · Faltó / Descanso = 0
+           Turno mañana = %mañana ÷ %jornada · Turno tarde = %tarde ÷ %jornada
+           Mañana y tarde = 100% ÷ %jornada
+         (%jornada = 100% si su turno habitual es completo, %mañana si es solo
+          mañana, %tarde si es solo tarde). Ej: completo 50/50 -> un turno = 0.5;
+          un trabajador "solo tarde" -> su turno tarde = 1 jornada.
        - El saldo es acumulado (no depende del rango), así nada se pierde entre semanas.
        - Si pagas de más o adelantas de más, el saldo queda negativo y se descuenta
          automáticamente del siguiente pago.
@@ -1632,6 +1881,28 @@
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fmtDia = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "short" });
     const fmtDiaLargo = (d) => d.toLocaleDateString("es-PE", { weekday: "short", day: "2-digit", month: "short" });
+    const EPS = 0.005; // menos de medio céntimo = 0
+    const fmtNum = (n) => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("es-PE", { maximumFractionDigits: 2 });
+    const numOr = (x, def) => (x === null || x === undefined || x === "" || !Number.isFinite(Number(x)) ? def : Number(x));
+
+    /* ---------------- Fechas en hora de Perú (America/Lima, UTC−5 sin horario de verano) ----------------
+       Las fechas de calendario (asistencia, pagos, ciclos) se manejan como "día de Lima",
+       aunque el celular o la PC tengan otra zona horaria. */
+    let fmtLima = null;
+    try {
+      fmtLima = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" });
+    } catch (e) { fmtLima = null; }
+    function isoLima(instante) {
+      if (!fmtLima) return iso(instante);
+      const p = {};
+      fmtLima.formatToParts(instante).forEach((x) => { p[x.type] = x.value; });
+      return `${p.year}-${p.month}-${p.day}`;
+    }
+    const hoyLima = () => parseIso(isoLima(new Date()));               // hoy en Lima (a las 00:00)
+    const ymdLima = (instante) => isoLima(instante).replace(/-/g, "");  // clave YYYYMMDD en Lima
+    // Convierte un día de calendario al instante real de inicio / fin de ese día en Lima
+    const limaInicio = (d) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 5, 0, 0, 0));
+    const limaFin = (d) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 28, 59, 59, 999));
 
     /* ---------------- Ayuda: botón "?" que explica para qué sirve cada cosa ---------------- */
     const ayuda = (txt) =>
@@ -1710,12 +1981,18 @@
     }
 
     /* ------------------------------ Estado ------------------------------ */
+    /* MODO PRUEBA: agrega ?demo=1 al final de la dirección de la página
+       (ej. trabajadores.html?demo=1) para probar con trabajadores de ejemplo sin tocar Firebase. */
+    let DEMO = false;
+    try { DEMO = new URLSearchParams(location.search).has("demo") || window.__DEMO_TRABAJADORES === true; } catch (e) { DEMO = false; }
     let tiendaId = sessionStorage.getItem("tiendaId");
     let localidad = sessionStorage.getItem("localidad");
 
     const state = {
       workers: [], mozos: [], roles: [], pedidos: [], pedidosVer: 0, range: "mes",
       workersReady: false, pedidosReady: false, search: "", anim: true,
+      filtro: "todos",            // filtro de tarjetas: todos | manana | tarde | completo | falto | sinmarcar
+      diaRapido: "",              // "YYYY-MM-DD" del día que se marca con los botones rápidos (por defecto hoy)
     };
     let started = false;
     let firstPaint = false;
@@ -1726,16 +2003,58 @@
     let movTipo = "pago";
 
     /* ------------------------------ Constantes de negocio ------------------------------ */
+    /* Estados de un día. Los de turno (manana, tarde, ambos) valen según el % de cada turno;
+       el resto tiene un valor fijo en jornadas (ver jornadasDia). */
     const ESTADOS = {
-      trabajo: { label: "Trabajó", ico: "✅", factor: 1 },
-      medio: { label: "Medio día", ico: "🌗", factor: 0.5 },
-      vacaciones: { label: "Vacaciones", ico: "🏖️", factor: 1 },
-      falta: { label: "Faltó", ico: "❌", factor: 0 },
-      descanso: { label: "Descanso", ico: "😴", factor: 0 },
+      trabajo: { label: "Trabajó", ico: "✅" },
+      manana: { label: "Turno mañana", ico: "🌅" },
+      tarde: { label: "Turno tarde", ico: "🌇" },
+      ambos: { label: "Mañana y tarde", ico: "🌅🌇" },
+      medio: { label: "Medio día", ico: "🌗" },
+      vacaciones: { label: "Vacaciones", ico: "🏖️" },
+      falta: { label: "Faltó", ico: "❌" },
+      descanso: { label: "Descanso", ico: "😴" },
+    };
+    const JORNADAS_FIJAS = { trabajo: 1, vacaciones: 1, medio: 0.5, falta: 0, descanso: 0 };
+    // Botones para marcar en el calendario ("ambos" sale solo al marcar mañana y tarde el mismo día)
+    const PINCELES = ["trabajo", "manana", "tarde", "medio", "vacaciones", "falta", "descanso"];
+    const TURNOS = {
+      completo: { label: "Día completo", corto: "Día completo", ico: "☀️" },
+      manana: { label: "Solo mañana", corto: "Mañana", ico: "🌅" },
+      tarde: { label: "Solo tarde", corto: "Tarde", ico: "🌇" },
     };
     const PERIODO_NATURAL = { diario: 1, semanal: 7, quincenal: 15, mensual: 30 };
     const FREC_LABEL = { diario: "por día", semanal: "por semana", quincenal: "por quincena", mensual: "por mes" };
     const METODOS = { Efectivo: "💵", Yape: "📱", Plin: "📲", Transferencia: "🏦" };
+
+    /* =====================================================================
+       👉 IMÁGENES DE LOS MÉTODOS DE PAGO: pon aquí la ruta de tus imágenes.
+       La ruta es relativa a ESTE archivo HTML (igual que "../style/..." arriba).
+       Si una imagen no carga, se muestra el emoji de arriba en su lugar.
+       Para no usar imagen en alguno, déjalo vacío: ""
+       ===================================================================== */
+    const METODOS_IMG = {
+      Efectivo: "../img/metodos-pago/efectivo.png",
+      Yape: "../img/metodos-pago/yape.png",
+      Plin: "../img/metodos-pago/plin.png",
+      Transferencia: "../img/metodos-pago/transferencia.png",
+    };
+    // Ícono del método de pago: imagen si hay ruta, si no (o si falla) el emoji
+    function icoMetodo(k, px = 20) {
+      const emo = METODOS[k] || "💵";
+      const src = METODOS_IMG[k];
+      if (!src || imgFallidas.has(src)) return emo;
+      return `<img src="${esc(src)}" alt="${esc(k)}" class="metodo-img" data-emo="${emo}" style="width:${px}px;height:${px}px" loading="lazy" decoding="async">`;
+    }
+    // Si la imagen no existe o no carga, se reemplaza por el emoji (y no se vuelve a pedir)
+    const imgFallidas = new Set();
+    document.addEventListener("error", (e) => {
+      const img = e.target;
+      if (img && img.classList && img.classList.contains("metodo-img")) {
+        imgFallidas.add(img.getAttribute("src"));
+        img.replaceWith(document.createTextNode(img.dataset.emo || "💵"));
+      }
+    }, true);
     const TIPOS_MOV = {
       pago: { label: "Pago de sueldo", btn: "Pagarle su sueldo", ico: "💵", cls: "text-white", ayuda: "Le entregas la plata que ya ganó. Si le pagas todo lo que le debes, queda al día." },
       adelanto: { label: "Adelanto", btn: "Darle un adelanto", ico: "⏩", cls: "text-white", ayuda: "Le das plata ANTES de su día de pago. No se pierde: se resta sola de su próximo pago." },
@@ -1752,6 +2071,76 @@
       return [0, 1, 2, 3, 4, 5, 6].filter((d) => r === "" || r == null || String(d) !== String(r));
     }
     const descansosDe = (w) => ORDEN_SEMANA.filter((d) => !diasTrabajoDe(w).includes(d)).map((d) => DIA_CORTO[d]);
+
+    /* ---------- Turnos ---------- */
+    const pctTurno = (x, def) => Math.min(100, Math.max(0, numOr(x, def)));
+    // Valores actuales del trabajador (los viejos, sin estos campos, usan 50 / 50 / completo)
+    function turnoActual(w) {
+      return {
+        m: pctTurno(w.valorManana, 50),
+        t: pctTurno(w.valorTarde, 50),
+        h: TURNOS[w.turnoHabitual] ? w.turnoHabitual : "completo",
+      };
+    }
+    // Historial de valores de turno, ordenado por fecha (con caché por objeto)
+    const histCache = new WeakMap();
+    function histDe(w) {
+      if (histCache.has(w)) return histCache.get(w);
+      const out = (Array.isArray(w.turnosHist) ? w.turnosHist : [])
+        .filter((e) => e && e.desde)
+        .map((e) => ({
+          desde: String(e.desde),
+          m: pctTurno(e.m, 50),
+          t: pctTurno(e.t, 50),
+          h: TURNOS[e.h] ? e.h : "completo",
+        }))
+        .sort((a, b) => a.desde.localeCompare(b.desde));
+      histCache.set(w, out);
+      return out;
+    }
+    // Valores de turno vigentes un día dado (k = "YYYYMMDD")
+    function valoresTurno(w, k) {
+      const hist = histDe(w);
+      if (!hist.length) return turnoActual(w);
+      let v = hist[0];
+      for (const e of hist) { if (e.desde <= k) v = e; else break; }
+      return v;
+    }
+    // Partes del día (suman 1) y tamaño de su jornada normal
+    function partesTurno(v) {
+      const tot = v.m + v.t;
+      const pm = tot > 0 ? v.m / tot : 0.5;
+      const pt = tot > 0 ? v.t / tot : 0.5;
+      let norm = v.h === "manana" ? pm : v.h === "tarde" ? pt : 1;
+      if (!(norm > 0)) norm = 1;
+      return { pm, pt, norm };
+    }
+    /* Cuántas jornadas vale un día marcado. jornadas × tarifa = lo que gana ese día. */
+    function jornadasDia(w, k, est) {
+      if (!ESTADOS[est]) return 0;
+      if (Object.prototype.hasOwnProperty.call(JORNADAS_FIJAS, est)) return JORNADAS_FIJAS[est];
+      const { pm, pt, norm } = partesTurno(valoresTurno(w, k));
+      if (est === "manana") return pm / norm;
+      if (est === "tarde") return pt / norm;
+      return 1 / norm; // ambos = día completo
+    }
+    // Lo que vale en soles cada turno con los valores dados
+    function solesTurno(tarifa, v) {
+      const { pm, pt, norm } = partesTurno(v);
+      return { manana: tarifa * pm / norm, tarde: tarifa * pt / norm, ambos: tarifa / norm };
+    }
+    // Qué pasa al marcar un día con un botón, según lo que ya tenía
+    function siguienteEstado(actual, pincel) {
+      if (pincel === "manana" || pincel === "tarde") {
+        const otro = pincel === "manana" ? "tarde" : "manana";
+        if (actual === pincel) return null;       // quitar ese turno
+        if (actual === otro) return "ambos";      // mañana + tarde = día completo
+        if (actual === "ambos") return otro;      // quitar uno de los dos turnos
+        return pincel;                            // vacío u otro estado -> se reemplaza
+      }
+      return actual === pincel ? null : pincel;
+    }
+
     function diasPeriodoAuto(frec, n) {
       n = Math.max(1, n);
       if (frec === "diario") return 1;
@@ -1790,9 +2179,10 @@
       try { cfgRaw = localStorage.getItem("apr_costos_config_v1") || ""; } catch (e) { /* nada */ }
       const key = `${state.pedidosVer}|${+from}|${+to}|${cfgRaw}`;
       if (aggCache.key === key) return aggCache.val;
+      const ini = limaInicio(from), fin = limaFin(to);
       const entregados = state.pedidos.filter((p) => {
         const d = fechaEfectiva(p);
-        return d && d >= from && d <= to && (p.estado || "").toLowerCase() === "entregado";
+        return d && !isNaN(d) && d >= ini && d <= fin && (p.estado || "").toLowerCase() === "entregado";
       });
       const ventas = entregados.reduce((s, p) => s + (Number(p.total) || 0), 0);
       const { costos, gastosOp } = costoProductos(entregados);
@@ -1802,8 +2192,9 @@
     }
 
     /* ------------------------------ Rango de fechas ------------------------------ */
+    /* Devuelve días de calendario (de Lima). Para consultar pedidos se convierten con limaInicio / limaFin. */
     function getRangeBounds() {
-      const now = new Date();
+      const now = hoyLima();
       if (state.range === "hoy") return [startOf(now), endOf(now)];
       if (state.range === "semana") {
         const day = now.getDay() === 0 ? 7 : now.getDay();
@@ -1833,21 +2224,22 @@
     }
 
     /* ------------------------------ Cálculo de trabajadores ------------------------------ */
-    const tarifaDiaria = (w) => (Number(w.monto) || 0) / Math.max(1, Number(w.diasPeriodo) || 1);
+    /* Tarifa = lo que vale UNA jornada normal (su turno habitual) */
+    const tarifaDiaria = (w) => Math.max(0, Number(w.monto) || 0) / Math.max(1, Number(w.diasPeriodo) || 1);
 
     /* Lo devengado y pagado DENTRO del rango (para las ganancias del negocio) */
     function calcWorker(w, from, to) {
       const tarifa = tarifaDiaria(w);
-      const conteo = { trabajo: 0, medio: 0, vacaciones: 0, falta: 0, descanso: 0 };
+      const conteo = { trabajo: 0, manana: 0, tarde: 0, ambos: 0, medio: 0, vacaciones: 0, falta: 0, descanso: 0 };
       let diasPagados = 0;
       const fk = ymd(from), tk = ymd(to);
       Object.entries(w.asistencia || {}).forEach(([k, est]) => {
         const d = k.slice(1);
         if (d < fk || d > tk || !ESTADOS[est]) return;
         conteo[est]++;
-        diasPagados += ESTADOS[est].factor;
+        diasPagados += jornadasDia(w, d, est);
       });
-      const base = diasPagados * tarifa;
+      const base = r2(diasPagados * tarifa);
       let pagado = 0, adelantos = 0, descuentos = 0, bonos = 0;
       const fi = iso(from), ti = iso(to);
       Object.values(w.pagos || {}).forEach((p) => {
@@ -1859,18 +2251,20 @@
         else if (t === "descuento") descuentos += m;
         else if (t === "bono") bonos += m;
       });
-      const devengado = base + bonos - descuentos;
-      return { tarifa, conteo, diasPagados, base, bonos, descuentos, adelantos, devengado, pagado, pendiente: devengado - pagado };
+      const devengado = r2(base + bonos - descuentos);
+      return { tarifa, conteo, diasPagados, base, bonos, descuentos, adelantos, devengado, pagado: r2(pagado), pendiente: r2(devengado - pagado) };
     }
 
     /* Saldo ACUMULADO real (no depende del rango):
-       lo ganado hasta hoy + bonos − descuentos − pagos − adelantos */
+       lo ganado hasta hoy + bonos − descuentos − pagos − adelantos
+       (los días con turno cuentan según el % de su turno, ver jornadasDia) */
     function ledger(w, pagosOverride) {
       const tarifa = tarifaDiaria(w);
-      const hoyK = ymd(new Date());
+      const hoyK = ymd(hoyLima());
       let dias = 0;
       Object.entries(w.asistencia || {}).forEach(([k, est]) => {
-        if (ESTADOS[est] && k.slice(1) <= hoyK) dias += ESTADOS[est].factor;
+        const d = k.slice(1);
+        if (ESTADOS[est] && d <= hoyK) dias += jornadasDia(w, d, est);
       });
       let pagos = 0, adelantos = 0, descuentos = 0, bonos = 0;
       Object.values(pagosOverride || w.pagos || {}).forEach((p) => {
@@ -1881,9 +2275,9 @@
         else if (t === "descuento") descuentos += m;
         else if (t === "bono") bonos += m;
       });
-      const base = dias * tarifa;
-      const devengado = base + bonos - descuentos;
-      return { dias, tarifa, base, bonos, descuentos, pagos, adelantos, pagado: pagos + adelantos, devengado, saldo: devengado - pagos - adelantos };
+      const base = r2(dias * tarifa);
+      const devengado = r2(base + bonos - descuentos);
+      return { dias, tarifa, base, bonos: r2(bonos), descuentos: r2(descuentos), pagos: r2(pagos), adelantos: r2(adelantos), pagado: r2(pagos + adelantos), devengado, saldo: r2(devengado - pagos - adelantos) };
     }
 
     /* ---------- Ciclo de pago (corre solo) ---------- */
@@ -1912,21 +2306,21 @@
         if (!hasta || h > hasta) hasta = h;
       });
       if (hasta) return addDays(parseIso(hasta), 1);
-      return w.fechaIngreso ? parseIso(w.fechaIngreso) : startOf(new Date());
+      return w.fechaIngreso ? parseIso(w.fechaIngreso) : hoyLima();
     }
 
     function cicloInfo(w, pagos) {
       const inicio = inicioCiclo(w, pagos);
       const vence = addPeriodo(inicio, w.frecuencia);
       const fin = addDays(vence, -1);
-      const dias = Math.round((vence - startOf(new Date())) / 86400000);
+      const dias = Math.round((vence - hoyLima()) / 86400000);
       return { inicio, fin, vence, dias };
     }
 
     /* Período que cubre un pago que deja el saldo en 0 (incluye ciclos atrasados ya vencidos) */
     function periodoAlCerrar(w) {
       const c = cicloInfo(w);
-      const hoy = startOf(new Date());
+      const hoy = hoyLima();
       let vence = c.vence, guard = 0;
       while (guard++ < 400) {
         const sig = addPeriodo(vence, w.frecuencia);
@@ -1946,7 +2340,7 @@
     }
 
     function estadoPago(r) {
-      if (r.led.saldo <= 0.5) return { txt: "Al día ✓", cls: "badge badge-ok" };
+      if (r.led.saldo <= EPS) return { txt: "Al día ✓", cls: "badge badge-ok" };
       if (r.ciclo.dias < 0) return { txt: "Pago atrasado", cls: "badge badge-late" };
       if (r.ciclo.dias === 0) return { txt: "Pagar hoy", cls: "badge badge-due" };
       return { txt: "Aún no toca", cls: "badge badge-wait" };
@@ -1960,10 +2354,61 @@
     }
 
     /* ------------------------------ Firebase ------------------------------ */
-    const colTrabajadores = () => tiendaSubCol(localidad, "tiendas", tiendaId, "trabajadores");
-    const docTrabajador = (id) => tiendaSubDoc(localidad, "tiendas", tiendaId, "trabajadores", id);
-    const colMozos = () => tiendaSubCol(localidad, "tiendas", tiendaId, "mozos");
-    const docMozo = (id) => tiendaSubDoc(localidad, "tiendas", tiendaId, "mozos", id);
+    const colTrabajadores = () => DEMO ? { demo: "trabajadores" } : tiendaSubCol(localidad, "tiendas", tiendaId, "trabajadores");
+    const docTrabajador = (id) => DEMO ? { demo: "trabajadores", id } : tiendaSubDoc(localidad, "tiendas", tiendaId, "trabajadores", id);
+    const colMozos = () => DEMO ? { demo: "mozos" } : tiendaSubCol(localidad, "tiendas", tiendaId, "mozos");
+    const docMozo = (id) => DEMO ? { demo: "mozos", id } : tiendaSubDoc(localidad, "tiendas", tiendaId, "mozos", id);
+
+    /* ------------------------------ Guardado (Firebase o modo prueba) ------------------------------
+       En el uso normal todo va a Firestore. En MODO PRUEBA (abre la página con ?demo=1 al final
+       de la dirección) todo se guarda solo en memoria: nada toca tu base de datos y al recargar
+       la página vuelven los datos de ejemplo. */
+    const DEMO_DEL = { __borrar: true };
+    const delField = () => (DEMO ? DEMO_DEL : deleteField());
+    const srvTime = () => (DEMO ? new Date().toISOString() : serverTimestamp());
+    const demoDB = { trabajadores: [], mozos: [], pedidos: [] };
+    const copia = (x) => JSON.parse(JSON.stringify(x));
+    function demoEmitir() {
+      state.workers = demoDB.trabajadores.map(copia).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es"));
+      state.mozos = demoDB.mozos.map(copia);
+      state.workersReady = true;
+      actualizar();
+    }
+    function demoAplicar(obj, data) {
+      Object.entries(data).forEach(([ruta, val]) => {
+        const partes = ruta.split(".");
+        let o = obj;
+        for (let i = 0; i < partes.length - 1; i++) {
+          if (!o[partes[i]] || typeof o[partes[i]] !== "object") o[partes[i]] = {};
+          o = o[partes[i]];
+        }
+        const ult = partes[partes.length - 1];
+        if (val === DEMO_DEL) delete o[ult];
+        else o[ult] = val && typeof val === "object" ? copia(val) : val;
+      });
+    }
+    async function dbUpdate(ref, data) {
+      if (!DEMO) return updateDoc(ref, data);
+      const lista = demoDB[ref.demo];
+      const i = lista.findIndex((x) => x.id === ref.id);
+      if (i < 0) throw new Error("No existe");
+      const nuevo = copia(lista[i]);
+      demoAplicar(nuevo, data);
+      lista[i] = nuevo;
+      demoEmitir();
+    }
+    async function dbAdd(ref, data) {
+      if (!DEMO) return addDoc(ref, data);
+      const id = "demo" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      demoDB[ref.demo].push({ ...copia(data), id });
+      demoEmitir();
+      return { id };
+    }
+    async function dbDelete(ref) {
+      if (!DEMO) return deleteDoc(ref);
+      demoDB[ref.demo] = demoDB[ref.demo].filter((x) => x.id !== ref.id);
+      demoEmitir();
+    }
 
     function escucharMozos() {
       onSnapshot(colMozos(), (snap) => {
@@ -2036,10 +2481,22 @@
       if (firstPaint) $("metricsWrap").classList.add("dim-metrics");
       $("refreshIcon").style.transform = `rotate(${token * 360}deg)`;
       const [from, to] = getRangeBounds();
+      if (DEMO) {
+        const ini = limaInicio(from), fin = limaFin(to);
+        state.pedidos = demoDB.pedidos.filter((p) => { const d = new Date(p.timestamp); return d >= ini && d <= fin; })
+          .map((p) => normalizarPedido(p.id, p));
+        state.pedidosVer++;
+        setConn(`🧪 modo prueba · ${state.pedidos.length} pedidos de ejemplo`, true);
+        state.pedidosReady = true;
+        $("rangeLoadingBar").classList.add("hidden");
+        $("metricsWrap").classList.remove("dim-metrics");
+        if (firstPaint) { state.anim = true; renderAll(); } else actualizar();
+        return;
+      }
       const q = query(
         tiendaSubCol(localidad, "tiendas", tiendaId, "pedidos"),
-        where("timestamp", ">=", Timestamp.fromDate(from)),
-        where("timestamp", "<=", Timestamp.fromDate(to)),
+        where("timestamp", ">=", Timestamp.fromDate(limaInicio(from))),
+        where("timestamp", "<=", Timestamp.fromDate(limaFin(to))),
         orderBy("timestamp", "desc"),
         limit(2000),
       );
@@ -2176,7 +2633,7 @@
       const dias = eachDay(d.from, d.to);
       const ventasDia = {}, sueldoDia = {};
       d.entregados.forEach((p) => {
-        const k = ymd(fechaEfectiva(p));
+        const k = ymdLima(fechaEfectiva(p)); // el día de la venta en hora de Lima
         ventasDia[k] = (ventasDia[k] || 0) + (Number(p.total) || 0);
       });
       const tarifas = state.workers.map((w) => ({ w, t: tarifaDiaria(w) }));
@@ -2184,7 +2641,7 @@
         const k = ymd(dt);
         tarifas.forEach(({ w, t }) => {
           const est = w.asistencia && w.asistencia["d" + k];
-          if (est && ESTADOS[est]) sueldoDia[k] = (sueldoDia[k] || 0) + t * ESTADOS[est].factor;
+          if (est && ESTADOS[est]) sueldoDia[k] = (sueldoDia[k] || 0) + t * jornadasDia(w, k, est);
         });
       });
 
@@ -2236,7 +2693,7 @@
     /* Lista de quién cobra y cuánto hay que tener listo */
     function renderProximos(d) {
       $("paySection").classList.toggle("hidden", !state.workers.length);
-      const lista = d.rows.filter((r) => r.led.saldo > 0.5).sort((a, b) => a.ciclo.vence - b.ciclo.vence);
+      const lista = d.rows.filter((r) => r.led.saldo > EPS).sort((a, b) => a.ciclo.vence - b.ciclo.vence);
       const listo = lista.filter((r) => r.ciclo.dias <= 7).reduce((s, r) => s + r.led.saldo, 0);
       const atras = lista.filter((r) => r.ciclo.dias < 0).length;
       $("payTotal").textContent = lista.length
@@ -2251,18 +2708,89 @@
               <p class="text-sm font-semibold text-white truncate">${esc(r.w.nombre)}</p>
               <p class="text-[11px] ${pp.cls}">${pp.txt}</p>
             </div>
-            <p class="font-mono font-bold text-sm text-white shrink-0">${METODOS[r.w.metodoPago] || "💵"} ${fmtMoney(r.led.saldo)}</p>
+            <p class="font-mono font-bold text-sm text-white shrink-0">${icoMetodo(r.w.metodoPago || "Efectivo", 18)} ${fmtMoney(r.led.saldo)}</p>
           </div>`;
         }).join("")
         : `<p class="text-sm text-inkfaint">Todo pagado. No hay sueldos pendientes.</p>`;
     }
 
+    /* ---------- Asistencia rápida del día + filtros ---------- */
+    const VINO = ["trabajo", "manana", "tarde", "ambos", "medio"];
+    const diaSel = () => state.diaRapido || iso(hoyLima());
+    const claveDia = () => diaSel().replace(/-/g, "");
+    const estadoDelDia = (w) => {
+      const e = w.asistencia && w.asistencia["d" + claveDia()];
+      return ESTADOS[e] ? e : null;
+    };
+    // ¿Está en el turno mañana / tarde ese día? (su turno habitual, o lo que se marcó ese día)
+    function enTurno(w, turno) {
+      const e = estadoDelDia(w);
+      if (e === turno || e === "ambos") return true;
+      if (e === "manana" || e === "tarde") return false;
+      return turnoActual(w).h === turno;
+    }
+    const FILTROS = {
+      todos: { label: "Todos", ok: () => true },
+      manana: { label: "🌅 Turno mañana", ok: (w) => enTurno(w, "manana") },
+      tarde: { label: "🌇 Turno tarde", ok: (w) => enTurno(w, "tarde") },
+      completo: { label: "☀️ Día completo", ok: (w) => { const e = estadoDelDia(w); return e === "ambos" || e === "trabajo" || (!["manana", "tarde"].includes(e) && turnoActual(w).h === "completo"); } },
+      vino: { label: "✅ Vinieron", ok: (w) => VINO.includes(estadoDelDia(w)) },
+      falto: { label: "❌ Faltaron", ok: (w) => estadoDelDia(w) === "falta" },
+      sinmarcar: { label: "⏳ Sin marcar", ok: (w) => !estadoDelDia(w) },
+    };
+    function renderFiltros() {
+      const box = $("filtroChips");
+      if (!box) return;
+      $("rapidoPanel").classList.toggle("hidden", !state.workers.length);
+      if ($("diaRapido").value !== diaSel()) $("diaRapido").value = diaSel();
+      $("diaRapido").max = iso(hoyLima());
+      const hoyI = iso(hoyLima()), ayerI = iso(addDays(hoyLima(), -1));
+      $("diaHoy").classList.toggle("active", diaSel() === hoyI);
+      $("diaAyer").classList.toggle("active", diaSel() === ayerI);
+      box.innerHTML = Object.entries(FILTROS).map(([k, f]) => {
+        const n = state.workers.filter((w) => f.ok(w)).length;
+        return `<button type="button" data-filtro="${k}" class="chip text-sm ${state.filtro === k ? "active" : ""}">${f.label}<span class="cnt">${n}</span></button>`;
+      }).join("");
+    }
+    // Marca con un toque que vino (su turno habitual) o que faltó. Tocar otra vez = quitar.
+    async function marcarRapido(id, tipo) {
+      const w = state.workers.find((x) => x.id === id);
+      if (!w) return;
+      if (diaSel() > iso(hoyLima())) return showToast("Ese día todavía no llega");
+      const k = claveDia();
+      const lock = id + k;
+      if (marcando.has(lock)) return;
+      const actual = estadoDelDia(w);
+      const nombre = (w.nombre || "").split(" ")[0];
+      let nuevo, msg;
+      if (tipo === "falto") {
+        nuevo = actual === "falta" ? null : "falta";
+        msg = nuevo ? `❌ ${nombre}: faltó (no se le paga ese día)` : `Se quitó la falta de ${nombre}`;
+      } else {
+        const h = valoresTurno(w, k).h;
+        const marca = h === "manana" ? "manana" : h === "tarde" ? "tarde" : "trabajo";
+        nuevo = VINO.includes(actual) ? null : marca;
+        msg = nuevo ? `✅ ${nombre}: vino (${ESTADOS[marca].label.toLowerCase()})` : `Se quitó la asistencia de ${nombre}`;
+      }
+      marcando.add(lock);
+      try {
+        await dbUpdate(docTrabajador(id), { [`asistencia.d${k}`]: nuevo ? nuevo : delField() });
+        showToast(msg);
+      } catch (e) { console.error(e); showToast("No se pudo guardar."); }
+      finally { marcando.delete(lock); }
+    }
+
     function renderWorkers(d) {
       const an = state.anim;
       const q = state.search.trim().toLowerCase();
-      const lista = d.rows.filter((r) => !q || (r.w.nombre || "").toLowerCase().includes(q) || (r.w.dni || "").includes(q));
+      const filtro = FILTROS[state.filtro] || FILTROS.todos;
+      const lista = d.rows.filter((r) => (!q || (r.w.nombre || "").toLowerCase().includes(q) || String(r.w.dni || "").toLowerCase().includes(q)) && filtro.ok(r.w));
       $("workerCount").textContent = state.workers.length ? `(${state.workers.length})` : "";
       $("emptyWorkers").classList.toggle("hidden", !(state.workersReady && !state.workers.length && tiendaId));
+      $("emptyFiltro").classList.toggle("hidden", !(state.workers.length && !lista.length));
+      renderFiltros();
+      const esHoy = diaSel() === iso(hoyLima());
+      const diaTxt = esHoy ? "Hoy" : fmtDiaLargo(parseIso(diaSel()));
 
       $("workersGrid").innerHTML = lista.map((r, i) => {
         const w = r.w;
@@ -2272,6 +2800,13 @@
         const ult = ultimoMov(w.pagos);
         const mozo = state.mozos.find((m) => m.trabajadorId === w.id);
         const saldo = r.led.saldo;
+        const tv = turnoActual(w);
+        const eDia = estadoDelDia(w);
+        const vino = VINO.includes(eDia);
+        const libre = !diasTrabajoDe(w).includes(parseIso(diaSel()).getDay());
+        const eTxt = eDia
+          ? `<b class="${eDia === "falta" ? "text-red-400" : vino ? "text-white" : "text-inkdim"}">${ESTADOS[eDia].ico} ${ESTADOS[eDia].label}</b>`
+          : `<b class="text-inkdim">${libre ? "😴 Es su día libre" : "⏳ Sin marcar"}</b>`;
         const resumen = (r.adelantos || r.bonos)
           ? `<p class="text-[11px] text-inkfaint mb-3">${[
             r.adelantos ? "⏩ Adelantos " + fmtMoney(r.adelantos) : "",
@@ -2285,23 +2820,32 @@
               <div class="w-11 h-11 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center font-display font-bold text-lg shrink-0">${esc((w.nombre || "?").trim().charAt(0).toUpperCase())}</div>
               <div class="min-w-0">
                 <p class="font-semibold text-white truncate">${esc(w.nombre)}</p>
-                <p class="text-xs text-inkfaint truncate">${w.cargo ? esc(w.cargo) + " · " : ""}${w.tipoDoc === "CE" ? "C.E." : "DNI"} ${esc(w.dni)}</p>
+                <p class="text-xs text-inkfaint truncate">${[w.cargo ? esc(w.cargo) : "", w.dni ? `${w.tipoDoc === "CE" ? "C.E." : "DNI"} ${esc(w.dni)}` : ""].filter(Boolean).join(" · ") || "&nbsp;"}</p>
               </div>
             </div>
             <span class="shrink-0"><span class="${est.cls}">${est.txt}</span>${ayuda("Te dice cómo está su pago: “Al día” = no le debes nada. “Aún no toca” = le debes, pero todavía no es su fecha de cobro. “Pagar hoy” = le toca cobrar hoy. “Pago atrasado” = ya pasó su fecha y no se le pagó.")}</span>
           </div>
 
           <div class="flex flex-wrap gap-1.5 mb-3">
-            <span class="px-2.5 py-1 rounded-lg bg-panel2 border border-line text-xs text-white font-medium">${METODOS[w.metodoPago] || "💵"} ${esc(w.metodoPago || "Efectivo")}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-panel2 border border-line text-xs text-white font-medium">${icoMetodo(w.metodoPago || "Efectivo", 16)} ${esc(w.metodoPago || "Efectivo")}</span>
             <span class="px-2.5 py-1 rounded-lg bg-panel2 border border-line text-xs text-white font-medium">${fmtMoney(w.monto)} ${FREC_LABEL[w.frecuencia] || ""}</span>
             <span class="px-2.5 py-1 rounded-lg bg-panel2 border border-line text-xs text-inkdim font-medium">${descansosDe(w).length ? "Descansa " + descansosDe(w).join(", ") : "Sin descanso"}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-xs text-white font-medium" title="Su turno habitual y cuánto vale cada turno">${TURNOS[tv.h].ico} ${TURNOS[tv.h].corto}${tv.m !== 50 || tv.t !== 50 ? ` · 🌅${fmtNum(tv.m)}% 🌇${fmtNum(tv.t)}%` : ""}</span>
             ${mozo ? `<span class="px-2.5 py-1 rounded-lg bg-primary/20 border border-primary/40 text-xs text-white font-medium">🧑‍🍳 Mozo${mozo.activo === false ? " (inactivo)" : ""}</span>` : ""}
           </div>
 
+          <div class="hoy-box">
+            <p class="text-xs text-inkfaint mb-2">📍 ${diaTxt}: ${eTxt}${ayuda("Toca ✅ Vino si vino a trabajar (se marca su turno de siempre) o ❌ Faltó si no vino (ese día no se le paga). Si te equivocas, toca el mismo botón otra vez y se quita.")}</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-act="vino" data-id="${w.id}" class="rapido vino ${vino ? "on" : ""}" title="${vino ? "Toca para quitar" : "Marcar que vino"}">✅ Vino${vino ? " ✓" : ""}</button>
+              <button data-act="falto" data-id="${w.id}" class="rapido falta ${eDia === "falta" ? "on" : ""}" title="${eDia === "falta" ? "Toca para quitar" : "Marcar que faltó"}">❌ Faltó${eDia === "falta" ? " ✓" : ""}</button>
+            </div>
+          </div>
+
           <div class="debt">
-            <p class="text-[11px] text-inkfaint" style="margin-bottom:.15rem">${saldo < -0.5 ? "Ya recibió de más" : "Le debes"}${ayuda("Es lo que este trabajador ya ganó por los días que trabajó y todavía no se le paga. Se calcula con todos sus días marcados, menos los pagos y adelantos que ya le diste.")}</p>
-            <p class="debt-n ${saldo < -0.5 ? "text-red-400" : saldo > 0.5 ? "text-white" : "text-inkfaint"}">${fmtMoney(Math.abs(saldo) < 0.5 ? 0 : Math.abs(saldo))}</p>
-            <p class="help" style="margin-top:.35rem">${saldo > 0.5 ? "Es lo que ya trabajó y todavía no le pagas." : saldo < -0.5 ? "Le diste más de lo que ganó. Se resta de su próximo pago." : "No le debes nada por ahora."}</p>
+            <p class="text-[11px] text-inkfaint" style="margin-bottom:.15rem">${saldo < -EPS ? "Ya recibió de más" : "Le debes"}${ayuda("Es lo que este trabajador ya ganó por los días y turnos que trabajó y todavía no se le paga. Se calcula con todos sus días marcados, menos los pagos y adelantos que ya le diste.")}</p>
+            <p class="debt-n ${saldo < -EPS ? "text-red-400" : saldo > EPS ? "text-white" : "text-inkfaint"}">${fmtMoney(Math.abs(saldo) < EPS ? 0 : Math.abs(saldo))}</p>
+            <p class="help" style="margin-top:.35rem">${saldo > EPS ? "Es lo que ya trabajó y todavía no le pagas." : saldo < -EPS ? "Le diste más de lo que ganó. Se resta de su próximo pago." : "No le debes nada por ahora."}</p>
           </div>
 
           <div class="bg-panel2 border border-line rounded-xl px-3 py-2 mb-3 text-xs space-y-1.5">
@@ -2345,12 +2889,14 @@
       if (panel.tipo === "asistencia") renderCalBody();
       if (panel.tipo === "pagos") renderPagosBody(false);
     }
-    const closeBtn = `<button data-close class="w-8 h-8 rounded-full bg-panel2 hover:bg-line flex items-center justify-center text-lg text-white shrink-0 active:scale-90 transition">✕</button>`;
+    const closeBtn = `<button data-close aria-label="Cerrar" class="w-11 h-11 rounded-full bg-panel2 hover:bg-line flex items-center justify-center text-lg text-white shrink-0 active:scale-90 transition">✕</button>`;
 
     function abrirForm(id) {
       const w = id ? state.workers.find((x) => x.id === id) : null;
-      const v = w || { tipoDoc: "DNI", frecuencia: "semanal", diasPeriodo: 6, metodoPago: "Efectivo", diasTrabajo: [1, 2, 3, 4, 5, 6], modoDias: "auto", fechaIngreso: iso(new Date()) };
+      const v = w || { tipoDoc: "DNI", frecuencia: "semanal", diasPeriodo: 6, metodoPago: "Efectivo", diasTrabajo: [1, 2, 3, 4, 5, 6], modoDias: "auto", fechaIngreso: iso(hoyLima()) };
       const diasSel = diasTrabajoDe(v);
+      const tv = turnoActual(v);                                // valores de turno de hoy
+      const tvHoy = w ? valoresTurno(w, ymd(hoyLima())) : tv;   // los que rigen hoy (para saber si cambió)
       const modo = w ? (w.modoDias || "manual") : "auto";
       const tipoDoc = v.tipoDoc === "CE" ? "CE" : "DNI";
       const usados = new Set(state.workers.map((x) => x.rolId).filter(Boolean));
@@ -2380,14 +2926,14 @@
           <div><label class="lbl">Nombre completo</label><input id="fNombre" class="field" value="${esc(v.nombre)}" placeholder="Ej. Juan Pérez"></div>
           <div class="grid grid-cols-2 gap-3">
             <div class="col-span-2">
-              <label class="lbl">Documento de identidad</label>
+              <label class="lbl">Documento de identidad (opcional)${ayuda("Puedes dejarlo vacío. Si lo escribes, sirve para buscar al trabajador y evitar registrarlo dos veces.")}</label>
               <div class="grid grid-cols-2 gap-2">
                 <label class="opt"><input type="radio" name="fTipoDoc" value="DNI" ${tipoDoc === "DNI" ? "checked" : ""}> DNI</label>
                 <label class="opt"><input type="radio" name="fTipoDoc" value="CE" ${tipoDoc === "CE" ? "checked" : ""}> Carné de extranjería</label>
               </div>
             </div>
-            <div><label class="lbl" id="fDniLbl">Número</label><input id="fDni" class="field font-mono" value="${esc(v.dni)}"></div>
-            <div><label class="lbl">Cargo (opcional)</label><input id="fCargo" class="field" value="${esc(v.cargo)}" placeholder="Ej. Cocinero"></div>
+            <div><label class="lbl" id="fDniLbl">Número</label><input id="fDni" class="field font-mono" value="${esc(v.dni)}" placeholder="Opcional"></div>
+            <div><label class="lbl">Cargo (opcional)${ayuda("Se llena solo cuando eliges una cuenta en “¿Quién es?”: Administrador o Trabajador. Puedes cambiarlo por lo que quieras, por ejemplo Cocinero o Mozo.")}</label><input id="fCargo" class="field" value="${esc(v.cargo)}" placeholder="Ej. Cocinero"></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="lbl">Celular (opcional)</label><input id="fTel" class="field font-mono" inputmode="tel" value="${esc(v.telefono)}" placeholder="9XXXXXXXX"></div>
@@ -2396,7 +2942,7 @@
 
           <div class="border-t border-line pt-4">
             <label class="lbl">¿Cómo le pagas?${ayuda("La forma en que le entregas su plata (efectivo, Yape, Plin o transferencia). Es solo para tu control, no cambia el cálculo.")}</label>
-            <div class="g2">${Object.entries(METODOS).map(([k, ico]) => `<label class="pick"><input type="radio" name="fMetodo" value="${k}" ${(v.metodoPago || "Efectivo") === k ? "checked" : ""}><span class="pi">${ico}</span><span>${k}</span></label>`).join("")}</div>
+            <div class="g2">${Object.keys(METODOS).map((k) => `<label class="pick"><input type="radio" name="fMetodo" value="${k}" ${(v.metodoPago || "Efectivo") === k ? "checked" : ""}><span class="pi">${icoMetodo(k, 32)}</span><span>${k}</span></label>`).join("")}</div>
           </div>
           <div>
             <label class="lbl">¿Cada cuánto le pagas?${ayuda("Cada cuánto tiempo le toca cobrar: todos los días, cada semana, cada quincena o cada mes. De aquí sale su fecha de próximo pago.")}</label>
@@ -2404,7 +2950,7 @@
           </div>
           <div>
             <label class="lbl">¿Cuánto le vas a pagar cada vez?${ayuda("El sueldo completo de cada pago. Por ejemplo, si le pagas S/ 300 cada semana, escribe 300. El sistema calcula cuánto gana por cada día trabajado.")}</label>
-            <div class="money"><span>S/</span><input id="fMonto" type="number" inputmode="decimal" min="0" step="0.5" class="field font-mono" value="${v.monto ?? ""}" placeholder="0.00"></div>
+            <div class="money"><span>S/</span><input id="fMonto" type="number" inputmode="decimal" min="0" step="0.01" class="field font-mono" value="${v.monto ?? ""}" placeholder="0.00"></div>
           </div>
 
           <div>
@@ -2416,13 +2962,40 @@
           </div>
 
           <div>
-            <label class="lbl">¿Cuántos días cubre ese pago?${ayuda("Sirve para saber cuánto vale un día de trabajo (sueldo ÷ días). “Automático” lo calcula con sus días de trabajo. Usa “Manual” solo si quieres un número distinto.")}</label>
+            <label class="lbl">¿Cuánto gana por cada día que trabaja?${ayuda("Para saber cuánto pagarle si falta un día, si hace solo un turno o si entró a mitad de semana, el sistema necesita saber cuánto vale UN día de trabajo. Para eso divide su sueldo entre una cantidad de días. Si no estás seguro, deja “Automático”.")}</label>
+            <p class="help" style="margin-bottom:.55rem">El sistema divide su sueldo entre los días que trabaja. Así sabe cuánto pagarle por cada día que viene y cuánto no pagarle si falta.</p>
             <div class="space-y-2">
-              <label class="opt"><input type="radio" name="fModo" value="auto" ${modo === "auto" ? "checked" : ""}> <span>Automático <span class="text-inkfaint" id="fAutoTxt"></span></span></label>
-              <label class="opt"><input type="radio" name="fModo" value="manual" ${modo === "manual" ? "checked" : ""}> <span class="shrink-0">Manual</span>
-                <input id="fDias" type="number" inputmode="numeric" min="1" step="1" class="field !w-24 !py-1 font-mono ml-auto" value="${v.diasPeriodo ?? ""}"></label>
+              <label class="opt modo-opt"><input type="radio" name="fModo" value="auto" ${modo === "auto" ? "checked" : ""}>
+                <span class="modo-tx"><b>Automático <span class="text-primary">(recomendado)</span></b><small id="fAutoTxt"></small></span></label>
+              <label class="opt modo-opt"><input type="radio" name="fModo" value="manual" ${modo === "manual" ? "checked" : ""}>
+                <span class="modo-tx"><b>Lo pongo yo</b>
+                  <small>Úsalo solo si acordaste otra cuenta con él. Ejemplo: le pagas el mes dividido entre 30 días, aunque trabaje 26.</small>
+                  <span class="modo-fila"><span>Dividir su sueldo entre</span><input id="fDias" type="number" inputmode="numeric" min="1" step="1" class="field font-mono" value="${v.diasPeriodo ?? ""}"><span>días</span></span>
+                  <small id="fManTxt"></small></span></label>
             </div>
           </div>
+
+          <div class="border-t border-line pt-4">
+            <label class="lbl">¿En qué turno trabaja normalmente?${ayuda("Su horario de siempre. “Día completo” = mañana y tarde. Si solo viene en la mañana o solo en la tarde, elige ese turno: el sueldo que escribiste arriba es por ese turno. Al tocar “⚡ Completar hasta hoy” se marcará este turno en sus días de trabajo.")}</label>
+            <div class="g3">${Object.entries(TURNOS).map(([k, t]) => `<label class="pick sm"><input type="radio" name="fTurno" value="${k}" ${tv.h === k ? "checked" : ""}><span class="pi">${t.ico}</span><span>${t.label}</span></label>`).join("")}</div>
+          </div>
+
+          <div>
+            <label class="lbl">¿Cuánto vale cada turno?${ayuda("Qué parte del día completo se paga por cada turno. Normalmente 50% y 50%. Si la tarde es más pesada, puedes poner por ejemplo 40% mañana y 60% tarde. Siempre suman 100%: si cambias uno, el otro se ajusta solo.")}</label>
+            <div class="grid grid-cols-2 gap-3">
+              <div><span class="turno-lbl">🌅 Mañana</span><div class="pct-box"><input id="fValM" type="number" inputmode="numeric" min="0" max="100" step="1" class="field font-mono" value="${r2(tv.m)}"><span>%</span></div></div>
+              <div><span class="turno-lbl">🌇 Tarde</span><div class="pct-box"><input id="fValT" type="number" inputmode="numeric" min="0" max="100" step="1" class="field font-mono" value="${r2(tv.t)}"><span>%</span></div></div>
+            </div>
+            <p class="help" style="margin-top:.4rem">Si en un mismo día marcas mañana y tarde, cuenta como día completo.</p>
+          </div>
+
+          ${w ? `<div id="fAplicarBox" class="hidden">
+            <div class="aviso" style="margin-bottom:.5rem">Cambiaste el turno o el valor de los turnos. ¿Desde cuándo quieres que cuente?</div>
+            <div class="space-y-2">
+              <label class="opt"><input type="radio" name="fAplicar" value="hoy" checked> <span>Desde hoy <span class="text-inkfaint">(recomendado: lo que ya ganó no cambia)</span></span></label>
+              <label class="opt"><input type="radio" name="fAplicar" value="todos"> <span>También a días anteriores <span class="text-inkfaint">(vuelve a calcular lo que ya ganó; los pagos hechos no cambian)</span></span></label>
+            </div>
+          </div>` : ""}
 
           <div class="bg-primary/10 border border-primary/30 rounded-xl px-3.5 py-3 text-sm text-white" id="fTarifaInfo"></div>
         </div>
@@ -2436,43 +3009,77 @@
         const frec = radioVal("fFrec") || "semanal";
         const auto = diasPeriodoAuto(frec, sel.length);
         const tipo = document.querySelector('input[name="fTipoDoc"]:checked').value;
-        $("fDniLbl").textContent = tipo === "DNI" ? "N.º de DNI (8 dígitos)" : "N.º de carné (9 a 12 caracteres)";
+        $("fDniLbl").textContent = tipo === "DNI" ? "N.º de DNI (8 dígitos, opcional)" : "N.º de carné (9 a 12, opcional)";
         $("fDni").maxLength = tipo === "DNI" ? 8 : 12;
         $("fDni").inputMode = tipo === "DNI" ? "numeric" : "text";
-        $("fAutoTxt").textContent = `→ ${auto} ${auto === 1 ? "día" : "días"} ${FREC_LABEL[frec]}`;
+        const periodoTxt = { diario: "cada día", semanal: "cada semana", quincenal: "cada quincena", mensual: "cada mes" }[frec] || "cada pago";
+        const montoTmp = Number($("fMonto").value) || 0;
+        $("fAutoTxt").innerHTML = sel.length
+          ? `Contamos solo los días que trabaja: ${periodoTxt} trabaja <b>${auto} ${auto === 1 ? "día" : "días"}</b>${frec === "quincenal" || frec === "mensual" ? " (aprox.)" : ""}.${montoTmp > 0 ? `<br>${fmtMoney(montoTmp)} ÷ ${auto} = <b>${fmtMoney(montoTmp / auto)}</b> por día.` : ""}`
+          : "Marca arriba los días que trabaja y aquí te muestro la cuenta.";
         if (getModo() === "auto") $("fDias").value = auto;
-        $("fDias").disabled = getModo() === "auto";
+        $("fDias").classList.toggle("off", getModo() === "auto");
+        const diasMan = Math.max(1, Number($("fDias").value) || 1);
+        $("fManTxt").innerHTML = getModo() === "manual" && montoTmp > 0
+          ? `${fmtMoney(montoTmp)} ÷ ${diasMan} = <b>${fmtMoney(montoTmp / diasMan)}</b> por día.`
+          : "";
         const desc = ORDEN_SEMANA.filter((d) => !sel.includes(d)).map((d) => DIA_CORTO[d]);
         $("fDescInfo").textContent = sel.length
           ? `Trabaja ${sel.length} ${sel.length === 1 ? "día" : "días"} a la semana · ${desc.length ? "Descansa: " + desc.join(", ") : "Sin día de descanso"}`
           : "Marca al menos un día";
         const monto = Number($("fMonto").value) || 0;
         const dias = Math.max(1, Number($("fDias").value) || 1);
+        const turno = radioVal("fTurno") || "completo";
+        const vm = pctTurno($("fValM").value, 50), vt = pctTurno($("fValT").value, 50);
+        const nuevoT = { m: vm, t: vt, h: turno };
+        const st = solesTurno(monto / dias, nuevoT);
+        const jornada = turno === "manana" ? "turno mañana" : turno === "tarde" ? "turno tarde" : "día completo";
+        const cambioT = w && (tvHoy.m !== vm || tvHoy.t !== vt || tvHoy.h !== turno);
+        if ($("fAplicarBox")) $("fAplicarBox").classList.toggle("hidden", !cambioT);
+        const turnoCero = (turno === "manana" && vm <= 0) || (turno === "tarde" && vt <= 0);
         const ing = $("fIngreso").value;
         const primer = ing
           ? addPeriodo(parseIso(ing), frec).toLocaleDateString("es-PE", { weekday: "long", day: "2-digit", month: "long" })
           : "—";
         $("fTarifaInfo").innerHTML = monto > 0
-          ? `💵 Le pagas <b>${fmtMoney(monto)}</b> ${FREC_LABEL[frec]}, o sea <b>${fmtMoney(monto / dias)}</b> por cada día que trabaje.<br>
+          ? `💵 Le pagas <b>${fmtMoney(monto)}</b> ${FREC_LABEL[frec]}, o sea <b>${fmtMoney(monto / dias)}</b> por cada ${jornada} que trabaje.<br>
+             ${turnoCero ? `⚠️ Su turno habitual no puede valer 0%.<br>` : `🌅 Turno mañana: <b>${fmtMoney(st.manana)}</b> · 🌇 Turno tarde: <b>${fmtMoney(st.tarde)}</b> · Mañana y tarde: <b>${fmtMoney(st.ambos)}</b><br>`}
              📅 Si falta o descansa, ese día no se paga.<br>
              ➖ Los adelantos y descuentos se restan solos cuando le pagues.<br>
              ⏳ Su primer pago será el <b>${primer}</b>`
           : "Escribe cuánto le vas a pagar y aquí te explico cómo se calcula.";
       };
-      document.querySelectorAll(".fDia, input[name='fModo'], input[name='fTipoDoc'], input[name='fFrec']").forEach((el) => el.addEventListener("change", info));
+      document.querySelectorAll(".fDia, input[name='fModo'], input[name='fTipoDoc'], input[name='fFrec'], input[name='fTurno']").forEach((el) => el.addEventListener("change", info));
+      // Los dos % siempre suman 100: al cambiar uno, el otro se ajusta
+      const ligar = (a, b) => $(a).addEventListener("input", () => {
+        if ($(a).value === "") return info();
+        const x = pctTurno($(a).value, 0);
+        $(b).value = String(r2(100 - x));
+        info();
+      });
+      ligar("fValM", "fValT");
+      ligar("fValT", "fValM");
+      ["fValM", "fValT"].forEach((idv) => $(idv).addEventListener("blur", () => {
+        const x = pctTurno($(idv).value, 50);
+        $(idv).value = String(r2(x));
+        $(idv === "fValM" ? "fValT" : "fValM").value = String(r2(100 - x));
+        info();
+      }));
       let auto = null;
       document.querySelectorAll("input[name='fRol']").forEach((el) => el.addEventListener("change", () => {
         if (auto) {
           if ($("fNombre").value === auto.nombre) $("fNombre").value = "";
           if (auto.cargo && $("fCargo").value === auto.cargo) $("fCargo").value = "";
-          if ($("fIngreso").value === auto.ingreso) $("fIngreso").value = iso(new Date());
+          if ($("fIngreso").value === auto.ingreso) $("fIngreso").value = iso(hoyLima());
           auto = null;
         }
         const r = state.roles.find((x) => x.id === el.value);
         if (r) {
           const d = toDate(r.creadoEn);
-          const cargo = !$("fCargo").value && r.esAdmin ? "Administrador" : null;
-          auto = { nombre: r.nombre || "", cargo, ingreso: d ? iso(d) : iso(new Date()) };
+          // Cargo según la cuenta: Administrador o Trabajador (se puede editar después).
+          // Si ya escribió un cargo a mano, no se lo borramos.
+          const cargo = !$("fCargo").value.trim() ? (r.esAdmin ? "Administrador" : "Trabajador") : null;
+          auto = { nombre: r.nombre || "", cargo, ingreso: d && !isNaN(d) ? isoLima(d) : iso(hoyLima()) };
           $("fNombre").value = auto.nombre;
           if (cargo) $("fCargo").value = cargo;
           $("fIngreso").value = auto.ingreso;
@@ -2481,6 +3088,11 @@
       }));
       $("fMonto").addEventListener("input", info);
       $("fDias").addEventListener("input", info);
+      // Si toca la casilla de días, pasa solo a "Lo pongo yo"
+      $("fDias").addEventListener("focus", () => {
+        const man = document.querySelector('input[name="fModo"][value="manual"]');
+        if (man && !man.checked) { man.checked = true; info(); }
+      });
       $("fIngreso").addEventListener("change", info);
       info();
     }
@@ -2496,22 +3108,50 @@
         ? diasPeriodoAuto(frecuencia, diasTrabajo.length)
         : Math.max(1, Number($("fDias").value) || 1);
       if (!nombre) return showToast("Escribe el nombre del trabajador");
-      if (tipoDoc === "DNI" && !/^\d{8}$/.test(dni)) return showToast("El DNI debe tener 8 dígitos");
-      if (tipoDoc === "CE" && !/^[A-Z0-9]{9,12}$/.test(dni)) return showToast("El carné de extranjería debe tener entre 9 y 12 caracteres");
-      if (state.workers.some((w) => w.dni === dni && w.id !== id)) return showToast("Ya existe un trabajador con ese documento");
+      // El documento es opcional: solo se revisa si lo escribieron
+      if (dni && tipoDoc === "DNI" && !/^\d{8}$/.test(dni)) return showToast("El DNI debe tener 8 dígitos (o déjalo vacío)");
+      if (dni && tipoDoc === "CE" && !/^[A-Z0-9]{9,12}$/.test(dni)) return showToast("El carné debe tener entre 9 y 12 caracteres (o déjalo vacío)");
+      if (dni && state.workers.some((w) => String(w.dni || "").toUpperCase() === dni && w.id !== id)) return showToast("Ya existe un trabajador con ese documento");
       if (!diasTrabajo.length) return showToast("Marca al menos un día de trabajo");
       if (!(monto > 0)) return showToast("Escribe cuánto se le paga");
+      const turnoHabitual = radioVal("fTurno") || "completo";
+      const valorManana = r2(pctTurno($("fValM").value, 50));
+      const valorTarde = r2(100 - valorManana);
+      if (turnoHabitual === "manana" && valorManana <= 0) return showToast("El turno mañana no puede valer 0% si es su turno habitual");
+      if (turnoHabitual === "tarde" && valorTarde <= 0) return showToast("El turno tarde no puede valer 0% si es su turno habitual");
 
       const base = id ? state.workers.find((x) => x.id === id) : null;
       const data = {
         nombre, dni, tipoDoc, diasTrabajo, modoDias,
         cargo: $("fCargo").value.trim(),
         telefono: $("fTel").value.trim(),
-        fechaIngreso: $("fIngreso").value || iso(new Date()),
+        fechaIngreso: $("fIngreso").value || iso(hoyLima()),
         metodoPago: radioVal("fMetodo") || "Efectivo",
         frecuencia,
-        monto, diasPeriodo: dias,
+        monto: r2(monto), diasPeriodo: dias,
+        turnoHabitual, valorManana, valorTarde,
       };
+      /* Historial de turnos: cada día usa los valores vigentes ese día,
+         así cambiar los % no altera lo que ya ganó ni los pagos hechos. */
+      const nuevoT = { m: valorManana, t: valorTarde, h: turnoHabitual };
+      if (!base) {
+        data.turnosHist = [{ desde: "00000000", ...nuevoT }];
+      } else {
+        const hoyK = ymd(hoyLima());
+        const vig = valoresTurno(base, hoyK);
+        const cambio = vig.m !== nuevoT.m || vig.t !== nuevoT.t || vig.h !== nuevoT.h;
+        if (cambio) {
+          if ((radioVal("fAplicar") || "hoy") === "todos") {
+            data.turnosHist = [{ desde: "00000000", ...nuevoT }];
+          } else {
+            const hist = histDe(base);
+            const previos = hist.length
+              ? hist.filter((e) => e.desde < hoyK).map((e) => ({ desde: e.desde, m: e.m, t: e.t, h: e.h }))
+              : [{ desde: "00000000", ...turnoActual(base) }];
+            data.turnosHist = [...previos, { desde: hoyK, ...nuevoT }];
+          }
+        }
+      }
       if (!id) {
         const rid = radioVal("fRol");
         if (rid) {
@@ -2525,11 +3165,11 @@
       btn.disabled = true; btn.textContent = "Guardando…";
       try {
         if (id) {
-          await updateDoc(docTrabajador(id), data);
+          await dbUpdate(docTrabajador(id), data);
           const mozo = state.mozos.find((m) => m.trabajadorId === id);
-          if (mozo && mozo.nombre !== nombre) await updateDoc(docMozo(mozo.id), { nombre }).catch(() => { });
+          if (mozo && mozo.nombre !== nombre) await dbUpdate(docMozo(mozo.id), { nombre }).catch(() => { });
         } else {
-          await addDoc(colTrabajadores(), { ...data, ultimoPago: null, asistencia: {}, pagos: {}, creado: serverTimestamp() });
+          await dbAdd(colTrabajadores(), { ...data, ultimoPago: null, asistencia: {}, pagos: {}, creado: srvTime() });
         }
         cerrarPanel();
         showToast(id ? "Trabajador actualizado" : "Trabajador agregado");
@@ -2545,8 +3185,8 @@
       const mozo = state.mozos.find((m) => m.trabajadorId === id);
       if (!confirm(`¿Eliminar a ${w.nombre}? Se borrará su asistencia y pagos.${mozo ? " También dejará de ser mozo." : ""}`)) return;
       try {
-        await deleteDoc(docTrabajador(id));
-        if (mozo) await deleteDoc(docMozo(mozo.id)).catch(() => { });
+        await dbDelete(docTrabajador(id));
+        if (mozo) await dbDelete(docMozo(mozo.id)).catch(() => { });
         showToast("Trabajador eliminado");
       } catch (e) { console.error(e); showToast("No se pudo eliminar."); }
     }
@@ -2555,14 +3195,14 @@
     function abrirAsistencia(id) {
       const w = state.workers.find((x) => x.id === id);
       if (!w) return;
-      const now = new Date();
+      const now = hoyLima();
       cal = { y: now.getFullYear(), m: now.getMonth(), brush: "trabajo" };
       const html = `
         <div class="flex justify-between items-start mb-4 gap-3">
           <div class="min-w-0">
-            <p class="text-xs text-primary font-semibold mb-0.5">Asistencia${ayuda("Aquí marcas qué pasó cada día con este trabajador: si vino, medio día, vacaciones, faltó o descansó. Solo se le pagan los días que vino, medio día y vacaciones.")}</p>
+            <p class="text-xs text-primary font-semibold mb-0.5">Asistencia${ayuda("Aquí marcas qué pasó cada día con este trabajador: si vino, si hizo solo el turno mañana o tarde, medio día, vacaciones, faltó o descansó. Se pagan: Trabajó, los turnos, Medio día y Vacaciones. Si marcas mañana y tarde en el mismo día, cuenta como día completo.")}</p>
             <h3 class="font-display font-bold text-xl text-white truncate">${esc(w.nombre)}</h3>
-            <p class="text-xs text-inkfaint mt-1">1) Elige qué pasó (Trabajó, Faltó…) · 2) Toca los días en el calendario</p>
+            <p class="text-xs text-inkfaint mt-1">1) Elige qué pasó (Trabajó, Turno mañana, Faltó…) · 2) Toca los días en el calendario</p>
           </div>
           ${closeBtn}
         </div>
@@ -2579,10 +3219,14 @@
       const { y, m, brush } = cal;
       const diasMes = new Date(y, m + 1, 0).getDate();
       const offset = (new Date(y, m, 1).getDay() + 6) % 7;
-      const hoyK = ymd(new Date());
+      const hoyK = ymd(hoyLima());
 
       const estilo = {
         trabajo: "background:#8855FF;color:#fff;border-color:#8855FF;",
+        // turnos: mitad de arriba = mañana, mitad de abajo = tarde
+        manana: "background:linear-gradient(180deg,rgba(136,85,255,.85) 0 50%,rgba(136,85,255,.1) 50% 100%);color:#fff;border-color:rgba(136,85,255,.7);",
+        tarde: "background:linear-gradient(180deg,rgba(136,85,255,.1) 0 50%,rgba(136,85,255,.85) 50% 100%);color:#fff;border-color:rgba(136,85,255,.7);",
+        ambos: "background:linear-gradient(180deg,#8855FF 0 50%,#6f3ee6 50% 100%);color:#fff;border-color:#8855FF;",
         medio: "background:rgba(136,85,255,.35);color:#fff;border-color:rgba(136,85,255,.6);",
         vacaciones: "background:transparent;color:#fff;border:1px dashed #fff;",
         falta: "background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.45);",
@@ -2597,61 +3241,71 @@
         const st = est && ESTADOS[est] ? estilo[est] : "background:#0D0D0D;color:#888;border-color:#221B35;";
         const hoy = k === hoyK ? "box-shadow:0 0 0 2px #fff;" : "";
         celdas += `<button data-day="${d}" class="cal-cell aspect-square rounded-xl border text-xs font-semibold flex flex-col items-center justify-center leading-tight" style="${st}${hoy}">
-          <span>${d}</span><span class="text-[10px]">${est && ESTADOS[est] ? ESTADOS[est].ico : ""}</span></button>`;
+          <span>${d}</span><span class="${est === "ambos" ? "text-[9px] tracking-tighter" : "text-[10px]"}">${est && ESTADOS[est] ? ESTADOS[est].ico : ""}</span></button>`;
       }
 
       const c = calcWorker(w, new Date(y, m, 1), new Date(y, m, diasMes));
+      const sv = solesTurno(c.tarifa, valoresTurno(w, hoyK));
       el.innerHTML = `
         <div class="flex flex-wrap gap-1.5 mb-4">
-          ${Object.entries(ESTADOS).map(([k, e]) => `
+          ${PINCELES.map((k) => [k, ESTADOS[k]]).map(([k, e]) => `
             <button data-brush="${k}" class="chip px-2.5 py-1.5 rounded-full text-xs font-medium ${k === brush ? "active" : ""}">${e.ico} ${e.label}</button>`).join("")}
         </div>
 
         <div class="flex items-center justify-between mb-3">
-          <button data-mes="-1" class="w-9 h-9 rounded-xl bg-panel2 border border-line hover:border-primary active:scale-90 transition">‹</button>
+          <button data-mes="-1" aria-label="Mes anterior" class="w-11 h-11 rounded-xl bg-panel2 border border-line hover:border-primary active:scale-90 transition">‹</button>
           <p class="font-display font-bold text-white">${MESES[m]} ${y}</p>
-          <button data-mes="1" class="w-9 h-9 rounded-xl bg-panel2 border border-line hover:border-primary active:scale-90 transition">›</button>
+          <button data-mes="1" aria-label="Mes siguiente" class="w-11 h-11 rounded-xl bg-panel2 border border-line hover:border-primary active:scale-90 transition">›</button>
         </div>
 
         <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] text-inkfaint font-semibold mb-1.5">
           ${["L", "M", "X", "J", "V", "S", "D"].map((x) => `<span>${x}</span>`).join("")}
         </div>
-        <div class="grid grid-cols-7 gap-1.5 mb-4">${celdas}</div>
+        <div class="grid grid-cols-7 gap-1.5 mb-2">${celdas}</div>
+        <p class="help mb-4">🌅 mitad de arriba = turno mañana · 🌇 mitad de abajo = turno tarde. Si tocas mañana y tarde en el mismo día queda 🌅🌇 (día completo). Toca otra vez para quitar.</p>
 
         <div class="grid grid-cols-2 gap-2 mb-4">
-          <button data-fill title="Marca como trabajado o descanso todos los días sin marcar, hasta hoy" class="bg-panel2 border border-line text-white text-xs font-semibold py-2.5 rounded-xl hover:border-primary active:scale-95 transition">⚡ Completar hasta hoy</button>
+          <button data-fill title="Marca su turno habitual o descanso en todos los días sin marcar, hasta hoy" class="bg-panel2 border border-line text-white text-xs font-semibold py-2.5 rounded-xl hover:border-primary active:scale-95 transition">⚡ Completar hasta hoy</button>
           <button data-clear title="Borra todas las marcas de este mes" class="bg-panel2 border border-line text-inkdim text-xs font-semibold py-2.5 rounded-xl hover:text-red-400 hover:border-red-500/50 active:scale-95 transition">🧹 Limpiar mes</button>
         </div>
 
         <div class="bg-panel2 border border-line rounded-xl px-4 py-3">
-          <div class="flex justify-between text-xs text-inkdim mb-1"><span>Trabajó</span><span class="font-mono text-white">${c.conteo.trabajo} días</span></div>
+          <div class="flex justify-between text-xs text-inkdim mb-1"><span>Trabajó</span><span class="font-mono text-white">${c.conteo.trabajo} ${c.conteo.trabajo === 1 ? "día" : "días"}</span></div>
+          <div class="flex justify-between text-xs text-inkdim mb-1"><span>🌅 Mañana / 🌇 Tarde / 🌅🌇 Ambos</span><span class="font-mono text-white">${c.conteo.manana} / ${c.conteo.tarde} / ${c.conteo.ambos}</span></div>
           <div class="flex justify-between text-xs text-inkdim mb-1"><span>Medio día / vacaciones</span><span class="font-mono text-white">${c.conteo.medio} / ${c.conteo.vacaciones}</span></div>
           <div class="flex justify-between text-xs text-inkdim mb-2"><span>Faltas / descansos</span><span class="font-mono text-white">${c.conteo.falta} / ${c.conteo.descanso}</span></div>
           <div class="flex justify-between items-baseline pt-2 border-t border-line">
-            <span class="text-sm text-inkdim">Días trabajados este mes${ayuda("Cuánto ganó este mes por los días que marcaste. “Completar hasta hoy” marca como trabajado todos los días sin marcar (y como descanso los días libres) hasta hoy.")}</span>
+            <span class="text-sm text-inkdim">Ganado este mes${ayuda("Cuánto ganó este mes por los días y turnos que marcaste. “Completar hasta hoy” marca su turno habitual en todos los días de trabajo sin marcar (y descanso en sus días libres) hasta hoy.")}</span>
             <span class="font-display font-extrabold text-xl text-white">${fmtMoney(c.base)}</span>
           </div>
-          <p class="text-[11px] text-inkfaint mt-1">${c.diasPagados % 1 ? c.diasPagados.toFixed(1) : c.diasPagados} días pagados × ${fmtMoney(c.tarifa)}</p>
-          <p class="help" style="margin-top:.6rem">Se pagan: Trabajó, Medio día y Vacaciones. No se pagan: Faltó y Descanso.</p>
+          <p class="text-[11px] text-inkfaint mt-1">${fmtNum(c.diasPagados)} ${c.diasPagados === 1 ? "día pagado" : "días pagados"} × ${fmtMoney(c.tarifa)}</p>
+          <p class="text-[11px] text-inkfaint mt-1">Hoy cada turno vale: 🌅 ${fmtMoney(sv.manana)} · 🌇 ${fmtMoney(sv.tarde)} · 🌅🌇 ${fmtMoney(sv.ambos)}</p>
+          <p class="help" style="margin-top:.6rem">Se pagan: Trabajó, turnos, Medio día y Vacaciones. No se pagan: Faltó y Descanso.</p>
         </div>`;
     }
 
+    const marcando = new Set();
     async function marcarDia(d) {
       if (!panel) return;
       const w = state.workers.find((x) => x.id === panel.id);
       if (!w) return;
       const key = "d" + `${cal.y}${pad(cal.m + 1)}${pad(d)}`;
+      if (marcando.has(key)) return; // evita doble toque mientras se guarda
       const actual = w.asistencia && w.asistencia[key];
+      // Turnos: mañana + tarde = "ambos"; cualquier otro estado se reemplaza
+      const nuevo = siguienteEstado(ESTADOS[actual] ? actual : null, cal.brush);
+      marcando.add(key);
       try {
-        await updateDoc(docTrabajador(w.id), { [`asistencia.${key}`]: actual === cal.brush ? deleteField() : cal.brush });
+        await dbUpdate(docTrabajador(w.id), { [`asistencia.${key}`]: nuevo ? nuevo : delField() });
       } catch (e) { console.error(e); showToast("No se pudo guardar el día."); }
+      finally { marcando.delete(key); }
     }
 
     async function completarHastaHoy() {
       if (!panel) return;
       const w = state.workers.find((x) => x.id === panel.id);
       if (!w) return;
-      const hoy = startOf(new Date());
+      const hoy = hoyLima();
       const ingreso = w.fechaIngreso ? parseIso(w.fechaIngreso) : null;
       const diasMes = new Date(cal.y, cal.m + 1, 0).getDate();
       const upd = {};
@@ -2661,10 +3315,12 @@
         const key = "d" + ymd(f);
         if (w.asistencia && w.asistencia[key]) continue;
         const esDescanso = !diasTrabajoDe(w).includes(f.getDay());
-        upd[`asistencia.${key}`] = esDescanso ? "descanso" : "trabajo";
+        // En sus días de trabajo marca su turno habitual de ese día
+        const h = valoresTurno(w, ymd(f)).h;
+        upd[`asistencia.${key}`] = esDescanso ? "descanso" : h === "manana" ? "manana" : h === "tarde" ? "tarde" : "trabajo";
       }
       if (!Object.keys(upd).length) return showToast("No hay días sin marcar hasta hoy");
-      try { await updateDoc(docTrabajador(w.id), upd); showToast("Días completados"); }
+      try { await dbUpdate(docTrabajador(w.id), upd); showToast("Días completados"); }
       catch (e) { console.error(e); showToast("No se pudo completar."); }
     }
 
@@ -2674,10 +3330,10 @@
       if (!w || !confirm(`¿Limpiar todo ${MESES[cal.m]} ${cal.y} de ${w.nombre}?`)) return;
       const upd = {};
       Object.keys(w.asistencia || {}).forEach((k) => {
-        if (k.startsWith(`d${cal.y}${pad(cal.m + 1)}`)) upd[`asistencia.${k}`] = deleteField();
+        if (k.startsWith(`d${cal.y}${pad(cal.m + 1)}`)) upd[`asistencia.${k}`] = delField();
       });
-      if (!Object.keys(upd).length) return;
-      try { await updateDoc(docTrabajador(w.id), upd); showToast("Mes limpiado"); }
+      if (!Object.keys(upd).length) return showToast("Este mes no tiene días marcados");
+      try { await dbUpdate(docTrabajador(w.id), upd); showToast("Mes limpiado"); }
       catch (e) { console.error(e); showToast("No se pudo limpiar."); }
     }
 
@@ -2690,7 +3346,7 @@
           <div class="min-w-0">
             <p class="text-xs text-primary font-semibold mb-0.5">Pagos${ayuda("Desde aquí le pagas su sueldo, le das un adelanto, le haces un descuento o le das un bono. También ves todo lo que ya registraste con este trabajador.")}</p>
             <h3 class="font-display font-bold text-xl text-white truncate">${esc(w.nombre)}</h3>
-            <p class="text-xs text-inkfaint mt-1">${METODOS[w.metodoPago] || ""} ${esc(w.metodoPago)} · ${fmtMoney(w.monto)} ${FREC_LABEL[w.frecuencia] || ""}</p>
+            <p class="text-xs text-inkfaint mt-1">${icoMetodo(w.metodoPago || "Efectivo", 16)} ${esc(w.metodoPago || "Efectivo")} · ${fmtMoney(w.monto)} ${FREC_LABEL[w.frecuencia] || ""}</p>
           </div>
           ${closeBtn}
         </div>
@@ -2701,8 +3357,8 @@
     }
 
     function quedaTxt(d) {
-      if (d > 0.5) return `le seguirás debiendo <b class="text-white">${fmtMoney(d)}</b>`;
-      if (d < -0.5) return `habrá recibido <b class="text-white">${fmtMoney(-d)}</b> de más (se restará de su próximo pago)`;
+      if (d > EPS) return `le seguirás debiendo <b class="text-white">${fmtMoney(d)}</b>`;
+      if (d < -EPS) return `habrá recibido <b class="text-white">${fmtMoney(-d)}</b> de más (se restará de su próximo pago)`;
       return "ya no le deberás nada";
     }
 
@@ -2728,19 +3384,19 @@
         .sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || String(b.k).localeCompare(String(a.k)));
       const prev = primera ? null : { fecha: $("pFecha")?.value, monto: $("pMonto")?.value, nota: $("pNota")?.value };
       const T = TIPOS_MOV[movTipo];
-      const montoInicial = movTipo === "pago" && L.saldo > 0.5 ? L.saldo.toFixed(2) : "";
+      const montoInicial = movTipo === "pago" && L.saldo > EPS ? L.saldo.toFixed(2) : "";
       const motivoObligatorio = movTipo === "descuento" || movTipo === "bono";
       const ph = { pago: "Ej. pago de la semana", adelanto: "Ej. para pasajes", descuento: "Ej. préstamo, consumo, daño, tardanza", bono: "Ej. horas extra, propina, premio" }[movTipo];
-      const adelantado = L.saldo < -0.5;
-      const absSaldo = Math.abs(L.saldo) < 0.5 ? 0 : Math.abs(L.saldo);
-      const dias = L.dias % 1 ? L.dias.toFixed(1) : L.dias;
+      const adelantado = L.saldo < -EPS;
+      const absSaldo = Math.abs(L.saldo) < EPS ? 0 : Math.abs(L.saldo);
+      const dias = fmtNum(L.dias);
       const fechaLbl = movTipo === "pago" || movTipo === "adelanto" ? "¿Qué día se lo das?" : "¿Qué fecha?";
 
       el.innerHTML = `
         <div class="pay-hero">
           <p class="help" style="margin-bottom:.25rem">${adelantado ? "Ya recibió de más" : "Ahora mismo le debes"}${ayuda("Es lo que este trabajador ya ganó y todavía no cobra. Si es rojo, significa que ya recibió más de lo que ganó y esa diferencia se resta de su próximo pago.")}</p>
           <p class="big-num ${adelantado ? "text-red-400" : "text-white"}">${fmtMoney(absSaldo)}</p>
-          <p class="help" style="margin-top:.5rem">${L.saldo > 0.5 ? "Es lo que ya trabajó y todavía no le pagas." : adelantado ? "Le diste más de lo que ganó. Esa diferencia se resta de su próximo pago." : "No le debes nada por ahora."}</p>
+          <p class="help" style="margin-top:.5rem">${L.saldo > EPS ? "Es lo que ya trabajó y todavía no le pagas." : adelantado ? "Le diste más de lo que ganó. Esa diferencia se resta de su próximo pago." : "No le debes nada por ahora."}</p>
           <p class="text-[11px] ${pp.cls}" style="margin-top:.6rem">📆 ${pp.txt}</p>
         </div>
 
@@ -2753,19 +3409,19 @@
         <p class="step">PASO 2 · ¿CUÁNTO?${ayuda("Escribe la fecha y el monto. En un pago de sueldo ya viene lo que le debes; si le das menos, cambia el monto y quedará como pago incompleto. Abajo verás qué pasará antes de confirmar.")}</p>
         <div class="space-y-3 mb-5">
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="lbl">${fechaLbl}</label><input id="pFecha" type="date" class="field font-mono" value="${prev?.fecha || iso(new Date())}"></div>
-            <div><label class="lbl">Monto (S/)</label><input id="pMonto" type="number" inputmode="decimal" min="0" step="0.5" class="field font-mono" value="${prev ? prev.monto : montoInicial}"></div>
+            <div><label class="lbl">${fechaLbl}</label><input id="pFecha" type="date" class="field font-mono" value="${prev?.fecha || iso(hoyLima())}"></div>
+            <div><label class="lbl">Monto (S/)</label><input id="pMonto" type="number" inputmode="decimal" min="0" step="0.01" class="field font-mono" value="${prev ? prev.monto : montoInicial}"></div>
           </div>
-          ${movTipo === "pago" && L.saldo > 0.5 ? `<p class="help">Ya puse lo que le debes. Si le das menos, cambia el monto.</p>` : ""}
+          ${movTipo === "pago" && L.saldo > EPS ? `<p class="help">Ya puse lo que le debes. Si le das menos, cambia el monto.</p>` : ""}
           <div><label class="lbl">${motivoObligatorio ? "Motivo (obligatorio)" : "Nota (opcional)"}</label><input id="pNota" class="field" value="${esc(prev?.nota || "")}" placeholder="${ph}"></div>
           <p id="pPreview" class="hidden help" style="background:#0D0D0D;border:1px solid #221B35;border-radius:.7rem;padding:.6rem .75rem"></p>
           <button id="btnSavePago" class="w-full bg-primary text-white font-semibold text-sm py-3 rounded-xl hover:brightness-110 active:scale-95 transition shadow-lg shadow-primary/20">${T.ico} Confirmar: ${T.btn.toLowerCase()}</button>
         </div>
 
         <details class="guide" style="margin-bottom:1.25rem">
-          <summary>🧮 ¿Cómo se calculó lo que le debes?${ayuda("Muestra la cuenta completa: lo que ganó por sus días trabajados, más los bonos, menos los descuentos, y luego se restan los sueldos y adelantos que ya le diste.")}</summary>
+          <summary>🧮 ¿Cómo se calculó lo que le debes?${ayuda("Muestra la cuenta completa: lo que ganó por sus días y turnos trabajados, más los bonos, menos los descuentos, y luego se restan los sueldos y adelantos que ya le diste.")}</summary>
           <div style="margin-top:.7rem">
-            <div class="calc-row"><span>Días que trabajó (${dias} × ${fmtMoney(L.tarifa)} por día)</span><b>${fmtMoney(L.base)}</b></div>
+            <div class="calc-row"><span>Días que trabajó (${dias} × ${fmtMoney(L.tarifa)} por día; los turnos cuentan como parte de un día)</span><b>${fmtMoney(L.base)}</b></div>
             ${L.bonos > 0 ? `<div class="calc-row"><span>➕ Bonos que se le sumaron</span><b>+ ${fmtMoney(L.bonos)}</b></div>` : ""}
             ${L.descuentos > 0 ? `<div class="calc-row"><span>➖ Descuentos que se le quitaron</span><b>− ${fmtMoney(L.descuentos)}</b></div>` : ""}
             <div class="calc-row total"><span>Total que ha ganado</span><b>${fmtMoney(L.devengado)}</b></div>
@@ -2789,7 +3445,7 @@
                 <p class="text-sm font-semibold ${t.cls}">${t.ico} ${fraseMov(p)}</p>
                 <p class="text-[11px] text-inkfaint">${p.fecha ? parseIso(p.fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" }) : ""}${mostrarMetodo ? " · " + esc(p.metodo) : ""}${cubre}${p.nota ? " · " + esc(p.nota) : ""}</p>
               </div>
-              <button data-delpago="${p.k}" class="text-inkfaint hover:text-red-400 text-sm px-2 py-1 active:scale-90 transition shrink-0" title="Borrar">🗑</button>
+              <button data-delpago="${p.k}" class="btn-44 flex items-center justify-center text-inkfaint hover:text-red-400 text-sm rounded-xl active:scale-90 transition shrink-0" title="Borrar" aria-label="Borrar movimiento">🗑</button>
             </div>`;
       }).join("") : `<p class="help">Todavía no has registrado pagos, adelantos, descuentos ni bonos.</p>`}
         </div>`;
@@ -2802,17 +3458,17 @@
       if (!el || !panel || panel.tipo !== "pagos") return;
       const w = state.workers.find((x) => x.id === panel.id);
       if (!w) return;
-      const monto = Number($("pMonto").value) || 0;
+      const monto = r2($("pMonto").value);
       if (!(monto > 0)) { el.classList.add("hidden"); return; }
       const L = ledger(w);
-      const despues = L.saldo + (movTipo === "bono" ? monto : -monto);
+      const despues = r2(L.saldo + (movTipo === "bono" ? monto : -monto));
       let txt = "";
       if (movTipo === "pago") {
-        if (despues <= 0.5) {
+        if (despues <= EPS) {
           const h = periodoAlCerrar(w);
           const sig = addPeriodo(addDays(h.hasta, 1), w.frecuencia);
           txt = `✅ Con este pago queda <b class="text-white">al día</b>. Su próximo pago será el <b class="text-white">${fmtDiaLargo(sig)}</b>.`;
-          if (despues < -0.5) txt += ` Ojo: le estás pagando ${fmtMoney(-despues)} de más, se restará de su próximo pago.`;
+          if (despues < -EPS) txt += ` Ojo: le estás pagando ${fmtMoney(-despues)} de más, se restará de su próximo pago.`;
         } else {
           txt = `Es un pago incompleto. Después de esto ${quedaTxt(despues)}.`;
         }
@@ -2844,11 +3500,11 @@
       const key = `p${Date.now()}`;
       const mov = { tipo, fecha, monto, nota, metodo: w.metodoPago || "Efectivo", ts: Date.now() };
       if (tipo === "pago") {
-        const despues = L.saldo - monto;
+        const despues = r2(L.saldo - monto);
         const h = periodoAlCerrar(w);
         mov.desde = iso(h.desde);
         mov.hasta = iso(h.hasta);
-        mov.cerro = despues <= 0.5;
+        mov.cerro = despues <= EPS;
         mov.saldoAntes = r2(L.saldo);
         mov.saldoDespues = r2(despues);
       }
@@ -2857,7 +3513,7 @@
       const btn = $("btnSavePago");
       btn.disabled = true;
       try {
-        await updateDoc(docTrabajador(id), {
+        await dbUpdate(docTrabajador(id), {
           [`pagos.${key}`]: mov,
           ultimoPago: ult ? ult.fecha : null,
           proximoPago: iso(cicloInfo(w, pagosNuevo).vence),
@@ -2881,8 +3537,8 @@
       delete pagosNuevo[k];
       const ult = ultimoMov(pagosNuevo);
       try {
-        await updateDoc(docTrabajador(id), {
-          [`pagos.${k}`]: deleteField(),
+        await dbUpdate(docTrabajador(id), {
+          [`pagos.${k}`]: delField(),
           ultimoPago: ult ? ult.fecha : null,
           proximoPago: iso(cicloInfo(w, pagosNuevo).vence),
         });
@@ -2893,6 +3549,22 @@
     /* ------------------------------ Eventos ------------------------------ */
     $("btnAddWorker").addEventListener("click", () => { if (!tiendaId) return showToast("Aún no se cargó la tienda"); abrirForm(null); });
     $("btnRefresh").addEventListener("click", () => { if (tiendaId && localidad) cargarPedidos(); });
+
+    $("filtroChips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-filtro]");
+      if (!b) return;
+      state.filtro = b.dataset.filtro;
+      if (lastData) renderWorkers(lastData);
+    });
+    function cambiarDia(v) {
+      const hoyI = iso(hoyLima());
+      state.diaRapido = !v ? hoyI : v > hoyI ? hoyI : v;
+      if (v > hoyI) showToast("Ese día todavía no llega: se puso hoy");
+      if (lastData) renderWorkers(lastData);
+    }
+    $("diaRapido").addEventListener("change", (e) => cambiarDia(e.target.value));
+    $("diaHoy").addEventListener("click", () => cambiarDia(iso(hoyLima())));
+    $("diaAyer").addEventListener("click", () => cambiarDia(iso(addDays(hoyLima(), -1))));
 
     let searchTimer;
     $("searchWorker").addEventListener("input", (e) => {
@@ -2909,6 +3581,7 @@
       if (act === "asistencia") abrirAsistencia(id);
       if (act === "pagos") abrirPagos(id);
       if (act === "borrar") eliminarTrabajador(id);
+      if (act === "vino" || act === "falto") marcarRapido(id, act);
     });
 
     $("overlay").addEventListener("input", (e) => {
@@ -2950,8 +3623,119 @@
       $(id).addEventListener("change", () => { if (state.range === "custom" && tiendaId && localidad) { renderAll(); cargarPedidos(); } }));
 
     /* ------------------------------ Inicio ------------------------------ */
+    /* ------------------------------ Datos de ejemplo (solo MODO PRUEBA) ------------------------------ */
+    function cargarDemo() {
+      const hoy = hoyLima();
+      const atras = (n) => addDays(hoy, -n);
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+      // Llena la asistencia desde su ingreso hasta AYER (hoy queda libre para probar los botones rápidos)
+      function asistenciaDe(w, diasAtras, excepciones) {
+        const a = {};
+        for (let n = diasAtras; n >= 1; n--) {
+          const f = atras(n);
+          const k = ymd(f);
+          if (excepciones[n]) { a["d" + k] = excepciones[n]; continue; }
+          const trabaja = diasTrabajoDe(w).includes(f.getDay());
+          const h = valoresTurno(w, k).h;
+          a["d" + k] = !trabaja ? "descanso" : h === "manana" ? "manana" : h === "tarde" ? "tarde" : "trabajo";
+        }
+        return a;
+      }
+      const lunSab = [1, 2, 3, 4, 5, 6];
+
+      // 1) Ana: día completo, S/ 300 semanal. Ya le pagaron su primera semana y tiene un adelanto.
+      const ana = {
+        id: "demoAna", nombre: "Ana Torres", dni: "45879632", tipoDoc: "DNI", cargo: "Cocinera", telefono: "987654321",
+        metodoPago: "Yape", frecuencia: "semanal", monto: 300, diasPeriodo: 6, modoDias: "auto", diasTrabajo: lunSab,
+        fechaIngreso: iso(atras(20)), turnoHabitual: "completo", valorManana: 50, valorTarde: 50,
+        turnosHist: [{ desde: "00000000", m: 50, t: 50, h: "completo" }], pagos: {},
+      };
+      ana.asistencia = asistenciaDe(ana, 20, { 8: "falta", 5: "manana" });
+      const finSem1 = atras(14);
+      const ganadoSem1 = calcWorker(ana, atras(20), finSem1).base;
+      ana.pagos = {
+        p1: { tipo: "pago", fecha: iso(atras(13)), monto: ganadoSem1, nota: "Primera semana", metodo: "Yape", ts: 1,
+          desde: iso(atras(20)), hasta: iso(finSem1), cerro: true, saldoAntes: ganadoSem1, saldoDespues: 0 },
+        p2: { tipo: "adelanto", fecha: iso(atras(3)), monto: 50, nota: "Para pasajes", metodo: "Yape", ts: 2 },
+      };
+
+      // 2) Luis: SOLO MAÑANA, S/ 180 semanal (cada mañana = S/ 30). Un día hizo mañana y tarde. Sin DNI.
+      const luis = {
+        id: "demoLuis", nombre: "Luis Ramos", dni: "", tipoDoc: "DNI", cargo: "Ayudante", telefono: "",
+        metodoPago: "Efectivo", frecuencia: "semanal", monto: 180, diasPeriodo: 6, modoDias: "auto", diasTrabajo: lunSab,
+        fechaIngreso: iso(atras(12)), turnoHabitual: "manana", valorManana: 50, valorTarde: 50,
+        turnosHist: [{ desde: "00000000", m: 50, t: 50, h: "manana" }], pagos: {},
+      };
+      luis.asistencia = asistenciaDe(luis, 12, { 4: "ambos" });
+
+      // 3) Rosa: SOLO TARDE, quincenal S/ 600, la tarde vale 60% y la mañana 40%. Una falta, un descuento y un bono.
+      const rosa = {
+        id: "demoRosa", nombre: "Rosa Quispe", dni: "70123456", tipoDoc: "DNI", cargo: "Mesera", telefono: "912345678",
+        metodoPago: "Plin", frecuencia: "quincenal", monto: 600, diasPeriodo: 13, modoDias: "auto", diasTrabajo: lunSab,
+        fechaIngreso: iso(atras(16)), turnoHabitual: "tarde", valorManana: 40, valorTarde: 60,
+        turnosHist: [{ desde: "00000000", m: 40, t: 60, h: "tarde" }],
+        pagos: {
+          p1: { tipo: "descuento", fecha: iso(atras(9)), monto: 20, nota: "Consumo", metodo: "Plin", ts: 1 },
+          p2: { tipo: "bono", fecha: iso(atras(2)), monto: 30, nota: "Horas extra", metodo: "Plin", ts: 2 },
+        },
+      };
+      rosa.asistencia = asistenciaDe(rosa, 16, { 6: "falta" });
+
+      // 4) Pedro: trabajador "antiguo" SIN los campos nuevos de turnos (prueba de compatibilidad). Mensual, pago atrasado.
+      const pedro = {
+        id: "demoPedro", nombre: "Pedro Huamán", dni: "001234567", tipoDoc: "CE", cargo: "Administrador",
+        metodoPago: "Transferencia", frecuencia: "mensual", monto: 1500, diasPeriodo: 26, modoDias: "manual",
+        diasTrabajo: lunSab, fechaIngreso: iso(atras(35)), pagos: {},
+      };
+      pedro.asistencia = asistenciaDe(pedro, 35, { 10: "medio", 17: "vacaciones" });
+
+      demoDB.trabajadores = [ana, luis, rosa, pedro];
+      demoDB.mozos = [];
+
+      // Ventas de ejemplo de los últimos 70 días
+      const platos = [["Menú del día", 12], ["Lomo saltado", 25], ["Ceviche", 30], ["Chicha morada", 6], ["Ají de gallina", 18]];
+      const pedidos = [];
+      for (let n = 70; n >= 0; n--) {
+        const cant = 4 + Math.floor(rnd() * 8);
+        for (let i = 0; i < cant; i++) {
+          const productos = [];
+          let total = 0;
+          const items = 1 + Math.floor(rnd() * 3);
+          for (let j = 0; j < items; j++) {
+            const [nombre, precio] = platos[Math.floor(rnd() * platos.length)];
+            const cantidad = 1 + Math.floor(rnd() * 3);
+            productos.push({ nombre, cantidad, precio_unitario: precio, subtotal: precio * cantidad });
+            total += precio * cantidad;
+          }
+          const t = new Date(limaInicio(atras(n)).getTime() + (11 + rnd() * 10) * 3600000);
+          pedidos.push({ id: `demoPed${n}_${i}`, estado: rnd() < 0.9 ? "entregado" : "cancelado", total, productos, timestamp: t.toISOString() });
+        }
+      }
+      demoDB.pedidos = pedidos;
+    }
+
+    function iniciarDemo() {
+      document.body.insertAdjacentHTML("afterbegin", `
+        <div class="demo-banner">
+          <span>🧪 <b>MODO PRUEBA</b> · Son datos de ejemplo. Nada se guarda en tu base de datos.</span>
+          <button type="button" id="demoReset">↺ Volver a empezar</button>
+        </div>`);
+      $("demoReset").addEventListener("click", () => location.reload());
+      cargarDemo();
+      state.roles = [
+        { id: "demoRol1", nombre: "Carlos Dueño", usuario: "carlos", esAdmin: true, activo: true, creadoEn: null },
+        { id: "demoRol2", nombre: "María López", usuario: "maria", esAdmin: false, activo: true, creadoEn: null },
+      ];
+      demoEmitir();
+      cargarPedidos();
+    }
+
     function iniciar() {
-      if (started || !tiendaId || !localidad) return;
+      if (started) return;
+      if (DEMO) { started = true; iniciarDemo(); return; }
+      if (!tiendaId || !localidad) return;
       started = true;
       escucharTrabajadores();
       escucharMozos();
@@ -2959,6 +3743,7 @@
       cargarPedidos();
     }
 
+    if (DEMO) { tiendaId = tiendaId || "demo"; localidad = localidad || "demo"; }
     if (!tiendaId || !localidad) {
       window.addEventListener("message", (e) => {
         if (e.data?.tipo !== "DATOS_TIENDA") return;

@@ -3,6 +3,7 @@ import { APP } from "../nucleo/estado.js";
 import { escapeHtml } from "../nucleo/utilidades.js";
 import { iconoPago, metodosPagoActivos } from "../pedidos/metodos-pago.js";
 import { parseFechaHoraLimaOferta } from "./ofertas.js";
+import { tieneQrPago } from "../dialogos/qr-pago.js";
 import { getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const NP_PAGOS_PROMOS = {
@@ -14,7 +15,7 @@ export const NP_PAGOS_PROMOS = {
     row.innerHTML = m
       .map(
         (x, i) =>
-          `<button type="button" class="np-pago-btn${i === 0 ? " active" : ""}" data-pago="${escapeHtml(x.label)}" data-clave="${x.clave}">${iconoPago(x.clave)}<span>${escapeHtml(x.label)}</span></button>`,
+          `<button type="button" class="np-pago-btn${i === 0 ? " active" : ""}" data-pago="${escapeHtml(x.label)}" data-clave="${x.clave}">${iconoPago(x.clave)}<span>${escapeHtml(x.label)}</span>${tieneQrPago(x.clave) ? `<span class="np-pago-mas" data-qr-pago title="Ver QR y número">⋮</span>` : ""}</button>`,
       )
       .join("");
     this.metodoPago = m[0].label;

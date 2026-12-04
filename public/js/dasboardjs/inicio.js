@@ -64,11 +64,13 @@ function resolverUbicacion() {
     propios.get("departamento") ||
     padre.get("departamento") ||
     sessionStorage.getItem("departamento") ||
+    (tiendaId && localStorage.getItem(`departamento_pwa:${tiendaId}`)) ||
     localStorage.getItem("departamento_pwa");
   let provincia =
     propios.get("provincia") ||
     padre.get("provincia") ||
     sessionStorage.getItem("provincia") ||
+    (tiendaId && localStorage.getItem(`provincia_pwa:${tiendaId}`)) ||
     localStorage.getItem("provincia_pwa");
 
   if (departamento && provincia) {
@@ -76,6 +78,11 @@ function resolverUbicacion() {
     sessionStorage.setItem("provincia", provincia);
     localStorage.setItem("departamento_pwa", departamento);
     localStorage.setItem("provincia_pwa", provincia);
+    // Copia por negocio: otra app instalada no la pisa
+    if (tiendaId) {
+      localStorage.setItem(`departamento_pwa:${tiendaId}`, departamento);
+      localStorage.setItem(`provincia_pwa:${tiendaId}`, provincia);
+    }
     setUbicacion({ departamento, provincia });
   }
 }
@@ -497,12 +504,22 @@ function setMsg(boxId, text, type) {
 function saveSession(rolData) {
   const s = JSON.stringify(rolData);
   sessionStorage.setItem("rolActivo", s);
-  if (ES_PWA) localStorage.setItem("rolActivo_pwa", s);
+  if (ES_PWA) {
+    localStorage.setItem("rolActivo_pwa", s);
+    // Rol guardado con el id del negocio: cada app instalada tiene el suyo
+    if (tiendaId) localStorage.setItem(`rolActivo_pwa:${tiendaId}`, s);
+  }
+}
+// Borra el rol guardado de ESTE negocio (no toca el de otras apps)
+function borrarRolPWA() {
+  localStorage.removeItem("rolActivo_pwa");
+  if (tiendaId) localStorage.removeItem(`rolActivo_pwa:${tiendaId}`);
 }
 function getSession() {
   let raw = sessionStorage.getItem("rolActivo");
-  if (!raw && ES_PWA) {
-    raw = localStorage.getItem("rolActivo_pwa");
+  if (!raw && ES_PWA && tiendaId) {
+    // Solo el rol de este negocio, nunca el último de otra app
+    raw = localStorage.getItem(`rolActivo_pwa:${tiendaId}`);
     if (raw) sessionStorage.setItem("rolActivo", raw);
   }
   try {
@@ -559,7 +576,7 @@ async function boot() {
   }
   if (sesion) {
     sessionStorage.removeItem("rolActivo");
-    localStorage.removeItem("rolActivo_pwa");
+    borrarRolPWA();
   }
   broadcastRolActivo(null);
   resetAuthForms();
@@ -580,7 +597,7 @@ async function boot() {
 
 function cerrarRol() {
   sessionStorage.removeItem("rolActivo");
-  localStorage.removeItem("rolActivo_pwa");
+  borrarRolPWA();
   broadcastRolActivo(null);
   [unsubNegocio, unsubPedidos, unsubServicios, unsubMiRol, unsubRoles].forEach(
     (u) => u && u(),

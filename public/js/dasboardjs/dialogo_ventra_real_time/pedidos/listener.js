@@ -50,6 +50,12 @@ import {
            anterior (unsubscribe) y abrimos una nueva con el rango correspondiente. */
 let unsubscribePedidos = null;
 
+// Venta anulada desde el historial: no pertenece a pedidos en vivo. Si no se
+// filtra, su estado "anulado" (que no está en ESTADOS) se leería como
+// "pendiente" y dispararía la alerta de pedido nuevo.
+const esAnulado = (d) =>
+  d?.anulada === true || String(d?.estado || "").toLowerCase() === "anulado";
+
 export function suscribirPedidos() {
   if (!APP.tiendaId) return;
 
@@ -79,7 +85,10 @@ export function suscribirPedidos() {
       // notificaciones de pedidos "nuevos" (evita spam de sonido al cambiar de fecha).
       if (APP.isFirstSnapshot) {
         pedidosMap.clear();
-        snap.forEach((d) => pedidosMap.set(d.id, d.data()));
+        snap.forEach((d) => {
+          const data = d.data();
+          if (!esAnulado(data)) pedidosMap.set(d.id, data);
+        });
         APP.isFirstSnapshot = false;
         renderBoard();
         if (APP.waPendienteId) {
@@ -103,6 +112,15 @@ export function suscribirPedidos() {
       snap.docChanges().forEach((change) => {
         const id = change.doc.id;
         const data = change.doc.data();
+
+        // Anulada (o ya anulada): sin sonidos ni avisos, y fuera del tablero
+        if (esAnulado(data)) {
+          pedidosMap.delete(id);
+          autoRejectingIds.delete(id);
+          detenerSoundLoopParaPedido(id);
+          return;
+        }
+
         const estadoNuevo = ESTADOS.includes(data.estado)
           ? data.estado
           : "pendiente";

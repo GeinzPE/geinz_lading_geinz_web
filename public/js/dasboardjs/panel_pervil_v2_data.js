@@ -22,8 +22,14 @@ import { tiendaDoc } from "../rutas/rutas.js";
 const auth = getAuth(app);
 
 const PWA_KEYS = ["pwa_tiendaId", "pwa_localidad", "rolActivo_pwa"];
+// Copias por negocio ("clave:<idNegocio>") de cada app instalada
+const PWA_POR_NEGOCIO = /^(pwa_localidad|rolActivo_pwa|departamento_pwa|provincia_pwa):/;
 function limpiarSinPWA() {
-  const guardado = PWA_KEYS.map((k) => [k, localStorage.getItem(k)]);
+  const claves = [
+    ...PWA_KEYS,
+    ...Object.keys(localStorage).filter((k) => PWA_POR_NEGOCIO.test(k)),
+  ];
+  const guardado = claves.map((k) => [k, localStorage.getItem(k)]);
   StorageCleaner.limpiarTodo();
   guardado.forEach(([k, v]) => v !== null && localStorage.setItem(k, v));
 }
@@ -74,6 +80,13 @@ window.cerrarSesionPanel = async () => {
   }
 
   // 3) Limpiar datos del negocio (sin cerrar Firebase)
+  // Solo las copias de ESTE negocio; las otras apps instaladas siguen igual
+  const tSalir = sessionStorage.getItem("tiendaId");
+  if (tSalir) {
+    ["pwa_localidad", "rolActivo_pwa", "departamento_pwa", "provincia_pwa"].forEach(
+      (k) => localStorage.removeItem(`${k}:${tSalir}`),
+    );
+  }
   [
     "tiendaId",
     "localidad",
@@ -88,6 +101,71 @@ window.cerrarSesionPanel = async () => {
   );
 sessionStorage.setItem("negocioCerrado", "1");
   window.location.replace("/logindata/login");
+};
+
+// ===== ACTUALIZAR APP: trae la última versión publicada (firebase deploy) =====
+// Solo renueva ARCHIVOS guardados por el navegador (html, js, css, imágenes).
+// NO toca sesiones: localStorage, sessionStorage, IndexedDB (Firebase Auth)
+// y cookies quedan exactamente igual.
+window.actualizarAppPanel = async (btn) => {
+  if (window.__actualizandoApp) return;
+  window.__actualizandoApp = true;
+  btn?.classList.add("actualizando");
+  const label = btn?.querySelector(".collapse-label");
+  if (label) label.textContent = "Actualizando…";
+
+  try {
+    // 1) Archivos que usan esta página y sus iframes (mismo dominio)
+    const urls = new Set();
+    const juntar = (w) => {
+      try {
+        [
+          ...w.performance.getEntriesByType("navigation"),
+          ...w.performance.getEntriesByType("resource"),
+        ].forEach((e) => urls.add(e.name));
+        for (let i = 0; i < w.frames.length; i++) juntar(w.frames[i]);
+      } catch (e) {} // iframe de otro dominio: se ignora
+    };
+    juntar(window);
+
+    const propios = [...urls].filter((u) => {
+      try {
+        const x = new URL(u);
+        return (
+          x.origin === location.origin &&
+          !x.pathname.startsWith("/api/") && // funciones (datos), no archivos
+          !x.pathname.startsWith("/__/") && // internos de Firebase
+          !/\.(mp4|webm|mov|mp3|wav|ogg)$/i.test(x.pathname) // videos/audios pesados
+        );
+      } catch (e) {
+        return false;
+      }
+    });
+
+    // 2) Pedirlos de nuevo al servidor: reemplaza la copia vieja del navegador
+    const recargar = Promise.allSettled(
+      propios.map((u) =>
+        fetch(u, { cache: "reload", credentials: "same-origin" }),
+      ),
+    );
+    // Máximo 15 s; con internet lento igual recarga
+    await Promise.race([recargar, new Promise((r) => setTimeout(r, 15000))]);
+
+    // 3) Caché de la app (Cache Storage) y service worker
+    if ("caches" in window) {
+      const claves = await caches.keys();
+      await Promise.all(claves.map((k) => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update().catch(() => {})));
+    }
+  } catch (e) {
+    console.warn("[actualizar app]", e);
+  }
+
+  // 4) Recargar con la versión nueva
+  window.location.reload();
 };
 // ===== IFRAME RECARGAS: volver / reenviar datos =====
 window._datosParaIframe = null;
