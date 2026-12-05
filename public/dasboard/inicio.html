@@ -705,7 +705,7 @@
     /* ── Stats ── */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
         margin-bottom: 16px;
     }
@@ -779,10 +779,14 @@
         font-weight: 500;
     }
 
-    /* 4 tarjetas: en celular se ven 2 x 2 */
+    /* 3 tarjetas: en celular las ventas van arriba a lo ancho y debajo 2 */
     @media (max-width: 700px) {
         .stats-grid {
             grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stats-grid .stat-card:first-child {
+            grid-column: 1 / -1;
         }
     }
 
@@ -1922,10 +1926,6 @@
                 <div class="sk sk-text" style="width:30%;height:20px;margin-bottom:10px;"></div>
                 <div class="sk sk-text" style="width:65%;height:11px;"></div>
             </div>
-            <div class="stat-card skeleton-card">
-                <div class="sk sk-text" style="width:35%;height:20px;margin-bottom:10px;"></div>
-                <div class="sk sk-text" style="width:55%;height:11px;"></div>
-            </div>
         </div>
 
         <div class="sk sk-text" style="width:130px;height:14px;margin:20px 0 10px;"></div>
@@ -2073,10 +2073,6 @@
                 <p class="stat-value display" id="atendidosValue">0</p>
                 <p class="stat-label">Atendidos hoy</p>
             </div>
-            <div class="stat-card urgent" id="urgentCard">
-                <p class="stat-value display" id="cocinaValue">0</p>
-                <p class="stat-label">Atención urgente</p>
-            </div>
             <div class="stat-card anulado clickable" data-goto="historial" role="button" tabindex="0">
                 <p class="stat-value display" id="anuladosValue">0</p>
                 <p class="stat-label">Anulados hoy</p>
@@ -2189,6 +2185,42 @@
         <div id="ajDeniedView" class="denied hidden">Solo el administrador puede ver ajustes.</div>
 
         <div id="ajContent" class="hidden">
+            <!-- Agregar otro negocio a esta cuenta sin volver al login -->
+            <div class="card" id="ajNegocioCard">
+                <p class="section-title">Agregar otro negocio</p>
+                <p class="subtitle" style="margin:0 0 12px;">Vincula otro negocio que administras para cambiar
+                    entre ellos desde el menú, sin cerrar sesión ni reinstalar la app.</p>
+                <div id="ajNegMsg" class="msg"></div>
+                <form id="ajNegocioForm" autocomplete="off">
+                    <div class="field"><label>ID del negocio</label>
+                        <input type="text" id="ajNegId" required placeholder="Ej: 576WjAzxLiBaZgWDE5TY"
+                            autocapitalize="off" spellcheck="false"></div>
+                    <p class="role-user" id="ajNegUbicTxt" style="margin:-4px 0 10px;"></p>
+                    <details id="ajNegUbicOtra" style="margin:0 0 12px;">
+                        <summary style="cursor:pointer;color:var(--muted);font-size:13px;">¿Está en otra
+                            ubicación?</summary>
+                        <div class="field" style="margin-top:10px;"><label>Departamento</label>
+                            <input type="text" id="ajNegDep"></div>
+                        <div class="field"><label>Provincia</label><input type="text" id="ajNegProv"></div>
+                        <div class="field"><label>Distrito</label><input type="text" id="ajNegDist"></div>
+                    </details>
+                    <button type="submit" class="submit-btn" id="ajNegBuscar">Buscar negocio</button>
+                </form>
+                <div id="ajNegEncontrado" class="hidden" style="margin-top:12px;">
+                    <div class="role-item">
+                        <p class="role-name" id="ajNegNombre">—</p>
+                        <p class="role-user" id="ajNegLoc">—</p>
+                    </div>
+                    <button type="button" class="submit-btn" id="ajNegVincular" style="margin-top:10px;">Vincular
+                        a mi cuenta</button>
+                    <button type="button" class="back-btn" id="ajNegCancelar"
+                        style="margin-top:8px;width:100%;">Cancelar</button>
+                </div>
+                <div id="ajNegListo" class="hidden" style="margin-top:12px;">
+                    <button type="button" class="submit-btn" id="ajNegAbrir">Abrir este negocio</button>
+                </div>
+            </div>
+
             <div class="card">
                 <p class="section-title">Plan</p>
                 <div class="role-item">

@@ -63,6 +63,8 @@ async function contarCategorias(ids) {
 function mapearProducto(pDoc, categoria, horarioCat, biz) {
   const d = pDoc.data();
   if (d.disponible === false) return null;
+  // Menú por fecha: solo se venden los platos de hoy
+  if (d.menuFecha && d.menuFecha !== new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" })) return null;
   const nombre = d.nombre || "Producto";
 
   const gruposRaw = (d.condiciones || []).map((c) => {

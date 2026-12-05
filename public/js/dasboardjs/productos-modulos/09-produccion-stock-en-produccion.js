@@ -62,6 +62,10 @@ document.getElementById("btn-prod-mover").addEventListener("click", () => {
   prodIn.value = prod - cant;
   stockIn.value = (parseInt(stockIn.value, 10) || 0) + cant;
   moverIn.value = "";
+  // Queda registrado con la fecha de hoy en el historial de ingresos
+  compartido.registrarIngreso?.({ cantidad: cant, nota: "De producción" });
+  // …y en el historial de producción (qué lote salió y cuándo)
+  compartido.marcarProduccionAStock?.(cant);
   validarConsistenciaStock();
   pintarResumenProduccion();
   toast(`${cant} pasaron a stock. Pulsa «Guardar cambios» para confirmar.`);
@@ -73,7 +77,13 @@ document.getElementById("btn-moldes-usar").addEventListener("click", () => {
     parseInt(document.getElementById("input-tajadas-molde").value, 10) || 0;
   if (moldes <= 0 || tajadas <= 0)
     return toast("Escribe los moldes y las tajadas por molde.", "error");
-  document.getElementById("input-prod-produccion").value = moldes * tajadas;
+  // Se suma a lo que ya está en producción y queda registrado con la fecha de hoy
+  const prodIn = document.getElementById("input-prod-produccion");
+  prodIn.value = (parseInt(prodIn.value, 10) || 0) + moldes * tajadas;
+  compartido.registrarProduccion?.({
+    cantidad: moldes * tajadas,
+    nota: `${moldes} molde${moldes === 1 ? "" : "s"} × ${tajadas}`,
+  });
   validarConsistenciaStock();
   pintarResumenProduccion();
   toast(

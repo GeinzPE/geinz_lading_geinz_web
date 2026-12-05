@@ -110,18 +110,43 @@ function featuresHTML(p, difieren) {
   return out.join("");
 }
 
+// ── Para qué negocio es cada plan ──
+const IDEAL = {
+  basico: { who: "Para empezar con orden", para: "Un local con poco personal que quiere dejar el cuaderno y el chat.",
+    rubros: ["Vende por redes", "Cafetería", "Pastelería"], senal: "Menos de 20 pedidos al día y 1 o 2 personas atendiendo." },
+  pro: { who: "Para negocios con movimiento", para: "Restaurantes con salón y delivery propio que ya se llenan en hora punta.",
+    rubros: ["Restaurante", "Comida rápida", "Delivery"], senal: "De 20 a 60 pedidos al día, mesas, repartidores y un equipo de 3 a 8." },
+  avanzado: { who: "Para la hora punta llena", para: "Alto volumen todos los días, equipo grande y catálogo amplio.",
+    rubros: ["Pollería grande", "Minimarket", "Cocina solo delivery"], senal: "Más de 60 pedidos al día y muchas manos en caja, cocina y salón." },
+  enterprise: { who: "Para cadenas y varias marcas", para: "Dueños con 2 o más locales que necesitan controlarlo todo a distancia.",
+    rubros: ["Cadenas", "Franquicias", "Varias marcas"], senal: "Cada sucursal con su caja, su equipo y sus pedidos, desde un solo dispositivo." },
+};
+const tierDe = (id, p) => {
+  const k = `${id} ${p.nombre || ""}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  if (p.es_cotizacion || k.includes("enterprise") || k.includes("corporat")) return "enterprise";
+  return ["avanzado", "pro", "basico"].find((t) => k.includes(t)) || "";
+};
+function idealHTML(t, p) {
+  const d = p.ideal_para ? { who: "Ideal para", para: p.ideal_para, rubros: [], senal: "" } : IDEAL[t];
+  if (!d) return "";
+  return `<div class="pl-ideal"><p class="who">${esc(d.who)}</p><p class="for">${esc(d.para)}</p>
+    ${d.rubros.length ? `<div class="chips">${d.rubros.map((r) => `<span class="chip p">${esc(r)}</span>`).join("")}</div>` : ""}
+    ${d.senal ? `<p class="sig">Funciona mejor si: ${esc(d.senal)}</p>` : ""}</div>`;
+}
+
 function cardHTML(id, p, difieren) {
-  const pop = !!p.es_mas_popular, trial = Number(p.prueba_dias) || 0;
+  const pop = !!p.es_mas_popular, trial = Number(p.prueba_dias) || 0, tier = tierDe(id, p);
   const href = p.es_cotizacion ? WA + encodeURIComponent(`Hola GEINZ, necesito el ${p.nombre}`) : `registrogeinz.html?plan=${encodeURIComponent(id)}&periodo=${st.periodo}`;
   const txt = p.es_cotizacion ? "Hablar con ventas" : trial ? `Probar ${trial} días gratis` : "Elegir este plan";
   const ext = p.es_cotizacion ? ' target="_blank" rel="noopener noreferrer"' : "";
-  return `<article class="card plan${pop ? " featured" : ""} p-7 flex flex-col relative">
+  return `<article class="plan${pop ? " featured" : ""} rv p-7 flex flex-col relative" data-plan="${esc(id)}" data-tier="${tier}">
+    <span class="reco-tag">✓ Recomendado para ti</span>
     ${p.mostrar_badge && p.etiqueta_badge ? `<span class="pl-badge${pop ? " pop" : ""}">${esc(p.etiqueta_badge)}</span>` : ""}
-    <h3 class="text-lg font-extrabold">${esc(p.nombre)}</h3>
-    <p class="text-gray-400 text-xs mt-2 font-light leading-relaxed min-h-[4.5rem]">${esc(p.descripcion)}</p>
+    <h3 class="h3">${esc(p.nombre)}</h3>
     ${precioHTML(p)}
-    <ul class="check list-none p-0 mt-4 flex-1">${featuresHTML(p, difieren)}</ul>
-    <a href="${esc(href)}"${ext} class="btn ${pop ? "btn-main" : "btn-ghost"} mt-8">${esc(txt)}</a>
+    ${idealHTML(tier, p)}
+    <ul class="check mt-5 flex-1">${featuresHTML(p, difieren)}</ul>
+    <a href="${esc(href)}"${ext} class="btn ${pop ? "btn-main" : "btn-glass"} mt-8">${esc(txt)}</a>
   </article>`;
 }
 
@@ -139,8 +164,8 @@ function render() {
   if (dias) chips.unshift(`Prueba gratis de ${dias} días`);
   const box = $("planesComunes");
   box.hidden = !chips.length;
-  box.innerHTML = chips.length ? `<h3 class="text-sm font-bold text-gray-300">Todos los planes incluyen</h3>
-    <div class="flex flex-wrap gap-2 mt-4">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : "";
+  box.innerHTML = chips.length ? `<p class="label">Todos los planes incluyen</p>
+    <div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : "";
 
   const ahorro = Math.max(0, ...normales.map(([, p]) => { const m = Number(p.precio_mensual) || 0; return m > 0 && p.precio_anual ? Math.round((1 - p.precio_anual / (m * 12)) * 100) : 0; }));
   $("plAhorro").textContent = ahorro ? `ahorra ${ahorro}%` : "";
@@ -158,5 +183,5 @@ document.addEventListener("click", (e) => {
 });
 
 // ── Arranque ──
-$("planesGrid").innerHTML = '<div class="card pl-skel"></div>'.repeat(4);
+$("planesGrid").innerHTML = '<div class="pl-skel"></div>'.repeat(4);
 cargarPlanes().then((p) => { st.lista = ordenar(p); render(); });

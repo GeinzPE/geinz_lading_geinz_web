@@ -203,6 +203,21 @@ export const NP_CATALOGO = {
       );
     });
   },
+  // Menú por fecha: etiqueta con el día del plato (Hoy / Sáb 5 dic)
+  etiquetaMenu(p) {
+    if (!p.menuFecha) return "";
+    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+    let txt = "Hoy";
+    if (p.menuFecha !== hoy) {
+      txt = new Date(p.menuFecha + "T12:00:00Z")
+        .toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+        .replace(/\./g, "")
+        .replace(",", "");
+      txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+    const col = p.menuFecha === hoy ? "#34d399" : "#a1a1aa";
+    return `<div class="np-menu-dia" style="font-size:10.5px;font-weight:700;color:${col};margin-top:2px">📅 ${txt}</div>`;
+  },
   imgTag(p) {
     return p.imagen
       ? `<img data-fade src="${p.imagen}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async" decoding="async" decoding="async" decoding="async" decoding="async" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentElement.classList.add('np-noimg');this.outerHTML='<div class=&quot;np-logo-circle&quot;><img src=&quot;../img/logo geinz.png&quot; alt=&quot;&quot;></div>';">`
@@ -247,7 +262,7 @@ export const NP_CATALOGO = {
     el.title = p.nombre;
     el.innerHTML = `
       <div class="np-img-wrap${p.imagen ? "" : " np-noimg"}">${this.imgTag(p)}${sinStock ? `<span class="np-tag-agotado">Agotado</span>` : ""}</div>
-      <div class="np-name">${escapeHtml(p.nombre)}</div>
+      <div class="np-name">${escapeHtml(p.nombre)}</div>${this.etiquetaMenu(p)}
       <div class="np-price">${precioCardHtml(p)}</div>`;
     el.querySelectorAll("img[data-fade]").forEach((i) => {
       if (i.complete && i.naturalWidth) i.classList.add("loaded");

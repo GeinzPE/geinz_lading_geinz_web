@@ -73,6 +73,9 @@ import {
   subirImagenesOpciones,
 } from "./15-carta-digital-solo-comida-y-restaurantes.js";
 import { ico } from "./00-iconos.js";
+import { cargarIngresosEnModal, ingresosParaGuardar } from "./19-ingresos-inventario.js";
+import { menuParaGuardar, prepararModalMenu } from "./20-menu-por-fecha.js";
+import { cargarProduccionesEnModal, produccionesParaGuardar } from "./21-produccion-historial.js";
 /* ============ C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA ============ */
 let casoMasivoCatId = null;
 
@@ -240,7 +243,10 @@ function abrirModalNuevoProducto(
   document.getElementById("input-prod-produccion").value = "";
   document.getElementById("input-prod-mover").value = "";
   pintarResumenProduccion();
+  cargarIngresosEnModal([]);
+  cargarProduccionesEnModal([]);
   document.getElementById("input-prod-auto-desactivar").checked = false;
+  prepararModalMenu(categoriaId, null);
   document.getElementById("input-prod-agotado-hoy").checked = false;
   document.getElementById("input-prod-unidad").value = "";
   document.getElementById("input-prod-horario-desde").value = "";
@@ -352,8 +358,11 @@ function abrirModalEditarProducto(
     typeof data.produccion === "number" ? data.produccion : "";
   document.getElementById("input-prod-mover").value = "";
   pintarResumenProduccion();
+  cargarIngresosEnModal(data.ingresos);
+  cargarProduccionesEnModal(data.producciones);
   document.getElementById("input-prod-auto-desactivar").checked =
     !!data.autoDesactivar;
+  prepararModalMenu(categoriaId, data);
   document.getElementById("input-prod-agotado-hoy").checked = !!data.agotadoHoy;
   document.getElementById("input-prod-unidad").value = data.unidadMedida || "";
   document.getElementById("input-prod-horario-desde").value =
@@ -606,6 +615,14 @@ document
     const sugerencias = compartido.sugerenciasSeleccionadas.filter((id) =>
       categoriasLista.has(id),
     );
+    // Ingresos de inventario: solo se escriben si hubo cambios (no pisa nada más)
+    const ingresosGuardar = ingresosParaGuardar();
+    const extraIngresos =
+      ingresosGuardar === undefined ? {} : { ingresos: ingresosGuardar };
+    Object.assign(extraIngresos, menuParaGuardar()); // menuFecha (solo menú por fecha)
+    const produccionesGuardar = produccionesParaGuardar();
+    if (produccionesGuardar !== undefined)
+      extraIngresos.producciones = produccionesGuardar; // historial de producción
     const btn = document.getElementById("btn-guardar-producto");
     const label = document.getElementById("btn-guardar-producto-label");
     const originalText = label.textContent;
@@ -678,6 +695,7 @@ document
           codigo_barras: codigoEdit,
           receta: recetaGuardar,
           costo_unitario: costoUnitarioGuardar,
+          ...extraIngresos,
         });
         await sincronizarProductoEnCarritoPerfil(
           compartido.productoEditandoId,
@@ -743,6 +761,7 @@ document
           codigo_barras: codigoFinal,
           receta: recetaGuardar,
           costo_unitario: costoUnitarioGuardar,
+          ...extraIngresos,
         });
         const archivos = compartido.imagenesSeleccionadas.filter(Boolean);
         const imagenes = [];

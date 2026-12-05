@@ -201,8 +201,142 @@
         /* ── Sin sesión: no mostrar ningún grupo del menú ── */
         body:not(.rol-activo) .sidebar-group,
         body:not(.rol-activo) .mobile-menu-group,
-        body:not(.rol-activo) .sidebar-vincular-wrap {
+        body:not(.rol-activo) .sidebar-vincular-wrap,
+        body:not(.rol-activo) .mobile-vincular-wrap {
             display: none !important;
+        }
+
+        /* ── Mis negocios: cambiar de negocio sin cerrar sesión ── */
+        .mis-negocios-wrap {
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .mis-negocios-titulo {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            opacity: .55;
+            padding: 0 4px 2px;
+        }
+        .mis-negocios-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            color: inherit;
+            font: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .mis-negocios-item:hover { background: rgba(139, 92, 246, 0.14); }
+        .mis-negocios-item .mn-nombre {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .sidebar.collapsed .mis-negocios-wrap { display: none !important; }
+
+        /* ── Ver todos los negocios (solo admin) ── */
+        .mis-negocios-vertodos {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px;
+            border-radius: 14px;
+            border: 1px solid rgba(159, 103, 245, 0.35);
+            background:
+                radial-gradient(120% 160% at 0% 0%, rgba(124, 58, 237, 0.32), transparent 60%),
+                linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(17, 17, 20, 0.9));
+            box-shadow: 0 8px 22px -12px rgba(124, 58, 237, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            color: #F5F5F7;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+        }
+        /* brillo que cruza al pasar el mouse */
+        .mis-negocios-vertodos::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform .6s ease;
+            pointer-events: none;
+        }
+        .mis-negocios-vertodos:hover {
+            border-color: rgba(159, 103, 245, 0.75);
+            box-shadow: 0 12px 28px -12px rgba(124, 58, 237, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transform: translateY(-1px);
+        }
+        .mis-negocios-vertodos:hover::after { transform: translateX(120%); }
+        .mis-negocios-vertodos:active { transform: scale(.97); }
+        .mis-negocios-vertodos:focus-visible { outline: 2px solid #9F67F5; outline-offset: 2px; }
+
+        .mis-negocios-vertodos .mnv-ico {
+            flex: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(145deg, #9F67F5, #6D28D9);
+            box-shadow: 0 6px 14px -6px rgba(124, 58, 237, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .mis-negocios-vertodos .mnv-txt {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .mis-negocios-vertodos .mnv-tit {
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            line-height: 1.25;
+        }
+        .mis-negocios-vertodos .mnv-sub {
+            font-size: 11px;
+            color: #C4B5FD;
+            opacity: .85;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mis-negocios-vertodos .mnv-flecha {
+            flex: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #E9DDFF;
+            background: rgba(255, 255, 255, 0.06);
+            transition: transform .18s ease, background .18s ease;
+        }
+        .mis-negocios-vertodos:hover .mnv-flecha {
+            transform: translateX(2px);
+            background: rgba(124, 58, 237, 0.45);
         }
 
         /* ── El skeleton NO se va hasta que inicio.html esté listo ── */
@@ -484,7 +618,9 @@
             var PWA = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
             if (PWA) sessionStorage.setItem("esPWA", "1");
             var q = new URLSearchParams(location.search);
-            var t = q.get("t"), l = q.get("l");
+            // ?t=&l= (PWA) o ?id=&localidad= (login / navegador). Sin esto, al
+            // abrir el panel en una pestaña nueva el inicio esperaba para siempre.
+            var t = q.get("t") || q.get("id"), l = q.get("l") || q.get("localidad");
             if (PWA) {
                 // Cada app instalada trae SU negocio en la URL (?t=&l=).
                 // Lo guardado lleva el id del negocio (clave:<id>) para que
@@ -701,6 +837,9 @@
                         🔗 Vincular cuenta
                     </button>
                 </div>
+
+                <!-- Cambiar de negocio (solo si la cuenta tiene 2 o más) -->
+                <div class="mis-negocios-wrap" data-mis-negocios style="display:none;"></div>
 
                 <div class="sidebar-collapse-wrap">
                     <!-- Trae la última versión publicada (no cierra sesiones) -->
@@ -1009,10 +1148,16 @@
                         </div>
                     </div>
 
-                    <button class="sidebar-vincular-btn" style="margin-top:8px;width:100%"
-                        onclick="PanelPerfil.vincularCuenta?.(); PanelPerfil.toggleMobileMenu()">
-                        🔗 Vincular cuenta
-                    </button>
+                    <!-- Cambiar de negocio (solo si la cuenta tiene 2 o más) -->
+                    <div class="mis-negocios-wrap" data-mis-negocios style="display:none;"></div>
+
+                    <!-- Igual que en el menú lateral: solo si aún no estás vinculado -->
+                    <div class="mobile-vincular-wrap" style="display:none;">
+                        <button class="sidebar-vincular-btn" style="margin-top:8px;width:100%"
+                            onclick="PanelPerfil.vincularCuenta?.(this)">
+                            🔗 Vincular cuenta
+                        </button>
+                    </div>
                     <!-- Trae la última versión publicada (no cierra sesiones) -->
                     <button class="sidebar-collapse-btn sidebar-actualizar-btn" onclick="actualizarAppPanel(this)">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -1182,6 +1327,17 @@
             // Seguro: si algo falla, a los 8 s se revela igual
             setTimeout(inicioListo, 8000);
 
+            // Autoreparación: si el inicio no avisó que cargó (conexión dormida
+            // tras un rato sin usar), se recarga SOLO el inicio, una vez.
+            var inicioAvisado = false;
+            setTimeout(function () {
+                if (inicioAvisado) return;
+                try {
+                    var f = document.getElementById("iframeInicio");
+                    if (f && f.contentWindow) f.contentWindow.location.reload();
+                } catch (e) { }
+            }, 12000);
+
             // Mapa sección → función del panel
             var NAV = {
                 perfil: function () { PanelPerfil.showSection("perfil"); },
@@ -1206,7 +1362,7 @@
                 if (e.origin !== location.origin || !e.data) return;
                 var d = e.data;
 
-                if (d.tipo === "INICIO_LISTO") inicioListo();
+                if (d.tipo === "INICIO_LISTO") { inicioAvisado = true; inicioListo(); }
 
                 if (d.type === "ROL_ACTIVO_UPDATE")
                     document.body.classList.toggle("rol-activo", !!d.rol);
@@ -1264,6 +1420,8 @@
 
             window.addEventListener("popstate", function () {
                 if (ignorar > 0) { ignorar--; return; }
+                // La hoja "Todos mis negocios" maneja su propio "atrás"
+                if (window.ResumenNegocios && window.ResumenNegocios.bloqueaAtras()) return;
                 if (!puesto) return;
 
                 puesto = false; // el guard ya se consumió con este "atrás"

@@ -112,3 +112,18 @@ Sección: Adicionales (taper, bolsa, platos…)
 Líneas del original: 5135-5344
 Funciones/variables: adicionalesMap, adicionalesUnsub, adEditId, adFile, adImgActual, adQuitarFoto, adicAbierto, adicCargado, adCol, adDoc, escAd, actualizarVisibilidadAdicionales, renderAdicionales, pintarFotoAdicional, abrirModalAdicional
 Elementos de pantalla: #adicionales-section | #adic-list | #adic-sub | .sk | .text-purple-300 | .flex.items-center.gap-3.rounded-xl.bg- | .w-10.h-10.rounded-lg.bg- | .w-full.h-full.object-cover | .flex-1.min-w-0 | .text-sm.font-semibold.text-white.truncate | .text-xs.font-mono.text-amber-300 | .text-xs.px-2 | #adic-foto-prev | #btn-adic-quitar-foto | #adic-modal-titulo | #input-adic-nombre | #input-adic-precio | #btn-nuevo-adicional | #input-adic-foto | #adic-toggle | #form-adicional | #btn-guardar-adicional | #btn-guardar-adicional-label | .spinner
+
+## productos-modulos/19-ingresos-inventario.js
+Sección: Ingresos de inventario (fecha de cada cantidad que entra, vencimiento, nota). Se guardan en el campo `ingresos` del mismo doc del producto (0 lecturas extra). Registrar, editar, quitar y descargar CSV.
+Funciones/variables: cargarIngresosEnModal, ingresosParaGuardar, registrarIngreso, ultimoIngreso, fmtCorta, hoyLima
+Elementos de pantalla: #input-ing-cantidad | #input-ing-fecha | #input-ing-vence | #input-ing-nota | #btn-ing-agregar | #btn-ing-cancelar | #ingresos-historial | .pc-ingreso
+
+## productos-modulos/20-menu-por-fecha.js
+Sección: Menú por fecha. Categoría con `menuPorFecha: true`; cada plato tiene `menuFecha` (AAAA-MM-DD) y sus porciones son su `stock`. Chips de días, «−1 porción», borrar días pasados. Chips de lunes a domingo con flechas de semana (también en el modal). La tienda online (carrito-modulos/09) solo muestra los platos de hoy; pedidos en vivo, mesas y mozo muestran todos con la etiqueta del día.
+Funciones/variables: prepararSeccionMenu, refrescarMenu, marcarCardMenu, prepararModalMenu, menuParaGuardar
+Elementos de pantalla: .btn-menu-fecha | .menu-dias-bar | .menu-dia-chip | #wrap-menu-fecha | #input-prod-menu-fecha | #input-prod-menu-porciones | .pc-menu-vender
+
+## productos-modulos/21-produccion-historial.js
+Sección: Historial de producción. Campo `producciones` en el mismo doc del producto (0 lecturas extra). Cada lote guarda fecha, cantidad, nota y `aStock` (qué día pasó a stock, por FIFO desde «Pasar a stock»). Registrar, editar, quitar y descargar CSV. El botón de moldes suma y registra.
+Funciones/variables: cargarProduccionesEnModal, produccionesParaGuardar, registrarProduccion, marcarProduccionAStock
+Elementos de pantalla: #input-prh-cantidad | #input-prh-fecha | #input-prh-nota | #btn-prh-agregar | #btn-prh-cancelar | #produccion-historial

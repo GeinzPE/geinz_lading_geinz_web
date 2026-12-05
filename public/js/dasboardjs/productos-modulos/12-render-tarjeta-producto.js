@@ -9,6 +9,8 @@ import { STOCK_BAJO_UMBRAL, askConfirm, loadedImageUrls } from "./05-codigo-nume
 import { carritoPerfilActual, parchePerfil, toggleProductoEnCarritoPerfil } from "./07-carrito-de-perfil.js";
 import { abrirModalEditarProducto, eliminarProducto, textoVigenciaDescuento } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
 import { ico } from "./00-iconos.js";
+import { ultimoIngreso, fmtCorta } from "./19-ingresos-inventario.js";
+import { marcarCardMenu } from "./20-menu-por-fecha.js";
 /* ---------------- Render Tarjeta Producto ---------------- */
 function renderProductoCard(categoriaId, productoId, data) {
   compartido._hayCardsNuevas = true;
@@ -187,6 +189,7 @@ function renderProductoCard(categoriaId, productoId, data) {
   priceRow.appendChild(precioEl);
 
   const hayStock = typeof data.stock === "number";
+  if (!hayStock) marcarCardMenu(card, categoriaId, productoId, data);
   const hayProd = typeof data.produccion === "number" && data.produccion > 0;
   if (hayStock || hayProd) {
     const badges = document.createElement("div");
@@ -200,7 +203,9 @@ function renderProductoCard(categoriaId, productoId, data) {
             : "bg-emerald-950/40 text-emerald-400 border-emerald-500/20";
       const stockEl = document.createElement("span");
       stockEl.className = `font-mono text-[11px] px-2 py-1 rounded-lg border whitespace-nowrap ${stockColor}`;
-      stockEl.textContent = `Stock ${data.stock}`;
+      stockEl.textContent = data.menuFecha
+        ? `Porciones ${data.stock}`
+        : `Stock ${data.stock}`;
       stockEl.classList.add("cursor-pointer");
       stockEl.title = "Editar inventario";
       stockEl.addEventListener("click", (e) => {
@@ -211,6 +216,8 @@ function renderProductoCard(categoriaId, productoId, data) {
         });
       });
       badges.appendChild(stockEl);
+      const venderEl = marcarCardMenu(card, categoriaId, productoId, data);
+      if (venderEl) badges.appendChild(venderEl);
     }
     if (hayProd) {
       const prodEl = document.createElement("span");
@@ -238,6 +245,24 @@ function renderProductoCard(categoriaId, productoId, data) {
     margenEl.className =
       "pc-margen font-mono text-[10.5px] rounded-lg bg-[#05040a] border border-purple-900/20 px-2 py-1.5";
     margenEl.innerHTML = htmlMargen(data, card._desc);
+  }
+
+  // Último ingreso de mercadería (viene en el mismo doc: 0 lecturas extra)
+  let ingresoEl = null;
+  const ultIng = ultimoIngreso(data);
+  if (ultIng) {
+    ingresoEl = document.createElement("div");
+    ingresoEl.className =
+      "pc-ingreso font-mono text-[10.5px] text-purple-300/70 truncate cursor-pointer";
+    ingresoEl.innerHTML = `${ico("fecha", 13)} Ingresó ${fmtCorta(ultIng.fecha)} · +${ultIng.cantidad}${ultIng.vence ? ` · vence ${fmtCorta(ultIng.vence)}` : ""}`;
+    ingresoEl.title = "Ver historial de ingresos";
+    ingresoEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      abrirModalEditarProducto(categoriaId, productoId, data, {
+        sec: "sec-inventario",
+        input: "input-ing-cantidad",
+      });
+    });
   }
 
   const codeEl = document.createElement("div");
@@ -340,6 +365,7 @@ function renderProductoCard(categoriaId, productoId, data) {
 
   bottomSection.append(priceRow);
   if (margenEl) bottomSection.append(margenEl);
+  if (ingresoEl) bottomSection.append(ingresoEl);
   bottomSection.append(codeEl, actionRow);
   body.append(infoSection, bottomSection);
   card.append(imgWrap, body);

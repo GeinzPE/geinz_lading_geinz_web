@@ -873,6 +873,10 @@
       font-size: 9.5px;
     }
 
+    body[data-vista="pequeno"] .pc-ingreso {
+      display: none;
+    }
+
 
     .plan-oculto {
       display: none !important;
@@ -2583,6 +2587,25 @@
   }
   #overlay-producto .pm-addbtn:hover { background: rgba(124, 77, 255, .26); }
   #overlay-producto .pm-addbtn:active { transform: scale(.96); }
+  /* ============ INGRESOS DE INVENTARIO ============ */
+  #overlay-producto .ing-hist { margin-top: 14px; border-radius: 14px; background: var(--field); padding: 6px 12px 10px; }
+  #overlay-producto .ing-hist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 8px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: #fff; }
+  #overlay-producto .ing-hist-head button { border: 0; background: none; color: #c4b5fd; font: inherit; font-size: 12px; cursor: pointer; }
+  #overlay-producto .ing-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  #overlay-producto .ing-row:last-child { border-bottom: 0; }
+  #overlay-producto .ing-fecha { flex: none; font-family: "JetBrains Mono", monospace; color: #fff; min-width: 74px; }
+  #overlay-producto .ing-cant { flex: none; font-family: "JetBrains Mono", monospace; font-weight: 700; color: #6ee7b7; }
+  #overlay-producto .ing-info { flex: 1; min-width: 0; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #overlay-producto .ing-vence-pronto { color: #fbbf24; }
+  #overlay-producto .ing-vencido { color: #fb7185; }
+  #overlay-producto .ing-nuevo { font-size: 10px; font-weight: 700; color: #c4b5fd; background: var(--acc-soft); padding: 1px 6px; border-radius: 99px; margin-left: 4px; }
+  #overlay-producto .ing-del { flex: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--dim); cursor: pointer; font-size: 15px; }
+  #overlay-producto .ing-del:hover { color: #fb7185; background: rgba(244, 63, 94, .12); }
+  #overlay-producto .ing-edit { font-size: 13px; }
+  #overlay-producto .ing-edit:hover { color: #c4b5fd; background: var(--acc-soft); }
+  #overlay-producto .ing-row.ing-editando { background: var(--acc-soft); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 10px; }
+  #overlay-producto .ing-mas { width: 100%; margin-top: 6px; border: 0; background: none; color: #c4b5fd; font: inherit; font-size: 12px; cursor: pointer; padding: 6px; }
+
   #overlay-producto .pm-listhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 12px; }
   #overlay-producto .pm-listhead .pm-label { margin: 0; }
 
@@ -2704,6 +2727,23 @@
                 step="0.10" min="0" required>
             </div>
 
+            <!-- Menú por fecha: solo se ve si la categoría lo tiene activado -->
+            <div id="wrap-menu-fecha" class="pm-field hidden">
+              <div class="pm-grid2">
+                <div>
+                  <label class="pm-sub" for="input-prod-menu-fecha">Día del menú</label>
+                  <input type="date" id="input-prod-menu-fecha" class="pm-input mono">
+                </div>
+                <div>
+                  <label class="pm-sub" for="input-prod-menu-porciones">Porciones del día</label>
+                  <input type="number" id="input-prod-menu-porciones" class="pm-input mono" inputmode="numeric"
+                    min="0" step="1" placeholder="Ej. 30">
+                </div>
+              </div>
+              <p class="pm-help">Registra al inicio del día cuántas porciones preparaste. Se descuentan solas con cada
+                venta y, al llegar a 0, el plato se apaga. Sin fecha = se vende todos los días.</p>
+            </div>
+
             <label class="pm-opt">
               <span><b>Disponible para la venta</b><small>Si lo apagas, el cliente lo ve pero no puede
                   comprarlo.</small></span>
@@ -2741,6 +2781,38 @@
                     placeholder="Vacío = sin control de stock">
                   <p class="pm-help">Son las unidades que tienes listas para vender ahora (ej. en vitrina). Si más
                     abajo pones stock por cada opción (sabor, talla…), esos números deben sumar este total.</p>
+                </div>
+                <!-- Ingresos de mercadería (fecha de cada cantidad que entra) -->
+                <div class="pm-field" id="ingresos-wrap">
+                  <span class="pm-label">Registrar ingreso <em>(queda la fecha)</em></span>
+                  <div class="pm-grid2">
+                    <div>
+                      <span class="pm-sub">Cantidad que entró</span>
+                      <input type="number" id="input-ing-cantidad" class="pm-input mono" inputmode="numeric" min="1"
+                        step="1" placeholder="Ej. 20">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Fecha de ingreso</span>
+                      <input type="date" id="input-ing-fecha" class="pm-input mono">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Vence <em>(opcional)</em></span>
+                      <input type="date" id="input-ing-vence" class="pm-input mono">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Nota <em>(opcional)</em></span>
+                      <input type="text" id="input-ing-nota" class="pm-input" maxlength="40"
+                        placeholder="Proveedor, lote…">
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <button type="button" id="btn-ing-agregar" class="pm-addbtn">+ Sumar al stock y registrar</button>
+                    <button type="button" id="btn-ing-cancelar" class="pm-addbtn hidden"
+                      style="background:rgba(255,255,255,.06);color:#a1a1aa">Cancelar edición</button>
+                  </div>
+                  <p class="pm-help">Se suma al stock y queda guardado con su fecha. Pulsa «Guardar cambios» para
+                    confirmar.</p>
+                  <div id="ingresos-historial" class="ing-hist hidden"></div>
                 </div>
 
                 <label class="pm-opt">
@@ -2785,6 +2857,34 @@
                     min="0" placeholder="Vacío = nada en producción">
                   <p class="pm-help">Son las unidades que se están preparando y todavía no están en el stock.</p>
                 </div>
+                <!-- Registro de producción (fecha de lo que se produce cada día) -->
+                <div class="pm-field">
+                  <span class="pm-label">Registrar producción <em>(queda la fecha)</em></span>
+                  <div class="pm-grid2">
+                    <div>
+                      <span class="pm-sub">Cantidad que se produce</span>
+                      <input type="number" id="input-prh-cantidad" class="pm-input mono" inputmode="numeric" min="1"
+                        step="1" placeholder="Ej. 12">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Fecha</span>
+                      <input type="date" id="input-prh-fecha" class="pm-input mono">
+                    </div>
+                  </div>
+                  <div style="margin-top:10px">
+                    <span class="pm-sub">Nota <em>(opcional)</em></span>
+                    <input type="text" id="input-prh-nota" class="pm-input" maxlength="40"
+                      placeholder="Lote, responsable, receta…">
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <button type="button" id="btn-prh-agregar" class="pm-addbtn">+ Sumar a producción y registrar</button>
+                    <button type="button" id="btn-prh-cancelar" class="pm-addbtn hidden"
+                      style="background:rgba(255,255,255,.06);color:#a1a1aa">Cancelar edición</button>
+                  </div>
+                  <p class="pm-help">Se suma a «En producción» y queda guardado con su fecha. Cuando uses «Pasar a
+                    stock», también se anota qué día salió.</p>
+                  <div id="produccion-historial" class="ing-hist hidden"></div>
+                </div>
 
                 <div class="pm-field">
                   <span class="pm-label">Calcular por moldes <em>(opcional)</em></span>
@@ -2798,7 +2898,7 @@
                       <input type="number" id="input-tajadas-molde" class="pm-input mono" inputmode="numeric" min="1" step="1" placeholder="6">
                     </div>
                   </div>
-                  <button type="button" id="btn-moldes-usar" class="pm-addbtn" style="margin-top:10px">Poner en «En producción»</button>
+                  <button type="button" id="btn-moldes-usar" class="pm-addbtn" style="margin-top:10px">Sumar a producción y registrar</button>
                   <p class="pm-help">Ejemplo: 2 moldes × 6 tajadas = 12 en producción.</p>
                 </div>
 

@@ -142,6 +142,7 @@ export const NP_PRECIOS = {
       descuento: d.descuento || null,
       codigoBarras: String(d.codigo_barras ?? d.codigoBarras ?? "").trim(),
       descripcion: String(d.descripcion || "").trim(),
+      menuFecha: d.menuFecha || null, // menú por fecha (se muestra el día en la tarjeta)
     };
   },
 };

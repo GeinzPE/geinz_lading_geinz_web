@@ -25,3 +25,6 @@ import "./productos-modulos/14-filtro-metricas.js";
 import "./productos-modulos/15-carta-digital-solo-comida-y-restaurantes.js";
 import "./productos-modulos/16-celular-como-escaner-qr-clave.js";
 import "./productos-modulos/17-horario-por-categoria.js";
+import "./productos-modulos/19-ingresos-inventario.js";
+import "./productos-modulos/20-menu-por-fecha.js";
+import "./productos-modulos/21-produccion-historial.js";

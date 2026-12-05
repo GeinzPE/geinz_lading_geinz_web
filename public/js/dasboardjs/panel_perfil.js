@@ -2739,18 +2739,24 @@ window.PanelPerfil = {
   },
 
   _mostrarBtnVincular(mostrar) {
-    const wrap = document.querySelector(".sidebar-vincular-wrap");
-    if (wrap) wrap.style.display = mostrar ? "flex" : "none";
+    // Menú lateral (computadora) y menú hamburguesa (celular)
+    document.querySelectorAll(".sidebar-vincular-wrap").forEach(
+      (w) => (w.style.display = mostrar ? "flex" : "none"),
+    );
+    document.querySelectorAll(".mobile-vincular-wrap").forEach(
+      (w) => (w.style.display = mostrar ? "block" : "none"),
+    );
   },
 
-  async vincularCuenta() {
-    const btn = document.querySelector(".sidebar-vincular-btn");
+  async vincularCuenta(btnPulsado) {
+    // El "Vinculando..." se muestra en el botón que tocaste (celular o PC)
+    const btn = btnPulsado || document.querySelector(".sidebar-vincular-btn");
     const btnOrig = btn ? btn.innerHTML : "";
 
     try {
       const { getAuth } =
         await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
-      const { arrayUnion, arrayRemove, doc, getDoc, updateDoc } =
+      const { arrayUnion, doc, getDoc, setDoc } =
         await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
 
       const auth = getAuth(this._firebaseApp);
@@ -2762,13 +2768,6 @@ window.PanelPerfil = {
       }
 
       const uid = user.uid;
-      const propietarios = this.currentData?.propietario_id || [];
-      if (propietarios.includes(uid)) {
-        this.showToast("✅ Ya estás vinculado a este negocio");
-        this._mostrarBtnVincular(false);
-        return;
-      }
-
       const userRef = doc(
         this.db,
         "Trabajadores_Usuarios_Drivers",
@@ -2776,18 +2775,38 @@ window.PanelPerfil = {
         "users",
         uid,
       );
-      const userSnap = await getDoc(userRef);
-      const userData = userSnap.exists() ? userSnap.data() : {};
-      const tiendaAnterior = userData?.tienda_propietario?.id_negocio || null;
 
-      let mensajeConfirm =
-        "¿Vincular tu cuenta actual a este negocio?\n\nPodrás acceder sin necesidad del enlace la próxima vez.";
-      if (tiendaAnterior && tiendaAnterior !== this.TIENDA_ID) {
-        mensajeConfirm =
-          "⚠️ Ya tienes una tienda vinculada anteriormente.\n\nAl continuar, tu cuenta se desvinculará de la tienda anterior y quedará vinculada únicamente a este negocio.\n\n¿Deseas continuar?";
+      // Datos de ESTE negocio para la lista "mis_negocios" del usuario
+      const esteNegocio = {
+        id_negocio: this.TIENDA_ID,
+        departamento: this.DEPARTAMENTO_TIENDA || "",
+        provincia: this.PROVINCIA_TIENDA || "",
+        distrito: this.LOCALIDAD_TIENDA || "",
+        nombre: this.currentData?.nombre_tienda || "",
+      };
+
+      const propietarios = this.currentData?.propietario_id || [];
+      if (propietarios.includes(uid)) {
+        // Cuentas vinculadas antes de la lista: se agrega sin preguntar
+        setDoc(
+          userRef,
+          { mis_negocios: { [this.TIENDA_ID]: esteNegocio } },
+          { merge: true },
+        ).catch((e) => console.warn("No se pudo guardar mis_negocios:", e));
+        this.showToast("✅ Ya estás vinculado a este negocio");
+        this._mostrarBtnVincular(false);
+        return;
       }
 
-      const confirmar = confirm(mensajeConfirm);
+      const userSnap = await getDoc(userRef);
+      const userData = userSnap.exists() ? userSnap.data() : {};
+      const principal = userData?.tienda_propietario;
+
+      const confirmar = confirm(
+        principal?.id_negocio && principal.id_negocio !== this.TIENDA_ID
+          ? "¿Agregar este negocio a tu cuenta?\n\nTus otros negocios siguen vinculados. Podrás elegir a cuál entrar desde el login."
+          : "¿Vincular tu cuenta actual a este negocio?\n\nPodrás acceder sin necesidad del enlace la próxima vez.",
+      );
       if (!confirmar) return;
 
       // ── Estado de carga en el botón ──
@@ -2797,37 +2816,23 @@ window.PanelPerfil = {
         btn.innerHTML = `<span class="vincular-spinner"></span> Vinculando...`;
       }
 
-      if (tiendaAnterior && tiendaAnterior !== this.TIENDA_ID) {
-        try {
-          const distritoAnterior =
-            userData?.tienda_propietario?.distrito || this.LOCALIDAD_TIENDA;
-          const tiendaAnteriorRef = tiendaSubDoc(
-            distritoAnterior,
-            "tiendas",
-            tiendaAnterior,
-          );
-
-          await updateDoc(tiendaAnteriorRef, {
-            propietario_id: arrayRemove(uid),
-          });
-        } catch (e) {
-          console.warn("No se pudo limpiar tienda anterior:", e);
-        }
-      }
-
       await this._updateDoc(this.TIENDA_REF, {
         propietario_id: arrayUnion(uid),
       });
 
-      // ── Guardamos el mapa tienda_propietario, igual que en el login ──
-      await updateDoc(userRef, {
-        tienda_propietario: {
-          departamento: this.DEPARTAMENTO_TIENDA || "",
-          provincia: this.PROVINCIA_TIENDA || "",
-          distrito: this.LOCALIDAD_TIENDA || "",
-          id_negocio: this.TIENDA_ID,
-        },
-      });
+      // ── Se SUMA a la lista; ya no se desvincula el negocio anterior ──
+      // tienda_propietario queda como negocio principal (lo leen Android y
+      // las Functions): solo se llena si aún no hay uno.
+      const mis_negocios = { [this.TIENDA_ID]: esteNegocio };
+      if (principal?.id_negocio && !userData?.mis_negocios?.[principal.id_negocio]) {
+        mis_negocios[principal.id_negocio] = { ...principal };
+      }
+      const cambios = { mis_negocios };
+      if (!principal?.id_negocio) {
+        const { nombre, ...soloUbicacion } = esteNegocio;
+        cambios.tienda_propietario = soloUbicacion;
+      }
+      await setDoc(userRef, cambios, { merge: true });
 
       if (!this.currentData.propietario_id)
         this.currentData.propietario_id = [];

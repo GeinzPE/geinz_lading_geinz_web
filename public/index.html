@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-js">
 
 <head>
   <link rel="stylesheet" href="./style/desing/reset-tap.css">
@@ -10,27 +10,36 @@
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-4BP2DTKKBR');
+    document.documentElement.classList.remove('no-js');
+    (function () {
+      var t = null; try { t = localStorage.getItem('geinz_theme'); } catch (e) { }
+      if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>GEINZ TECH - Tu tienda online con carrito de compras y 0% de comisión | Placas NFC</title>
+  <meta name="theme-color" content="#050309" id="metaTheme">
+  <title>GEINZ TECH · Pedidos online, caja y delivery sin comisión por pedido | Placas NFC</title>
   <meta name="description"
-    content="GEINZ TECH: crea tu tienda online con carrito de compras, pedidos a WhatsApp y 0% de comisión. Publica en Facebook, Instagram y YouTube desde un solo lugar, conoce a tus clientes y fidelízalos con Placas NFC. Para negocios en Perú.">
+    content="Geinz le da a tu negocio su propia web para vender, con carrito, delivery, mesas y puntos, y un panel donde los pedidos llegan al instante. Controla caja, stock, trabajadores y clientes. Sin comisión por pedido. Yape, Plin y efectivo.">
   <meta name="keywords"
-    content="GEINZ TECH, Geinz, tienda online, carrito de compras, sin comisiones, placas NFC, fidelización, pedidos WhatsApp, publicar en Facebook Instagram YouTube, dominio personalizado, restaurantes, licorerías, minimarkets, tiendas Perú">
+    content="GEINZ TECH, Geinz, pedidos online, sistema para restaurantes, delivery propio, caja, punto de venta, sin comisión, placas NFC, mesas con QR, fidelización, Yape, Plin, Barranca, Perú">
   <meta name="robots" content="index, follow">
   <meta property="og:site_name" content="GEINZ TECH">
-  <meta property="og:title" content="GEINZ TECH - Tu tienda online con carrito de compras y 0% de comisión">
+  <meta property="og:title" content="GEINZ TECH · Cuando los pedidos no paran, Geinz los ordena">
   <meta property="og:description"
-    content="Vende directo a tus clientes, conoce quién te compra y publica en Facebook, Instagram y YouTube desde un solo lugar. Sin comisiones.">
+    content="Tu web para vender y un panel donde llegan los pedidos al instante, con dirección, pago y vuelto. Caja, delivery, mesas y puntos. Sin comisión por pedido.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://geinztech.com/">
-  <!-- Reemplazar con og_geinz.png (1200x630) -->
   <meta property="og:image" content="https://geinztech.com/img/og_geinz.png">
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="style/landing.css?v=6">
   <link rel="icon" href="img/icons/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="img/icons/favicon-96x96.png">
   <link rel="icon" type="image/png" sizes="16x16" href="img/icons/favicon-16x16.png">
@@ -42,1466 +51,19 @@
   { "@context":"https://schema.org","@type":"WebSite","name":"GEINZ TECH","alternateName":"GEINZ TECNOLOGÍA E.I.R.L.","url":"https://geinztech.com/" }
   </script>
   <script type="application/ld+json">
-  { "@context":"https://schema.org","@type":"Person","name":"Benjamín Sebastián López Abarca","jobTitle":"CEO & Founder",
-    "worksFor":{"@type":"Organization","name":"Geinz Tecnología E.I.R.L.","url":"https://geinztech.com"},
-    "url":"https://geinztech.com","sameAs":["https://www.linkedin.com/in/tu-perfil-real"] }
+  { "@context":"https://schema.org","@type":"SoftwareApplication","name":"GEINZ TECH","applicationCategory":"BusinessApplication",
+    "operatingSystem":"Web, Android","url":"https://geinztech.com/",
+    "publisher":{"@type":"Organization","name":"Geinz Tecnología E.I.R.L.","url":"https://geinztech.com"} }
   </script>
   <link rel="preconnect" href="https://pub-c1860a3a2f024f50a4f1deceda9f66ea.r2.dev" crossorigin>
-  <style>
-    :root {
-      --p1: #8B5CF6;
-      --p2: #A855F7;
-      --card: #080808;
-      --line: rgba(255, 255, 255, .07);
-    }
-
-    * {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    summary:focus-visible {
-      outline: 2px solid var(--p2);
-      outline-offset: 3px;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 90px;
-    }
-
-    html {
-      overflow-x: hidden;
-      max-width: 100%;
-    }
-
-    body {
-      margin: 0;
-      overflow-x: hidden;
-      max-width: 100%;
-      position: relative;
-      background: #000;
-      color: #f3f4f6;
-      min-height: 100vh;
-    }
-
-    main,
-    header,
-    footer {
-      max-width: 100%;
-      overflow-x: clip;
-    }
-
-    header {
-      overflow: visible;
-    }
-
-    .sec {
-      overflow-x: clip;
-    }
-
-    img,
-    video,
-    svg {
-      max-width: 100%;
-    }
-
-    .wrap>*,
-    .grid>*,
-    .flex>* {
-      min-width: 0;
-    }
-
-    .glow {
-      max-width: 100vw;
-    }
-
-    .btn {
-      max-width: 100%;
-    }
-
-    p,
-    h1,
-    h2,
-    h3,
-    li,
-    a,
-    span {
-      overflow-wrap: break-word;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image: linear-gradient(rgba(139, 92, 246, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(139, 92, 246, .045) 1px, transparent 1px);
-      background-size: 48px 48px;
-      -webkit-mask-image: radial-gradient(circle at 50% 20%, #000 20%, transparent 75%);
-      mask-image: radial-gradient(circle at 50% 20%, #000 20%, transparent 75%);
-    }
-
-    .wrap {
-      width: 100%;
-      max-width: 1200px;
-      margin: auto;
-      padding: 0 20px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .sec {
-      padding: 56px 0;
-      position: relative;
-    }
-
-    @media(min-width:768px) {
-      .sec {
-        padding: 92px 0;
-      }
-    }
-
-    .grad {
-      background: linear-gradient(135deg, #fff 25%, #c4b5fd 60%, #a855f7);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      transition: border-color .3s, box-shadow .3s;
-    }
-
-    .card:hover {
-      border-color: rgba(168, 85, 247, .45);
-      box-shadow: 0 0 0 1px rgba(168, 85, 247, .15), 0 24px 60px -24px rgba(139, 92, 246, .4);
-    }
-
-    .glow {
-      position: absolute;
-      width: min(620px, 90vw);
-      height: min(620px, 90vw);
-      background: radial-gradient(circle, rgba(139, 92, 246, .18), transparent 70%);
-      pointer-events: none;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 14px 24px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: .85rem;
-      transition: transform .25s, box-shadow .25s, background .25s;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-    }
-
-    .btn-main {
-      background: linear-gradient(135deg, var(--p1), var(--p2));
-      color: #fff;
-      box-shadow: 0 10px 30px rgba(139, 92, 246, .4);
-    }
-
-    .btn-main:hover {
-      box-shadow: 0 14px 44px rgba(168, 85, 247, .6);
-    }
-
-    .btn-ghost {
-      border: 1px solid rgba(168, 85, 247, .4);
-      color: #e5e7eb;
-    }
-
-    .btn-ghost:hover {
-      background: rgba(139, 92, 246, .12);
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 99px;
-      background: rgba(139, 92, 246, .1);
-      border: 1px solid rgba(139, 92, 246, .3);
-      color: #c4b5fd;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .ico {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      background: rgba(139, 92, 246, .12);
-      border: 1px solid rgba(139, 92, 246, .28);
-      flex-shrink: 0;
-    }
-
-    .eyebrow {
-      font-size: .75rem;
-      font-weight: 700;
-      color: #a78bfa;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      text-wrap: balance;
-    }
-
-    h2.t {
-      font-size: clamp(1.75rem, 3.6vw, 2.6rem);
-      font-weight: 800;
-      letter-spacing: -.025em;
-      line-height: 1.12;
-      text-wrap: balance;
-    }
-
-    h3 {
-      line-height: 1.25;
-      letter-spacing: -.01em;
-    }
-
-    body .text-xs {
-      font-size: .8125rem;
-      line-height: 1.55;
-    }
-
-    body .text-sm {
-      font-size: .9375rem;
-      line-height: 1.6;
-    }
-
-    body .text-\[10px\] {
-      font-size: .6875rem;
-    }
-
-    body .text-\[11px\] {
-      font-size: .75rem;
-    }
-
-    .rubro-tag {
-      font-size: 11px;
-    }
-
-    .tag {
-      font-size: 12px;
-    }
-
-    p {
-      text-wrap: pretty;
-    }
-
-    .nav-links a {
-      white-space: nowrap;
-    }
-
-    .brand-name {
-      white-space: nowrap;
-    }
-
-    .nav-actions {
-      flex-shrink: 0;
-    }
-
-    .nav-actions .btn,
-    .nav-actions button {
-      white-space: nowrap;
-    }
-
-    #mobileMenu {
-      display: none;
-    }
-
-    #mobileMenu.open {
-      display: block;
-    }
-
-    #mobileMenu a,
-    #mobileMenu button.mlink {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 14px 6px;
-      font-size: .95rem;
-      font-weight: 600;
-      color: #d1d5db;
-      border-bottom: 1px solid var(--line);
-    }
-
-    #mobileMenu a:last-child {
-      border-bottom: 0;
-    }
-
-    .burger {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, .1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      color: #e5e7eb;
-      cursor: pointer;
-    }
-
-    .hero-title {
-      min-height: 4.5em;
-    }
-
-    @media(min-width:640px) {
-      .hero-title {
-        min-height: 3.4em;
-      }
-    }
-
-    .hero-sub {
-      min-height: 8.5em;
-    }
-
-    @media(min-width:640px) {
-      .hero-sub {
-        min-height: 6.2em;
-      }
-    }
-
-    .rot {
-      transition: opacity .45s ease, transform .45s ease, filter .45s ease;
-    }
-
-    .rot.out {
-      opacity: 0;
-      transform: translateY(10px);
-      filter: blur(4px);
-    }
-
-    .rot-dots {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .rot-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, .18);
-      border: 0;
-      padding: 0;
-      cursor: pointer;
-      transition: width .3s, background .3s;
-    }
-
-    .rot-dot.on {
-      width: 26px;
-      background: linear-gradient(90deg, var(--p1), var(--p2));
-    }
-
-    .slot {
-      position: relative;
-      overflow: hidden;
-      border-radius: 18px;
-      background: #0b0b0f;
-      border: 1px dashed rgba(168, 85, 247, .3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #6b7280;
-      font-size: 11px;
-      padding: 14px;
-      width: 100%;
-      height: 100%;
-      min-height: 140px;
-    }
-
-    .slot::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, .08), transparent);
-      animation: sh 2.2s infinite;
-    }
-
-    .slot.has-img {
-      border-style: solid;
-      border-color: rgba(255, 255, 255, .08);
-    }
-
-    .slot.has-img::after,
-    .slot.has-img span {
-      display: none;
-    }
-
-    .slot img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 2;
-    }
-
-    @keyframes sh {
-      100% {
-        transform: translateX(100%);
-      }
-    }
-
-    /* Galería bento */
-    .bento {
-      display: grid;
-      gap: 16px;
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .bento>figure {
-      margin: 0;
-      position: relative;
-      aspect-ratio: 4 / 3;
-      min-width: 0;
-      outline: none;
-    }
-
-    .bento>figure.clickable {
-      cursor: zoom-in;
-    }
-
-    .bento .card {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-      padding: 0;
-      overflow: hidden;
-      border-radius: 24px;
-      background: #0b0b0f;
-    }
-
-    .bento .shot-bg {
-      display: none;
-    }
-
-    .bento .shot {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
-      transition: transform .5s ease;
-    }
-
-    .bento>figure.clickable:hover .shot {
-      transform: scale(1.04);
-    }
-
-    .bento>figure.clickable:focus-visible .card {
-      outline: 2px solid var(--p2);
-      outline-offset: 3px;
-    }
-
-    .bento .shot-ph {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0b0b0f;
-      border: 1px dashed rgba(168, 85, 247, .3);
-      color: #6b7280;
-      font-size: 11px;
-    }
-
-    .bento>figure.clickable::after {
-      content: '⤢';
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 6;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: #fff;
-      background: rgba(0, 0, 0, .55);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, .12);
-      opacity: 0;
-      transition: opacity .25s;
-      pointer-events: none;
-    }
-
-    .bento>figure.clickable:hover::after,
-    .bento>figure.clickable:focus-visible::after {
-      opacity: 1;
-    }
-
-    @media (hover: none) {
-      .bento>figure.clickable::after {
-        opacity: 1;
-      }
-    }
-
-    .bento figcaption {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 5;
-      padding: 44px 18px 14px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, .9));
-      border-radius: 0 0 24px 24px;
-      pointer-events: none;
-    }
-
-    @media (max-width: 899px) {
-
-      .bento>figure:nth-child(1),
-      .bento>figure:nth-child(6) {
-        grid-column: span 2;
-        aspect-ratio: 16 / 10;
-      }
-
-      .bento>figure:nth-child(4) {
-        aspect-ratio: 9 / 14;
-        grid-row: span 2;
-      }
-    }
-
-    @media (min-width: 900px) {
-      .bento {
-        grid-template-columns: repeat(4, 1fr);
-        grid-auto-rows: 240px;
-      }
-
-      .bento>figure {
-        aspect-ratio: auto;
-      }
-
-      .bento>figure:nth-child(1) {
-        grid-column: span 2;
-        grid-row: span 2;
-      }
-
-      .bento>figure:nth-child(4) {
-        grid-row: span 2;
-      }
-
-      .bento>figure:nth-child(6) {
-        grid-column: span 2;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .bento {
-        grid-template-columns: 1fr;
-      }
-
-      .bento>figure:nth-child(1),
-      .bento>figure:nth-child(6) {
-        grid-column: auto;
-      }
-
-      .bento>figure {
-        aspect-ratio: 4 / 3;
-      }
-
-      .bento>figure:nth-child(4) {
-        aspect-ratio: 4 / 5.5;
-        grid-row: auto;
-      }
-    }
-
-    .bento.bento-b>figure:nth-child(n) {
-      grid-column: auto;
-      grid-row: auto;
-      aspect-ratio: 4 / 3;
-    }
-
-    .bento.bento-b .shot {
-      object-position: center;
-    }
-
-    @media (min-width: 900px) {
-      .bento.bento-b {
-        grid-template-columns: repeat(4, 1fr);
-        grid-auto-rows: 240px;
-      }
-
-      .bento.bento-b>figure:nth-child(n) {
-        aspect-ratio: auto;
-      }
-
-      .bento.bento-b>figure:nth-child(1) {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-      }
-
-      .bento.bento-b>figure:nth-child(2) {
-        grid-column: 2 / span 2;
-        grid-row: 1;
-      }
-
-      .bento.bento-b>figure:nth-child(3) {
-        grid-column: 4;
-        grid-row: 1;
-      }
-
-      .bento.bento-b>figure:nth-child(4) {
-        grid-column: 2;
-        grid-row: 2;
-      }
-
-      .bento.bento-b>figure:nth-child(5) {
-        grid-column: 3;
-        grid-row: 2;
-      }
-
-      .bento.bento-b>figure:nth-child(6) {
-        grid-column: 4;
-        grid-row: 2;
-      }
-    }
-
-    @media (min-width: 561px) and (max-width: 899px) {
-      .bento.bento-b {
-        grid-template-columns: repeat(2, 1fr);
-        grid-auto-rows: 210px;
-      }
-
-      .bento.bento-b>figure:nth-child(n) {
-        aspect-ratio: auto;
-      }
-
-      .bento.bento-b>figure:nth-child(1) {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-      }
-
-      .bento.bento-b>figure:nth-child(2) {
-        grid-column: 2;
-        grid-row: 1;
-      }
-
-      .bento.bento-b>figure:nth-child(3) {
-        grid-column: 2;
-        grid-row: 2;
-      }
-
-      .bento.bento-b>figure:nth-child(4) {
-        grid-column: 1 / span 2;
-        grid-row: 3;
-      }
-
-      .bento.bento-b>figure:nth-child(5) {
-        grid-column: 1;
-        grid-row: 4;
-      }
-
-      .bento.bento-b>figure:nth-child(6) {
-        grid-column: 2;
-        grid-row: 4;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .bento.bento-b>figure:nth-child(1) {
-        aspect-ratio: 4 / 5.5;
-      }
-    }
-
-    /* Visor de imágenes */
-    .lb {
-      position: fixed;
-      inset: 0;
-      z-index: 2000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 56px 72px;
-      background: rgba(0, 0, 0, .92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity .25s ease, visibility .25s ease;
-      touch-action: pan-y;
-      overscroll-behavior: contain;
-    }
-
-    .lb.open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .lb-stage {
-      margin: 0;
-      max-width: 100%;
-      max-height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      min-height: 0;
-    }
-
-    .lb-stage img {
-      display: block;
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: calc(100vh - 56px - 56px - 70px);
-      max-height: calc(100dvh - 56px - 56px - 70px);
-      object-fit: contain;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, .08);
-      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8);
-      background: #0b0b0f;
-      transition: opacity .2s ease;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-
-    .lb-stage img.fade {
-      opacity: 0;
-    }
-
-    .lb-cap {
-      text-align: center;
-      max-width: 640px;
-    }
-
-    .lb-cap strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .lb-cap span {
-      display: block;
-      margin-top: 2px;
-      font-size: 13px;
-      color: #9ca3af;
-      font-weight: 300;
-    }
-
-    .lb-close,
-    .lb-nav {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, .14);
-      background: rgba(255, 255, 255, .08);
-      color: #fff;
-      cursor: pointer;
-      transition: background .2s, transform .2s, border-color .2s;
-    }
-
-    .lb-close:hover,
-    .lb-nav:hover {
-      background: rgba(139, 92, 246, .35);
-      border-color: rgba(168, 85, 247, .6);
-    }
-
-    .lb-close {
-      top: 14px;
-      right: 14px;
-      width: 42px;
-      height: 42px;
-      font-size: 18px;
-    }
-
-    .lb-nav {
-      top: 50%;
-      width: 48px;
-      height: 48px;
-      margin-top: -24px;
-    }
-
-    .lb-nav:hover {
-      transform: scale(1.06);
-    }
-
-    .lb-prev {
-      left: 14px;
-    }
-
-    .lb-next {
-      right: 14px;
-    }
-
-    .lb-count {
-      position: absolute;
-      top: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      font-weight: 700;
-      color: #9ca3af;
-      letter-spacing: .08em;
-    }
-
-    @media (max-width: 640px) {
-      .lb {
-        padding: 64px 12px 24px;
-      }
-
-      .lb-stage img {
-        max-height: calc(100vh - 64px - 24px - 80px);
-        max-height: calc(100dvh - 64px - 24px - 80px);
-      }
-
-      .lb-nav {
-        width: 42px;
-        height: 42px;
-        margin-top: -21px;
-        background: rgba(0, 0, 0, .55);
-      }
-
-      .lb-prev {
-        left: 6px;
-      }
-
-      .lb-next {
-        right: 6px;
-      }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity .7s, transform .7s;
-    }
-
-    .reveal.active {
-      opacity: 1;
-      transform: none;
-    }
-
-    .plan.featured {
-      border-color: rgba(168, 85, 247, .6);
-      background: linear-gradient(180deg, rgba(139, 92, 246, .1), var(--card) 55%);
-    }
-
-    .check li {
-      display: flex;
-      gap: 10px;
-      font-size: 13px;
-      color: #d1d5db;
-      margin-top: 12px;
-      line-height: 1.45;
-    }
-
-    .check li::before {
-      content: '✓';
-      color: var(--p2);
-      font-weight: 800;
-    }
-
-    .rubro-tag {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, .04);
-      border: 1px solid rgba(255, 255, 255, .07);
-      color: rgba(255, 255, 255, .6);
-    }
-
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 5px 14px 5px 5px;
-      border-radius: 99px;
-      border: 1px solid rgba(139, 92, 246, .25);
-      background: rgba(139, 92, 246, .06);
-      cursor: pointer;
-      max-width: 170px;
-    }
-
-    @media(max-width:1023px) {
-      .user-pill {
-        padding: 4px;
-      }
-
-      .user-pill #userAvatarName {
-        display: none;
-      }
-    }
-
-    .avatar-sk {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, .05);
-      transition: opacity .4s;
-    }
-
-    .avatar-sk.loaded {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    details.faq {
-      border-bottom: 1px solid var(--line);
-      padding: 20px 0;
-    }
-
-    details.faq summary {
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 15px;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    details.faq summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.faq summary::after {
-      content: '+';
-      color: var(--p2);
-      font-size: 20px;
-      line-height: 1;
-      transition: transform .25s;
-    }
-
-    details.faq[open] summary::after {
-      transform: rotate(45deg);
-    }
-
-    details.faq p {
-      color: #9ca3af;
-      font-size: 14px;
-      line-height: 1.7;
-      margin-top: 12px;
-      font-weight: 300;
-      max-width: 760px;
-    }
-
-    .startup {
-      border-radius: 32px;
-      border: 1px solid rgba(139, 92, 246, .25);
-      background: linear-gradient(135deg, rgba(139, 92, 246, .14), #000 45%, rgba(168, 85, 247, .08));
-      padding: 48px 24px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    @media(min-width:768px) {
-      .startup {
-        padding: 64px 56px;
-      }
-    }
-
-    .payment-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .85);
-      backdrop-filter: blur(20px);
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @media(prefers-reduced-motion:reduce) {
-      * {
-        animation: none !important;
-        transition: none !important;
-      }
-
-      .reveal {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
-    .benefit {
-      padding: 26px;
-    }
-
-    .benefit .gain {
-      display: inline-block;
-      margin-top: 14px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #86efac;
-    }
-
-    .og-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 99px;
-      margin-bottom: 12px;
-    }
-
-    .og-label.bad {
-      background: rgba(255, 255, 255, .05);
-      color: #9ca3af;
-      border: 1px solid rgba(255, 255, 255, .1);
-    }
-
-    .og-label.good {
-      background: rgba(34, 197, 94, .1);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, .3);
-    }
-
-    .chip {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 99px;
-      background: rgba(139, 92, 246, .1);
-      border: 1px solid rgba(139, 92, 246, .3);
-      color: #ddd6fe;
-    }
-
-    /* Loader */
-    #page-skeleton {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity .6s, visibility .6s;
-    }
-
-    #page-skeleton.hidden-sk {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .gz-loader {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 22px;
-    }
-
-    .gz-frame {
-      position: relative;
-      width: 130px;
-      height: 130px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gz-halo {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      padding: 3px;
-      background: conic-gradient(from 0deg, #8B5CF6, #c084fc, transparent 65%, #8B5CF6);
-      animation: spin 2s linear infinite;
-    }
-
-    .gz-halo::before {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border-radius: 50%;
-      background: #000;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .gz-logo {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      object-fit: cover;
-      z-index: 2;
-    }
-
-    .gz-word {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: .2em;
-      text-shadow: 0 0 20px rgba(167, 139, 250, .5);
-    }
-
-    .gz-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .gz-track {
-      width: 120px;
-      height: 2px;
-      background: rgba(255, 255, 255, .08);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    #gzProgressFill {
-      height: 100%;
-      width: 0;
-      background: linear-gradient(90deg, #8B5CF6, #c084fc);
-      transition: width .3s;
-    }
-
-    #gzProgressPct {
-      font-size: 10px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, .45);
-      min-width: 28px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    html.skip-heavy-loader #page-skeleton {
-      transition-duration: .2s;
-    }
-
-    .og-image-container {
-      width: 100%;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, .08);
-      background: #0b0b0f;
-    }
-
-    .og-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      object-fit: contain;
-      object-position: top;
-    }
-
-    .ia-carousel {
-      position: relative;
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      aspect-ratio: var(--ratio, 4 / 5);
-      border-radius: 24px;
-      overflow: hidden;
-      background: #0b0b0f;
-      border: 1px solid rgba(168, 85, 247, .35);
-      box-shadow: 0 24px 60px -24px rgba(139, 92, 246, .45);
-    }
-
-    .ia-slide {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      opacity: 0;
-      transition: opacity .7s ease;
-    }
-
-    .ia-slide.on {
-      opacity: 1;
-    }
-
-    .ia-dots {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 22px 0 12px;
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      z-index: 5;
-      background: linear-gradient(transparent, rgba(0, 0, 0, .55));
-    }
-
-    .ia-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 99px;
-      border: 0;
-      padding: 0;
-      background: rgba(255, 255, 255, .35);
-      cursor: pointer;
-      transition: width .3s, background .3s;
-    }
-
-    .ia-dot.on {
-      width: 24px;
-      background: linear-gradient(90deg, var(--p1), var(--p2));
-    }
-
-    .emo {
-      width: 1.25em;
-      height: 1.25em;
-      object-fit: contain;
-      vertical-align: -0.25em;
-      display: inline-block;
-    }
-
-    .ico .emo {
-      width: 32px;
-      height: 32px;
-      vertical-align: 0;
-    }
-
-    .tag .emo {
-      width: 1.3em;
-      height: 1.3em;
-    }
-
-    .hero-img {
-      display: block;
-      width: 100%;
-      max-width: 430px;
-      height: auto;
-      margin: 0 auto;
-      border-radius: 28px;
-      border: 1px solid rgba(168, 85, 247, .35);
-      box-shadow: 0 24px 60px -20px rgba(139, 92, 246, .5);
-    }
-
-    @media (max-width: 1023px) {
-      .hero-img {
-        max-width: 360px;
-        border-radius: 24px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .hero-img {
-        max-width: 300px;
-        border-radius: 20px;
-      }
-    }
-
-    .bento .shot-video {
-      object-fit: cover;
-      object-position: center;
-      background: #000;
-    }
-
-    .pl-switch {
-      display: inline-flex;
-      padding: 4px;
-      gap: 4px;
-      border-radius: 99px;
-      border: 1px solid var(--line);
-      background: var(--card)
-    }
-
-    .pl-switch button {
-      padding: 9px 18px;
-      border: 0;
-      border-radius: 99px;
-      background: transparent;
-      color: #9ca3af;
-      font-size: .8125rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background .25s, color .25s
-    }
-
-    .pl-switch button[aria-pressed="true"] {
-      background: linear-gradient(135deg, var(--p1), var(--p2));
-      color: #fff
-    }
-
-    .pl-switch small {
-      margin-left: 4px;
-      font-weight: 700;
-      color: #86efac
-    }
-
-    .pl-badge {
-      position: absolute;
-      top: -12px;
-      right: 24px;
-      padding: 4px 12px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #111;
-      border: 1px solid rgba(168, 85, 247, .4);
-      color: #ddd6fe
-    }
-
-    .pl-badge.pop {
-      background: linear-gradient(90deg, #8B5CF6, #A855F7);
-      border-color: transparent;
-      color: #fff
-    }
-
-    .pl-off {
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-weight: 700;
-      background: rgba(34, 197, 94, .12);
-      color: #86efac
-    }
-
-    .pl-skel {
-      min-height: 420px;
-      position: relative;
-      overflow: hidden
-    }
-
-    .pl-skel::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, .08), transparent);
-      animation: sh 2.2s infinite
-    }
-
-    .check li.no {
-      color: #6b7280;
-      text-decoration: line-through
-    }
-
-    .check li.no::before {
-      content: '–';
-      color: #6b7280
-    }
-
-    @keyframes skm {
-      to {
-        background-position: -200% 0;
-      }
-    }
-
-    img.sk {
-      background: linear-gradient(90deg, #0b0b0f 25%, #1c1634 50%, #0b0b0f 75%);
-      background-size: 200% 100%;
-      animation: skm 1.4s linear infinite;
-      color: transparent;
-    }
-
-    .hero-img.sk {
-      aspect-ratio: 4 / 5;
-    }
-
-    .og-image.sk {
-      aspect-ratio: 16 / 9;
-    }
-
-    .startup img.sk {
-      aspect-ratio: 1 / 1;
-    }
-
-    .bento .card {
-      background: linear-gradient(90deg, #0b0b0f 25%, #1c1634 50%, #0b0b0f 75%);
-      background-size: 200% 100%;
-      animation: skm 1.8s linear infinite;
-    }
-
-    .bento .card:has(img:not(.sk)),
-    .bento .card:has(video) {
-      animation: none;
-      background: #0b0b0f;
-    }
-
-    /* Publicar en redes (nuevo) */
-    .net-ico {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .net-ico svg {
-      width: 26px;
-      height: 26px;
-    }
-
-    .net-fb {
-      background: rgba(24, 119, 242, .14);
-      border: 1px solid rgba(24, 119, 242, .35);
-      color: #5aa2ff;
-    }
-
-    .net-ig {
-      background: rgba(236, 72, 153, .12);
-      border: 1px solid rgba(236, 72, 153, .35);
-      color: #f472b6;
-    }
-
-    .net-yt {
-      background: rgba(239, 68, 68, .12);
-      border: 1px solid rgba(239, 68, 68, .35);
-      color: #f87171;
-    }
-
-    .yt-note {
-      border-color: rgba(239, 68, 68, .28);
-      background: linear-gradient(180deg, rgba(239, 68, 68, .06), var(--card) 70%);
-    }
-
-    .yt-note a,
-    .foot-note a {
-      color: #c4b5fd;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .yt-note a:hover,
-    .foot-note a:hover {
-      color: #fff;
-    }
-  </style>
 </head>
 
 <body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
   <div id="page-skeleton" aria-hidden="true">
     <div class="gz-loader">
-      <div class="gz-frame">
-        <div class="gz-halo"></div><img src="img/logo geinz.png" class="gz-logo" alt="">
-      </div>
+      <img src="img/landing/logo.webp" alt="">
       <div class="gz-word">GEINZ TECH</div>
       <div class="gz-bar">
         <div class="gz-track">
@@ -1511,606 +73,875 @@
     </div>
   </div>
 
-  <!-- ========== NAVBAR ========== -->
-  <header class="sticky top-0 z-50 pt-3">
-    <div class="wrap">
-      <nav class="card py-3 px-4 sm:px-6"
-        style="background:rgba(8,8,8,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)"
-        aria-label="Principal">
-        <div class="flex items-center justify-between gap-3 flex-nowrap">
-          <a href="#top" class="flex items-center gap-3 shrink-0">
-            <img src="img/logo geinz.png" class="w-9 h-9 object-contain rounded-xl" alt="Logo GEINZ TECH">
-            <span class="brand-name font-extrabold text-sm tracking-wide">GEINZ TECH</span>
-            <span class="hidden xl:inline tag" style="padding:3px 10px;font-size:10px;white-space:nowrap">SaaS &amp;
-              NFC</span>
-          </a>
-          <div class="nav-links hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-semibold text-gray-300">
-            <a href="#beneficios" class="hover:text-white transition-colors">Beneficios</a>
-            <a href="#fisico-virtual" class="hover:text-white transition-colors">Físico y virtual</a>
-            <a href="#rubros" class="hover:text-white transition-colors">Soluciones</a>
-            <a href="#tap" class="hover:text-white transition-colors">Placas NFC</a>
-            <a href="#precios" class="hover:text-white transition-colors">Precios</a>
-          </div>
-          <div class="nav-actions flex items-center gap-2">
-            <button onclick="openBusinessPanel()"
-              class="hidden lg:block px-4 py-2 rounded-xl border border-white/10 text-xs font-semibold text-gray-200 hover:bg-white/5 transition-all">Iniciar
-              sesión</button>
-            <div id="userAvatarWrap" style="display:none" class="user-pill">
-              <div style="position:relative;width:32px;height:32px;flex-shrink:0">
-                <div id="userAvatarSk" class="avatar-sk"></div>
-                <img id="userAvatarImg" alt="Perfil"
-                  style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(139,92,246,.5);position:relative;z-index:2;opacity:0;transition:opacity .4s">
-              </div>
-              <span id="userAvatarName" class="text-xs font-bold truncate" style="max-width:110px">Usuario</span>
-            </div>
-            <a href="visor.html" class="btn btn-main" style="padding:10px 18px;font-size:.78rem">Probar Demo</a>
-            <button id="burger" class="burger lg:hidden" aria-label="Abrir menú" aria-expanded="false"
-              aria-controls="mobileMenu">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-          </div>
+  <!-- ===================== NAVEGACIÓN ===================== -->
+  <header class="nav-shell" id="navShell">
+    <div class="wrap" style="position:relative">
+      <nav class="nav" aria-label="Principal">
+        <a href="#top" class="brand press">
+          <img src="img/landing/logo.webp" alt="Logo GEINZ TECH">
+          <span>GEINZ TECH</span>
+        </a>
+        <div class="nav-links">
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#rubros">Tu negocio</a>
+          <a href="#reparto">Delivery</a>
+          <a href="#caja">Caja</a>
+          <a href="#mesas">Mesas y NFC</a>
+          <a href="#precios">Planes</a>
         </div>
-        <!-- Menú móvil / tablet -->
-        <div id="mobileMenu" class="lg:hidden mt-3 pt-2 border-t border-white/5">
-          <a href="#beneficios">Beneficios</a>
-          <a href="#fisico-virtual">Físico y virtual</a>
-          <a href="#redes">Publicar en redes</a>
-          <a href="#rubros">Soluciones</a>
-          <a href="#tap">Placas NFC</a>
-          <a href="#precios">Precios</a>
-          <button class="mlink" onclick="openBusinessPanel()">Iniciar sesión</button>
+        <div class="nav-actions">
+          <button onclick="openBusinessPanel()" class="nav-login">Iniciar sesión</button>
+          <button type="button" class="theme-btn press" id="themeBtn" aria-label="Cambiar a modo claro">
+            <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </button>
+          <div id="userAvatarWrap" style="display:none" class="user-pill">
+            <div style="position:relative;width:32px;height:32px;flex-shrink:0">
+              <div id="userAvatarSk" class="avatar-sk"></div>
+              <img id="userAvatarImg" alt="Perfil"
+                style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(139,92,246,.5);position:relative;z-index:2;opacity:0;transition:opacity .4s">
+            </div>
+            <span id="userAvatarName" class="small" style="max-width:110px;color:var(--ink-strong);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Usuario</span>
+          </div>
+          <a href="#demo" class="btn btn-main btn-sm">Agenda una demo</a>
+          <button id="burger" class="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+            <span></span><span></span><span></span>
+          </button>
         </div>
       </nav>
+      <div id="mobileMenu" class="mmenu" role="menu">
+        <a href="#como-funciona">Cómo funciona <span>›</span></a>
+        <a href="#rubros">Para tu negocio <span>›</span></a>
+        <a href="#reparto">Delivery <span>›</span></a>
+        <a href="#caja">Caja y ganancias <span>›</span></a>
+        <a href="#clientes">Clientes que vuelven <span>›</span></a>
+        <a href="#mesas">Mesas y placas NFC <span>›</span></a>
+        <a href="#precios">Planes <span>›</span></a>
+        <button onclick="openBusinessPanel()">Iniciar sesión <span>›</span></button>
+        <a href="visor.html" class="btn btn-glass">Ver la demo en vivo</a>
+      </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- ========== HERO (frases dinámicas) ========== -->
-    <section class="sec" style="padding-top:48px">
-      <div class="glow" style="top:-140px;left:0"></div>
-      <div class="wrap grid lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-7 space-y-6">
-          <span class="tag"><img class="emo" src="img/icons_index/carrito.png" alt=""> GEINZ TECH · Tu tienda propia ·
-            sin intermediarios</span>
-          <h1 id="heroTitle"
-            class="hero-title rot text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.08] grad max-w-3xl"
-            aria-live="polite">Tu tienda online con carrito de compras y 0% de comisión.</h1>
-          <p id="heroSub" class="hero-sub rot text-gray-300 text-base sm:text-lg max-w-xl leading-relaxed font-light">
-            Recibe pedidos directo en tu WhatsApp, conoce quién te compra y haz que vuelvan con tu tarjeta de puntos 3D.
-            Tus clientes piden con un toque desde la mesa o desde tu enlace, y el 100% de la venta es tuyo.</p>
-          <div class="rot-dots" id="heroDots" role="tablist" aria-label="Frases del hero"></div>
-          <div class="flex flex-col sm:flex-row gap-3 pt-2">
-            <a href="visor.html" class="btn btn-main">Ver Demo Interactiva en Vivo</a>
-            <a href="logindata/login.html?destino=registro" class="btn btn-ghost">Crear mi tienda gratis</a>
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="pill-new rv"><b>NUEVO</b> Pedidos online directo a tu panel, no a WhatsApp</span>
+          <h1 class="display rv" style="--i:1">
+            <span class="grad">Cuando los pedidos no paran,</span><br>
+            <span class="rot-line">Geinz los <span class="rot-word" id="rotWord"><span>ordena.</span></span></span>
+          </h1>
+          <p class="lead rv" style="--i:2">Tu propia web para vender, con carrito, delivery, mesas y puntos, y un panel
+            donde cada pedido llega <span class="hl">al instante</span>: con dirección, pago y vuelto. Controla caja,
+            stock, trabajadores y clientes. <span class="hl">Sin comisión por pedido.</span></p>
+          <div class="hero-cta rv" style="--i:3">
+            <a href="#demo" class="btn btn-main">Agenda una demo
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a href="visor.html" class="btn btn-glass">Ver la demo en vivo</a>
           </div>
-          <div class="grid grid-cols-3 gap-3 pt-4 max-w-md">
-            <div>
-              <p class="text-2xl font-extrabold">0%</p>
-              <p class="text-xs text-gray-500">comisión por pedido</p>
-            </div>
-            <div>
-              <p class="text-2xl font-extrabold">10 s</p>
-              <p class="text-xs text-gray-500">para probar la demo</p>
-            </div>
-            <div>
-              <p class="text-2xl font-extrabold">0</p>
-              <p class="text-xs text-gray-500">apps que instalar</p>
-            </div>
+          <div class="hero-pills rv" style="--i:4">
+            <span class="chip"><span class="dot live"></span> 0% de comisión por pedido</span>
+            <span class="chip"><img src="img/landing/yape.webp" alt=""> Yape</span>
+            <span class="chip"><img src="img/landing/plin.webp" alt=""> Plin</span>
+            <span class="chip"><img src="img/landing/efectivo.webp" alt=""> Efectivo con vuelto</span>
           </div>
         </div>
-        <div class="lg:col-span-5 flex justify-center items-center">
-          <img src="img/geinzz__nfc.webp" alt="Placa NFC GEINZ TECH y tienda digital en celular" class="hero-img"
-            fetchpriority="high">
-        </div>
-      </div>
-    </section>
 
-    <!-- ========== QUÉ ES GEINZ TECH (propósito de la app, texto fijo y visible) ========== -->
-    <section id="que-es" class="sec" style="padding-top:0">
-      <div class="wrap">
-        <div class="card p-7 md:p-9" style="border-color:rgba(139,92,246,.3)">
-          <p class="eyebrow">¿Qué es GEINZ TECH?</p>
-          <h2 class="t mt-2">Una plataforma para que tu negocio venda y se promocione desde un solo lugar</h2>
-          <p class="text-gray-300 font-light leading-relaxed mt-4 max-w-3xl">GEINZ TECH es una plataforma para negocios
-            locales de Perú. Desde un panel web creas tu tienda online con carrito de compras, recibes pedidos en tu
-            WhatsApp, conoces a tus clientes y los fidelizas con placas NFC y tarjeta de puntos. Además, desde el mismo
-            panel puedes <strong class="text-white">publicar tu contenido en Facebook, Instagram y subir videos a tu
-              canal de YouTube</strong>, sin salir de GEINZ TECH.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== BENEFICIOS ========== -->
-    <section id="beneficios" class="sec reveal">
-      <div class="glow" style="top:10%;left:-10%"></div>
-      <div class="wrap">
-        <div class="max-w-2xl mb-12 space-y-3">
-          <p class="eyebrow">Todo lo que tu negocio gana</p>
-          <h2 class="t">Deja de vender a ciegas. Conoce y controla tu negocio.</h2>
-          <p class="text-gray-400 font-light">Una carta de papel o un chat de WhatsApp te dejan sin datos. Con GEINZ
-            cada venta te enseña algo y cada cliente tiene un motivo para volver.</p>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <article class="card benefit">
-            <div class="ico"><img class="emo" src="img/icons_index/clientes.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Sabe quién te compra</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Mira qué clientes han comprado, quién es tu
-              cliente más fiel y quién es el más recurrente. Ya no dependes de tu memoria.</p>
-            <span class="gain">✓ Clientes identificados</span>
-          </article>
-          <article class="card benefit">
-            <div class="ico"><img class="emo" src="img/icons_index/recibos.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Cuadra tu caja más rápido</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Todos tus pedidos y ventas del día quedan
-              registrados con su estado. Al cerrar, cuadras en minutos y no con cuaderno y calculadora.</p>
-            <span class="gain">✓ Cierre de caja sin dolor de cabeza</span>
-          </article>
-          <article class="card benefit">
-            <div class="ico"><img class="emo" src="img/icons_index/internet.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Tu presencia digital con tu propio dominio</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Ten tu tienda en <span
-                class="text-gray-200">www.tunegocio.com</span> y no en un enlace genérico. Se ve profesional, se
-              recuerda fácil y genera confianza.</p>
-            <span class="gain">✓ Dominio personalizado</span>
-          </article>
-          <article class="card benefit">
-            <div class="ico"><img class="emo" src="img/icons_index/chat.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Enlaces que se ven profesionales al compartir</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Cuando compartes tu tienda o tu tarjeta de
-              fidelización por WhatsApp o redes, sale con tu logo, título y foto (Meta OG). Tus clientes lo abren más.
-            </p>
-            <span class="gain">✓ Vista previa con tu marca</span>
-          </article>
-          <article class="card benefit">
-            <div class="ico"><img class="emo" src="img/icons_index/rayo.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Cambios en tiempo real</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Cambia precios, apaga lo agotado y ajusta
-              tus horarios desde el celular. Se actualiza al instante en tu carta, tus placas y tus enlaces.</p>
-            <span class="gain">✓ Sin reimprimir ni esperar</span>
-          </article>
-          <article class="card benefit">
-            <div class="ico"><img class="emo" src="img/icons_index/mapa%20(1).png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Que te encuentren y lleguen fácil</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Tus clientes ven dónde estás y crean la
-              ruta con un toque, directo en su mapa. Menos llamadas de "¿dónde queda?" y más visitas.</p>
-            <span class="gain">✓ Ubicación y ruta en un clic</span>
-          </article>
-        </div>
-
-        <div class="mt-16">
-          <div class="max-w-2xl mb-8 space-y-3">
-            <p class="eyebrow">Así se ve tu enlace al compartirlo</p>
-            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tu marca en cada mensaje, con GEINZ o con tu
-              dominio</h3>
-            <p class="text-gray-400 font-light text-sm">Comparte tu tienda o tu tarjeta de fidelización y mira cómo la
-              ve tu cliente en WhatsApp. Empieza con el enlace de GEINZ y, cuando quieras, pasa a tu propio dominio.</p>
-          </div>
-          <div class="grid md:grid-cols-2 gap-5">
-            <div class="card p-5">
-              <span class="og-label bad">Con enlace GEINZ</span>
-              <div class="og-image-container">
-                <img src="img/dominio2.png" alt="Vista previa de un enlace compartido con GEINZ" class="og-image"
-                  loading="lazy">
+        <!-- Escena: el cliente pide en su celular → llega al panel -->
+        <div class="scene rv" style="--i:2" id="heroScene" aria-label="Ejemplo: un cliente pide desde su celular y el pedido llega al panel del negocio" role="img">
+          <div class="phone" id="heroPhone">
+            <div class="screen">
+              <div class="notch"></div>
+              <div class="mstore">
+                <div class="cover"></div>
+                <div class="biz">
+                  <div class="logo">🍗</div>
+                  <div>
+                    <div class="name">Pollería La Brasa</div>
+                    <div class="open"><span class="dot live"></span> Abierto · Cierra en 47 min</div>
+                  </div>
+                </div>
+                <div class="pts"><span>Tienes <b>38 puntos</b></span><span style="opacity:.8">mostrar tarjeta ›</span></div>
+                <div class="tabs"><span class="on">Combos</span><span>Pollos</span><span>Bebidas</span></div>
+                <div class="items">
+                  <div class="it"><div class="ph">🍗</div><div><b>1/4 de pollo + papas</b><small>Desde S/ 16.00</small></div><div class="add">+</div></div>
+                  <div class="it"><div class="ph">🍔</div><div><b>Combo Urbano</b><small>S/ 8.50 · solo hoy</small></div><div class="add">+</div></div>
+                  <div class="it"><div class="ph">🥤</div><div><b>Chicha morada 1 L</b><small>S/ 7.00</small></div><div class="add">+</div></div>
+                  <div class="it agot"><div class="ph">🥗</div><div><b>Ensalada fresca</b><small>S/ 9.00</small></div><div class="add">AGOTADO</div></div>
+                </div>
+                <div class="cartbar" id="heroCart"><span>Ver carrito · 4</span><span>S/ 47.70</span></div>
               </div>
-              <p class="text-gray-400 text-xs mt-3 font-light">
-                Disponible desde el Plan Digital: tu logo y tu título al compartir.
-              </p>
             </div>
-            <div class="card p-5" style="border-color:rgba(168,85,247,.45)">
-              <span class="og-label good">Con tu dominio personalizado</span>
-              <div class="og-image-container">
-                <img src="img/dominio1.png" alt="Vista previa con tu dominio personalizado" class="og-image"
-                  loading="lazy">
+          </div>
+
+          <div class="dash">
+            <div class="notif" id="heroNotif">
+              <div class="ni"><img src="img/landing/logo.webp" alt=""></div>
+              <div><b>Nuevo pedido</b><small id="heroNotifTxt">4 ítems · S/ 47.70 · Delivery</small></div>
+              <span class="when">ahora</span>
+            </div>
+            <div class="glass deep board">
+              <div class="board-h"><b>Pedidos en vivo</b><span class="chip" style="padding:4px 9px;font-size:10px"><span class="dot live"></span> Hoy</span></div>
+              <div class="board-cols">
+                <div class="bcol" id="colPend"><span><i class="dot" style="background:var(--warn)"></i>Pendiente</span></div>
+                <div class="bcol" id="colProc"><span><i class="dot" style="background:var(--info)"></i>En proceso</span>
+                  <div class="ocard"><b>#4817</b><small>Recojo · 10–15 min</small></div>
+                </div>
+                <div class="bcol" id="colListo"><span><i class="dot" style="background:var(--ok)"></i>Listo</span>
+                  <div class="ocard"><b>#4815</b><small>Mesa 6</small></div>
+                  <div class="ocard"><b>#4814</b><small>Delivery</small></div>
+                </div>
               </div>
-              <p class="text-gray-300 text-xs mt-3 font-light">
-                Tu marca de principio a fin:
-                <span class="text-purple-300 font-semibold">www.tunegocio.com</span>
-                y tu tarjeta de fidelización con tu nombre.
-              </p>
+              <div class="kpis">
+                <div class="kpi"><small>Ventas de hoy</small><b class="tnum" id="kpiVentas">S/ 1,236</b></div>
+                <div class="kpi"><small>Atendidos</small><b class="tnum" id="kpiAt">58</b></div>
+                <div class="kpi"><small>Anulados</small><b class="tnum">1</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-tag" style="left:44%;bottom:6px"><span class="dot" style="background:var(--warn)"></span> Paga con S/ 50 · vuelto S/ 2.30</div>
+        </div>
+      </div>
+      <p class="wrap micro" style="margin-top:6px">Datos de ejemplo. Negocio y cliente de prueba.</p>
+    </section>
+
+    <!-- ===================== FRANJA ===================== -->
+    <section aria-label="Lo que incluye Geinz" style="padding:8px 0 24px">
+      <div class="marquee">
+        <div class="marquee-track" id="marquee">
+          <span class="chip"><img src="img/landing/i_delivery.webp" alt=""> Delivery por calle, zona o distancia</span>
+          <span class="chip"><img src="img/landing/i_recibos.webp" alt=""> Cuadre de caja por método de pago</span>
+          <span class="chip"><img src="img/landing/i_tarjeta.webp" alt=""> Tarjeta de puntos digital</span>
+          <span class="chip"><img src="img/landing/i_tienda.webp" alt=""> Mesas con QR y placas NFC</span>
+          <span class="chip"><img src="img/landing/i_trabajador.webp" alt=""> Planilla y roles</span>
+          <span class="chip"><img src="img/landing/i_graficos.webp" alt=""> Costo y margen por producto</span>
+          <span class="chip"><img src="img/landing/i_megafono.webp" alt=""> Publica en Facebook, Instagram y YouTube</span>
+          <span class="chip"><img src="img/landing/i_celular.webp" alt=""> Panel instalable como app</span>
+          <span class="chip"><img src="img/landing/i_rayo.webp" alt=""> Varias sucursales en un solo dispositivo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RUBROS ===================== -->
+    <section id="rubros" class="sec">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <p class="eyebrow">Hecho para negocios con movimiento</p>
+          <h2 class="h2">¿Qué tipo de negocio tienes?</h2>
+          <p class="lead">El mismo sistema se adapta a cada rubro: enciendes lo que usas y apagas lo que no. Elige el
+            tuyo y mira cómo te ayuda.</p>
+        </div>
+
+        <div class="rv" style="--i:1">
+          <div class="seg" role="tablist" aria-label="Tipo de negocio" id="segTabs">
+            <span class="seg-ind" id="segInd"></span>
+          </div>
+          <div class="glass card seg-panel spot" id="segPanel" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ASÍ TE LLEGA UN PEDIDO ===================== -->
+    <section id="como-funciona" class="sec">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <p class="eyebrow">Así viaja un pedido</p>
+          <h2 class="h2">Del celular de tu cliente a tu panel, <span class="grad">sin idas y vueltas</span></h2>
+          <p class="lead">El cliente pide en tu web y el pedido llega completo a tu panel, con todo lo que necesitas
+            para despacharlo. WhatsApp queda solo para llamar o escribir, si hace falta.</p>
+        </div>
+
+        <div class="flow">
+          <div class="flow-steps" id="flowSteps">
+            <article class="fstep on" data-step="0">
+              <span class="num">1</span>
+              <h3 class="h3">El cliente arma su pedido</h3>
+              <p class="body">Opciones obligatorias y opcionales por producto: tamaño con costo extra, cremas, tipo de pan,
+                la bebida del combo. Así el pedido llega <span class="hl">completo</span>.</p>
+              <div class="chips"><span class="chip p">Cupón de descuento</span><span class="chip p">«¡Ya tienes delivery gratis!»</span><span class="chip p">Gana puntos al pedir</span></div>
+              <div class="scr-inline"></div>
+            </article>
+            <article class="fstep" data-step="1">
+              <span class="num">2</span>
+              <h3 class="h3">Completa entrega y pago</h3>
+              <p class="body">Delivery con buscador de calles, recojo en local o punto de entrega. Paga con Yape, Plin
+                o efectivo, y si es efectivo le preguntamos <span class="hl">con cuánto paga</span>: tu repartidor ya
+                sale con el vuelto.</p>
+              <div class="scr-inline"></div>
+            </article>
+            <article class="fstep" data-step="2">
+              <span class="num">3</span>
+              <h3 class="h3">Llega a tu panel al instante</h3>
+              <p class="body">Notificación en el navegador y ficha con 3 pestañas: cliente y pago, entrega con ruta en
+                km, y productos con todas sus opciones. Un aviso te recuerda <span class="hl">llamar para evitar
+                  pedidos falsos</span>.</p>
+              <div class="chips"><span class="chip">Aceptar</span><span class="chip">Pausar</span><span class="chip">Rechazar</span><span class="chip p">Enviar a mi delivery</span></div>
+              <div class="scr-inline"></div>
+            </article>
+            <article class="fstep" data-step="3">
+              <span class="num">4</span>
+              <h3 class="h3">Lo mueves por el tablero</h3>
+              <p class="body">Pendiente → Pendiente de pago → En proceso, con tiempo estimado → Listo → Entregado. Todo tu
+                equipo ve lo mismo, en tiempo real.</p>
+              <div class="scr-inline"></div>
+            </article>
+            <article class="fstep" data-step="4">
+              <span class="num">5</span>
+              <h3 class="h3">Tu cliente lo sigue en vivo</h3>
+              <p class="body">Página de seguimiento paso a paso, con tiempo estimado, código y QR para mostrar en el
+                local. Le avisamos: «¡Tu pedido está en preparación!» y «¡Tu pedido está listo!».</p>
+              <div class="scr-inline"></div>
+            </article>
+            <article class="fstep" data-step="5">
+              <span class="num">6</span>
+              <h3 class="h3">Y se registra solo</h3>
+              <p class="body">Cada venta entra al historial con su total, ticket promedio, cuadre por método de pago y
+                origen: online, recojo, mesa o venta directa. Al aceptar, el cliente gana sus puntos automáticamente.</p>
+              <div class="scr-inline"></div>
+            </article>
+          </div>
+          <div class="flow-device" aria-hidden="true">
+            <div class="phone">
+              <div class="screen">
+                <div class="notch"></div>
+                <div class="scr-wrap" id="flowScreen"></div>
+              </div>
+            </div>
+            <div class="flow-progress" id="flowProg"></div>
+          </div>
+        </div>
+
+        <!-- Pantallas de ejemplo (plantillas) -->
+        <template id="scr0">
+          <div class="scr">
+            <div class="t">Hamburguesa Clásica</div>
+            <div class="sub">S/ 14.90 · Pan artesanal, carne 150 g</div>
+            <div class="box"><div class="row"><b>Tamaño</b><span class="req">OBLIGATORIO</span></div>
+              <div class="opt"><span>Regular</span><span>S/ 0</span></div>
+              <div class="opt sel"><span>Grande ✓</span><span>+S/ 2.00</span></div></div>
+            <div class="box"><div class="row"><b>Cremas</b><span class="opc">OPCIONAL</span></div>
+              <div class="opt sel"><span>Mayonesa ✓</span></div>
+              <div class="opt sel"><span>Ají ✓</span></div>
+              <div class="opt"><span>Ketchup</span></div></div>
+            <div class="box"><div class="row"><b>Bebida del combo</b><span class="req">ELIGE 1</span></div>
+              <div class="opt sel"><span>Gaseosa 500 ml · helada ✓</span></div></div>
+            <div class="note g">¡Ya tienes delivery gratis!</div>
+            <div class="note p">Ganas 7 puntos con este pedido</div>
+            <div class="cta">Agregar · S/ 16.90</div>
+          </div>
+        </template>
+        <template id="scr1">
+          <div class="scr">
+            <div class="t">Completar pedido</div>
+            <div class="sub">Un último paso y tu pedido le llega al negocio</div>
+            <div class="segm"><span class="on">Delivery</span><span>Recojo</span><span>Punto</span></div>
+            <div class="box"><b>Dirección</b><div class="opt"><span>🔎 Jr. Ejemplo 123, Barranca</span></div></div>
+            <div class="box"><b>Pago</b>
+              <div class="paychips" style="margin-top:6px"><span>Yape</span><span>Plin</span><span class="on">Efectivo</span></div>
+              <div style="margin-top:8px;font-weight:650">¿Con cuánto pagas?</div>
+              <div class="paychips" style="margin-top:5px"><span>Exacto</span><span>S/ 10</span><span>S/ 20</span><span class="on">S/ 50</span><span>S/ 100</span><span>S/ 200</span></div></div>
+            <div class="box"><b>Notas</b><div class="sub" style="margin-top:4px">sin cebolla, ají aparte</div></div>
+            <div class="row" style="font-weight:800;font-size:13px;padding:2px 4px"><span>Total</span><span>S/ 47.70</span></div>
+            <div class="cta">Enviar pedido</div>
+          </div>
+        </template>
+        <template id="scr2">
+          <div class="scr">
+            <div class="notif" style="margin:0"><div class="ni"><img src="img/landing/logo.webp" alt=""></div><div><b>Nuevo pedido</b><small>4 ítems · S/ 47.70 · Delivery</small></div></div>
+            <div class="row"><span class="t">Pedido #4821</span><span class="req">PENDIENTE</span></div>
+            <div class="tabsx"><span class="on">Cliente y pago</span><span>Entrega</span><span>Productos</span></div>
+            <div class="box"><b>Cliente de prueba</b><div class="sub" style="margin-top:3px">999 000 111</div>
+              <div class="mini-btns" style="margin-top:8px"><span>Escribir</span><span>Llamar</span><span>Copiar</span></div></div>
+            <div class="box"><div class="row"><span>Efectivo</span><b>Paga con S/ 50</b></div><div class="row sub" style="margin-top:4px"><span>Vuelto</span><span>S/ 2.30</span></div></div>
+            <div class="box"><div class="row"><span>Ruta del local al cliente</span><b>2.4 km</b></div><div class="row sub" style="margin-top:4px"><span>Envío</span><span>Gratis</span></div></div>
+            <div class="note y">⚠ Llama al cliente para confirmar y evitar pedidos falsos</div>
+            <div class="acts"><span class="a">Aceptar</span><span class="p">Pausar</span><span class="r">Rechazar</span></div>
+          </div>
+        </template>
+        <template id="scr3">
+          <div class="scr">
+            <div class="t">Pedidos online</div>
+            <div class="paychips"><span class="on">Hoy</span><span>🔎 Código</span><span>Escanear</span></div>
+            <div class="kan">
+              <div class="col"><span><i class="dot" style="background:var(--warn)"></i>Pendiente</span><div class="oc">#4822<small>Delivery</small></div></div>
+              <div class="col"><span><i class="dot" style="background:#f472b6"></i>Pend. de pago</span><div class="oc">#4820<small>Yape</small></div></div>
+              <div class="col"><span><i class="dot" style="background:var(--info)"></i>En proceso</span><div class="oc" style="outline:1px solid var(--p2)">#4821<small>20–30 min</small></div><div class="oc">#4819<small>10–15 min</small></div></div>
+              <div class="col"><span><i class="dot" style="background:var(--ok)"></i>Listo</span><div class="oc">#4818<small>Recojo</small></div></div>
+            </div>
+            <div class="box"><div class="row"><span>Entregados hoy</span><b>54</b></div></div>
+            <div class="box"><div class="row"><span>En pausa</span><b>1</b></div></div>
+          </div>
+        </template>
+        <template id="scr4">
+          <div class="scr">
+            <div class="t">Tu pedido #4821</div>
+            <div class="note p">¡Tu pedido está en preparación!</div>
+            <div class="box track">
+              <div class="d"><i></i><span><b>Recibido</b><small>7:42 p. m.</small></span></div>
+              <div class="d"><i></i><span><b>Aceptado</b><small>7:43 p. m.</small></span></div>
+              <div class="c"><i></i><span><b>En preparación</b><small>Llega en 20–30 min</small></span></div>
+              <div><i></i><span><b>En camino</b></span></div>
+              <div><i></i><span><b>Entregado</b></span></div>
+            </div>
+            <div class="box row"><span><b>Código</b><br><span style="font-size:18px;font-weight:800;letter-spacing:.06em">GZ-4821</span><br><small class="sub">Muéstralo en el local</small></span><svg class="qr qr-gen" viewBox="0 0 21 21"></svg></div>
+          </div>
+        </template>
+        <template id="scr5">
+          <div class="scr">
+            <div class="t">Historial de ventas · Hoy</div>
+            <div class="kan">
+              <div class="col"><span>Total vendido</span><b style="font-size:15px">S/ 1,284.50</b></div>
+              <div class="col"><span>Ticket promedio</span><b style="font-size:15px">S/ 22.10</b></div>
+            </div>
+            <div class="box"><b>Cuadre por método de pago</b>
+              <div class="bars" style="margin-top:8px">
+                <div class="row sub"><span>Yape / Plin</span><span>S/ 702.40</span></div><div class="bar"><i style="width:55%;background:#a855f7"></i></div>
+                <div class="row sub"><span>Efectivo</span><span>S/ 466.10</span></div><div class="bar"><i style="width:36%;background:#34d399"></i></div>
+                <div class="row sub"><span>Tarjeta</span><span>S/ 116.00</span></div><div class="bar"><i style="width:9%;background:#60a5fa"></i></div>
+              </div></div>
+            <div class="box"><b>Origen de las ventas</b>
+              <div class="paychips" style="margin-top:6px"><span class="on">Online 48%</span><span>Mesa 31%</span><span>Recojo 14%</span><span>Directa 7%</span></div></div>
+            <div class="paychips"><span>CSV</span><span>Excel</span><span>PDF</span></div>
+          </div>
+        </template>
+        <p class="micro rv" style="margin-top:18px">Pantallas con datos de ejemplo.</p>
+      </div>
+    </section>
+
+    <!-- ===================== DELIVERY ===================== -->
+    <section id="reparto" class="sec">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <div class="sec-head rv" style="margin-bottom:28px">
+              <p class="eyebrow">Delivery inteligente</p>
+              <h2 class="h2">Cobra el envío justo, a cada calle</h2>
+              <p class="lead">Arma tu tarifa como funciona tu ciudad. Tu cliente ve el costo exacto antes de pedir y tú
+                mandas el pedido a tu repartidor con un toque.</p>
+            </div>
+            <div class="dtabs rv" style="--i:1" role="tablist" aria-label="Formas de cobrar el delivery" id="dTabs">
+              <button class="dtab press" role="tab" aria-selected="true" data-l="calles"><b>Por calles</b><small>Cada calle con su precio, o importar todas</small></button>
+              <button class="dtab press" role="tab" aria-selected="false" data-l="zonas"><b>Zonas dibujadas</b><small>Dibujas la zona en el mapa</small></button>
+              <button class="dtab press" role="tab" aria-selected="false" data-l="dist"><b>Por distancia</b><small>Precio según los km</small></button>
+              <button class="dtab press" role="tab" aria-selected="false" data-l="lugares"><b>Por lugares</b><small>«Centro S/ 3», «Chakila S/ 4»</small></button>
+            </div>
+            <div class="grid g2 rv" style="--i:2;margin-top:18px">
+              <div class="glass thin card sm"><div class="h4">🌙 Recargo por horario</div><p class="small" style="margin-top:6px">Ej. +S/ 1 de 10:00 p. m. a 11:59 p. m.</p></div>
+              <div class="glass thin card sm"><div class="h4">🎁 Envío gratis desde S/ 30</div><p class="small" style="margin-top:6px">Tú pones el monto mínimo.</p></div>
+              <div class="glass thin card sm"><div class="h4">🛵 Mis repartidores</div><p class="small" style="margin-top:6px">Nombre, WhatsApp, foto y mensaje listo para mandarles el pedido.</p></div>
+              <div class="glass thin card sm"><div class="h4">⏱ Tiempos estimados</div><p class="small" style="margin-top:6px">Delivery 20–30 min, recojo 10–15 min. Editables en cada pedido.</p></div>
+            </div>
+          </div>
+          <div class="rv" style="--i:1">
+            <div class="map" id="dMap">
+              <svg viewBox="0 0 400 320" aria-hidden="true">
+                <g stroke="rgba(255,255,255,.08)" stroke-width="7" fill="none" stroke-linecap="round">
+                  <path d="M-10 60 L410 90" /><path d="M-10 150 L410 165" /><path d="M-10 240 L410 230" /><path d="M-10 300 L410 290" />
+                  <path d="M60 -10 L80 330" /><path d="M150 -10 L160 330" /><path d="M245 -10 L240 330" /><path d="M330 -10 L320 330" />
+                  <path d="M-10 330 L200 -10" stroke-width="5" />
+                </g>
+                <g class="layer on" data-l="calles" stroke-width="7" fill="none" stroke-linecap="round">
+                  <path d="M-10 150 L410 165" stroke="#a855f7" /><path d="M150 -10 L160 330" stroke="#34d399" />
+                  <path d="M-10 240 L410 230" stroke="#fbbf24" /><path d="M245 -10 L240 330" stroke="#60a5fa" />
+                </g>
+                <g class="layer" data-l="zonas" stroke-width="2">
+                  <path d="M40 40 L210 55 L220 175 L60 190 Z" fill="rgba(168,85,247,.25)" stroke="#a855f7" />
+                  <path d="M220 60 L380 80 L370 200 L225 178 Z" fill="rgba(52,211,153,.2)" stroke="#34d399" />
+                  <path d="M60 195 L222 182 L230 300 L70 300 Z" fill="rgba(251,191,36,.18)" stroke="#fbbf24" />
+                </g>
+                <g class="layer" data-l="dist" fill="none" stroke-width="2">
+                  <circle cx="160" cy="160" r="60" stroke="#a855f7" fill="rgba(168,85,247,.14)" />
+                  <circle cx="160" cy="160" r="115" stroke="#a855f7" stroke-dasharray="5 6" />
+                  <circle cx="160" cy="160" r="175" stroke="rgba(168,85,247,.5)" stroke-dasharray="5 6" />
+                </g>
+                <g class="layer" data-l="lugares">
+                  <circle cx="110" cy="105" r="34" fill="rgba(168,85,247,.25)" stroke="#a855f7" stroke-width="2" />
+                  <circle cx="300" cy="230" r="40" fill="rgba(52,211,153,.2)" stroke="#34d399" stroke-width="2" />
+                  <text x="110" y="109" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Centro S/ 3</text>
+                  <text x="300" y="234" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Chakila S/ 4</text>
+                </g>
+                <path class="route" d="M160 160 L160 165 L240 168 L242 232 L300 230" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" />
+                <g><circle cx="160" cy="160" r="13" fill="#7c3aed" stroke="#fff" stroke-width="3" /><text x="160" y="165" text-anchor="middle" font-size="12">🏪</text></g>
+                <g><circle cx="300" cy="230" r="11" fill="#fff" /><circle cx="300" cy="230" r="5" fill="#7c3aed" /></g>
+              </svg>
+              <div class="map-tags" id="dTags"></div>
+            </div>
+            <p class="micro" style="margin-top:10px">Mapa ilustrativo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MÉTODOS DE PAGO ===================== -->
+    <section id="pagos" class="sec">
+      <div class="wrap">
+        <div class="sec-head center rv">
+          <p class="eyebrow">Métodos de pago</p>
+          <h2 class="h2">Cobra como ya te pagan en el Perú</h2>
+          <p class="lead">Yape y Plin con tu QR, efectivo, tarjeta y Agora. Cada método se enciende o se apaga. Al
+            cliente solo le mostramos parte del nombre del titular.</p>
+        </div>
+        <div class="paylogos">
+          <div class="glass paylogo rv" style="--i:0"><img src="img/landing/yape.webp" alt="Yape"><span>Yape</span></div>
+          <div class="glass paylogo rv" style="--i:1"><img src="img/landing/plin.webp" alt="Plin"><span>Plin</span></div>
+          <div class="glass paylogo rv" style="--i:2"><img src="img/landing/efectivo.webp" alt="Efectivo"><span>Efectivo</span></div>
+          <div class="glass paylogo rv" style="--i:3"><img src="img/landing/visa.webp" alt="Visa"><span>Visa</span></div>
+          <div class="glass paylogo rv" style="--i:4"><img src="img/landing/mastercard.webp" alt="Mastercard"><span>Mastercard</span></div>
+          <div class="glass paylogo rv" style="--i:5"><img src="img/landing/agora.webp" alt="Agora"><span>Agora</span></div>
+        </div>
+
+        <div class="glass purple card rv" style="margin-top:22px">
+          <div class="split" style="gap:28px">
+            <div>
+              <p class="label">Pruébalo · pedido de S/ 47.70 en efectivo</p>
+              <h3 class="h3">«¿Con cuánto pagas?»</h3>
+              <p class="body" style="margin-top:8px">Tu cliente lo elige al pedir. Tu repartidor ya sabe cuánto vuelto
+                llevar y nadie espera en la puerta buscando sencillo.</p>
+              <div class="vchips" id="vChips" style="margin-top:18px"></div>
+            </div>
+            <div class="vuelto">
+              <div class="vres"><span class="big tnum" id="vOut">S/ 2.30</span><span class="body">de vuelto</span></div>
+              <p class="small" id="vMsg">Tu repartidor sale con S/ 2.30 de sencillo.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== PUBLICACIONES CON IA + FACEBOOK ========== -->
-    <section id="publicaciones" class="sec reveal">
-      <div class="glow" style="top:10%;left:-10%"></div>
-      <div class="wrap grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <p class="eyebrow">Marketing con Inteligencia Artificial</p>
-          <h2 class="t">Sube una foto y deja que la IA cree tu publicación</h2>
-          <p class="text-gray-400 font-light leading-relaxed">Crea publicaciones para tus productos y promociones sin
-            salir de GEINZ. Pasas la imagen, la inteligencia artificial te arma el texto, y con tu página de Facebook
-            conectada lo publicas en tu tienda y en Facebook a la vez.</p>
-          <ol class="list-none p-0 m-0 grid sm:grid-cols-3 gap-4 pt-2">
-            <li class="card p-5">
-              <div class="ico"><img class="emo" src="img/icons_index/camara.png" alt=""></div>
-              <h3 class="font-bold text-sm mt-4">1. Sube tu imagen</h3>
-              <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">La foto de tu producto, plato o
-                promoción.</p>
-            </li>
-            <li class="card p-5">
-              <div class="ico"><img class="emo" src="img/icons_index/estrellas.png" alt=""></div>
-              <h3 class="font-bold text-sm mt-4">2. La IA crea el texto</h3>
-              <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Obtienes una publicación lista para
-                revisar y ajustar a tu gusto.</p>
-            </li>
-            <li class="card p-5">
-              <div class="ico"><img class="emo" src="img/icons_index/megafono.png" alt=""></div>
-              <h3 class="font-bold text-sm mt-4">3. Publica en un clic</h3>
-              <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Sale en tu tienda y en tu Página de
-                Facebook al mismo tiempo.</p>
-            </li>
-          </ol>
-          <ul class="check list-none p-0">
-            <li>Conexión directa con tu Página de Facebook</li>
-            <li>Un solo lugar para vender y para promocionar</li>
-            <li>Ahorra tiempo y deja de pagar a alguien solo para redactar tus posts</li>
-          </ul>
+    <!-- ===================== CAJA Y GANANCIAS ===================== -->
+    <section id="caja" class="sec">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <p class="eyebrow">Caja y ganancias</p>
+          <h2 class="h2">¿Sabes cuánto te quedó hoy? <span class="grad">Geinz sí.</span></h2>
+          <p class="lead">Al cerrar sabes cuánto debe haber en el cajón, cuánto entró por Yape y Plin, y cuánto ganaste
+            de verdad después de costos y sueldos.</p>
         </div>
-        <div class="lg:col-span-5">
-          <div class="ia-carousel" id="iaCarousel" role="group" aria-label="Ejemplos de publicaciones creadas con IA">
-            <img src="img/gen1.JPG" style="--ratio:5/5" alt="Paso 1: subir la imagen del producto" class="ia-slide on">
-            <img src="img/gen2.JPG" style="--ratio:5/5" alt="Paso 2: la IA genera el texto de la publicación"
-              class="ia-slide">
-            <img src="img/gen3.JPG" style="--ratio:5/5" alt="Paso 3: revisar y ajustar la publicación" class="ia-slide">
-            <img src="img/gen4.JPG" style="--ratio:5/5" alt="Publicación lista en la tienda y en Facebook"
-              class="ia-slide">
-            <div class="ia-dots" id="iaDots"></div>
+
+        <div class="grid g3">
+          <div class="glass card spot rv" style="--i:0">
+            <p class="label">Caja de hoy</p>
+            <div class="cash-total tnum">S/ 612.40</div>
+            <p class="small" style="margin-top:6px">Te quedó hoy</p>
+            <div class="statrow" style="margin-top:20px">
+              <div class="stat"><small>Vendiste</small><b class="tnum">S/ 1,284</b></div>
+              <div class="stat"><small>Gastos</small><b class="tnum">S/ 186</b></div>
+            </div>
+            <div class="glass thin card sm" style="margin-top:12px;border-color:rgba(52,211,153,.35)">
+              <p class="small">Efectivo en el cajón</p>
+              <b style="font-size:1.4rem;letter-spacing:-.03em" class="tnum">Debe haber S/ 466.10</b>
+            </div>
+          </div>
+          <div class="glass card spot rv" style="--i:1">
+            <p class="label">A dónde va cada sol</p>
+            <div class="meter"><i style="flex:44;background:#a855f7"></i><i style="flex:22;background:#60a5fa"></i><i style="flex:14;background:#fbbf24"></i><i style="flex:20;background:#34d399"></i></div>
+            <div class="legend"><span><i style="background:#a855f7"></i>Costo de productos</span><span><i style="background:#60a5fa"></i>Sueldos</span><span><i style="background:#fbbf24"></i>Gastos</span><span><i style="background:#34d399"></i>Te queda</span></div>
+            <div class="statrow" style="margin-top:20px">
+              <div class="stat"><small>Sueldos ganados</small><b class="tnum">S/ 2,640</b></div>
+              <div class="stat"><small>Falta pagar</small><b class="tnum" style="color:var(--t-amber)">S/ 880</b></div>
+            </div>
+            <p class="small" style="margin-top:14px">Planilla por rango de fechas: ventas − costo de productos − sueldos =
+              <span class="hl">lo que te queda a ti</span>.</p>
+          </div>
+          <div class="glass card spot rv" style="--i:2">
+            <p class="label">Margen por producto</p>
+            <div class="prow"><span>1/4 de pollo + papas</span><span class="m tnum">+S/ 6.80</span><span class="pct">42%</span></div>
+            <div class="prow"><span>Combo Urbano</span><span class="m tnum">+S/ 3.10</span><span class="pct">36%</span></div>
+            <div class="prow"><span>Chicha morada 1 L</span><span class="m tnum">+S/ 4.20</span><span class="pct">60%</span></div>
+            <div class="prow"><span>Gaseosa 500 ml</span><span class="m tnum">+S/ 1.35</span><span class="pct">45%</span></div>
+            <p class="small" style="margin-top:14px">Margen bruto, utilidad neta y ganancia por producto. Exporta a CSV,
+              Excel y PDF.</p>
+          </div>
+        </div>
+
+        <div class="split rv" style="margin-top:22px">
+          <div class="glass card">
+            <div class="grid g2">
+              <div><div class="ico"><img src="img/landing/i_recibos.webp" alt=""></div><h3 class="h4" style="margin-top:14px">Ticket a tu medida</h3><p class="small" style="margin-top:6px">Serie, numeración, vista previa en vivo y «Probar impresión». «Sin valor tributario» si aún no tienes RUC.</p></div>
+              <div><div class="ico"><img src="img/landing/i_dinero.webp" alt=""></div><h3 class="h4" style="margin-top:14px">Turnos y gastos</h3><p class="small" style="margin-top:6px">Caja por día, mes o turno. Anota gastos en insumos, otros gastos y retiros.</p></div>
+              <div><div class="ico"><img src="img/landing/i_paquete.webp" alt=""></div><h3 class="h4" style="margin-top:14px">Stock y producción</h3><p class="small" style="margin-top:6px">Stock bajo, «agotado hoy» con reactivación en un clic, y lo que se prepara vs. lo que está listo.</p></div>
+              <div><div class="ico"><img src="img/landing/i_trabajador.webp" alt=""></div><h3 class="h4" style="margin-top:14px">Trabajadores y roles</h3><p class="small" style="margin-top:6px">Permisos por trabajador y ventas por trabajador.</p></div>
+            </div>
+          </div>
+          <div class="win payroll mock-dark" aria-label="Ejemplo del panel de planilla" role="img">
+            <div class="win-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url">Trabajadores y planilla · 1 al 7 de este mes</span></div>
+            <div class="win-main">
+              <div class="w-kpis">
+                <div class="w-kpi"><small>Lo que vendiste</small><b>S/ 8,420</b></div>
+                <div class="w-kpi"><small>Falta pagar</small><b style="color:#fde68a">S/ 880</b></div>
+                <div class="w-kpi"><small>Lo que te queda a ti</small><b style="color:#a7f3d0">S/ 2,310</b></div>
+              </div>
+              <div class="w-card" style="margin-top:12px">
+                <small>Ventas vs. sueldos por día</small>
+                <div class="chart" id="payChart"></div>
+                <div class="legend"><span><i style="background:#A855F7"></i>Ventas</span><span><i style="background:#60A5FA"></i>Sueldos</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="micro rv" style="margin-top:14px">Cifras de ejemplo.</p>
+      </div>
+    </section>
+
+    <!-- ===================== CLIENTES QUE VUELVEN ===================== -->
+    <section id="clientes" class="sec">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <div class="sec-head rv" style="margin-bottom:28px">
+              <p class="eyebrow">Clientes que vuelven</p>
+              <h2 class="h2">Tus clientes vuelven solos</h2>
+              <p class="lead">Puntos automáticos en cada pedido, premios para canjear y cupones. Y cuando un buen cliente
+                deja de venir, Geinz te avisa.</p>
+            </div>
+            <div class="grid rv" style="--i:1;gap:12px">
+              <div class="risk">
+                <div class="avatar">MR</div>
+                <div style="flex:1"><b style="font-size:.95rem">Cliente en riesgo</b><p class="small">Compró 9 veces y lleva 34 días sin volver. Buen momento para escribirle.</p></div>
+                <span class="chip" style="background:#16a34a;border-color:transparent">WhatsApp</span>
+              </div>
+              <div class="grid g2" style="gap:12px">
+                <div class="glass thin card sm"><div class="h4">⭐ Reseñas con puntos</div><p class="small" style="margin-top:6px">El cliente gana puntos por opinar y tú respondes desde el panel.</p></div>
+                <div class="glass thin card sm"><div class="h4">🎟 Cupones con métricas</div><p class="small" style="margin-top:6px">% de descuento, vencimiento, límite de usos y quién lo usó.</p></div>
+                <div class="glass thin card sm"><div class="h4">🔁 Tasa de recompra</div><p class="small" style="margin-top:6px">Clientes fieles, recurrentes y nuevos. Top clientes y ticket promedio.</p></div>
+                <div class="glass thin card sm"><div class="h4">⏳ Puntos que vencen</div><p class="small" style="margin-top:6px">Con aviso previo al cliente para que vuelva a usarlos.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="rv" style="--i:1">
+            <div class="loyal-stage">
+              <div class="loyal" id="loyal" aria-label="Tarjeta de fidelidad de ejemplo. Puedes moverla.">
+                <div class="lv">NIVEL BRONCE · POLLERÍA LA BRASA</div>
+                <span class="chipc"></span>
+                <div class="pts tnum">38 <small>pts</small></div>
+                <div class="foot"><span>Cliente desde marzo<br><b>CLIENTE DE PRUEBA</b></span><span style="opacity:.85">Toca y mueve ↻</span></div>
+              </div>
+            </div>
+            <div class="glass card sm">
+              <div class="row" style="display:flex;justify-content:space-between;align-items:center"><b class="h4">Premio: 1/4 de pollo gratis</b><span class="small tnum">38 / 50</span></div>
+              <div class="prog" style="margin-top:10px;--v:.76"><i></i></div>
+              <p class="small" style="margin-top:8px">Te faltan 12 pts</p>
+              <p class="label" style="margin-top:20px">Día y hora en que más compran</p>
+              <div class="heat" id="heat"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== PUBLICAR EN REDES: FACEBOOK, INSTAGRAM Y YOUTUBE (NUEVO) ========== -->
-    <section id="redes" class="sec reveal">
-      <div class="glow" style="top:0;right:-10%"></div>
+    <!-- ===================== MESAS + PLACAS NFC ===================== -->
+    <section id="mesas" class="sec">
+      <span id="tap" style="position:absolute;top:0"></span>
       <div class="wrap">
-        <div class="max-w-3xl mb-12 space-y-3">
-          <p class="eyebrow">Todas tus redes en un solo lugar</p>
-          <h2 class="t">Publica en Facebook, Instagram y YouTube desde GEINZ TECH</h2>
-          <p class="text-gray-400 font-light leading-relaxed">Si tu negocio tiene redes sociales, no necesitas entrar
-            a cada app por separado. Desde tu panel de GEINZ TECH subes tu contenido una sola vez y lo distribuyes donde
-            quieras, con más flexibilidad y todo unificado.</p>
+        <div class="sec-head rv">
+          <p class="eyebrow">Mesas con QR y placas NFC</p>
+          <h2 class="h2">Tu salón lleno, <span class="grad">sin cuentas mezcladas</span></h2>
+          <p class="lead">Cada mesa con su placa NFC y QR. El cliente acerca el celular, pide desde la carta y el
+            pedido llega con su número de mesa. Tus mozos confirman y tú ves todo el salón en vivo.</p>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-5">
-          <article class="card p-7">
-            <div class="net-ico net-fb">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path
-                  d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21h3z" />
-              </svg>
+        <div class="split">
+          <div class="glass card rv">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+              <b class="h4">Salón · en vivo</b>
+              <div class="chips"><span class="chip" style="font-size:.72rem"><i class="dot" style="background:var(--ok)"></i>Libre</span><span class="chip" style="font-size:.72rem"><i class="dot" style="background:var(--p2)"></i>Ocupada</span><span class="chip" style="font-size:.72rem"><i class="dot" style="background:var(--warn)"></i>Reservada</span></div>
             </div>
-            <h3 class="text-lg font-bold mt-5">Facebook</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Conecta tu Fanpage y publica tu promoción
-              con hasta 5 imágenes, título, descripción y el enlace directo a tu carrito.</p>
-          </article>
-          <article class="card p-7">
-            <div class="net-ico net-ig">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            </div>
-            <h3 class="text-lg font-bold mt-5">Instagram</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Conecta tu cuenta de Instagram y publica
-              tu imagen con el título y la descripción que escribas, sin pasar por otra aplicación.</p>
-          </article>
-          <article class="card p-7" style="border-color:rgba(239,68,68,.35)">
-            <div class="net-ico net-yt">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path
-                  d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z" />
-              </svg>
-            </div>
-            <h3 class="text-lg font-bold mt-5">YouTube</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Conecta tu cuenta de Google y sube un
-              video con título y descripción directo a <strong class="text-gray-200">tu propio canal de
-                YouTube</strong>. Tú eliges si queda público, no listado o privado.</p>
-          </article>
-        </div>
-
-        <ul class="check list-none p-0 mt-8 grid sm:grid-cols-2 gap-x-8">
-          <li>Elige dónde publicar: tu perfil de GEINZ, solo Facebook, solo Instagram o solo YouTube</li>
-          <li>Conecta o cambia tu cuenta cuando quieras</li>
-          <li>Un solo panel para tu tienda, tus promociones y tus redes</li>
-          <li>Tú decides qué se publica: GEINZ TECH no publica nada sin que lo confirmes</li>
-        </ul>
-
-           <div class="card yt-note p-6 md:p-7 mt-8">
-          <h3 class="font-bold">Cómo usa GEINZ TECH los servicios de YouTube</h3>
-          <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">GEINZ TECH utiliza <strong
-              class="text-gray-200">YouTube API Services</strong> con un único permiso, el de subida de videos
-            (<code class="text-gray-300">youtube.upload</code>). Lo usamos solo para subir a tu canal el video que tú
-            eliges, con el título y la descripción que tú escribes. No leemos, listamos, editamos ni eliminamos otros
-            videos ni datos de tu canal. Puedes revocar el acceso en cualquier momento desde
-            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">los permisos de
-              tu cuenta de Google</a>.
-          </p>
-          <p class="text-gray-400 text-sm mt-3 font-light leading-relaxed">Al usar esta función aceptas las <a
-              href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Condiciones del servicio
-              de YouTube</a> y la <a href="https://policies.google.com/privacy" target="_blank"
-              rel="noopener noreferrer">Política de privacidad de Google</a>. Conoce cómo tratamos tus datos en nuestra
-            <a href="seguridad_geinz/politica_privacidad">Política de Privacidad</a>.
-          </p>
-          <p class="text-gray-400 text-sm mt-3 font-light leading-relaxed">Aquí explicamos qué datos de Google usamos y
-            para qué: <a href="seguridad_geinz/politica_privacidad#youtube">YouTube API Services en nuestra Política de
-              Privacidad</a>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== FÍSICO Y VIRTUAL ========== -->
-    <section id="fisico-virtual" class="sec reveal">
-      <div class="glow" style="top:0;right:-10%"></div>
-      <div class="wrap">
-        <div class="max-w-2xl mb-12 space-y-3">
-          <p class="eyebrow">Con local o sin local</p>
-          <h2 class="t">Para negocios físicos y también para tiendas 100% virtuales</h2>
-          <p class="text-gray-400 font-light">¿Tienes un local a la calle o vendes solo por Instagram, TikTok o
-            WhatsApp? GEINZ está adaptado para los dos casos. Elige el tuyo y mira cómo te sirve.</p>
-        </div>
-
-        <div class="grid lg:grid-cols-2 gap-6">
-          <article class="card p-8 flex flex-col">
-            <span class="tag self-start"><img class="emo" src="img/icons_index/tienda.png" alt=""> Negocio físico</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold mt-4 tracking-tight">Tienes un local, mesas o vitrina</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Restaurantes, cafeterías, licorerías,
-              minimarkets, tiendas de ropa y cualquier comercio donde el cliente llega a tu local.</p>
-            <ul class="check list-none p-0 mt-4 flex-1">
-              <li>Placa NFC + QR en cada mesa, mostrador o vitrina: piden acercando el celular</li>
-              <li>Pedidos para consumir en el local, para llevar o delivery por zonas</li>
-              <li>Pedido directo a cocina y a tu WhatsApp, con estados en tiempo real</li>
-              <li>Horarios por bloques y stock que se apaga cuando se agota</li>
-              <li>Ubicación y ruta en un toque para que te encuentren fácil</li>
-              <li>Tarjeta de puntos 3D para que vuelvan a tu local</li>
+            <div class="tables" id="tables"></div>
+            <p class="small" style="margin-top:14px">Toca una mesa para cambiar su estado.</p>
+          </div>
+          <div class="rv" style="--i:1">
+            <ul class="check">
+              <li>El mozo confirma el pedido antes de que llegue a cocina (opcional)</li>
+              <li>Reservas que se liberan solas si no llegan en X minutos</li>
+              <li>Sillas por mesa: límite de celulares conectados por el QR</li>
+              <li>El cliente pide boleta o factura al pedir la cuenta</li>
+              <li>El mozo puede subir el comprobante de pago</li>
+              <li>Permisos de mozos para liberar, cancelar o cambiar estados</li>
+              <li>Caja rápida (POS) con escáner por cámara y búsqueda por código</li>
             </ul>
-          </article>
+          </div>
+        </div>
 
-          <article class="card p-8 flex flex-col"
-            style="border-color:rgba(168,85,247,.45);background:linear-gradient(180deg,rgba(139,92,246,.08),var(--card) 55%)">
-            <span class="tag self-start"><img class="emo" src="img/icons_index/bolsa-artguru.png" alt=""> Negocio
-              virtual</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold mt-4 tracking-tight">Vendes online, sin local físico</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Emprendedores y marcas que venden por redes
-              sociales o WhatsApp y no tienen una tienda a la calle. No necesitas dirección física para empezar.</p>
-            <ul class="check list-none p-0 mt-4 flex-1">
-              <li>Tu propia tienda con carrito de compras y tu enlace (o tu dominio) para poner en la bio de Instagram,
-                TikTok o Facebook</li>
-              <li>Catálogo con fotos HD, variantes de talla y color, y stock por variante</li>
-              <li>Pedidos ordenados en tu panel, no perdidos entre chats</li>
-              <li>Zonas de reparto y coordinación de envío con el cliente por WhatsApp</li>
-              <li>Seguimiento de pedido para que tu cliente sepa en qué va su compra</li>
-              <li>Placas NFC o QR en tarjetas, empaques y stands de ferias que llevan a tu tienda</li>
-              <li>0% de comisión: dejas de depender de marketplaces y apps de delivery</li>
+        <!-- Placas NFC -->
+        <div class="glass purple card rv" style="margin-top:28px">
+          <div class="split">
+            <div>
+              <span class="chip p"><img src="img/landing/i_celular_flecha.webp" alt=""> Placas NFC + QR · también por separado</span>
+              <h3 class="h2" style="font-size:clamp(1.6rem,3.2vw,2.3rem);margin-top:16px">Un toque en la mesa y la carta ya está abierta</h3>
+              <p class="body" style="margin-top:12px">Placas de acrílico con tu logo y colores. No necesitas un plan para
+                empezar: pide 1 para probar o un pack para todas tus mesas, mostradores y sucursales. Tú decides a dónde
+                apunta cada una:</p>
+              <div class="chips" style="margin-top:14px">
+                <span class="chip"><img src="img/landing/i_carrito.webp" alt=""> Tu carta o tienda</span>
+                <span class="chip"><img src="img/landing/i_internet.webp" alt=""> Tu web</span>
+                <span class="chip"><img src="img/landing/whatsapp.webp" alt=""> Tu WhatsApp</span>
+                <span class="chip"><img src="img/landing/instagram.webp" alt=""> Instagram</span>
+                <span class="chip"><img src="img/landing/tiktok.webp" alt=""> TikTok</span>
+                <span class="chip"><img src="img/landing/facebook.webp" alt=""> Facebook</span>
+                <span class="chip"><img src="img/landing/i_estrella.webp" alt=""> Reseñas de Google</span>
+                <span class="chip"><img src="img/landing/maps.webp" alt=""> Cómo llegar</span>
+              </div>
+              <ul class="check" style="margin-top:18px">
+                <li>NFC y QR en la misma placa, sin instalar apps</li>
+                <li>Funciona en Android y iPhone modernos</li>
+                <li>Cambias a dónde apunta cuando quieras, sin reimprimir</li>
+              </ul>
+              <div class="hero-cta" style="margin-top:24px">
+                <a href="https://wa.me/51958120920?text=Hola%20GEINZ%2C%20quiero%20pedir%20placas%20NFC%20con%20mi%20logo.%20Necesito%20___%20unidades"
+                  target="_blank" rel="noopener noreferrer" class="btn btn-main">Pedir mis placas NFC</a>
+                <a href="https://wa.me/51958120920?text=Hola%20GEINZ%2C%20quiero%20probar%20una%20placa%20NFC%20con%20mi%20logo"
+                  target="_blank" rel="noopener noreferrer" class="btn btn-glass">Probar 1 placa con mi logo</a>
+              </div>
+            </div>
+            <div class="carousel" style="max-width:440px;width:100%;margin:0 auto" role="group" aria-label="Placas NFC personalizadas con logo">
+              <img src="img/landing/placa1.webp" alt="Placa NFC de acrílico con logo en mesa" class="slide on" loading="lazy">
+              <img src="img/landing/placa2.webp" alt="Placa NFC personalizada para mostrador" class="slide" loading="lazy">
+              <img src="img/landing/placa3.webp" alt="Cliente acercando el celular a la placa NFC" class="slide" loading="lazy">
+              <img src="img/landing/placa4.webp" alt="Pack de placas NFC con diferentes diseños" class="slide" loading="lazy">
+              <div class="cdots"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento b2 rv" id="gallery2" style="margin-top:22px"></div>
+      </div>
+    </section>
+
+    <!-- ===================== MARKETING Y REDES ===================== -->
+    <section id="redes" class="sec">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <p class="eyebrow">Marketing y redes</p>
+          <h2 class="h2">Publica en tus redes sin salir de tu panel</h2>
+          <p class="lead">Sube hasta 5 imágenes con título, descripción y el link a tu carrito, y elige dónde sale: tu
+            perfil de Geinz, Facebook, Instagram o un video a tu canal de YouTube.</p>
+        </div>
+
+        <div class="grid g4">
+          <article class="glass card sm spot rv" style="--i:0"><div class="ico"><img src="img/landing/logo.webp" alt="" style="border-radius:8px"></div><h3 class="h4" style="margin-top:14px">Tu perfil Geinz</h3><p class="small" style="margin-top:6px">Gratis. Banners que abren el carrito con el producto, incluso solo para seguidores.</p></article>
+          <article class="glass card sm spot rv" style="--i:1"><div class="ico"><img src="img/landing/facebook.webp" alt=""></div><h3 class="h4" style="margin-top:14px">Facebook</h3><p class="small" style="margin-top:6px">Conecta tu página y publica tu promoción con el enlace directo a tu carrito.</p></article>
+          <article class="glass card sm spot rv" style="--i:2"><div class="ico"><img src="img/landing/instagram.webp" alt=""></div><h3 class="h4" style="margin-top:14px">Instagram</h3><p class="small" style="margin-top:6px">Conecta tu cuenta y publica tu imagen con el texto que escribas.</p></article>
+          <article class="glass card sm spot rv" style="--i:3"><div class="ico"><svg viewBox="0 0 24 24" fill="#ef4444"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z" /></svg></div><h3 class="h4" style="margin-top:14px">YouTube</h3><p class="small" style="margin-top:6px">Sube un video (hasta 2 GB) a tu propio canal: público, no listado o privado.</p></article>
+        </div>
+
+        <div class="split" style="margin-top:22px">
+          <div class="glass card rv" style="overflow:hidden">
+            <p class="label">Días especiales</p>
+            <div id="specialDay" style="color:#fff;border-radius:20px;padding:22px;background:linear-gradient(135deg,#f59e0b,#ef4444 55%,#9333ea);position:relative;overflow:hidden">
+              <div style="font-size:.72rem;font-weight:800;letter-spacing:.14em;opacity:.9">CADA SÁBADO</div>
+              <div style="font-size:1.9rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-top:6px">🌮 Sábado de tacos</div>
+              <div style="margin-top:10px;font-weight:650;font-size:.9rem">Empieza en <span class="tnum" id="cdText">—</span></div>
+            </div>
+            <ul class="check" style="margin-top:18px">
+              <li>Ventana de oferta al entrar, con los días en que vale y «Ir al carrito»</li>
+              <li>Hasta 20 combos con foto y precio, y combos armables por grupos</li>
+              <li>Descuentos programados por días y «delivery gratis» en la oferta</li>
+              <li>Vistas, compartidos y agregados al carrito de cada publicación</li>
             </ul>
-          </article>
-        </div>
-
-        <div class="card mt-6 p-6 text-center" style="border-color:rgba(139,92,246,.3)">
-          <p class="text-sm text-gray-300 font-light">¿Tienes local <span class="font-bold text-white">y</span> también
-            vendes online? Con la misma tienda atiendes a quienes llegan a tu local y a quienes te compran desde su
-            casa.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== TAP-TO-ORDER ========== -->
-    <section id="tap" class="sec reveal">
-      <div class="wrap">
-        <div class="max-w-2xl mb-12 space-y-3">
-          <p class="eyebrow">Placas NFC Tap-to-Order</p>
-          <h2 class="t">De la mesa a tu panel en 3 pasos</h2>
-          <p class="text-gray-400 font-light">Una placa de acrílico con NFC y QR en cada mesa, mostrador o vitrina. El
-            cliente la usa sin descargar nada y tú recibes el pedido al instante.</p>
-        </div>
-        <ol class="grid md:grid-cols-3 gap-5 list-none p-0 m-0">
-          <li class="card p-7">
-            <div class="ico"><img class="emo" src="img/icons_index/celular.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">1. El cliente aproxima su celular</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">NFC o QR instantáneo, sin instalar nada.
-              Funciona en Android y iPhone modernos.</p>
-          </li>
-          <li class="card p-7">
-            <div class="ico"><img class="emo" src="img/icons_index/carrito.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">2. Arma su carrito y envía su pedido</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">PWA ultrarrápida con tus fotos y precios.
-              El pedido llega directo a tu panel y a tu WhatsApp.</p>
-          </li>
-          <li class="card p-7">
-            <div class="ico"><img class="emo" src="img/icons_index/tarjeta.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">3. Acumula puntos en su Tarjeta 3D</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Canjea cupones y regresa. Cada compra suma,
-              sin tarjetas de cartón que se pierden.</p>
-          </li>
-        </ol>
-        <div class="bento bento-b" id="gallery2" style="margin-top:32px"></div>
-      </div>
-    </section>
-
-    <!-- ========== PANEL + GALERÍA DE MOCKUPS ========== -->
-    <section id="panel" class="sec reveal">
-      <div class="glow" style="top:20%;right:-10%"></div>
-      <div class="wrap">
-        <div class="max-w-2xl mb-10 space-y-3">
-          <p class="eyebrow">Panel de control</p>
-          <h2 class="t">Tu negocio bajo control, en tiempo real</h2>
-          <p class="text-gray-400 font-light">Todo lo que cambias en el panel se actualiza al instante en tu carta, tus
-            placas y los enlaces que compartes.</p>
-        </div>
-
-        <ul class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 list-none p-0 mb-10">
-          <li class="card p-5">
-            <div class="ico"><img class="emo" src="img/icons_index/paquete.png" alt=""></div>
-            <h3 class="font-bold text-sm mt-4">Stock y horarios por bloques</h3>
-            <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Apaga lo agotado y programa tu atención
-              por bloques.</p>
-          </li>
-          <li class="card p-5">
-            <div class="ico"><img class="emo" src="img/icons_index/delivery.png" alt=""></div>
-            <h3 class="font-bold text-sm mt-4">Estados de pedido y delivery</h3>
-            <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed"><span
-                class="text-amber-300">Pendiente</span>, <span class="text-blue-300">En cocina</span>, <span
-                class="text-emerald-300">Entregado</span>, con zonas de reparto.</p>
-          </li>
-          <li class="card p-5">
-            <div class="ico"><img class="emo" src="img/icons_index/paletapincel.png" alt=""></div>
-            <h3 class="font-bold text-sm mt-4">Personalización instantánea</h3>
-            <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Logo, fotos HD y precios en segundos.</p>
-          </li>
-          <li class="card p-5">
-            <div class="ico">🏆</div>
-            <h3 class="font-bold text-sm mt-4">Clientes y cierre de caja</h3>
-            <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Ve tu cliente más fiel y el más
-              recurrente, y cuadra tus ventas del día.</p>
-          </li>
-        </ul>
-
-        <div class="bento" id="gallery"></div>
-      </div>
-    </section>
-
-    <!-- ========== EQUIPO Y GASTOS DE PERSONAL ========== -->
-    <section id="equipo" class="sec reveal">
-      <div class="glow" style="top:10%;right:0"></div>
-      <div class="wrap grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-5 order-last lg:order-first">
-          <div class="ia-carousel" role="group" aria-label="Panel de equipo, pagos y ganancias">
-            <img src="img/sueldo1.JPG" alt="Panel de equipo: trabajadores y pagos en soles" class="ia-slide on">
-            <img src="img/sueldo2.JPG" alt="Resumen de ganancias y gastos de personal" class="ia-slide">
-            <div class="ia-dots"></div>
+          </div>
+          <div class="rv" style="--i:1">
+            <div class="win composer mock-dark">
+              <div class="win-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url">Publicidad · Nueva publicación</span></div>
+              <div class="win-main">
+                <div class="media">🌮<small>Combo Sábado de tacos</small><small class="count">1 / 5</small></div>
+                <div class="fld"><small>Título</small>3 tacos + chicha a S/ 15</div>
+                <div class="fld"><small>Link</small>Abre el carrito con el combo</div>
+                <div class="dest" id="dest">
+                  <button type="button" aria-pressed="true"><img src="img/landing/logo.webp" alt="" style="border-radius:5px">Mi perfil</button>
+                  <button type="button" aria-pressed="true"><img src="img/landing/facebook.webp" alt="">Facebook</button>
+                  <button type="button" aria-pressed="false"><img src="img/landing/instagram.webp" alt="">Instagram</button>
+                  <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="#ef4444"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z" /></svg>YouTube</button>
+                </div>
+                <button type="button" class="pub-btn" id="pubBtn">Publicar en 2 lugares</button>
+              </div>
+            </div>
+            <div class="glass thin card sm" style="margin-top:14px">
+              <div class="h4">Tus 4 QR, listos para imprimir en HD</div>
+              <div class="chips" style="margin-top:10px"><span class="chip">Perfil</span><span class="chip">Carta digital</span><span class="chip">Mis productos</span><span class="chip">Reseñas</span></div>
+            </div>
           </div>
         </div>
-        <div class="lg:col-span-7 space-y-5">
-          <p class="eyebrow">Gestión de tu equipo</p>
-          <h2 class="t">Controla cuánto ganas y cuánto inviertes en tu equipo</h2>
-          <p class="text-gray-400 font-light leading-relaxed">Registra a tus trabajadores, asígnales su pago en soles y
-            mira en un solo panel qué te generan tus ventas y cuánto destinas a tu personal. Decisiones con números, no
-            con suposiciones.</p>
-          <div class="grid sm:grid-cols-3 gap-4 pt-2">
-            <div class="card p-5">
-              <div class="ico"><img class="emo" src="img/icons_index/trabajador.png" alt=""></div>
-              <h3 class="font-bold mt-4">Asigna pagos en soles</h3>
-              <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Define cuánto recibe cada trabajador y
-                actualízalo cuando lo necesites.</p>
+
+        <div class="glass thin card yt-note rv" style="margin-top:22px">
+          <h3 class="h4">Cómo usa GEINZ TECH los servicios de YouTube</h3>
+          <p class="small" style="margin-top:8px">GEINZ TECH utiliza <strong style="color:var(--ink-strong)">YouTube API Services</strong> con un único permiso, el de
+            subida de videos (<code>youtube.upload</code>). Lo usamos solo para subir a tu canal el video que tú eliges,
+            con el título y la descripción que tú escribes. No leemos, listamos, editamos ni eliminamos otros videos ni
+            datos de tu canal. Puedes revocar el acceso en cualquier momento desde
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">los permisos de tu cuenta de Google</a>.
+            Al usar esta función aceptas las <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Condiciones del servicio de YouTube</a>
+            y la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad de Google</a>.
+            Más detalles en <a href="seguridad_geinz/politica_privacidad#youtube">YouTube API Services en nuestra Política de Privacidad</a>.
+            Tú decides qué se publica: GEINZ TECH no publica nada sin que lo confirmes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SE ADAPTA A TI ===================== -->
+    <section id="modulos" class="sec">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <p class="eyebrow">Modular</p>
+          <h2 class="h2">Se adapta a ti: apagas lo que no usas</h2>
+          <p class="lead">El mismo Geinz sirve a un restaurante con mesas, a un delivery, a una cafetería, a un
+            minimarket o a quien solo vende por redes. Elige un rubro y mira cómo se configura.</p>
+        </div>
+        <div class="opts rv" id="modPresets" style="--i:1;margin-bottom:16px"></div>
+        <div class="mods rv" id="mods" style="--i:2"></div>
+      </div>
+    </section>
+
+    <!-- ===================== SUCURSALES Y APPS ===================== -->
+    <section id="sucursales" class="sec">
+      <div class="wrap">
+        <div class="split rev">
+          <div>
+            <div class="sec-head rv" style="margin-bottom:24px">
+              <p class="eyebrow">Multisucursal</p>
+              <h2 class="h2">Todos tus locales <span class="grad">en tu bolsillo</span></h2>
+              <p class="lead">Administra varios negocios y sucursales desde un solo dispositivo, sin cerrar sesión. Cada
+                local con su propio control de pedidos, caja, trabajadores, delivery, mesas y clientes.</p>
             </div>
-            <div class="card p-5">
-              <div class="ico"><img class="emo" src="img/icons_index/graficos.png" alt=""></div>
-              <h3 class="font-bold mt-4">Mira tus ganancias</h3>
-              <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Ventas e ingresos de tu negocio a la
-                vista, siempre al día.</p>
+            <div class="devices rv" style="--i:1">
+              <span class="chip"><img src="img/landing/i_celular.webp" alt=""> Celular</span>
+              <span class="chip">📱 Tablet</span>
+              <span class="chip">💻 PC</span>
+              <span class="chip p">Se instala como app, sin tienda de aplicaciones</span>
             </div>
-            <div class="card p-5">
-              <div class="ico"><img class="emo" src="img/icons_index/dinero.png" alt=""></div>
-              <h3 class="font-bold mt-4">Controla tus gastos de personal</h3>
-              <p class="text-gray-400 text-xs mt-1.5 font-light leading-relaxed">Sabe cuánto gastas en tu equipo y
-                administra esos pagos desde tu panel.</p>
+
+            <div class="glass card sm rv" style="--i:2;margin-top:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+              <img src="img/landing/mascota.webp" alt="Mascota de Geinz" style="width:84px;height:84px;object-fit:contain" loading="lazy">
+              <div style="flex:1;min-width:200px">
+                <p class="label" style="margin-bottom:4px">App oficial · Android</p>
+                <h3 class="h4">Geinz también está en Google Play</h3>
+                <p class="small" style="margin-top:4px">Descubre negocios y ofertas cerca de ti, con notificaciones en tiempo real.</p>
+              </div>
+              <a class="gplay press" href="https://play.google.com/store/apps/details?id=com.geinzz.geinzwork&hl=es_PE" target="_blank" rel="noopener noreferrer">
+                <img src="img/landing/gplay.webp" alt=""><span><small>Disponible en</small><b>Google Play</b></span>
+              </a>
             </div>
+          </div>
+          <div class="glass card rv" style="--i:1">
+            <p class="label">Cambia de local en un toque</p>
+            <div class="grid" style="gap:10px" role="tablist" aria-label="Sucursales de ejemplo" id="branches">
+              <button class="branch press" role="tab" aria-selected="true" data-v="1236" data-o="58"><span class="bi">🍗</span><span><b>Pollería La Brasa · Centro</b><small>Distrito activo: barranca</small></span><span class="live">● S/ 1,236</span></button>
+              <button class="branch press" role="tab" aria-selected="false" data-v="842" data-o="41"><span class="bi">🍗</span><span><b>Pollería La Brasa · Puerto</b><small>Distrito activo: barranca</small></span><span class="live">● S/ 842</span></button>
+              <button class="branch press" role="tab" aria-selected="false" data-v="517" data-o="33"><span class="bi">🍔</span><span><b>Brasa Burger · solo delivery</b><small>Otra marca, misma cuenta</small></span><span class="live">● S/ 517</span></button>
+            </div>
+            <div class="statrow" style="margin-top:16px">
+              <div class="stat"><small>Ventas de hoy</small><b class="tnum" id="brV">S/ 1,236</b></div>
+              <div class="stat"><small>Pedidos atendidos</small><b class="tnum" id="brO">58</b></div>
+            </div>
+            <p class="micro" style="margin-top:10px">Negocios y cifras de ejemplo.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== CONFIANZA Y CUMPLIMIENTO ========== -->
-    <section id="confianza" class="sec reveal">
+    <!-- ===================== POR DENTRO ===================== -->
+    <section id="panel" class="sec">
       <div class="wrap">
-        <div class="max-w-2xl mb-12 space-y-3">
-          <p class="eyebrow">Confianza y cumplimiento</p>
-          <h2 class="t">Vende tranquilo: tu tienda viene con lo que un negocio formal necesita</h2>
-          <p class="text-gray-400 font-light">Muchos negocios online no tienen sus documentos en regla y eso genera
-            desconfianza y problemas con los clientes. En GEINZ tu tienda ya incluye lo importante.</p>
+        <div class="sec-head rv">
+          <p class="eyebrow">Así se ve por dentro</p>
+          <h2 class="h2">Tu panel, por dentro</h2>
+          <p class="lead">Toca las secciones de la izquierda y recorre el panel como si fuera tuyo.</p>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <article class="card p-6">
-            <div class="ico"><img class="emo" src="img/icons_index/libro.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Libro de Reclamaciones digital</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Tus clientes registran su reclamo desde tu
-              tienda. Te ayuda a cumplir con la obligación de contar con libro de reclamaciones y a evitar multas de
-              Indecopi.</p>
-          </article>
-          <article class="card p-6">
-            <div class="ico"><img class="emo" src="img/icons_index/pergamino.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Términos y Condiciones</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Reglas claras de compra, entrega y cambios
-              publicadas en tu tienda, para que no haya malentendidos con tus clientes.</p>
-          </article>
-          <article class="card p-6">
-            <div class="ico"><img class="emo" src="img/icons_index/candado.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Políticas de Privacidad</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Informa cómo cuidas los datos de tus
-              clientes. Más confianza al momento de comprar y mejor imagen para tu marca.</p>
-          </article>
-          <article class="card p-6">
-            <div class="ico"><img class="emo" src="img/icons_index/paquete.png" alt=""></div>
-            <h3 class="text-lg font-bold mt-5">Seguimiento de pedidos</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Tus clientes consultan en tu página el
-              estado de lo que compraron: pendiente, en preparación o entregado. Menos "¿ya salió mi pedido?" por chat.
-            </p>
-          </article>
+        <div class="win rv mock-dark" id="dashMock">
+          <div class="win-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url">geinztech.com/dashboard · Pollería La Brasa</span></div>
+          <div class="win-body">
+            <div class="win-side" role="tablist" aria-label="Secciones del panel de ejemplo">
+              <div class="biz"><span>🍗</span><div>Pollería La Brasa<small>Distrito activo: barranca</small></div></div>
+              <button class="wnav" role="tab" aria-selected="true" data-v="inicio"><img src="img/landing/i_graficos.webp" alt="">Inicio</button>
+              <button class="wnav" role="tab" aria-selected="false" data-v="productos"><img src="img/landing/i_paquete.webp" alt="">Productos</button>
+              <button class="wnav" role="tab" aria-selected="false" data-v="ventas"><img src="img/landing/i_recibos.webp" alt="">Historial de ventas</button>
+              <button class="wnav" role="tab" aria-selected="false" data-v="clientes"><img src="img/landing/i_clientes.webp" alt="">Clientes y puntos</button>
+            </div>
+            <div class="win-main" id="dashView" role="tabpanel"></div>
+          </div>
         </div>
-        <p class="text-[11px] text-gray-600 mt-6 font-light">Los documentos legales son plantillas editables para tu
-          negocio; te recomendamos revisarlos con tu asesor legal o contable.</p>
       </div>
     </section>
 
-    <!-- ========== COMPARATIVA ========== -->
-    <section class="sec reveal">
+    <!-- ===================== COMPARACIÓN ===================== -->
+    <section id="comparar" class="sec">
       <div class="wrap">
-        <div class="max-w-2xl mb-10 space-y-3">
+        <div class="sec-head center rv">
           <p class="eyebrow">¿Por qué cambiar?</p>
-          <h2 class="t">Carta de papel y apps de delivery vs. GEINZ</h2>
+          <h2 class="h2">Cuaderno, WhatsApp y apps de delivery vs. Geinz</h2>
         </div>
-        <div class="grid md:grid-cols-2 gap-5">
-          <div class="card p-7">
-            <h3 class="font-bold text-gray-400">Como vendes hoy</h3>
-            <ul class="list-none p-0 mt-4 space-y-3 text-sm text-gray-400 font-light">
-              <li>✕ Cartas impresas que se desactualizan y cuestan reimprimir</li>
-              <li>✕ Comisiones de 20–30% en apps de delivery</li>
-              <li>✕ No sabes quién te compra ni cuándo regresa</li>
-              <li>✕ Pedidos por chat sin orden ni estado</li>
-              <li>✕ Cuadrar la caja te toma horas</li>
-              <li>✕ Un enlace genérico que no genera confianza</li>
-            </ul>
-          </div>
-          <div class="card p-7" style="border-color:rgba(168,85,247,.45)">
-            <h3 class="font-bold text-purple-300">Con GEINZ</h3>
-            <ul class="list-none p-0 mt-4 space-y-3 text-sm text-gray-200 font-light">
-              <li>✓ Carta digital que cambias en segundos, siempre al día</li>
-              <li>✓ Sin comisiones: vendes directo a tus clientes</li>
-              <li>✓ Ves quién compra, tu cliente más fiel y el más recurrente</li>
-              <li>✓ Tarjeta de puntos 3D que los hace volver</li>
-              <li>✓ Panel con estados de pedido, stock y delivery</li>
-              <li>✓ Cierre de caja rápido y tu propio dominio</li>
-            </ul>
+        <div class="glass cmp-scroll rv">
+          <table class="cmp">
+            <thead>
+              <tr><th></th><th>Cuaderno</th><th>WhatsApp</th><th>Apps de delivery</th><th class="g">GEINZ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Comisión por pedido</td><td class="m">No aplica</td><td class="m">No aplica</td><td class="n">Sí</td><td class="g y">0%</td></tr>
+              <tr><td>Pedido completo, con opciones y vuelto</td><td class="n">✕</td><td class="n">✕</td><td class="m">En parte</td><td class="g y">✓</td></tr>
+              <tr><td>Tus clientes y sus datos son tuyos</td><td class="m">En papel</td><td class="m">Dispersos</td><td class="n">✕</td><td class="g y">✓</td></tr>
+              <tr><td>Tarifa de delivery por calle o zona</td><td class="n">✕</td><td class="n">✕</td><td class="m">La pone la app</td><td class="g y">✓</td></tr>
+              <tr><td>Cuadre de caja por método de pago</td><td class="m">A mano</td><td class="n">✕</td><td class="n">✕</td><td class="g y">✓</td></tr>
+              <tr><td>Puntos, cupones y cliente en riesgo</td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td><td class="g y">✓</td></tr>
+              <tr><td>Mesas, mozos y planilla</td><td class="m">A mano</td><td class="n">✕</td><td class="n">✕</td><td class="g y">✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Calculadora -->
+        <div class="glass purple card rv" style="margin-top:22px">
+          <div class="calc">
+            <div class="grid" style="gap:18px">
+              <div><p class="label">Calculadora</p><h3 class="h3">¿Cuánto se llevan las apps de delivery?</h3></div>
+              <div class="field"><label for="cPed">Pedidos por app al día <output id="oPed">20</output></label><input type="range" id="cPed" min="5" max="200" step="5" value="20"></div>
+              <div class="field"><label for="cTic">Ticket promedio <output id="oTic">S/ 35</output></label><input type="range" id="cTic" min="10" max="150" step="1" value="35"></div>
+              <div class="field"><label for="cCom">Comisión de la app <output id="oCom">25%</output></label><input type="range" id="cCom" min="5" max="35" step="1" value="25"></div>
+            </div>
+            <div class="calc-out">
+              <p class="small">Al mes le pagas en comisiones</p>
+              <div class="big tnum" id="cOut">S/ 5,250</div>
+              <p class="body" style="margin-top:14px">Con tu propio canal en Geinz pagas <span class="hl">S/ 0 de comisión por pedido</span>; solo tu plan mensual.</p>
+              <a href="#precios" class="btn btn-main" style="margin-top:20px">Ver planes</a>
+              <p class="micro" style="margin-top:10px">Cálculo aproximado de 30 días. Ajusta la comisión según tu app.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== COBERTURA: retirada temporalmente (se conserva oculta por si js/indexv2.js usa estos IDs) ========== -->
+    <!-- ===================== PLANES ===================== -->
     <section id="localidades" hidden>
       <div id="citiesGrid"></div>
       <button onclick="abrirCategoria('promociones')" id="btn-promos" disabled>Hub de Promociones</button>
       <button onclick="abrirCategoria('comercios')" id="btn-comercios" disabled>Explorar negocios activos</button>
     </section>
 
-    <!-- ========== PRECIOS ========== -->
-    <section id="precios" class="sec reveal">
+    <section id="precios" class="sec">
       <div class="wrap">
-        <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
-          <h2 class="t">Elige el plan que crece con tu negocio</h2>
-          <p class="text-gray-400 font-light">Sin comisiones por venta. Pruébalo antes de pagar.</p>
-          <p class="text-gray-400 font-light">Sin comisiones por venta. Elige el plan que se ajusta a tu negocio.</p>
+        <div class="sec-head center rv">
+          <p class="eyebrow">Planes</p>
+          <h2 class="h2">Un plan para cada etapa de tu negocio</h2>
+          <p class="lead">Sin comisión por venta. Cada plan te dice para qué negocio es, así eliges sin adivinar.</p>
         </div>
 
-        <div class="flex flex-col items-center gap-4 mb-10">
+        <!-- Recomendador -->
+        <div class="glass card sm rv" style="margin-bottom:26px">
+          <p class="label">¿Cuál es para ti? Responde 3 cosas</p>
+          <div class="finder">
+            <label class="field"><span class="small">Pedidos al día</span>
+              <select id="fPed"><option value="1">Menos de 20</option><option value="2" selected>20 a 60</option><option value="3">Más de 60</option></select></label>
+            <label class="field"><span class="small">Trabajadores</span>
+              <select id="fTra"><option value="1">1 a 2</option><option value="2" selected>3 a 8</option><option value="3">Más de 8</option></select></label>
+            <label class="field"><span class="small">Locales</span>
+              <select id="fLoc"><option value="1" selected>1 local</option><option value="2">2 o más</option></select></label>
+            <button class="btn btn-main" id="fGo" type="button">Recomiéndame</button>
+          </div>
+          <p class="small" id="fMsg" style="margin-top:12px" aria-live="polite"></p>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:30px">
           <div class="pl-switch" role="group" aria-label="Tipo de negocio">
             <button type="button" data-rubro="restaurante" aria-pressed="true">Restaurante o cafetería</button>
             <button type="button" data-rubro="otro" aria-pressed="false">Tienda u otro negocio</button>
@@ -2120,652 +951,173 @@
             <button type="button" data-periodo="anual" aria-pressed="false">Anual <small id="plAhorro"></small></button>
           </div>
         </div>
-        <div id="planesGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"></div>
-        <div id="planesComunes" class="card mt-6 p-6" hidden></div>
+        <div id="planesGrid" class="grid g4" style="align-items:stretch"></div>
+        <div id="planesComunes" class="glass card sm" style="margin-top:22px" hidden></div>
+      </div>
+    </section>
 
-        <!-- Placas NFC por separado -->
-        <div class="card mt-8 p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center"
-          style="border-color:rgba(168,85,247,.35);background:linear-gradient(135deg,rgba(139,92,246,.1),var(--card) 60%)">
-          <div class="md:col-span-7 space-y-4">
-            <span class="tag"><img class="emo" src="img/icons_index/celular_flecha.png" alt=""> También puedes pedir
-              solo la placa</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Placas NFC personalizadas, por la cantidad que
-              necesites</h3>
-            <p class="text-gray-400 text-sm font-light leading-relaxed">No necesitas contratar un plan para empezar.
-              Pide 1 placa para probar cómo se ve con tu logo, o un pack para todas tus mesas, mostradores y sucursales.
-              Tú decides a dónde apunta cada una:</p>
-            <div class="flex flex-wrap gap-2">
-              <span class="chip"><img class="emo" src="img/icons_index/internet.png" alt=""> Tu página web</span>
-              <span class="chip"><img class="emo" src="img/icons_index/carrito.png" alt=""> Tu tienda GEINZ</span>
-              <span class="chip"><img class="emo" src="img/icons_index/chat.png" alt=""> Tu WhatsApp</span>
-              <span class="chip"><img class="emo" src="img/icons_index/camara.png" alt=""> Instagram</span>
-              <span class="chip"><img class="emo" src="img/icons_index/tikto.png" alt=""> TikTok</span>
-              <span class="chip"><img class="emo" src="img/icons_index/like.png" alt=""> Facebook</span>
-              <span class="chip"><img class="emo" src="img/icons_index/estrella.png" alt=""> Reseñas de Google</span>
-              <span class="chip"><img class="emo" src="img/icons_index/mapa%20(1).png" alt=""> Ubicación en el
-                mapa</span>
-            </div>
-            <ul class="check list-none p-0">
-              <li>Acrílico con tu logo y colores de marca</li>
-              <li>NFC + QR en la misma placa, sin instalar apps</li>
-              <li>Pide desde 1 unidad para probar, o por cantidades</li>
-              <li>Cambia a dónde apunta cuando quieras, sin reimprimir</li>
+    <!-- ===================== DEMO / CALIFICACIÓN ===================== -->
+    <section id="demo" class="sec">
+      <div class="wrap">
+        <div class="split">
+          <div class="rv">
+            <p class="eyebrow">Agenda una demo</p>
+            <h2 class="h2">Te mostramos Geinz <span class="grad">con tu propio negocio</span></h2>
+            <p class="lead" style="margin-top:18px">Cuéntanos cómo trabajas y te enseñamos, en una llamada corta, cómo
+              quedarían tus pedidos, tu delivery y tu caja.</p>
+            <ul class="check" style="margin-top:24px">
+              <li>Te ayudamos a cargar tu carta y tus tarifas de delivery</li>
+              <li>Configuramos solo los módulos que usarías</li>
+              <li>Si prefieres verlo ya, entra a la demo en vivo</li>
             </ul>
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-              <a href="https://wa.me/51958120920?text=Hola%20GEINZ%2C%20quiero%20pedir%20placas%20NFC%20con%20mi%20logo.%20Necesito%20___%20unidades"
-                target="_blank" rel="noopener noreferrer" class="btn btn-main">Pedir mis placas NFC</a>
-              <a href="https://wa.me/51958120920?text=Hola%20GEINZ%2C%20quiero%20probar%20una%20placa%20NFC%20con%20mi%20logo"
-                target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Probar 1 placa con mi logo</a>
-            </div>
+            <a href="visor.html" class="btn btn-glass" style="margin-top:24px">Ver la demo en vivo</a>
           </div>
-          <div class="md:col-span-5">
-            <div class="ia-carousel" style="--ratio:1/1;max-width:420px" role="group"
-              aria-label="Placas NFC personalizadas con logo">
-              <img src="img/nfc1.png" alt="Placa NFC de acrílico con logo en mesa" class="ia-slide on" loading="lazy">
-              <img src="img/nfc2.png" alt="Placa NFC personalizada para mostrador" class="ia-slide" loading="lazy">
-              <img src="img/nfc3.png" alt="Cliente acercando el celular a la placa NFC" class="ia-slide" loading="lazy">
-              <img src="img/nfc4.png" alt="Pack de placas NFC con diferentes diseños" class="ia-slide" loading="lazy">
-              <div class="ia-dots"></div>
+          <form class="glass card form rv" style="--i:1" id="demoForm" novalidate>
+            <div class="two">
+              <label>Tu nombre<input name="nombre" autocomplete="name" placeholder="Ej. Ana" required></label>
+              <label>Nombre del negocio<input name="negocio" autocomplete="organization" placeholder="Ej. Pollería La Brasa" required></label>
             </div>
-          </div>
+            <div class="two">
+              <label>Rubro<select name="rubro" id="dRubro"></select></label>
+              <label>Ciudad<input name="ciudad" autocomplete="address-level2" placeholder="Ej. Barranca"></label>
+            </div>
+            <div><span class="small" style="font-weight:650;color:var(--ink-2)">Pedidos al día</span>
+              <div class="opts" data-name="pedidos" style="margin-top:8px"><button type="button" class="opt-btn">Menos de 20</button><button type="button" class="opt-btn" aria-pressed="true">20 a 60</button><button type="button" class="opt-btn">Más de 60</button></div></div>
+            <div><span class="small" style="font-weight:650;color:var(--ink-2)">¿Haces delivery?</span>
+              <div class="opts" data-name="delivery" style="margin-top:8px"><button type="button" class="opt-btn" aria-pressed="true">Sí, con repartidores propios</button><button type="button" class="opt-btn">Por apps</button><button type="button" class="opt-btn">No</button></div></div>
+            <div><span class="small" style="font-weight:650;color:var(--ink-2)">Locales</span>
+              <div class="opts" data-name="locales" style="margin-top:8px"><button type="button" class="opt-btn" aria-pressed="true">1</button><button type="button" class="opt-btn">2 o más</button></div></div>
+            <p class="err" id="dErr" aria-live="polite"></p>
+            <button type="submit" class="btn btn-main btn-block">Quiero mi demo por WhatsApp</button>
+            <p class="micro">Se abrirá WhatsApp con tu mensaje listo. Tú decides si lo envías.</p>
+          </form>
         </div>
       </div>
     </section>
 
-    <!-- ========== PRODUCTOS ADICIONALES ========== -->
-    <section class="sec reveal">
-      <div class="wrap">
-        <div class="mb-10 space-y-3">
-          <p class="eyebrow">Ecosistema GEINZ</p>
-          <h2 class="t">Productos adicionales</h2>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <a href="https://geinztech.com/generatorqr.html" class="card p-7 block"><span
-              class="text-[10px] font-bold text-green-400">● Disponible gratis</span>
-            <h3 class="text-xl font-bold mt-4">Geinz QR Tech</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Códigos QR con degradados de marca, logo
-              incrustado y marcos. Incluye API abierta.</p>
-          </a>
-          <a href="https://scag.site/" target="_blank" rel="noopener noreferrer" class="card p-7 block"><span
-              class="text-[10px] font-bold text-green-400">● Disponible</span>
-            <h3 class="text-xl font-bold mt-4">Plataforma SCAG</h3>
-            <p class="text-gray-400 text-sm mt-2 font-light leading-relaxed">Gestión académica y estudiantil para
-              instituciones educativas.</p>
-          </a>
-          <div class="card p-7 opacity-60"><span class="text-[10px] font-bold text-gray-400">Próximamente</span>
-            <h3 class="text-xl font-bold mt-4 text-gray-400">Geinz Studio</h3>
-            <p class="text-gray-600 text-sm mt-2 font-light leading-relaxed">Plantillas y artes automáticos para tus
-              promociones.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== STARTUP BANNER ========== -->
-    <section class="sec reveal">
-      <div class="wrap">
-        <div class="startup grid md:grid-cols-12 gap-10 items-center">
-          <div class="md:col-span-7 space-y-5">
-            <p class="text-xs font-bold text-gray-400"><img class="emo" src="img/icons_index/bandera_peru-artguru.png"
-                alt=""> Startup peruana</p>
-            <h2 class="t grad">GEINZ, la plataforma que todo negocio peruano necesitaba</h2>
-            <p class="text-gray-400 font-light leading-relaxed max-w-xl">Nacimos en Barranca con una misión clara:
-              democratizar las herramientas tecnológicas para que cada negocio, sin importar su ciudad, tenga su propia
-              tienda virtual y compita con las grandes marcas. IA, automatización y visibilidad digital al alcance de tu
-              mano.</p>
-            <div class="flex flex-wrap gap-2">
-              <span class="rubro-tag">Inteligencia Artificial</span><span class="rubro-tag">Tienda virtual
-                propia</span><span class="rubro-tag">Dominio personalizado</span><span class="rubro-tag">App nativa
-                Android</span>
-            </div>
-          </div>
-          <div class="md:col-span-5 flex justify-center"><img src="img/daniel_fuerte.webp" alt="Fundador de GEINZ"
-              loading="lazy" class="w-full max-w-[360px] h-auto object-contain"
-              style="filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== FAQ ========== -->
-    <section id="faq" class="sec reveal">
-      <div class="wrap max-w-3xl">
-        <div class="mb-8 space-y-3">
+    <!-- ===================== FAQ ===================== -->
+    <section id="faq" class="sec">
+      <div class="wrap" style="max-width:860px">
+        <div class="sec-head rv">
           <p class="eyebrow">Preguntas frecuentes</p>
-          <h2 class="t">Lo que más nos preguntan</h2>
+          <h2 class="h2">Lo que más nos preguntan</h2>
         </div>
-        <details class="faq">
-          <summary>¿Mis clientes tienen que instalar una app?</summary>
-          <p>No. La tienda abre en el navegador al acercar el celular a la placa NFC, escanear el QR o abrir tu enlace.
-            Es una PWA, así que además pueden guardarla en su pantalla de inicio si quieren.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Cobran comisión por mis ventas?</summary>
-          <p>No. Vendes directo a tus clientes y el 100% del pedido es tuyo. Pagas solo el plan que elijas (el Plan
-            Digital es gratis).</p>
-        </details>
-        <details class="faq">
-          <summary>¿Sirve para mi tipo de negocio?</summary>
-          <p>Sí. Funciona para gastronomía, licorerías, minimarkets, ropa y otros comercios. El catálogo se configura
-            según tu rubro: variantes de talla y color, combos, stock dinámico o carta por categorías.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Puedo publicar en Facebook, Instagram y YouTube desde GEINZ TECH?</summary>
-          <p>Sí. Desde tu panel conectas tu Fanpage de Facebook, tu cuenta de Instagram y tu cuenta de Google para
-            YouTube, y eliges dónde publicar. En YouTube subes un video con título y descripción directo a tu propio
-            canal; GEINZ TECH solo usa el permiso de subida, no accede a tus demás datos de YouTube y puedes revocarlo
-            cuando quieras desde tu cuenta de Google.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Puedo administrar los pagos de mis trabajadores?</summary>
-          <p>Sí. Desde tu panel registras a tu equipo, asignas el pago de cada trabajador en soles y ves cuánto gastas
-            en personal frente a lo que ganas con tus ventas.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Puedo crear publicaciones con IA y subirlas a Facebook?</summary>
-          <p>Sí. Subes la imagen de tu producto o promoción, la inteligencia artificial te arma la publicación y, con tu
-            Página de Facebook conectada, puedes publicarla a la vez en tu tienda y en Facebook desde GEINZ.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Sirve si no tengo un local físico?</summary>
-          <p>Sí. GEINZ funciona igual para negocios virtuales: tienes tu tienda con carrito de compras, tu enlace o
-            dominio para compartir en redes, panel de pedidos y seguimiento para tus clientes. No necesitas una
-            dirección física para empezar.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Incluye libro de reclamaciones, términos y privacidad?</summary>
-          <p>Sí. Tu tienda incluye Libro de Reclamaciones digital, Términos y Condiciones y Políticas de Privacidad,
-            además de seguimiento de pedidos para tus clientes. Son documentos base editables; te sugerimos revisarlos
-            con tu asesor legal.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Podré saber quiénes son mis mejores clientes?</summary>
-          <p>Sí. En tu panel ves qué clientes han comprado, quién es tu cliente más fiel y quién es el más recurrente,
-            para que puedas premiarlos y hacerlos volver con tu tarjeta de puntos.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Puedo usar mi propio dominio?</summary>
-          <p>Sí. Puedes tener tu tienda en tu propio dominio (por ejemplo, www.tunegocio.com) y compartir tus enlaces y
-            tu tarjeta de fidelización con tu marca, logo y título en la vista previa de WhatsApp y redes.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Qué incluye el Combo NFC Pro?</summary>
-          <p>PWA completa, Tarjeta de Fidelización 3D, un pack de placas NFC de acrílico personalizadas con tu marca y
-            control de stock y horarios, por S/ 49 al mes más el pack.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Puedo pedir solo las placas NFC?</summary>
-          <p>Sí. Puedes pedir placas por cantidad, incluso una sola para probar cómo se ve con tu logo. Cada placa puede
-            apuntar a tu web, tu tienda GEINZ, tu WhatsApp, tus redes sociales o tus reseñas de Google. Escríbenos por
-            WhatsApp y te cotizamos.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Puedo probarlo antes de pagar?</summary>
-          <p>Sí. Entra a la demo interactiva sin registro, mira la tienda como la ve tu cliente y prueba el panel de
-            administración desde tu propio celular.</p>
-        </details>
-        <details class="faq">
-          <summary>¿Tengo varias sucursales, qué hago?</summary>
-          <p>El plan Enterprise permite múltiples sucursales, integración con tu CRM, WhatsApp Cloud API y soporte
-            prioritario. Escríbenos por WhatsApp y armamos una propuesta a medida.</p>
-        </details>
+        <div class="rv" id="faqList">
+          <details class="faq"><summary>¿El pedido me llega por WhatsApp?<i></i></summary><div class="ans"><p>No. Tu cliente pide en tu web y el pedido llega directo a tu panel, con dirección, pago, vuelto y notas. WhatsApp solo queda como botón para llamar o escribir al cliente o a tu repartidor.</p></div></details>
+          <details class="faq"><summary>¿Cobran comisión por mis ventas?<i></i></summary><div class="ans"><p>No. El 100% de cada pedido es tuyo. Solo pagas el plan que elijas.</p></div></details>
+          <details class="faq"><summary>¿Mis clientes tienen que instalar algo?<i></i></summary><div class="ans"><p>No. Tu web abre en el navegador desde tu enlace, el QR o la placa NFC. Si quieren, la instalan como acceso directo en su celular, sin tienda de aplicaciones.</p></div></details>
+          <details class="faq"><summary>¿Cómo cobro el delivery?<i></i></summary><div class="ans"><p>Como prefieras: por calles, por zonas que dibujas en el mapa, por distancia o por lugares con nombre. Puedes sumar un recargo por horario y dar envío gratis desde un monto mínimo.</p></div></details>
+          <details class="faq"><summary>¿Qué métodos de pago acepto?<i></i></summary><div class="ans"><p>Yape y Plin con tu QR, efectivo (preguntando con cuánto paga el cliente), Visa, Mastercard y Agora. Cada uno se enciende o se apaga.</p></div></details>
+          <details class="faq"><summary>Tengo varias sucursales, ¿cómo funciona?<i></i></summary><div class="ans"><p>Administras todos tus locales y marcas desde un solo dispositivo y cambias entre ellos sin cerrar sesión. Cada sucursal tiene su propio control de pedidos, caja, trabajadores, delivery, mesas y clientes.</p></div></details>
+          <details class="faq"><summary>¿Sirve si no tengo local?<i></i></summary><div class="ans"><p>Sí. Tienes tu tienda en un link para poner en tus redes, con carrito, Yape y Plin, cupones y reseñas. Apagas mesas, aforo y planilla.</p></div></details>
+          <details class="faq"><summary>¿Puedo dar boleta o factura?<i></i></summary><div class="ans"><p>En mesas, el cliente puede pedir boleta o factura al pedir la cuenta y el mozo puede subir el comprobante. Si aún no tienes RUC, tu ticket sale como «Sin valor tributario».</p></div></details>
+          <details class="faq"><summary>¿Puedo pedir solo las placas NFC?<i></i></summary><div class="ans"><p>Sí. Pide desde 1 placa para probar cómo se ve con tu logo, o un pack para todas tus mesas. Cada placa puede apuntar a tu carta, tu web, tu WhatsApp, tus redes o tus reseñas de Google.</p></div></details>
+          <details class="faq"><summary>¿Puedo publicar en Facebook, Instagram y YouTube?<i></i></summary><div class="ans"><p>Sí. Conectas tus cuentas desde el panel y eliges dónde publicar. En YouTube solo usamos el permiso de subida de videos y puedes revocarlo cuando quieras desde tu cuenta de Google.</p></div></details>
+          <details class="faq"><summary>¿Puedo probarlo antes de pagar?<i></i></summary><div class="ans"><p>Sí. Entra a la demo en vivo sin registro o agenda una demo con nosotros. Los días de prueba de cada plan aparecen en su tarjeta.</p></div></details>
+        </div>
       </div>
     </section>
 
-    <!-- ========== CTA FINAL ========== -->
-    <section id="demo" class="sec reveal">
+    <!-- ===================== CTA FINAL ===================== -->
+    <section class="sec" style="padding-top:0">
       <div class="wrap">
-        <div class="card relative overflow-hidden text-center px-6 py-14 md:py-20"
-          style="background:linear-gradient(160deg,rgba(139,92,246,.16),#000 60%);border-color:rgba(139,92,246,.35)">
-          <div class="max-w-2xl mx-auto space-y-5">
-            <h2 class="t grad">Prueba GEINZ en tu propio celular en 10 segundos</h2>
-            <p class="text-gray-400 font-light">Sin registro ni tarjeta. Mira la tienda como la ve tu cliente y manipula
-              el panel como si fuera tuyo.</p>
-            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-3">
-              <a href="visor.html" class="btn btn-main">Ver tienda demo</a>
-              <a href="visor.html" class="btn btn-ghost">Probar panel de administración</a>
-            </div>
-            <div class="flex flex-wrap gap-5 justify-center text-xs text-gray-500 pt-2">
-              <a href="https://wa.me/51958120920?text=Hola%20GEINZ%2C%20quiero%20mi%20Placa%20NFC%20y%20una%20demo"
-                target="_blank" rel="noopener noreferrer" class="hover:text-white">Pedir mi placa por WhatsApp</a>
-            </div>
+        <div class="glass purple card rv" style="text-align:center;padding:64px 24px">
+          <img src="img/landing/mascota.webp" alt="" style="width:110px;height:110px;object-fit:contain;margin:0 auto 10px" loading="lazy">
+          <h2 class="h2 grad" style="max-width:720px;margin:0 auto">Deja de pagar comisión por cada pedido</h2>
+          <p class="lead" style="max-width:560px;margin:16px auto 0">Tu web, tu panel y tus clientes. Todo tuyo.</p>
+          <div class="hero-cta" style="justify-content:center">
+            <a href="#demo" class="btn btn-main">Agenda una demo</a>
+            <a href="#precios" class="btn btn-glass">Ver planes</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ========== FOOTER ========== -->
-  <!-- ========== FOOTER ========== -->
-  <footer class="border-t border-white/5 pt-14 pb-8 relative z-10 bg-black">
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
     <div class="wrap">
       <h2 class="sr-only">Información de la empresa, contacto y legal</h2>
-      <div class="grid md:grid-cols-3 gap-5 mb-12">
-        <div class="card p-6">
-          <p class="text-xs font-bold text-purple-400">Entidad jurídica</p>
-          <h3 class="font-extrabold mt-1.5">GEINZ TECH · GEINZ TECNOLOGÍA E.I.R.L.</h3>
-          <p class="text-xs text-gray-500 mt-4 font-mono">RUC: 20615632580</p>
+      <div class="foot-grid">
+        <div>
+          <a href="#top" class="brand" style="margin-bottom:14px"><img src="img/landing/logo.webp" alt="Logo GEINZ TECH"><span style="color:var(--ink-strong)">GEINZ TECH</span></a>
+          <p>Tu web para vender y tu panel para controlarlo todo. Hecho en Barranca, Perú.</p>
+          <p style="margin-top:14px" class="micro">GEINZ TECNOLOGÍA E.I.R.L. · RUC 20615632580</p>
+          <div class="socials" id="socials">
+            <a href="https://wa.me/51958120920" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp de Geinz"><img src="img/landing/whatsapp.webp" alt=""></a>
+          </div>
+          <a class="gplay press" style="margin-top:18px;display:inline-flex" href="https://play.google.com/store/apps/details?id=com.geinzz.geinzwork&hl=es_PE" target="_blank" rel="noopener noreferrer">
+            <img src="img/landing/gplay.webp" alt=""><span><small>Disponible en</small><b>Google Play</b></span>
+          </a>
         </div>
-        <div class="card p-6">
-          <p class="text-xs font-bold text-purple-400">Estatus de plataforma</p>
-          <p class="flex items-center gap-2 mt-2 text-sm font-semibold"><span
-              class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Todos los nodos operativos</p>
-          <p class="text-xs text-gray-500 mt-4">Régimen Legal MYPE Tributario</p>
+        <div>
+          <h3>Producto</h3>
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#reparto">Delivery</a>
+          <a href="#caja">Caja y ganancias</a>
+          <a href="#mesas">Mesas y placas NFC</a>
+          <a href="#precios">Planes</a>
+          <a href="visor.html">Demo en vivo</a>
         </div>
-        <div class="card p-6">
-          <p class="text-xs font-bold text-purple-400">Hub central</p>
-          <h3 class="text-sm font-semibold mt-1.5">Barranca, Lima — Perú</h3>
-          <p class="text-xs text-gray-500 mt-4">Despliegue técnico descentralizado</p>
+        <div>
+          <h3>Soporte y legal</h3>
+          <a href="seguridad_geinz/politica_privacidad">Política de Privacidad</a>
+          <a href="seguridad_geinz/politica_privacidad#youtube">Uso de datos de Google y YouTube</a>
+          <a href="seguridad_geinz/terminos_y_condiciones">Términos y Condiciones</a>
+          <a href="seguridad_geinz/politicas_devoluciones">Políticas de Devolución</a>
+          <a href="seguridad_geinz/libro_reclamaciones">Libro de Reclamaciones</a>
         </div>
-      </div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pt-8 border-t border-white/5">
-        <div class="space-y-3 text-xs">
-          <h3 class="font-bold text-gray-300">Soporte y Legal</h3>
-          <a href="seguridad_geinz/politica_privacidad"
-            class="block text-gray-500 hover:text-white">Política de Privacidad</a>
-          <a href="seguridad_geinz/politica_privacidad#youtube"
-            class="block text-gray-500 hover:text-white">Uso de datos de Google y YouTube</a>
-          <a href="seguridad_geinz/terminos_y_condiciones" class="block text-gray-500 hover:text-white">Términos y
-            Condiciones del Servicio</a>
-          <a href="seguridad_geinz/politicas_devoluciones" class="block text-gray-500 hover:text-white">Políticas de
-            Devolución de Fondos</a>
-          <a href="seguridad_geinz/libro_reclamaciones" class="block text-gray-500 hover:text-white">Libro de
-            Reclamaciones Digital</a>
-        </div>
-        <div class="space-y-3 text-xs text-gray-500">
-          <h3 class="font-bold text-gray-300">Contacto</h3>
-          <p>+51 958 120 920</p>
+        <div>
+          <h3>Contacto</h3>
+          <a href="https://wa.me/51958120920" target="_blank" rel="noopener noreferrer">+51 958 120 920</a>
           <p>soybenjadesing@gmail.com</p>
-          <button onclick="openAboutUs()" class="hover:text-white">Acerca de nosotros</button>
-        </div>
-        <div class="lg:col-span-2 space-y-3">
-          <h3 class="text-xs font-bold text-gray-300">Misión de desarrollo</h3>
-          <p class="text-xs text-gray-500 leading-relaxed font-light">Estructurado con el fin de transformar la
-            infraestructura de comercio digital del país. Proveemos herramientas tecnológicas modulares para que
-            microempresas de cualquier región compitan con herramientas digitales de primer nivel.</p>
-          <p class="foot-note text-xs text-gray-500 leading-relaxed font-light">GEINZ TECH utiliza YouTube API Services.
-            Al usar la función de YouTube aceptas las <a href="https://www.youtube.com/t/terms" target="_blank"
-              rel="noopener noreferrer">Condiciones del servicio de YouTube</a> y la <a
-              href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de
-              privacidad de Google</a>.</p>
+          <button onclick="openAboutUs()">Acerca de nosotros</button>
+          <h3 style="margin-top:22px">Aceptamos</h3>
+          <div class="foot-pay">
+            <img src="img/landing/yape.webp" alt="Yape"><img src="img/landing/plin.webp" alt="Plin"><img src="img/landing/visa.webp" alt="Visa"><img src="img/landing/mastercard.webp" alt="Mastercard"><img src="img/landing/efectivo.webp" alt="Efectivo">
+          </div>
         </div>
       </div>
-      <div
-        class="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-gray-500">
-        <p>© 2026 GEINZ TECNOLOGÍA E.I.R.L. Todos los derechos reservados.</p>
-        <p>Ingeniería Web Premium por <span class="text-gray-400 font-medium">Benjamin SLA</span></p>
+      <p class="micro foot-note" style="margin-top:36px">GEINZ TECH utiliza YouTube API Services. Al usar la función de YouTube aceptas las
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Condiciones del servicio de YouTube</a> y la
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad de Google</a>.</p>
+      <div class="micro" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+        <span>© 2026 GEINZ TECNOLOGÍA E.I.R.L. Todos los derechos reservados.</span>
+        <span>Régimen MYPE Tributario · Barranca, Lima — Perú</span>
       </div>
     </div>
   </footer>
 
+  <!-- Barra fija en móvil -->
+  <div class="mbar" id="mbar">
+    <a href="visor.html" class="btn btn-glass">Ver demo</a>
+    <a href="#demo" class="btn btn-main">Agenda una demo</a>
+  </div>
+
   <div id="paymentOverlay" class="payment-overlay hidden">
-    <div class="card p-8 text-center max-w-sm w-[90%]">
+    <div class="glass card" style="text-align:center;max-width:360px;width:90%">
       <div class="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <h3 id="paymentTitle" class="text-base font-bold">Procesando transacción</h3>
-      <p id="paymentText" class="text-gray-500 text-xs mt-1.5 leading-relaxed">Conectando con los servidores seguros de
-        Culqi. Mantén esta ventana abierta...</p>
+      <h3 id="paymentTitle" class="h4">Procesando transacción</h3>
+      <p id="paymentText" class="small" style="margin-top:6px">Conectando con los servidores seguros de Culqi. Mantén esta ventana abierta...</p>
     </div>
   </div>
+
   <div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Vista ampliada" aria-hidden="true">
     <div class="lb-count" id="lbCount"></div>
-    <button type="button" class="lb-close" id="lbClose" aria-label="Cerrar">✕</button>
-    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Anterior">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-        stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
+    <button type="button" class="lb-close press" id="lbClose" aria-label="Cerrar">✕</button>
+    <button type="button" class="lb-nav lb-prev press" id="lbPrev" aria-label="Anterior">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
     </button>
     <figure class="lb-stage">
       <img id="lbImg" alt="">
       <figcaption class="lb-cap"><strong id="lbTitle"></strong><span id="lbDesc"></span></figcaption>
     </figure>
-    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Siguiente">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-        stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+    <button type="button" class="lb-nav lb-next press" id="lbNext" aria-label="Siguiente">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
     </button>
   </div>
-  <script>
-    /* =====================================================
-       CONTENIDO DINÁMICO — edita aquí o cárgalo desde tu DB
-       hero.phrases -> lista de { title, sub } que rotan en el hero
-       hero.interval -> milisegundos entre frases (por defecto 5500)
-       ===================================================== */
-    var GEINZ_API = null; // ej: '/api/landing'
 
-    var GEINZ_DATA = {
-      hero: {
-        interval: 5500,
-        phrases: [
-          {
-            title: 'Tu tienda online con carrito de compras y 0% de comisión.',
-            sub: 'Recibe pedidos directo en tu WhatsApp, conoce quién te compra y haz que vuelvan con tu tarjeta de puntos 3D. Tus clientes piden con un toque desde la mesa o desde tu enlace, y el 100% de la venta es tuyo.'
-          },
-          {
-            title: 'Cada pedido llega a tu WhatsApp. Cada sol se queda contigo.',
-            sub: 'Olvídate de las comisiones de 20–30% de las apps de delivery. Vendes directo a tus clientes y pagas solo tu plan, que puede ser gratis.'
-          },
-          {
-            title: 'Un toque en la mesa y el pedido ya está en tu panel.',
-            sub: 'Placa de acrílico con NFC y QR: tu cliente acerca el celular, arma su carrito y tú recibes el pedido al instante, sin instalar ninguna app.'
-          },
-          {
-            title: 'Sabe quién te compra y haz que vuelva una y otra vez.',
-            sub: 'Mira quién es tu cliente más fiel, quién es el más recurrente y premia a todos con una tarjeta de puntos 3D que no se pierde.'
-          },
-          {
-            title: 'Tu marca, tu dominio y tu tienda abierta las 24 horas.',
-            sub: 'Usa www.tunegocio.com, comparte enlaces con tu logo en WhatsApp y vende desde tu local o solo por Instagram y TikTok.'
-          },
-          {
-            title: 'Sube una foto y la IA crea tu publicación por ti.',
-            sub: 'Genera el texto de tus promociones y publícalo a la vez en tu tienda y en tu Página de Facebook, sin pagar a nadie solo por redactar.'
-          },
-          {
-            title: 'Publica en Facebook, Instagram y YouTube desde un solo lugar.',
-            sub: 'Sube tu contenido una vez desde el panel de GEINZ TECH y distribúyelo en tus redes, incluidos videos a tu propio canal de YouTube.'
-          }
-        ]
-      },
-      images: {
-        hero: '',
-        ogGeinz: 'img/dominio1.jpg',
-        ogCustom: 'img/dominio2.jpg',
-        placa: '', ia: '', equipo: ''
-      },
-      gallery: [
-        { src: 'img/principal.JPG', hint: 'mockup_dashboard.png', title: 'Dashboard general', desc: 'Ventas, pedidos y stock en una sola vista', frame: true },
-        { src: 'img/gesiton_pedidos.JPG', hint: 'mockup_pedidos.png', title: 'Gestión de pedidos', desc: 'Pendiente → En cocina → Entregado' },
-        { src: 'img/produtos.JPG', hint: 'mockup_stock.png', title: 'Control de stock', desc: 'Apaga lo agotado y programa horarios' },
-        { src: 'img/mockup_pwa_movil.png', video: 'https://pub-c1860a3a2f024f50a4f1deceda9f66ea.r2.dev/tienda_pwa.mp4', hint: 'mockup_pwa_movil.png', title: 'Tienda PWA en celular', desc: 'Lo que ve tu cliente al acercar su celular' },
-        { src: 'img/tarjeta_fidelizacion.JPG', hint: 'mockup_tarjeta_3d.png', title: 'Tarjeta de puntos 3D', desc: 'Fidelización que hace volver' },
-        { src: 'img/clientes_fieles2.JPG', hint: 'mockup_clientes.png', title: 'Clientes más fieles', desc: 'Quién compra, quién regresa y quién vale más' }
-      ],
-      gallery2: [
-        { video: 'https://pub-c1860a3a2f024f50a4f1deceda9f66ea.r2.dev/tienda_pwa.mp4', hint: 'tienda_pwa_v2.mp4', title: 'Pedido desde la mesa', desc: 'Acercas el celular y la carta se abre al instante' },
-        { src: 'img/nfc1__.webp', hint: 'foto_a.JPG', title: 'Una placa en cada mesa', desc: 'NFC y QR con el logo de tu negocio' },
-        { src: 'img/nfc2__.webp', hint: 'foto_b.JPG', title: 'Tu tienda en el celular', desc: 'Información, horario y cómo llegar' },
-        { src: 'img/nfc3__.webp', hint: 'foto_c.JPG', title: 'Reseñas en un toque', desc: 'Tus clientes te califican desde la placa' },
-        { src: 'img/nfc4__.webp', hint: 'foto_d.JPG', title: 'Mesa identificada', desc: 'Cada pedido llega con su número de mesa' },
-        { src: 'img/nfc5__.webp', hint: 'foto_e.JPG', title: 'Carta con fotos y precios', desc: 'Armas tu pedido sin descargar nada' }
-      ],
-      rubros: [
-        { icon: 'img/icons_index/hamburgesa.png', title: 'Restaurantes y Gastronomía', desc: 'Pedido desde la mesa, carta siempre al día y aviso inmediato a cocina.', tags: ['Carrito', 'Mesas', 'Cocina'] },
-        { icon: 'img/icons_index/botella.png', title: 'Licorerías y Minimarkets', desc: 'Stock en tiempo real, combos en segundos y delivery por zonas.', tags: ['Stock dinámico', 'Combos', 'Delivery'] },
-        { icon: 'img/icons_index/camiseta.png', title: 'Ropa y Retail', desc: 'Catálogo por talla y color con stock por variante. Una placa en vitrina y listo.', tags: ['Variantes', 'Tallas', 'Colores'] },
-        { icon: 'img/icons_index/cafe.png', title: 'Cafeterías y Panaderías', desc: 'Carta rápida, pedidos para llevar y puntos por cada visita.', tags: ['Para llevar', 'Fidelización'] },
-        { icon: 'img/icons_index/bolsa-artguru.png', title: 'Tiendas 100% virtuales', desc: 'Vendes por Instagram, TikTok o WhatsApp sin local físico: tu tienda, carrito y seguimiento de pedidos.', tags: ['Sin local', 'Redes sociales', 'Envíos'] }
-      ]
-    };
-
-    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
-    function slotHTML(src, hint, alt) {
-      return '<div class="slot' + (src ? ' has-img' : '') + '"><span>' + esc(hint) + '</span>' +
-        (src ? '<img src="' + esc(src) + '" alt="' + esc(alt || hint) + '" loading="lazy" onerror="this.parentNode.classList.remove(\'has-img\');this.remove()">' : '') + '</div>';
-    }
-
-    var SLOT_ALTS = {
-      hero: 'Placa NFC GEINZ y tienda digital en celular',
-      ogGeinz: 'Vista previa de un enlace compartido con GEINZ',
-      ogCustom: 'Vista previa de un enlace compartido con dominio personalizado',
-      placa: 'Placa NFC de acrílico con logo del negocio',
-      ia: 'Publicación creada con inteligencia artificial y publicada en Facebook',
-      equipo: 'Panel de equipo con pagos a trabajadores, ganancias y gastos de personal'
-    };
-
-    /* ===== Hero: frases rotativas ===== */
-    var heroRot = { timer: null, i: 0, phrases: [], interval: 5500, paused: false };
-
-    function heroShow(i, instant) {
-      var t = document.getElementById('heroTitle'), s = document.getElementById('heroSub');
-      var p = heroRot.phrases[i]; if (!p || !t || !s) return;
-      heroRot.i = i;
-      function apply() {
-        t.textContent = p.title; s.textContent = p.sub;
-        t.classList.remove('out'); s.classList.remove('out');
-      }
-      document.querySelectorAll('#heroDots .rot-dot').forEach(function (d, k) {
-        d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i ? 'true' : 'false');
-      });
-      if (instant) { apply(); return; }
-      t.classList.add('out'); s.classList.add('out');
-      setTimeout(apply, 450);
-    }
-
-    function heroNext() { heroShow((heroRot.i + 1) % heroRot.phrases.length); }
-
-    function heroStart() {
-      clearInterval(heroRot.timer);
-      if (heroRot.phrases.length < 2) return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      heroRot.timer = setInterval(function () { if (!heroRot.paused && !document.hidden) heroNext(); }, heroRot.interval);
-    }
-
-    function heroInit(h) {
-      var phrases = (h && h.phrases && h.phrases.length) ? h.phrases : [];
-      heroRot.phrases = phrases; heroRot.interval = (h && h.interval) || 5500; heroRot.i = 0;
-      var dots = document.getElementById('heroDots');
-      dots.innerHTML = phrases.map(function (_, k) {
-        return '<button type="button" class="rot-dot' + (k === 0 ? ' on' : '') + '" role="tab" aria-label="Frase ' + (k + 1) + '" data-i="' + k + '"></button>';
-      }).join('');
-      dots.style.display = phrases.length > 1 ? 'flex' : 'none';
-      dots.onclick = function (e) {
-        var b = e.target.closest('.rot-dot'); if (!b) return;
-        heroShow(+b.dataset.i); heroStart();
-      };
-      var box = document.getElementById('heroTitle').parentNode;
-      box.onmouseenter = function () { heroRot.paused = true; };
-      box.onmouseleave = function () { heroRot.paused = false; };
-      if (phrases.length) heroShow(0, true);
-      heroStart();
-    }
-
-    /* Skeleton de imágenes */
-    function skInit(root) {
-      (root || document).querySelectorAll('img:not(.emo):not(.gz-logo):not(.sk)').forEach(function (img) {
-        if (img.complete && img.naturalWidth) return;
-        img.classList.add('sk');
-        var done = function () { img.classList.remove('sk'); };
-        img.addEventListener('load', done, { once: true });
-        img.addEventListener('error', done, { once: true });
-      });
-    }
-
-    function render(d) {
-      document.querySelectorAll('[data-slot]').forEach(function (el) {
-        var key = el.dataset.slot;
-        el.innerHTML = slotHTML(d.images && d.images[key], el.dataset.hint, SLOT_ALTS[key]);
-      });
-
-      var all = (d.gallery || []).concat(d.gallery2 || []);
-      window.GEINZ_LB_ITEMS = all.filter(function (g) { return g.src && !g.video; });
-      var gi = 0;
-
-      function fig(g) {
-        var clickable = !!g.src && !g.video;
-        var attrs = clickable ? ' class="clickable" data-i="' + (gi++) + '" tabindex="0" role="button" aria-label="Ver ' + esc(g.title) + ' en grande"' : '';
-        var media = g.video
-          ? '<video class="shot shot-video" src="' + esc(g.video) + '"' + (g.src ? ' poster="' + esc(g.src) + '"' : '') + ' muted loop playsinline preload="auto" aria-label="' + esc(g.title) + '"></video>'
-          : (g.src
-            ? '<img class="shot" src="' + esc(g.src) + '" alt="' + esc(g.title) + '" loading="lazy">'
-            : '<div class="shot-ph">' + esc(g.hint) + '</div>');
-        return '<figure' + attrs + '><div class="card">' + media + '</div>' +
-          '<figcaption><p class="font-bold text-sm">' + esc(g.title) + '</p>' +
-          '<p class="text-xs text-gray-400 font-light mt-0.5">' + esc(g.desc) + '</p></figcaption></figure>';
-      }
-
-      document.getElementById('gallery').innerHTML = (d.gallery || []).map(fig).join('');
-      document.getElementById('gallery2').innerHTML = (d.gallery2 || []).map(fig).join('');
-      skInit(document);
-      var vids = document.querySelectorAll('#gallery video, #gallery2 video');
-      if ('IntersectionObserver' in window) {
-        var vio = new IntersectionObserver(function (en) {
-          en.forEach(function (x) {
-            if (x.isIntersecting) { x.target.muted = true; x.target.play().catch(function () { }); }
-            else x.target.pause();
-          });
-        }, { threshold: 0.35 });
-        vids.forEach(function (v) { vio.observe(v); });
-      } else {
-        vids.forEach(function (v) { v.muted = true; v.play().catch(function () { }); });
-      }
-    }
-    render(GEINZ_DATA);
-    heroInit(GEINZ_DATA.hero);
-    skInit(document);
-
-    if (GEINZ_API) {
-      fetch(GEINZ_API).then(function (r) { return r.json(); }).then(function (db) {
-        var imgs = Object.assign({}, GEINZ_DATA.images, db.images || {});
-        render({
-          images: imgs,
-          gallery: db.gallery || GEINZ_DATA.gallery,
-          gallery2: db.gallery2 || GEINZ_DATA.gallery2,
-          rubros: db.rubros || GEINZ_DATA.rubros
-        });
-        if (db.hero && db.hero.phrases && db.hero.phrases.length) heroInit(db.hero);
-      }).catch(function () { });
-    }
-
-    /* Menú móvil */
-    (function () {
-      var b = document.getElementById('burger'), m = document.getElementById('mobileMenu');
-      if (!b || !m) return;
-      b.addEventListener('click', function () {
-        var open = m.classList.toggle('open'); b.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      m.addEventListener('click', function (e) { if (e.target.closest('a,button')) { m.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } });
-    })();
-
-    /* Respaldo de funciones globales: js/indexv2.js las sobrescribe si las define */
-    window.openAboutUs = window.openAboutUs || function () { location.href = 'nosotros.html'; };
-    window.openBusinessPanel = window.openBusinessPanel || function () { location.href = 'login.html'; };
-    window.seleccionarLocalidad = window.seleccionarLocalidad || function () { };
-    window.abrirCategoria = window.abrirCategoria || function () { };
-
-    /* Loader */
-    (function () {
-      var fill = document.getElementById('gzProgressFill'), pct = document.getElementById('gzProgressPct'),
-        sk = document.getElementById('page-skeleton'), v = 0, done = false;
-      var t = setInterval(function () { if (done) return; v = Math.min(92, v + (92 - v) * 0.08 + 0.5); fill.style.width = v + '%'; pct.textContent = Math.round(v) + '%'; }, 60);
-      function finish() { if (done) return; done = true; clearInterval(t); fill.style.width = '100%'; pct.textContent = '100%'; setTimeout(function () { sk.classList.add('hidden-sk'); }, 250); }
-      window.addEventListener('load', finish); setTimeout(finish, 4000);
-    })();
-
-    /* Reveal */
-    (function () {
-      var els = document.querySelectorAll('.reveal');
-      if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('active'); }); return; }
-      var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('active'); io.unobserve(x.target); } }); }, { threshold: 0.1 });
-      els.forEach(function (e) { io.observe(e); });
-    })();
-
-    /* Carruseles de mockups */
-    document.querySelectorAll('.ia-carousel').forEach(function (box) {
-      var dotsBox = box.querySelector('.ia-dots');
-      var slides = box.querySelectorAll('.ia-slide');
-      if (!dotsBox || !slides.length) return;
-      var i = 0, timer, paused = false;
-
-      dotsBox.innerHTML = Array.prototype.map.call(slides, function (_, k) {
-        return '<button type="button" class="ia-dot' + (k === 0 ? ' on' : '') + '" aria-label="Imagen ' + (k + 1) + '" data-i="' + k + '"></button>';
-      }).join('');
-      dotsBox.style.display = slides.length > 1 ? 'flex' : 'none';
-
-      function show(n) {
-        i = (n + slides.length) % slides.length;
-        slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
-        dotsBox.querySelectorAll('.ia-dot').forEach(function (d, k) { d.classList.toggle('on', k === i); });
-      }
-      function start() {
-        clearInterval(timer);
-        if (slides.length < 2) return;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        timer = setInterval(function () { if (!paused && !document.hidden) show(i + 1); }, 3500);
-      }
-
-      dotsBox.addEventListener('click', function (e) {
-        var b = e.target.closest('.ia-dot'); if (!b) return;
-        show(+b.dataset.i); start();
-      });
-      box.addEventListener('mouseenter', function () { paused = true; });
-      box.addEventListener('mouseleave', function () { paused = false; });
-
-      start();
-    });
-
-    /* Visor de imágenes de la galería */
-    (function () {
-      var lb = document.getElementById('lb'), img = document.getElementById('lbImg'),
-        tt = document.getElementById('lbTitle'), ds = document.getElementById('lbDesc'),
-        ct = document.getElementById('lbCount'), gal = document.getElementById('panel');
-      if (!lb || !gal) return;
-      var cur = 0, lastFocus = null, token = 0, tx = null;
-
-      function items() { return window.GEINZ_LB_ITEMS || []; }
-
-      function show(i) {
-        var list = items(); if (!list.length) return;
-        cur = (i + list.length) % list.length;
-        var g = list[cur], my = ++token;
-        img.classList.add('fade');
-        var pre = new Image();
-        pre.onload = pre.onerror = function () {
-          if (my !== token) return;
-          img.src = g.src; img.alt = g.title || '';
-          tt.textContent = g.title || ''; ds.textContent = g.desc || '';
-          ct.textContent = (cur + 1) + ' / ' + list.length;
-          img.classList.remove('fade');
-        };
-        pre.src = g.src;
-        [1, -1].forEach(function (d) { new Image().src = list[(cur + d + list.length) % list.length].src; });
-        var multi = list.length > 1;
-        document.getElementById('lbPrev').style.display = multi ? '' : 'none';
-        document.getElementById('lbNext').style.display = multi ? '' : 'none';
-      }
-
-      function open(i) {
-        lastFocus = document.activeElement;
-        show(i);
-        lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        document.getElementById('lbClose').focus();
-      }
-      function close() {
-        lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        token++;
-        if (lastFocus && lastFocus.focus) lastFocus.focus();
-      }
-
-      gal.addEventListener('click', function (e) {
-        var f = e.target.closest('figure.clickable'); if (f) open(+f.dataset.i);
-      });
-      gal.addEventListener('keydown', function (e) {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('figure.clickable')) { e.preventDefault(); open(+e.target.dataset.i); }
-      });
-
-      document.getElementById('lbClose').addEventListener('click', close);
-      document.getElementById('lbPrev').addEventListener('click', function () { show(cur - 1); });
-      document.getElementById('lbNext').addEventListener('click', function () { show(cur + 1); });
-      lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
-
-      document.addEventListener('keydown', function (e) {
-        if (!lb.classList.contains('open')) return;
-        if (e.key === 'Escape') close();
-        else if (e.key === 'ArrowLeft') show(cur - 1);
-        else if (e.key === 'ArrowRight') show(cur + 1);
-      });
-
-      lb.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
-      lb.addEventListener('touchend', function (e) {
-        if (tx == null) return;
-        var dx = e.changedTouches[0].clientX - tx; tx = null;
-        if (Math.abs(dx) > 50) show(dx < 0 ? cur + 1 : cur - 1);
-      }, { passive: true });
-    })();
-  </script>
+  <script src="js/landing.js?v=6"></script>
 </body>
 
 </html>

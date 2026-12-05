@@ -10,9 +10,11 @@ import {
   deleteDoc,
   updateDoc,
   serverTimestamp,
+  doc,
+  arrayUnion,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-import "../db/db.js";
+import { auth, db } from "../db/db.js";
 import {
   tiendaDoc,
   tiendaSubDoc,
@@ -583,9 +585,14 @@ async function boot() {
 
   try {
     // Pregunta directo al servidor (no a la copia local)
-    const snap = await getDocsFromServer(
-      query(rolesRef(), where("esAdmin", "==", true)),
-    );
+    // Tope de 8 s: si la conexión quedó dormida (pestaña inactiva un rato),
+    // getDocsFromServer podía quedarse esperando para siempre.
+    const snap = await Promise.race([
+      getDocsFromServer(query(rolesRef(), where("esAdmin", "==", true))),
+      new Promise((_, rej) =>
+        setTimeout(() => rej(new Error("Tiempo de espera agotado")), 8000),
+      ),
+    ]);
     // Solo si el servidor confirma que NO hay admin, ofrece crearlo
     showView(snap.empty ? "view-bootstrap" : "view-login");
   } catch (err) {
@@ -998,7 +1005,6 @@ function listenPedidos() {
       const hoy = todayStr();
       let ventas = 0,
         atendidos = 0,
-        cocina = 0,
         nuevos = 0,
         anulados = 0;
       snap.forEach((docSnap) => {
@@ -1027,7 +1033,6 @@ function listenPedidos() {
         const anulado = !!p.anulada || estado === "anulado";
         const rechazado =
           estado.includes("rechaz") || estado.includes("cancel");
-        const enCocina = estado.includes("cocina");
         const entregado = estado === "entregado";
 
         if (anulado) {
@@ -1036,9 +1041,7 @@ function listenPedidos() {
         }
         if (rechazado) return;
 
-        if (enCocina) {
-          cocina++;
-        } else if (entregado) {
+        if (entregado) {
           atendidos++;
           ventas += Number(p.total) || 0; // solo suma lo aprobado/entregado
         }
@@ -1055,12 +1058,8 @@ function listenPedidos() {
         document.getElementById("atendidosValue"),
         String(atendidos),
       );
-      setTextPulse(document.getElementById("cocinaValue"), String(cocina));
       const anuEl = document.getElementById("anuladosValue");
       if (anuEl) setTextPulse(anuEl, String(anulados));
-      document
-        .getElementById("urgentCard")
-        .classList.toggle("active", cocina > 0);
     },
     (err) => console.error("Error escuchando pedidos:", err),
   );
@@ -1560,6 +1559,161 @@ function openAjustes() {
   denied.classList.add("hidden");
   content.classList.remove("hidden");
   renderAjustes();
+  prepararAgregarNegocio();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  AJUSTES → AGREGAR OTRO NEGOCIO (sin volver al login)
+//  1) ID + ubicación (por defecto, la de este negocio)
+//  2) Se muestra el nombre del negocio encontrado
+//  3) Vincular: se suma a "mis_negocios" (no quita los demás)
+// ══════════════════════════════════════════════════════════════
+const slugUbic = (t) =>
+  String(t || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+const capUbic = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+
+let negEncontrado = null;
+
+function ubicacionDeEsteNegocio() {
+  let padre = new URLSearchParams();
+  try {
+    padre = new URLSearchParams(window.parent.location.search);
+  } catch (e) {}
+  return {
+    dep: padre.get("departamento") || sessionStorage.getItem("departamento") || "",
+    prov: padre.get("provincia") || sessionStorage.getItem("provincia") || "",
+    dist: LOCALIDAD || "",
+  };
+}
+
+function prepararAgregarNegocio() {
+  const u = ubicacionDeEsteNegocio();
+  const $ = (id) => document.getElementById(id);
+  $("ajNegUbicTxt").textContent =
+    "Ubicación: " + [u.dist, u.prov, u.dep].filter(Boolean).map(capUbic).join(" · ");
+  // Solo se precarga la primera vez (no pisa lo que el usuario escribió)
+  if (!$("ajNegDep").value) $("ajNegDep").value = capUbic(u.dep);
+  if (!$("ajNegProv").value) $("ajNegProv").value = capUbic(u.prov);
+  if (!$("ajNegDist").value) $("ajNegDist").value = capUbic(u.dist);
+
+  if ($("ajNegocioForm").dataset.listo) return;
+  $("ajNegocioForm").dataset.listo = "1";
+
+  const resetVista = () => {
+    negEncontrado = null;
+    $("ajNegEncontrado").classList.add("hidden");
+    $("ajNegListo").classList.add("hidden");
+    $("ajNegocioForm").classList.remove("hidden");
+  };
+
+  $("ajNegocioForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setMsg("ajNegMsg", "", "");
+    const id = $("ajNegId").value.trim();
+    const dep = slugUbic($("ajNegDep").value);
+    const prov = slugUbic($("ajNegProv").value);
+    const dist = slugUbic($("ajNegDist").value);
+    if (id.length < 4) return setMsg("ajNegMsg", "Ingresa un ID válido.", "error");
+    if (!dep || !prov || !dist)
+      return setMsg("ajNegMsg", "Completa departamento, provincia y distrito.", "error");
+    if (id === NEGOCIO_ID)
+      return setMsg("ajNegMsg", "Ese es el negocio en el que estás ahora.", "info");
+
+    const btn = $("ajNegBuscar");
+    btn.disabled = true;
+    btn.textContent = "Buscando…";
+    try {
+      const snap = await getDoc(
+        doc(db, "Tiendas", "peru", "departamento", dep, "provincia", prov,
+          "distrito", dist, "tiendas", id),
+      );
+      if (!snap.exists()) {
+        setMsg("ajNegMsg", "No encontramos ese negocio. Revisa el ID y la ubicación.", "error");
+        return;
+      }
+      const t = snap.data() || {};
+      const uid = auth.currentUser?.uid;
+      negEncontrado = {
+        id_negocio: id,
+        departamento: dep,
+        provincia: prov,
+        distrito: dist,
+        nombre: t.nombre_tienda || "",
+        yaVinculado: !!uid && (t.propietario_id || []).includes(uid),
+      };
+      $("ajNegNombre").textContent = negEncontrado.nombre || "Negocio " + id.slice(0, 6);
+      $("ajNegLoc").textContent = [dist, prov, dep].map(capUbic).join(" · ");
+      $("ajNegVincular").textContent = negEncontrado.yaVinculado
+        ? "Ya está vinculado · Agregarlo a mi lista"
+        : "Vincular a mi cuenta";
+      $("ajNegocioForm").classList.add("hidden");
+      $("ajNegEncontrado").classList.remove("hidden");
+    } catch (err) {
+      console.error("Buscar negocio:", err);
+      setMsg("ajNegMsg", "No se pudo buscar. Revisa tu conexión e intenta de nuevo.", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Buscar negocio";
+    }
+  });
+
+  $("ajNegCancelar").addEventListener("click", () => {
+    setMsg("ajNegMsg", "", "");
+    resetVista();
+  });
+
+  $("ajNegVincular").addEventListener("click", async () => {
+    const n = negEncontrado;
+    const uid = auth.currentUser?.uid;
+    if (!n) return;
+    if (!uid)
+      return setMsg("ajNegMsg", "Tu sesión expiró. Vuelve a iniciar sesión.", "error");
+
+    const btn = $("ajNegVincular");
+    btn.disabled = true;
+    btn.textContent = "Vinculando…";
+    try {
+      const { yaVinculado, ...datos } = n;
+      if (!yaVinculado) {
+        await updateDoc(
+          doc(db, "Tiendas", "peru", "departamento", n.departamento, "provincia",
+            n.provincia, "distrito", n.distrito, "tiendas", n.id_negocio),
+          { propietario_id: arrayUnion(uid) },
+        );
+      }
+      // Se SUMA a la lista; tienda_propietario (principal) no se toca
+      await setDoc(
+        doc(db, "Trabajadores_Usuarios_Drivers", "users", "users", uid),
+        { mis_negocios: { [n.id_negocio]: datos } },
+        { merge: true },
+      );
+      // El menú "Cambiar de negocio" del panel se actualiza al instante
+      window.parent.postMessage({ tipo: "MIS_NEGOCIOS_ACTUALIZAR" }, window.location.origin);
+
+      setMsg("ajNegMsg", `✅ "${datos.nombre || "Negocio"}" quedó vinculado. Ya aparece en Cambiar de negocio.`, "info");
+      $("ajNegEncontrado").classList.add("hidden");
+      $("ajNegocioForm").classList.remove("hidden"); // por si quiere agregar otro
+      $("ajNegListo").classList.remove("hidden");
+      $("ajNegAbrir").onclick = () =>
+        window.parent.postMessage({ tipo: "CAMBIAR_NEGOCIO", negocio: datos }, window.location.origin);
+      $("ajNegId").value = "";
+    } catch (err) {
+      console.error("Vincular negocio:", err);
+      setMsg("ajNegMsg", "No se pudo vincular. Intenta de nuevo.", "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Escribir otro ID vuelve al formulario
+  $("ajNegId").addEventListener("input", () => {
+    if (!$("ajNegListo").classList.contains("hidden")) resetVista();
+  });
 }
 
 let pwa = { instalable: false, ios: false, instalada: false };

@@ -13,6 +13,7 @@ import { renderProductoCard } from "./12-render-tarjeta-producto.js";
 import { aplicarFiltroYMetricas } from "./14-filtro-metricas.js";
 import { abrirModalHorarioCategoria } from "./17-horario-por-categoria.js";
 import { ico } from "./00-iconos.js";
+import { prepararSeccionMenu, refrescarMenu } from "./20-menu-por-fecha.js";
 /* ---------------- Render Categoria Shell ---------------- */
 const categoriasContainer = document.getElementById("categorias-container");
 
@@ -302,6 +303,7 @@ function suscribirProductos(categoriaId, grid, seccion) {
       seccion.dataset.total = String(snap.size);
       seccion.dataset.hayMas = snap.size >= lim ? "1" : "0";
       pintarContadorCategoria(seccion);
+      refrescarMenu(seccion);
       programarFiltro();
       updateSplashAndCheckDismiss();
     },
@@ -409,6 +411,7 @@ function renderCategoriaShell(categoriaId, data) {
     compartido._hayCardsNuevas = true;
   }
   categoriasLista.set(categoriaId, data.nombre);
+  prepararSeccionMenu(seccion, categoriaId);
 }
 
 /* ---------------- Contadores ---------------- */

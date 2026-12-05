@@ -9,17 +9,19 @@ import {
   signInWithEmailAndPassword, sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
-import { setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { setDoc, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
 
-import { app } from "../db/db.js";
+import { app, db } from "../db/db.js";
 import { tiendaDoc, tokenFcmDoc, setUbicacion } from "../rutas/rutas.js";
 
 const auth = getAuth(app);
 const storage = getStorage(app);
 const functions = getFunctions(app, "southamerica-east1");
-await setPersistence(auth, browserLocalPersistence);
+// Sin setPersistence: el login usa el mismo almacenamiento de sesión que el
+// resto de páginas (IndexedDB por defecto). Cambiarlo aquí movía la sesión
+// y las otras pestañas/PWA abiertas creían que se había cerrado.
 
 /* =========================================================
    API (Cloud Functions)
@@ -1035,7 +1037,94 @@ async function showSplash(user, sesion) {
     if (hint) hint.textContent = "Tu negocio ya está vinculado a tu cuenta.";
   };
 
-  if (tieneTienda) {
+  // Todos los negocios de la cuenta: el principal + la lista "mis_negocios"
+  const misNegocios = [];
+  for (const n of [tienda, ...Object.values(data.mis_negocios || {})]) {
+    if (!n?.id_negocio) continue;
+    const ya = misNegocios.find((x) => x.id_negocio === n.id_negocio);
+    if (!ya) misNegocios.push({ ...n });
+    else if (!ya.nombre && n.nombre) ya.nombre = n.nombre; // el principal no guarda nombre
+  }
+  // Negocios guardados sin nombre (vinculados antes de "mis_negocios"):
+  // se lee el nombre real de la tienda y se guarda para la próxima vez.
+  if (misNegocios.length > 1) {
+    const arreglados = {};
+    await Promise.all(
+      misNegocios
+        .filter((n) => !n.nombre && n.distrito)
+        .map(async (n) => {
+          try {
+            const s = await getDoc(doc(db, "Tiendas", "peru", "departamento", n.departamento || "",
+              "provincia", n.provincia || "", "distrito", n.distrito, "tiendas", n.id_negocio));
+            const nombre = s.exists() ? s.data()?.nombre_tienda : "";
+            if (nombre) {
+              n.nombre = nombre;
+              arreglados[n.id_negocio] = { ...n };
+            }
+          } catch (e) {
+            console.warn("No se pudo leer el nombre del negocio:", e);
+          }
+        }),
+    );
+    if (Object.keys(arreglados).length)
+      setDoc(doc(db, "Trabajadores_Usuarios_Drivers", "users", "users", user.uid),
+        { mis_negocios: arreglados }, { merge: true })
+        .catch((e) => console.warn("No se pudo guardar el nombre:", e));
+  }
+
+  const listaPrevia = $("wListaNegocios");
+  if (listaPrevia) listaPrevia.remove();
+
+  if (misNegocios.length > 1) {
+    // Varios negocios: una tarjeta por negocio, sin cerrar sesión para cambiar
+    mostrar("wNoStoreCard", false);
+    vistaMiNegocio();
+    mostrar("wStoreCard", false);
+    mostrar("btnEnter", false);
+    $("btnOtroNegocio").querySelector("span:last-child").textContent = "Agregar otro negocio";
+    if (hint) hint.textContent = "Elige el negocio al que quieres entrar.";
+
+    const lista = document.createElement("div");
+    lista.id = "wListaNegocios";
+    lista.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;";
+    const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+    for (const n of misNegocios) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "wb-store-card";
+      b.style.cssText = "display:flex;cursor:pointer;width:100%;text-align:left;border:none;font:inherit;";
+      const ubic = [n.distrito, n.provincia].filter(Boolean).map(cap).join(" · ") || "Ubicación registrada";
+      b.innerHTML = `
+        <span class="material-symbols-outlined wb-store-icon" aria-hidden="true">storefront</span>
+        <div class="wb-store-info">
+          <div class="wb-store-label"></div>
+          <div class="wb-store-loc"></div>
+        </div>
+        <span class="material-symbols-outlined" aria-hidden="true" style="margin-left:auto;">chevron_right</span>`;
+      b.querySelector(".wb-store-label").textContent = n.nombre || "Negocio " + n.id_negocio.slice(0, 6);
+      b.querySelector(".wb-store-loc").textContent = ubic;
+      b.onclick = () => abrirPanel(n.id_negocio, n.departamento || "", n.provincia || "", n.distrito || "");
+      lista.appendChild(b);
+    }
+    $("wStoreCard").insertAdjacentElement("beforebegin", lista);
+
+    btnOtro.onclick = async () => {
+      lista.style.display = "none";
+      mostrar("btnOtroNegocio", false);
+      form.style.display = "block";
+      mostrar("btnCancelarOtro");
+      if (hint) hint.textContent = "Ingresa los datos del otro negocio.";
+      await prepararFormularioVincular();
+    };
+    if (btnCancelar)
+      btnCancelar.onclick = () => {
+        lista.style.display = "flex";
+        form.style.display = "none";
+        mostrar("btnCancelarOtro", false);
+        mostrar("btnOtroNegocio");
+        if (hint) hint.textContent = "Elige el negocio al que quieres entrar.";
+      };
+  } else if (tieneTienda) {
     mostrar("wNoStoreCard", false);
     vistaMiNegocio();
     const loc = [tienda.distrito, tienda.provincia, tienda.departamento]
