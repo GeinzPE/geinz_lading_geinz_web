@@ -2815,6 +2815,32 @@
                   <div id="ingresos-historial" class="ing-hist hidden"></div>
                 </div>
 
+                <!-- Stock final del turno + historial de stock -->
+                <div class="pm-field" id="stock-final-wrap">
+                  <label class="pm-label" for="input-prod-stock-final">Stock final del turno <em>(opcional)</em></label>
+                  <input type="number" id="input-prod-stock-final" class="pm-input mono" inputmode="numeric" step="1" min="0"
+                    placeholder="Cuántas unidades quedan al cerrar">
+                  <p class="pm-help" id="stock-final-ultimo"></p>
+                  <p class="pm-help">Al pulsar «Guardar cambios» se anota stock inicial → final, quién y cuándo, para que el
+                    siguiente turno vea lo que dejó el anterior.</p>
+                  <div id="stock-historial" class="ing-hist hidden"></div>
+                </div>
+
+                <!-- Cuánto vendió cada trabajador de este producto (permiso: inventario_ver_ventas) -->
+                <div class="pm-field hidden" id="ventas-trab-wrap">
+                  <span class="pm-label">Ventas de este producto</span>
+                  <div id="ventas-trab-ctrl" style="display:flex;gap:8px;flex-wrap:wrap">
+                    <select id="sel-ventas-trab" class="pm-input" style="flex:1;min-width:130px">
+                      <option value="hoy">Hoy</option>
+                      <option value="ayer">Ayer</option>
+                      <option value="semana">Últimos 7 días</option>
+                      <option value="mes">Últimos 30 días</option>
+                    </select>
+                    <button type="button" id="btn-ventas-trab" class="pm-addbtn" style="flex:none">Ver ventas</button>
+                  </div>
+                  <div id="ventas-trab-resultado"></div>
+                </div>
+
                 <label class="pm-opt">
                   <span><b>Desactivar al llegar a 0</b><small>Cuando se agote, el producto se apaga solo.</small></span>
                   <span class="pm-sw"><input type="checkbox" id="input-prod-auto-desactivar"><i></i></span>

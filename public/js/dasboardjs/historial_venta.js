@@ -2125,6 +2125,7 @@ async function anularVenta(id) {
       anulada_motivo: motivo,
       anulada_por: quien(),
       anulada_en: Date.now(),
+      anulada_stock_devuelto: devolver, // para el mini historial del producto
       historial_cambios: arrayUnion(registro),
       actualizado: serverTimestamp(),
     });

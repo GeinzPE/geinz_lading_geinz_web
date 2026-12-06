@@ -8,6 +8,7 @@ import { APP } from "../nucleo/estado.js";
 import { escapeHtml, fmtMoney, showToast } from "../nucleo/utilidades.js";
 import { getDateFilterRange, labelDateFilter } from "./filtro-fechas.js";
 import { calcularPuntosItems } from "./puntos.js";
+import { descontarStockPedido } from "./stock.js";
 import {
   doc,
   increment,
@@ -17,6 +18,7 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  updateDoc,
   where,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -323,6 +325,25 @@ async function resolverPedido(id, entregar) {
       }
       tx.update(pedRef, cambios);
     });
+
+    // Descuenta el stock (la transacción de arriba garantiza que esto corre una sola vez por pedido)
+    if (entregar) {
+      try {
+        await descontarStockPedido({
+          productos: (p.items || []).map((it) => ({
+            id: it.id || null,
+            categoria: it.categoria || null,
+            nombre: it.nombre || "",
+            cantidad: Number(it.cantidad) || 0,
+            opciones: it.seleccion || null,
+            esPromo: it.esPromo === true,
+          })),
+        });
+        await updateDoc(pedRef, { stock_descontado: true });
+      } catch (err) {
+        console.warn("No se pudo descontar el stock del pedido WhatsApp:", err);
+      }
+    }
 
     showToast(
       !entregar

@@ -170,6 +170,7 @@ const PERMISOS_ESPECIALES = [
   { key: "ventas_editar", label: "Editar sus ventas" },
   { key: "ventas_anular", label: "Anular sus ventas" },
   { key: "ventas_ver_todas", label: "Ver las ventas de todos" },
+  { key: "inventario_ver_ventas", label: "Ver cuánto vendió por producto (inventario avanzado)" },
 ];
 const KEYS_ESPECIALES = new Set(PERMISOS_ESPECIALES.map((p) => p.key));
 // Accesos especiales: NO abren el dashboard, abren otros paneles
