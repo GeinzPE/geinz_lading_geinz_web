@@ -126,6 +126,162 @@ pre{background:var(--bg);padding:12px;border-radius:10px;overflow:auto;font-size
 .mfld{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;margin:0;color:var(--ink)}
 .mfld span{color:var(--mut)}.mfld input{width:84px;padding:3px 9px;border-radius:999px;font-size:13px}
 .mfld input[type=text]{width:130px}.mfld input[type=datetime-local]{width:195px}
+
+/* ───── Pulido (apple-design): respuesta inmediata, materiales, móvil primero ───── */
+:root{--ease:cubic-bezier(.2,.9,.3,1);--sp:cubic-bezier(.34,1.3,.5,1)}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;overscroll-behavior-y:none}
+button,.tab,.dtab,.chip,.pc,.card{touch-action:manipulation}
+button{transition:transform .12s var(--ease),background-color .15s,border-color .15s,opacity .15s;min-height:36px}
+button:active:not(:disabled){transform:scale(.96)}
+input,select,textarea{min-height:38px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent);outline:0}
+header{background:color-mix(in srgb,var(--panel) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px}
+header::-webkit-scrollbar{display:none}
+header h1{white-space:nowrap;flex:none}.tab{white-space:nowrap;flex:none;min-height:38px}
+.card{transition:transform .25s var(--sp),box-shadow .25s,border-color .2s;cursor:pointer}
+.card:hover{border-color:var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.12)}.card:active{transform:scale(.985)}
+dialog[open]{animation:pop .34s var(--sp)}dialog[open]::backdrop{animation:fade .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}}
+.dh{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.dtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.dtabs::-webkit-scrollbar{display:none}
+.dtab{white-space:nowrap;flex:none;scroll-snap-align:start;min-height:38px}
+
+/* Pestaña 🧹 Datos */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;letter-spacing:-.02em}.kpi small{font-size:12px}
+.path{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--mut);background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px 10px;word-break:break-all}
+.path button{font:12px system-ui;padding:2px 10px;min-height:28px}
+.dcard{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--panel)}
+.dcard h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dcard .n{font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ac)}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 6px}
+.rg label{margin:0}.qk{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.qk button{padding:3px 12px;border-radius:99px;font-size:12px;min-height:30px}
+.tbl{overflow-x:auto;margin-top:8px}.tbl table{min-width:420px}
+.zona{border:1px solid color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 7%,transparent);border-radius:12px;padding:10px 12px;margin-top:10px}
+button.d:not(:disabled):hover{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#dlgBorrar{width:min(440px,94vw);padding:20px}#dlgBorrar h2{color:var(--bad)}
+.opr{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.opr>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wa{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:2px 8px;display:inline-block;margin:2px 4px 2px 0}
+
+/* Móvil: el diálogo se vuelve una hoja a pantalla completa */
+@media(max-width:700px){
+  main{padding:14px 12px 80px}.box{padding:14px 12px;border-radius:12px}
+  .cards{grid-template-columns:1fr}.row>*{flex:1 1 140px}.row .chk{flex:0 0 auto}
+  dialog{width:100vw!important;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  dialog[open]{animation:sheet .38s var(--ease)}@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+  .db{max-height:none;height:calc(100dvh - 78px);padding:4px 12px calc(16px + env(safe-area-inset-bottom))}
+  #dlg{width:100vw}.fila .k{min-width:0;flex:1 1 100%}.fila input{flex:1 1 140px}
+  .pager{position:sticky;bottom:0;background:var(--bg);padding:8px 0}
+  #mbar{top:0}.dgw{padding-bottom:120px}
+  input,select,textarea{font-size:16px}  /* evita el zoom de iOS al enfocar */
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){header,.dh{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ═════════ REDISEÑO v2 — superficies suaves, control segmentado, tarjetas apiladas ═════════ */
+:root{--r:16px;--sh:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)}
+@media(prefers-color-scheme:dark){:root{--sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)}}
+body{letter-spacing:-.003em}h1,h2,h3,h4,.pc b{letter-spacing:-.02em}
+.box{border-radius:20px;box-shadow:var(--sh);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+/* pestañas superiores y del diálogo = control segmentado */
+.dtabs{background:var(--bg);border-radius:999px;padding:4px;gap:2px;border:1px solid var(--line);margin:12px 0}
+.dtab{border:0;background:none;color:var(--mut);padding:7px 14px;font-weight:600;font-size:14px}
+.dtab.on{background:var(--panel);color:var(--ac);border:0;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.tab{font-weight:600}.tab.on{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+#dstor{display:block;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:13px;line-height:1.5;margin:12px 0 0!important}
+#dstor small{display:block;font-size:12px}
+.dh b{font-size:19px;letter-spacing:-.02em}
+.dh{padding:16px 20px}
+
+/* ── Mapa: tarjetas apiladas (sin diagrama horizontal) ── */
+#mbar{border-radius:14px;padding:8px;background:color-mix(in srgb,var(--panel) 85%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:var(--sh)}
+.dgw{overflow:visible;padding:6px 0 60px;min-height:0}
+.dg,.dg ul{list-style:none;margin:0;padding:0}
+.dg li{display:block;padding:0;position:static}
+.dg ul{display:block}
+.dg ul>li{padding:0;position:relative}
+.dg ul>li::before,.dg ul>li::after,.dg li>ul::before{display:none}
+.dg ul ul{margin:6px 0 4px 14px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--ac) 28%,var(--line))}
+.dg>li>ul{margin:10px 0 0;padding:0;border:0}
+.dg>li>ul>li{margin-bottom:10px}
+.nd{display:flex;flex-wrap:wrap;width:100%;gap:6px 10px;padding:12px 14px;border-radius:14px;margin:6px 0;white-space:normal;font-size:14px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.nd>span:not(.car):not(.cnt):not(.mprog):not(.macc):not(.mdirty){flex:1 1 120px;min-width:0}
+.nd .car{width:16px;text-align:center}
+.nd .mprog{width:56px;height:6px}
+.nd.rt{background:color-mix(in srgb,var(--ac) 10%,var(--panel));color:var(--ink);border-color:color-mix(in srgb,var(--ac) 30%,var(--line))}
+.nd.rt0{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 60%,#000));color:var(--acink);font-size:17px;font-weight:700;padding:16px;border:0}
+.nd .macc{display:none;position:static;flex-basis:100%;border:0;box-shadow:none;background:none;padding:2px 0 0;gap:6px;flex-wrap:wrap}
+.nd.op .macc,.nd:focus-within .macc{display:flex}
+.nd:hover .macc{display:none}.nd.op:hover .macc{display:flex}
+.mb{min-height:34px;padding:4px 12px;border-radius:10px;font-size:13px}
+.leaves{max-width:none;gap:8px;padding:10px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,var(--panel))}
+.mchip{min-height:38px;padding:7px 14px;font-size:14px;border-radius:12px;gap:9px}
+.mchip.on{background:color-mix(in srgb,var(--ac) 14%,var(--panel))}
+.mfld{min-height:38px;border-radius:12px;padding:3px 6px 3px 12px;flex-wrap:wrap}
+.mx{display:inline;opacity:.45;padding:4px 6px}.mchip:hover .mx,.mfld:hover .mx{opacity:1}
+
+/* ── Árbol: tarjetas con filas limpias ── */
+#tbar{background:color-mix(in srgb,var(--panel) 85%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;padding:8px;position:sticky;top:0;z-index:6;box-shadow:var(--sh)}
+#tree>details{border-radius:18px;padding:4px 14px 8px;box-shadow:0 1px 2px rgba(0,0,0,.05);background:var(--panel)}
+#tree>details>summary{padding:10px 0;font-size:16px;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#tree>details>summary::-webkit-details-marker{display:none}
+#tree>details>summary::before{content:"▸";color:var(--mut);transition:transform .2s var(--ease);display:inline-block;width:14px}
+#tree>details[open]>summary::before{transform:rotate(90deg)}
+#tree details{margin-left:10px;border-left:2px solid color-mix(in srgb,var(--ac) 25%,var(--line))}
+#tree details>summary{list-style:none}#tree details>summary::-webkit-details-marker{display:none}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 10px;border-radius:12px;align-items:center}
+.fila .k{min-width:0;font-weight:500;line-height:1.3}.fila .k small{display:block;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:11px}
+.fila>input,.fila>.sw{justify-self:end}.fila .sino{display:none}
+.fila input[type=text],.fila input[type=number],.fila input[type=datetime-local]{min-width:0;width:min(220px,100%)}
+.fila select[data-act=tipo]{grid-column:1/-1;justify-self:start;font-size:11px;padding:1px 6px;min-height:24px;opacity:.5}
+.fila:hover select[data-act=tipo],.fila:focus-within select[data-act=tipo]{opacity:1}
+.fila>.mini.rojo{justify-self:end}
+.sw{width:46px;height:28px}.sw span::after{top:3px;left:3px;width:22px;height:22px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sw input:checked+span::after{transform:translateX(18px)}
+.sw span{transition:background .2s}.sw span::after{transition:transform .28s var(--sp)}
+.acc{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
+.mini{min-height:32px;padding:3px 11px;border-radius:9px}
+
+/* ── Dominio ── */
+.dom-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px;border-radius:18px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 18%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--ac) 30%,var(--line))}
+.dom-hero small{display:block}.dom-hero b{font-size:20px;letter-spacing:-.02em;word-break:break-all}
+.dom-card{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.dom-card h4{margin:0 0 4px;font-size:15px}.dom-card .row{margin:10px 0 0}.dom-card .row>*{flex:1 1 180px}.dom-card .row button{flex:0 0 auto}
+
+/* ── Servicios anteriores ── */
+.sgrp{border:1px solid var(--line);border-radius:18px;padding:12px 14px 6px;margin:12px 0;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sgrp h4{margin:0 0 6px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.sgrp .fg{display:block}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px;margin:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px;color:var(--ink);cursor:pointer}
+.srow:first-of-type{border-top:0}.srow>span:first-child{text-transform:capitalize;flex:1}
+.srow.num input{width:min(140px,45%)}
+#dsave{position:sticky;bottom:10px;box-shadow:var(--sh);min-height:44px;padding:8px 22px;border-radius:14px}
+
+/* ── Plan (asignar) ── */
+.plans{gap:12px}
+.pc{border-radius:18px;padding:16px 12px;border-width:1.5px;transition:transform .25s var(--sp),border-color .2s,background .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-2px);box-shadow:var(--sh)}.pc:active{transform:scale(.97)}
+.pc.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.pc .e{font-size:30px;margin-bottom:2px}.pc .pr{font-size:20px;margin-top:2px}
+.sum{border-radius:14px;padding:12px 14px;line-height:1.6}
+.wa-box{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.wa-box b{display:block}.wa-box select{width:auto;min-width:200px}
+.pl{border-radius:18px;padding:14px;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+@media(max-width:700px){
+  .dg ul ul{margin-left:6px;padding-left:8px}
+  .nd .mprog{width:44px}
+  .fila input[type=text],.fila input[type=number],.fila input[type=datetime-local]{width:124px}
+  .fila select[data-act=tipo]{grid-column:1/-1;margin-top:-2px}
+  .dom-hero b{font-size:18px}
+  #tbar,#mbar{position:static;box-shadow:none}
+  #mbuscar,#tbuscar{flex:1 1 100%}
+  .dtabs{position:sticky;top:0;z-index:8}
+}
 </style>
 </head>
 <body>
@@ -218,6 +374,7 @@ pre{background:var(--bg);padding:12px;border-radius:10px;overflow:auto;font-size
     <p id="dstor" class="mut" style="margin:10px 0 0">Calculando almacenamiento…</p>
     <div class="dtabs" id="dtabs">
       <button class="dtab on" data-dt="plan">💳 Plan</button>
+      <button class="dtab" data-dt="datos">🧹 Datos</button>
       <button class="dtab" data-dt="mapa">🗺 Mapa</button>
       <button class="dtab" data-dt="func">🎛 Árbol</button>
       <button class="dtab" data-dt="json">🧾 JSON</button>
@@ -225,6 +382,7 @@ pre{background:var(--bg);padding:12px;border-radius:10px;overflow:auto;font-size
       <button class="dtab" data-dt="viejo">📦 Servicios anteriores</button>
     </div>
     <div class="dpane on" id="dt-plan"><div id="pmsg" class="mut"></div><div id="asig"></div></div>
+    <div class="dpane" id="dt-datos"><div id="datosBody"></div></div>
     <div class="dpane" id="dt-mapa">
       <div id="mbar">
         <input id="mbuscar" type="search" placeholder="🔎 Buscar función… (mesas, delivery, cupones, true, 10)" autocomplete="off">
@@ -260,11 +418,23 @@ pre{background:var(--bg);padding:12px;border-radius:10px;overflow:auto;font-size
       <pre id="crudo"></pre>
     </div>
     <div class="dpane" id="dt-dom">
-      <div class="row" style="margin:12px 0 0"><span id="dcur"></span><select id="dsel"></select><button id="dassign">Asignar</button><button class="d" id="dunassign">Quitar</button></div>
-      <div class="row" style="margin:8px 0 0"><input id="dnew" placeholder="Dominio nuevo ya comprado" style="flex:1;width:auto"><button id="dadd">Agregar y asignar</button></div>
+      <div class="dom-hero"><div><small class="mut">Dominio de este negocio</small><b id="dcur"></b></div><button class="d" id="dunassign">Quitar dominio</button></div>
+      <div class="dom-card"><h4>Usar un dominio que ya agregaste</h4><small class="mut">Si ya apunta a otra tienda, te pedirá confirmar el cambio.</small>
+        <div class="row"><select id="dsel"></select><button class="p" id="dassign">Asignar</button></div></div>
+      <div class="dom-card"><h4>Agregar un dominio nuevo</h4><small class="mut">Ya comprado. Después cambia los nameservers en tu proveedor.</small>
+        <div class="row"><input id="dnew" placeholder="dominiodelcliente.com"><button class="p" id="dadd">Agregar y asignar</button></div></div>
     </div>
     <div class="dpane" id="dt-viejo"><div id="dform"></div><p><button class="p" id="dsave" hidden>Guardar cambios</button></p></div>
   </div>
+</dialog>
+<dialog id="dlgBorrar">
+  <form id="brForm" method="dialog">
+    <h2>⚠ Borrar datos</h2>
+    <p id="brTxt" style="margin:0 0 10px"></p>
+    <p class="mut" style="margin:0 0 6px;font-size:13px">Esta acción no se puede deshacer. Para confirmar escribe el alias de la tienda: <b id="brAlias"></b></p>
+    <input id="brInp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="alias de la tienda">
+    <div class="row" style="justify-content:flex-end;margin:14px 0 0"><button type="button" id="brNo">Cancelar</button><button type="submit" class="d" id="brSi" disabled>🗑 Borrar definitivamente</button></div>
+  </form>
 </dialog>
 <dialog id="dlgAdd">
   <form id="adForm">
@@ -459,7 +629,8 @@ let cur = null;
 const pre = (s) => ({ id: s.id, pais: s.pais, departamento: s.departamento, provincia: s.provincia, distrito: s.distrito });
 function openStore(id) {
   cur = STORES.find((s) => s.id === id); if (!cur) return;
-  datos = null; dirty.clear(); asg.tipo = null; consulta = ""; $("tbuscar").value = ""; $("mbuscar").value = ""; mcerr.clear(); viejoFor = null; $("dform").innerHTML = ""; $("dsave").hidden = true; $("tinfo").innerHTML = "";
+  datos = null; dirty.clear(); asg.tipo = null; asg.pedidos = "plan"; consulta = ""; $("tbuscar").value = ""; $("mbuscar").value = ""; mcerr.clear(); viejoFor = null; $("dform").innerHTML = ""; $("dsave").hidden = true; $("tinfo").innerHTML = "";
+  info = null; infoFor = null; $("datosBody").innerHTML = "";
   renderTree(); selectDT("plan");
   drawDomain(); showStor(); loadUsage([cur.id]); $("dlg").showModal(); cargarServicios();
 }
@@ -467,7 +638,7 @@ function drawDomain() {
   const l = linkOf(cur.id);
   $("dname").textContent = cur.nombre; $("dcpid").dataset.cpid = cur.id;
   $("durl").innerHTML = `Sitio por defecto: <a href="${DEFAULT_URL(esc(cur.alias))}" target="_blank" rel="noopener">${DEFAULT_URL(esc(cur.alias)).replace("https://", "")}</a>`;
-  $("dcur").textContent = l ? `Actual: ${l.domain}` : "Sin dominio propio";
+  $("dcur").textContent = l ? l.domain : "Sin dominio propio";
   $("dsel").innerHTML = '<option value="">Elegir dominio…</option>' + DOMS.map((x) => {
     const k = LINKS.find((z) => z.domain === x.domain), s = k && k.id !== cur.id && STORES.find((t) => t.id === k.id);
     return `<option value="${esc(x.domain)}">${esc(x.domain)}${s ? ` (en uso: ${esc(s.nombre)})` : ""}</option>`;
@@ -706,6 +877,7 @@ function pintarPlanes() {
         <button data-pl="capturar" data-id="${I}" ${datos ? "" : "disabled"} title="Copia booleanos y números del negocio abierto como plantilla">📸 Plantilla desde negocio</button>
         ${p.plantilla ? `<button data-pl="quitarpl" data-id="${I}">Quitar plantilla</button>` : ""}<button class="d" data-pl="del" data-id="${I}">🗑</button></div>
         <div>${precios}</div><div>${lims}</div>
+        <div><label>🧾 Modo de pedidos (solo WhatsApp oculta el kanban) <select data-pl="wa" data-id="${I}" style="width:auto"><option value="" ${typeof p.pedidos_por_whatsapp !== "boolean" ? "selected" : ""}>No tocar</option><option value="dash" ${p.pedidos_por_whatsapp === false ? "selected" : ""}>Dashboard completo</option><option value="wa" ${p.pedidos_por_whatsapp === true ? "selected" : ""}>Solo WhatsApp</option></select></label></div>
         <small>Módulos: ${Object.keys(p.modulos || {}).length} · Plantilla: ${p.plantilla ? contar(p.plantilla) + " campos" : "sin plantilla (usa la estructura base)"}</small></div>`;
     }).join("");
   pintarAsignar();
@@ -768,7 +940,9 @@ function mezclar(a, b) {
   const rec = (d, s) => { for (const [k, v] of Object.entries(s)) { if (esMapa(v)) { if (!esMapa(d[k])) d[k] = {}; rec(d[k], v); } else d[k] = v; } };
   rec(out, b); return out;
 }
-const asg = { plan: "", periodo: "mensual", cant: 1, sumar: true, creditos: "reset", modo: "completar", tipo: null };
+const asg = { plan: "", periodo: "mensual", cant: 1, sumar: true, creditos: "reset", modo: "completar", tipo: null, pedidos: "plan" };
+// Modo de pedidos a aplicar: "plan" = el que define el plan (si define alguno) · "dash" · "wa"
+const modoPedidosDe = (plan, sel) => (sel === "wa" ? true : sel === "dash" ? false : typeof plan?.pedidos_por_whatsapp === "boolean" ? plan.pedidos_por_whatsapp : undefined);
 const rango = (id) => { const p = planes?.[id]; return !p ? 0 : p.es_cotizacion ? Infinity : Number(p.precio_mensual) || 0; };
 const tipoCambio = (nuevo) => {
   const act = planActual(); if (!act || !planes?.[act]) return "plan actual no reconocido";
@@ -799,6 +973,8 @@ function pintarAsignar() {
       <div><label>Tipo de tienda</label><input data-as="tipo" list="tiposTienda" value="${esc(asg.tipo ?? datos.panel_admin?.tipo_tienda ?? "")}" placeholder="virtual"><datalist id="tiposTienda"><option value="virtual"><option value="fisica"><option value="mixta"></datalist></div>
     </div>
     <label class="chk"><input type="checkbox" data-as="sumar" ${asg.sumar ? "checked" : ""}> Sumar al vencimiento vigente</label>
+    <div class="wa-box"><div><b>💬 Pedidos por WhatsApp</b><small class="mut">Con «Solo WhatsApp» el kanban del dashboard queda oculto. Se aplica junto con el plan.</small></div>
+      <select data-as="pedidos"><option value="plan" ${asg.pedidos === "plan" ? "selected" : ""}>Según el plan (${typeof pl.pedidos_por_whatsapp === "boolean" ? (pl.pedidos_por_whatsapp ? "solo WhatsApp" : "dashboard completo") : "no cambia"})</option><option value="dash" ${asg.pedidos === "dash" ? "selected" : ""}>Dashboard completo</option><option value="wa" ${asg.pedidos === "wa" ? "selected" : ""}>Solo WhatsApp</option></select></div>
     <div class="sum">${esc(tipoCambio(asg.plan))} · nuevo vencimiento <b>${esc(fmtFecha(Timestamp.fromDate(calcFin(asg))))}</b> · créditos quedan en <b>${credNuevo}</b> · cobro <b>${esc(precio)}</b> · estructura: ${pl.plantilla ? "plantilla del plan sobre la base" : "base (sin plantilla propia)"}</div>
     <button class="p" data-as="aplicar">✅ Aplicar plan a este negocio</button> ${dirty.size ? '<span class="dirty">● cambios sin guardar</span> <button data-as="guardar">💾 Guardar</button>' : ""}`;
 }
@@ -865,13 +1041,20 @@ function aplicarPlan(id, o) {
   raices.forEach((r) => dirty.add(r));
   pintarAsignar(); renderTree();
   msg(`Plan "${plan.nombre}" aplicado en pantalla (${cambio}, ${log.length} cambios). Falta guardar.`, "ok");
-  if (confirm(`Plan "${plan.nombre}" aplicado (${cambio}).\nVence: ${P.fecha_fin}\nCréditos: ${P.creditos_ia}\nSecciones a guardar: ${[...raices].join(", ")}\n\n¿Guardar en Firestore ahora?`)) guardar([...dirty]);
+  if (confirm(`Plan "${plan.nombre}" aplicado (${cambio}).\nVence: ${P.fecha_fin}\nCréditos: ${P.creditos_ia}\nSecciones a guardar: ${[...raices].join(", ")}\n\n¿Guardar en Firestore ahora?`)) guardar([...dirty]).then(() => aplicarModoPlan(modoPedidosDe(plan, o.pedidos)));
+}
+// El modo de pedidos vive en el doc de la tienda (no en servicios): se escribe por el backend
+async function aplicarModoPlan(valor) {
+  if (typeof valor !== "boolean" || !cur) return;
+  try { await api("extra-storeAdmin", { action: "setModo", ...locBody(), valor }); info = null; toast(valor ? "💬 Modo solo WhatsApp aplicado" : "🧾 Dashboard completo aplicado"); }
+  catch (e) { toast("Modo de pedidos no aplicado: " + e.message, false); }
 }
 
 // ── Eventos del gestor de planes ──
 $pb.addEventListener("change", (e) => {
   const el = e.target, a = el.dataset.pl, p = planes?.[el.dataset.id]; if (!a || !p) return;
   const v = parseFloat(el.value);
+  if (a === "wa") { if (el.value === "") delete p.pedidos_por_whatsapp; else p.pedidos_por_whatsapp = el.value === "wa"; }
   if (a === "m") { p.precio_mensual = v || 0; recalcular(p); }
   if (a === "mk") { p.markup_pct = v || 0; recalcular(p); }
   if (a === "ant") { p.precio_anterior = v || 0; recalcular(p, false); }
@@ -1159,11 +1342,11 @@ async function cargarViejos() {
     const d = await api("tiendas-getServices", pre(cur));
     d.services.panel_admin = { ...(d.services.panel_admin || {}), fecha_fin: d.fecha_fin_iso };
     $("dform").innerHTML = (d.exists ? "" : '<p class="mut">Esta tienda aún no tiene servicios configurados. Se muestran los valores por defecto; al guardar se crean.</p>') +
-      GROUPS.filter((g) => !g[3] || g[3](cur)).map(([title, pfx, fields]) => `<fieldset><legend>${title}</legend><div class="fg">` + fields.map((f) => {
+      GROUPS.filter((g) => !g[3] || g[3](cur)).map(([title, pfx, fields]) => `<section class="sgrp"><h4>${title}</h4><div class="fg">` + fields.map((f) => {
         const [name, t = "bool"] = f.split(":"), path = pfx ? `${pfx}.${name}` : name, v = getp(d.services, path), label = esc(name.replace(/[._]/g, " "));
-        if (t === "bool") return `<label class="chk"><input type="checkbox" data-p="${path}" data-t="bool" ${v ? "checked" : ""}>${label}</label>`;
-        return `<div><label>${label}<input data-p="${path}" data-t="${t}" type="${t === "int" ? "number" : t === "date" ? "date" : "text"}" ${t === "int" ? 'min="0"' : ""} value="${esc(v ?? "")}"></label></div>`;
-      }).join("") + "</div></fieldset>").join("");
+        if (t === "bool") return `<label class="srow"><span>${label}</span><span class="sw"><input type="checkbox" data-p="${path}" data-t="bool" ${v ? "checked" : ""}><span></span></span></label>`;
+        return `<label class="srow num"><span>${label}</span><input data-p="${path}" data-t="${t}" type="${t === "int" ? "number" : t === "date" ? "date" : "text"}" ${t === "int" ? 'min="0"' : ""} value="${esc(v ?? "")}"></label>`;
+      }).join("") + "</div></section>").join("");
     $("dsave").hidden = false;
   } catch (e) { toast(e.message, false); $("dform").innerHTML = ""; viejoFor = null; }
 }
@@ -1180,6 +1363,7 @@ function selectDT(name) {
   document.querySelectorAll(".dtab").forEach((b) => b.classList.toggle("on", b.dataset.dt === name));
   document.querySelectorAll(".dpane").forEach((p) => p.classList.toggle("on", p.id === "dt-" + name));
   if (name === "viejo") cargarViejos();
+  if (name === "datos") cargarDatosNegocio();
   if (name === "mapa" || name === "func") renderTree();
 }
 $("dtabs").addEventListener("click", (e) => { const b = e.target.closest(".dtab"); if (b) selectDT(b.dataset.dt); });
@@ -1281,6 +1465,116 @@ $("mapa").addEventListener("change", (e) => {
   else if (el.type === "datetime-local") { const d = new Date(el.value); if (isNaN(d)) return alert("Fecha inválida"); nuevo = Timestamp.fromDate(d); }
   else nuevo = el.value;
   parentOf(path)[path.at(-1)] = nuevo; marcarSucio(path[0]);
+});
+
+// ═════════════ 🧹 DATOS DEL NEGOCIO: compras, ventas de prueba, financiero, roles, scan ═════════════
+// Backend: extra-storeAdmin (info | setModo | delete). Clientes NO se puede tocar desde aquí.
+let info = null, infoFor = null;
+const money = (v) => "S/ " + (Number(v) || 0).toFixed(2);
+const fFecha = (iso) => (iso ? new Date(iso).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" }) : "—");
+const locBody = () => ({ pais: cur.pais, departamento: cur.departamento, provincia: cur.provincia, distrito: cur.localidad || cur.distrito, id: cur.id });
+const iso = (d) => { const x = new Date(d.getTime() - 5 * 3600e3); return x.toISOString().slice(0, 10); }; // fecha de Lima
+
+async function cargarDatosNegocio(force) {
+  if (!cur) return;
+  if (!force && info && infoFor === cur.id) return pintarDatos();
+  const id = cur.id; $("datosBody").innerHTML = '<p class="mut">Consultando datos del negocio…</p>';
+  try {
+    const r = await api("extra-storeAdmin", { action: "info", ...locBody() });
+    if (!cur || cur.id !== id) return;
+    info = r; infoFor = id; pintarDatos();
+  } catch (e) { if (cur && cur.id === id) { info = null; $("datosBody").innerHTML = `<p class="er">${esc(e.message)}</p><button data-d="refrescar">↻ Reintentar</button>`; } }
+}
+
+function pintarDatos() {
+  if (!info || !cur) return;
+  const u = USAGE[cur.id], C = info.colecciones, d = info.delivery;
+  const zonas = d.zonas.length ? d.zonas.map((z) => `<span class="wa">${esc(z.nombre)} · ${money(z.precio)}</span>`).join("") : "";
+  const modoTxt = { fija: "tarifa fija", zonas: "por zonas", calles: "por calles", distancia: "por distancia" }[d.modo] || "sin configurar";
+  const cards = Object.entries(C).map(([c, x]) => {
+    const filas = x.recientes.length ? `<div class="tbl"><table><tr><th>Fecha</th><th>ID</th><th>Tipo</th><th>Estado</th><th style="text-align:right">Total</th></tr>${x.recientes.map((r) =>
+      `<tr><td>${esc(fFecha(r.fecha))}</td><td><small>${esc(r.id.slice(0, 10))}…</small></td><td>${esc(r.tipo || "—")}</td><td>${esc(r.estado || "—")}</td><td style="text-align:right">${r.total != null ? money(r.total) : "—"}</td></tr>`).join("")}</table></div>` : '<p class="mut" style="margin:8px 0 0">Sin registros.</p>';
+    const rango = x.rango ? `<div class="rg"><div><label>Desde</label><input type="date" data-r="desde"></div><div><label>Hasta</label><input type="date" data-r="hasta"></div></div>
+      <div class="qk"><button data-d="rng" data-r="hoy">Hoy</button><button data-d="rng" data-r="7">Últimos 7 días</button><button data-d="rng" data-r="mes">Este mes</button><button data-d="rng" data-r="todo">Todo</button></div>
+      <small class="mut">Vacío = todo el historial de esta colección.</small>`
+      : `<small class="mut">Los roles no tienen fecha: se borran todos. Los trabajadores perderán el acceso.</small>`;
+    return `<section class="dcard" data-c="${esc(c)}"><h3><span>${esc(x.titulo)}</span><span class="n">${x.total}</span></h3>
+      <div class="path"><span>${esc(x.ruta)}</span><button data-copy="${esc(x.ruta)}">Copiar ruta</button></div>
+      <small class="mut">${x.total ? `${esc(fFecha(x.primera))} → ${esc(fFecha(x.ultima))}` : "vacía"}${x.suma ? ` · suma de la muestra ${money(x.suma)}` : ""}${x.total > x.muestra ? ` · (muestra de ${x.muestra})` : ""}</small>
+      ${filas}
+      <div class="zona">${rango}<div class="row" style="margin:10px 0 0"><button class="d" data-d="borrar" ${x.total ? "" : "disabled"}>🗑 Borrar ${esc(x.titulo.toLowerCase())}…</button></div></div></section>`;
+  }).join("");
+  $("datosBody").innerHTML = `
+    <div class="row" style="margin:10px 0 0"><small class="mut" style="flex:1">Datos reales de Firestore para este negocio. Clientes no se puede tocar desde aquí.</small><button data-d="refrescar">↻ Actualizar</button></div>
+    <div class="kpis">
+      <div class="kpi"><b>${C.pedidos.total}</b><small>ventas / pedidos</small></div>
+      <div class="kpi"><b>${money(C.pedidos.suma)}</b><small>suma (últimos ${C.pedidos.muestra})</small></div>
+      <div class="kpi"><b>${C.historial_financiero.total}</b><small>mov. financieros</small></div>
+      <div class="kpi"><b>${u ? mb(u.bytes) : "…"}</b><small>storage${u ? ` · ${u.files} archivos` : ""}</small></div>
+    </div>
+    <div class="path"><span>${esc(info.ruta)}</span><button data-copy="${esc(info.ruta)}">Copiar ruta</button></div>
+    <div class="opr">
+      <div><div class="ln"><b>🧾 Pedidos solo por WhatsApp</b><label class="sw"><input type="checkbox" data-d="modo" ${info.pedidos_por_whatsapp ? "checked" : ""} aria-label="Solo WhatsApp"><span></span></label></div>
+        <small class="mut">${info.pedidos_por_whatsapp ? "Activo: el kanban del dashboard queda oculto." : "Apagado: dashboard completo con kanban."}</small></div>
+      <div><div class="ln"><b>🛵 Delivery</b><span class="tag">${d.hace === false ? "no hace delivery" : d.tarifa_activa ? "tarifa activa" : "sin tarifa"}</span></div>
+        <small class="mut">Modo: <b>${esc(modoTxt)}</b>${d.gratis_desde ? ` · gratis desde ${money(d.gratis_desde)}` : ""}</small>${zonas ? `<div style="margin-top:6px">${zonas}</div>` : ""}</div>
+    </div>${cards}`;
+}
+
+$("datosBody").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-d]"); if (!b) return;
+  const a = b.dataset.d;
+  if (a === "refrescar") return cargarDatosNegocio(true);
+  const card = b.closest(".dcard");
+  if (a === "rng") {
+    const hoy = new Date(), r = b.dataset.r, [d1, d2] = card.querySelectorAll("input[type=date]");
+    if (r === "todo") { d1.value = d2.value = ""; }
+    else { d2.value = iso(hoy); d1.value = r === "hoy" ? iso(hoy) : r === "mes" ? iso(hoy).slice(0, 8) + "01" : iso(new Date(hoy - 6 * 864e5)); }
+    return;
+  }
+  if (a === "borrar") {
+    const c = card.dataset.c, ds = card.querySelector('[data-r="desde"]'), hs = card.querySelector('[data-r="hasta"]');
+    const desde = ds ? ds.value : "", hasta = hs ? hs.value : "";
+    if (desde && hasta && desde > hasta) return toast("«Desde» no puede ser mayor que «Hasta».", false);
+    b.disabled = true;
+    try {
+      const r = await api("extra-storeAdmin", { action: "delete", ...locBody(), coleccion: c, desde, hasta, dryRun: true });
+      if (!r.borrarian) return toast("No hay nada que borrar con ese filtro.");
+      pedirBorrado({ c, desde, hasta, n: r.borrarian, limite: r.limite, titulo: info.colecciones[c].titulo });
+    } catch (err) { toast(err.message, false); } finally { b.disabled = false; }
+  }
+});
+$("datosBody").addEventListener("change", async (e) => {
+  if (e.target.dataset.d !== "modo") return;
+  const el = e.target, v = el.checked; el.disabled = true;
+  try { await api("extra-storeAdmin", { action: "setModo", ...locBody(), valor: v }); info.pedidos_por_whatsapp = v; toast(v ? "💬 Solo WhatsApp activado" : "🧾 Dashboard completo activado"); }
+  catch (err) { el.checked = !v; toast(err.message, false); } finally { el.disabled = false; pintarDatos(); }
+});
+
+let borrado = null;
+function pedirBorrado(o) {
+  borrado = o;
+  const rango = o.desde || o.hasta ? ` del ${o.desde || "inicio"} al ${o.hasta || "hoy"}` : " (todo el historial)";
+  $("brTxt").innerHTML = `Se borrarán <b>${o.n}</b> documentos de <b>${esc(o.titulo)}</b>${esc(rango)} en <b>${esc(cur.nombre)}</b>.${o.limite ? " <br><small>Hay más de 5000: repite el borrado cuando termine.</small>" : ""}`;
+  $("brAlias").textContent = cur.alias; $("brInp").value = ""; $("brSi").disabled = true;
+  $("dlgBorrar").showModal(); $("brInp").focus();
+}
+$("brInp").addEventListener("input", () => { $("brSi").disabled = n($("brInp").value) !== n(cur.alias); });
+$("brNo").addEventListener("click", () => $("dlgBorrar").close());
+$("brForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!borrado || $("brSi").disabled) return;
+  $("brSi").disabled = true;
+  try {
+    const r = await api("extra-storeAdmin", { action: "delete", ...locBody(), coleccion: borrado.c, desde: borrado.desde, hasta: borrado.hasta, dryRun: false, confirmar: cur.id });
+    $("dlgBorrar").close(); toast(`🗑 ${r.borrados} documentos borrados`); borrado = null; cargarDatosNegocio(true);
+  } catch (err) { toast(err.message, false); $("brSi").disabled = false; }
+});
+
+// ── Entrada rápida: toda la tarjeta abre el negocio; "/" enfoca la búsqueda; Enter abre si hay uno solo ──
+$("list").addEventListener("click", (e) => { if (e.target.closest("button,a")) return; const c = e.target.closest(".card"); const b = c && c.querySelector("[data-edit]"); if (b) openStore(b.dataset.edit); });
+$("q").addEventListener("keydown", (e) => { if (e.key !== "Enter") return; const f = filtered(); if (f.length === 1) openStore(f[0].id); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.querySelector("dialog[open]")) { e.preventDefault(); goTab("tiendas"); $("q").focus(); }
 });
 
 pintarPlanes();

@@ -128,6 +128,7 @@ export async function cargarNegocio() {
     APP.bizLogoUrl = data?.img_tienda?.logo_tienda || "";
     recalcularOrigenRuta();
     document.title = `Pedidos en vivo · ${nombre || "Geinz"}`;
+    window.dispatchEvent(new Event("geinz:modo-pedidos"));
   } catch {}
 }
 

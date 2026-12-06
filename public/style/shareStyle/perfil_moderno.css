@@ -1,0 +1,308 @@
+/* ================================================================
+   GEINZ · PERFIL — CAPA DE ACOMODO v3
+   Se carga DESPUÉS de perfil_negocio_v2.css.
+   REGLA: no toca fondos, ni colores de botones, ni nada que venga
+   de la base de datos (--dr/--dg/--db y estilos que pone el JS).
+   Solo mejora acomodo, rejillas, horario y respuesta al tocar.
+   ================================================================ */
+
+:root {
+    --m-line: rgba(255, 255, 255, .08);
+    --m-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ================================================================
+   1. RESPUESTA AL TOCAR (solo movimiento, sin cambiar colores)
+   ================================================================ */
+.btn-primary,
+.follow-btn,
+.nav-chip,
+.carta-filter-chip,
+.carta-share-btn,
+.promos-activas-ver-todas,
+.promo-icon-btn,
+.hero-flip-hint,
+.hero-flip-back-btn,
+.mesas-multi-btn,
+.mesa-reserva-submit,
+.reviews-cta-btn,
+.reviews-filter-chip,
+.login-prompt-btn-primary,
+.login-prompt-btn-secondary {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary:active,
+.follow-btn:active,
+.nav-chip:active,
+.carta-filter-chip:active,
+.carta-share-btn:active,
+.promos-activas-ver-todas:active,
+.promo-icon-btn:active,
+.hero-flip-hint:active,
+.hero-flip-back-btn:active,
+.mesas-multi-btn:active,
+.mesa-reserva-submit:active,
+.reviews-cta-btn:active,
+.reviews-filter-chip:active,
+.login-prompt-btn-primary:active,
+.login-prompt-btn-secondary:active {
+    transform: scale(.95) !important;
+    transition: transform .08s ease-out !important;
+}
+
+html body .gallery-card:active,
+html body .promo-active-card:active,
+html body .promo-card:active {
+    transform: scale(.98) !important;
+}
+
+/* ================================================================
+   2. TÍTULOS DE SECCIÓN (solo los títulos grandes normales;
+      banners como Black Friday, días especiales, redes o
+      instalar app quedan como estaban)
+   ================================================================ */
+html body main section > .mb-8 h2.font-black,
+html body main section > .mb-10 h2.font-black,
+html body main section > .mb-8 > div h2.font-black {
+    letter-spacing: -.035em !important;
+    line-height: 1.02 !important;
+    text-wrap: balance;
+}
+
+html body main section > .mb-8 > p.accent.uppercase,
+html body main section > .mb-10 > p.accent.uppercase,
+html body main section > .mb-8 > div > p.accent.uppercase {
+    letter-spacing: .22em !important;
+    font-size: .75rem !important;
+    font-weight: 700;
+}
+
+/* ================================================================
+   3. HERO
+   ================================================================ */
+html body #mainContent > section:first-child > *,
+html body #mainContent > section:has(#secAddr) > * {
+    min-width: 0;
+}
+
+html body #bizName {
+    text-wrap: balance;
+    letter-spacing: -.04em !important;
+}
+
+/* Accesos rápidos: una sola fila deslizable */
+html body #quickNavRow {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: .5rem !important;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+html body #quickNavRow::-webkit-scrollbar { display: none; }
+
+html body #quickNavRow > * {
+    flex: none;
+    white-space: nowrap;
+}
+
+/* Móvil y tablet: el logo sube arriba, como la foto de perfil de una app */
+@media (max-width: 1023px) {
+    html body #mainContent > section:first-child {
+        gap: 1.6rem !important;
+    }
+
+    html body #mainContent > section:first-child > .relative {
+        order: -1;
+        width: min(78vw, 340px);
+        margin: 0 auto;
+    }
+
+    html body #heroBlobBg {
+        width: 280px !important;
+        height: 280px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    html body #routeBtn,
+    html body #shareBtn,
+    html body #followBtn {
+        flex: 1 1 0;
+        justify-content: center;
+        white-space: nowrap;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    html body #mainContent > section:first-child .flex.flex-wrap.gap-4 {
+        gap: .6rem !important;
+    }
+}
+
+/* ================================================================
+   4. OFERTAS DEL MOMENTO, CATÁLOGO y PROMOCIONES:
+      el deslizamiento se detiene en cada tarjeta
+   ================================================================ */
+html body .promos-activas-scroll-row,
+html body #promoCarousel,
+html body #cartaGrid {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+html body .promos-activas-scroll-row > *,
+html body #promoCarousel > *,
+html body #cartaGrid > * {
+    scroll-snap-align: start;
+}
+
+
+html body .promo-active-title,
+html body .promo-card-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ================================================================
+   5. PRODUCTOS y AMBIENTES: rejilla pareja de cuadros
+      (sin huecos ni recortes raros, tenga 3, 5 o 20 fotos)
+   ================================================================ */
+html body #productosCarouselWrap::before,
+html body #productosCarouselWrap::after,
+html body #ambientesCarouselWrap::before,
+html body #ambientesCarouselWrap::after {
+    display: none !important;
+}
+
+html body #productosGrid,
+html body #ambientesGrid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+
+html body #productosGrid .gallery-card,
+html body #ambientesGrid .gallery-card {
+    width: auto !important;
+    height: auto !important;
+    flex: none !important;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px !important;
+}
+
+html body #productosGrid .gallery-card .img-ph-wrap,
+html body #ambientesGrid .gallery-card .img-ph-wrap {
+    width: 100%;
+    height: 100%;
+}
+
+html body #productosGrid .gallery-card img,
+html body #ambientesGrid .gallery-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (hover: hover) {
+    html body #productosGrid .gallery-card:hover,
+    html body #ambientesGrid .gallery-card:hover {
+        transform: translateY(-4px) !important;
+    }
+}
+
+@media (max-width: 1023px) {
+    html body #productosGrid,
+    html body #ambientesGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    html body #productosGrid,
+    html body #ambientesGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    html body #productosGrid .gallery-card,
+    html body #ambientesGrid .gallery-card {
+        border-radius: 18px !important;
+    }
+}
+
+/* ================================================================
+   6. UBICACIÓN + HORARIO lado a lado en PC
+   ================================================================ */
+@media (min-width: 900px) {
+    html body #mainContent > section:has(#secAddr) {
+        grid-template-columns: 1.1fr .9fr !important;
+        align-items: start;
+        gap: 1.25rem !important;
+    }
+}
+
+/* Horario: día a la izquierda, horas a la derecha, siempre alineado */
+html body #schedGrid .sched-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 13px 14px !important;
+    border-radius: 14px;
+    text-align: left;
+}
+
+html body #schedGrid .sched-row:last-child {
+    border-bottom: 0 !important;
+}
+
+html body #schedGrid .sched-row .day-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left !important;
+    padding: 0 !important;
+    font-weight: 600;
+}
+
+html body #schedGrid .sched-row .hours,
+html body #schedGrid .sched-row .closed-day {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+    flex: 0 1 auto;
+}
+
+/* Hoy: fondo suave con el color del negocio */
+html body #schedGrid .sched-row.today {
+    background: rgba(var(--dr), var(--dg), var(--db), .16);
+    border-bottom-color: transparent !important;
+}
+
+/* ================================================================
+   7. ACCESIBILIDAD
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+    html body .gallery-card,
+    html body .promo-active-card,
+    html body .promo-card {
+        transform: none !important;
+    }
+}
+
+/* Hoy: el nombre del día siempre legible aunque el color del negocio sea oscuro */
+html body #schedGrid .sched-row.today .day-name,
+html body #schedGrid .sched-row.today .day-name > span:first-child,
+html body #schedGrid .sched-row.today .hours {
+    color: #fff !important;
+}

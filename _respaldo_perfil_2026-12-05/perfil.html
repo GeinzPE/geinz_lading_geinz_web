@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <link rel="stylesheet" href="./style/desing/reset-tap.css">
+  <script src="./style/desing/reset-tap.js" defer></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4BP2DTKKBR"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-4BP2DTKKBR');
+    </script>
+    <meta charset="UTF-8" />
+    <script>document.documentElement.classList.add('geinz-loading');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Geinz Business</title>
+    <!-- SEO base (el JS las sobreescribe con datos reales) -->
+    <meta name="description" content="Encuentra negocios locales en Geinz">
+    <meta property="og:site_name" content="GeinzWork" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Geinz Business" />
+    <meta property="og:description" content="Encuentra negocios locales en Geinz" />
+    <meta property="og:image" content="https://geinztech.com/default.jpg" />
+    <meta property="og:locale" content="es_PE" />
+    <link rel="canonical" href="https://geinztech.com/perfil_negocio.html" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+    <link rel="stylesheet" href="/tailwind-perfil.css" />
+    <link rel="stylesheet" href="/style/shareStyle/perfil_negocio_v2.css" />
+    <link rel="stylesheet" href="/style/shareStyle/perfil_moderno.css?v=9" />
+    <link rel="stylesheet" href="/style/shareStyle/perfil_motion.css?v=2" />
+    <script type="module" src="/js/share/perfil_negocio_v2.js"></script>
+    <script defer src="/js/share/perfil_motion.js?v=1"></script>
+    <link rel="icon" href="./img/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="./img/icons/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./img/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="./img/icons/apple-touch-icon.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Panzoom bloquea el render: ponle defer -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+
+    <!-- Conexiones tempranas -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
+</head>
+
+<body>
+    <div class="geinz-loader" id="geinzLoader">
+        <div class="sk-container">
+            <div class="sk-hero">
+                <div class="sk-hero-left">
+                    <div class="sk-title"></div>
+                    <div class="sk-status"></div>
+                    <div class="sk-tags">
+                        <div class="sk-tag"></div>
+                        <div class="sk-tag"></div>
+                        <div class="sk-tag"></div>
+                    </div>
+                    <div class="sk-desc"></div>
+                    <div class="sk-buttons">
+                        <div class="sk-btn"></div>
+                        <div class="sk-btn"></div>
+                    </div>
+                </div>
+                <div class="sk-hero-right">
+                    <div class="sk-image"></div>
+                </div>
+            </div>
+            <div class="sk-section">
+                <div class="sk-section-header"></div>
+                <div class="sk-grid">
+                    <div class="sk-card"></div>
+                    <div class="sk-card"></div>
+                    <div class="sk-card"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dynamic-bg" id="dynamicBg"></div>
+    <div class="grid-bg"></div>
+    <a href="../index.html" id="geinzHeader" class="geinz-header" aria-label="Volver a Geinz">
+        <img src="../img/icons/favicon-96x96.png" alt="Geinz" class="geinz-header-logo" />
+        <span class="geinz-header-name">GEINZ</span>
+    </a>
+    <main id="mainContent" class="max-w-[1600px] mx-auto px-4 md:px-8 lg:px-10 py-6 pt-24 md:pt-24">
+
+        <!-- HERO -->
+        <section class="grid lg:grid-cols-[1fr_.8fr] gap-10 xl:gap-14 items-center mb-24">
+            <div>
+                <h1 id="bizName" class="text-[90px] xl:text-[120px] font-black leading-[.88] tracking-[-5px] mb-8"></h1>
+                <div id="puntosBadge" class="puntos-badge" style="display:none;"></div>
+                <div class="mb-7">
+                    <div id="statusBadge" class="status-badge open">
+                        <div class="status-dot"></div>
+                        <span id="statusText">Cargando horario...</span>
+                    </div>
+                </div>
+
+                <section id="secDesc" class="section glass mb-8 reveal">
+                    <div class="section-header">Sobre el negocio</div>
+                    <div class="section-body">
+                        <p id="descText" class="text-gray-300 text-lg leading-relaxed"></p>
+                    </div>
+                </section>
+
+                <div class="flex flex-wrap gap-4">
+                    <button id="routeBtn" class="btn-primary px-8 py-4 rounded-2xl font-bold">Cómo llegar</button>
+                    <button id="shareBtn" class="btn-primary px-8 py-4 rounded-2xl font-bold">Compartir Perfil</button>
+                    <button id="followBtn" class="follow-btn">
+                        <span id="followIcon" class="follow-icon">➕</span>
+                        <span id="followText">Seguir</span>
+                    </button>
+                </div>
+                <div id="quickNavRow" class="flex flex-wrap gap-3 mt-5"></div>
+            </div>
+
+            <div class="relative">
+                <div id="heroBlobBg"
+                    class="absolute -top-20 right-0 w-[400px] h-[400px] blur-[120px] rounded-full transition-colors duration-700"
+                    style="background: rgba(var(--dr), var(--dg), var(--db), 0.2)"></div>
+
+                <div id="heroFlip" class="hero-flip">
+                    <div class="hero-flip-inner">
+                        <!-- FRENTE: logo -->
+                        <div id="heroFlipFront" class="hero-flip-face hero-flip-front">
+                            <div id="heroLogoContainer" class="hero-logo-container">
+                                <img id="bizLogoHero" style="display:none;" crossorigin="anonymous" />
+                                <div id="bizLogoPlaceholderHero"
+                                    class="w-full h-full flex items-center justify-center bg-zinc-900 text-gray-500">
+                                    Logo del negocio</div>
+                            </div>
+                            <span class="hero-flip-hint"><span>🎁</span> Ver mi tarjeta</span>
+                        </div>
+
+                        <!-- REVERSO: tarjeta de fidelización -->
+                        <div class="hero-flip-face hero-flip-back">
+                            <div id="heroCardSlot" class="hero-card-slot">
+                                <div class="hero-card-skel" id="heroCardSkel" aria-hidden="true">
+                                    <div class="hcs-avatar"></div>
+                                    <div class="hcs-line hcs-w60"></div>
+                                    <div class="hcs-line hcs-w40 hcs-sm"></div>
+                                    <div class="hcs-divider"></div>
+                                    <div class="hcs-line hcs-w50 hcs-sm"></div>
+                                    <div class="hcs-line hcs-w70"></div>
+                                    <div class="hcs-points"></div>
+                                    <div class="hcs-divider"></div>
+                                </div>
+                            </div>
+                            <button id="heroFlipBack" type="button" class="hero-flip-back-btn"
+                                aria-label="Volver al logo">↺</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <section id="secPromosActivas" class="mb-20 reveal" style="display:none;">
+            <div class="mb-8">
+                <p class="uppercase tracking-[5px] accent text-sm mb-3">PROMOCIONES ACTIVAS</p>
+                <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Ofertas del momento</h2>
+            </div>
+            <div class="gallery-carousel-wrap" id="promosActivasCarouselWrap">
+                <div id="promosActivasGrid" class="promos-activas-scroll-row"></div>
+            </div>
+        </section>
+
+        <section id="secCatalogo" class="mb-20 reveal" style="display:none;">
+            <div class="mb-8">
+                <p class="uppercase tracking-[5px] accent text-sm mb-3">CATÁLOGO</p>
+                <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Catálogo de productos</h2>
+            </div>
+            <div class="gallery-carousel-wrap" id="catalogoCarouselWrap">
+                <div id="catalogoList"></div>
+            </div>
+            <div id="catalogoBtnWrap"></div>
+        </section>
+        <section id="secProductos" class="mb-20 reveal">
+            <div class="mb-8">
+                <p class="uppercase tracking-[5px] accent text-sm mb-3">PRODUCTOS Y SERVICIOS</p>
+                <h2 id="productosTitle" class="text-4xl md:text-6xl font-black leading-[.95]">Lo mejor del negocio
+                </h2>
+            </div>
+            <div class="gallery-carousel-wrap" id="productosCarouselWrap">
+                <div id="productosGrid" class="grid grid-cols-2 md:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+
+
+
+        <section id="secAmbientes" class="mb-20 reveal">
+            <div class="mb-8">
+                <p id="ambientesEyebrow" class="uppercase tracking-[5px] accent text-sm mb-3">AMBIENTES</p>
+                <h2 id="ambientesTitle" class="text-4xl md:text-6xl font-black leading-[.95]">Espacios y experiencia
+                </h2>
+            </div>
+            <div class="gallery-carousel-wrap" id="ambientesCarouselWrap">
+                <div id="ambientesGrid" class="grid grid-cols-2 md:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <section id="secCarta" class="mb-20 reveal" style="display:none;">
+            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="uppercase tracking-[5px] accent text-sm mb-3">CARTA DIGITAL</p>
+                    <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Explora el menú</h2>
+                </div>
+                <button id="cartaShareBtn" class="carta-share-btn"><span>📤</span> Compartir carta</button>
+            </div>
+            <div id="cartaFilters" class="flex flex-wrap gap-3 mb-8"></div>
+            <div class="gallery-carousel-wrap" id="cartaCarouselWrap">
+                <div id="cartaGrid"></div>
+            </div>
+        </section>
+
+        <section id="secMesas" class="mb-20 reveal" style="display:none;">
+            <div class="mb-8">
+                <p class="uppercase tracking-[5px] accent text-sm mb-3">MESAS</p>
+                <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Disponibilidad</h2>
+            </div>
+            <div id="mesasGrid" class="mesas-grid"></div>
+            <div id="mesasMultiWrap" class="mesas-multi-wrap">
+                <input id="mesasMultiInput" type="text" inputmode="numeric" pattern="[0-9,\s]*"
+                    placeholder="Ej: 4,3,2,1" /> <button id="mesasMultiBtn" class="mesas-multi-btn">Reservar varias
+                    mesas</button>
+            </div>
+        </section>
+
+        <section class="grid xl:grid-cols-[1fr_.8fr] gap-8 mb-10">
+            <section id="secAddr" class="section glass reveal">
+                <div class="section-header">Ubicación </div>
+                <div class="section-body">
+
+                    <div id="addrRealContent" class="space-y-8">
+                        <div>
+                            <h3 class="text-sm uppercase tracking-[3px] text-gray-500 mb-3">Dirección</h3>
+                            <p id="addrText" class="text-4xl md:text-5xl font-black leading-tight"></p>
+                        </div>
+                        <div>
+                            <h3 class="text-sm uppercase tracking-[3px] text-gray-500 mb-3">Referencia</h3>
+                            <p id="refText" class="text-gray-300 text-lg leading-relaxed"></p>
+                        </div>
+
+                        <div id="zonaSection">
+                            <h3 class="text-sm uppercase tracking-[3px] text-gray-500 mb-3">Zona y Aforo</h3>
+                            <p style="font-size:11px;color:var(--muted);margin-top:6px;opacity:.6;">
+                                Zona aproximada según el cuadrante comercial de Geinz
+                            </p>
+                            <p id="zonaText" class="text-gray-300 text-lg leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div id="addrVirtualContent" class="addr-virtual-badge" style="display:none;">
+                        <div class="addr-virtual-icon">🚚</div>
+                        <h3 class="addr-virtual-title">Venta 100% Delivery</h3>
+                        <p class="addr-virtual-desc">Este negocio no cuenta con local físico. Todos los pedidos se
+                            coordinan y entregan directamente donde tú estés.</p>
+                        <a id="addrVirtualBuyBtn" href="#" class="btn-primary addr-virtual-buy-btn">
+                            🛒 Ir a comprar
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="secSchedule" class="section glass reveal">
+                <div class="section-header">Horario</div>
+                <div class="section-body">
+                    <div id="schedGrid"></div>
+                </div>
+            </section>
+        </section>
+        <div id="contactFidelWrap" class="contact-fidel-grid mb-10">
+
+
+
+
+            <section id="secFidelizacion" class="fx-wrap mb-10 reveal" style="display:none;">
+                <div id="fidelizacionCard" class="fx-card" role="button" tabindex="0"
+                    aria-label="Obtener tarjeta de fidelización">
+                    <div class="fx-glow"></div>
+                    <div class="fx-main">
+                        <div class="fx-icon"><span>🎁</span></div>
+                        <div class="fx-text">
+                            <h3>Obtén tu tarjeta de fidelización</h3>
+                            <p>Consigue recompensas y descuentos exclusivos</p>
+                        </div>
+                        <div class="fx-cta">
+                            <span class="fx-cta-label">Ver mi tarjeta</span>
+                            <span class="fx-arrow">→</span>
+                        </div>
+                    </div>
+                    <div id="fidelizacionMeta" class="fx-meta"></div>
+                </div>
+            </section>
+        </div>
+        <section id="secReviews" class="section glass mb-10 reveal" style="display:none;visibility:hidden;">
+            <div class="section-header">Reseñas y calificaciones</div>
+            <div class="section-body">
+                <div class="reviews-summary" id="reviewsSummary">
+                    <div class="reviews-empty-hero">
+                        <div class="reviews-empty-title">Aún no hay reseñas</div>
+                        <div class="reviews-empty-sub">Sé el primero en contar tu experiencia</div>
+                    </div>
+                    <div class="reviews-summary-score">
+                        <div class="reviews-avg" id="reviewsAvgNum">0.0</div>
+                        <span class="reviews-word" id="reviewsWordLabel"></span>
+                    </div>
+                    <div class="reviews-summary-right">
+                        <div class="reviews-stars-display" id="reviewsAvgStars"></div>
+                        <div class="reviews-count" id="reviewsCountText">Sin reseñas todavía</div>
+                    </div>
+                    <button class="reviews-cta-btn" id="btnAbrirReview">
+                        <i class="fa-solid fa-pen"></i> <span id="btnAbrirReviewLabel">Dejar una reseña</span>
+                    </button>
+                </div>
+                <div class="reviews-filters" id="reviewsFilters">
+                    <button class="reviews-filter-chip active" data-estrellas="todas">Todas</button>
+                    <button class="reviews-filter-chip" data-estrellas="5">5 <span class="star-ico">★</span></button>
+                    <button class="reviews-filter-chip" data-estrellas="4">4 <span class="star-ico">★</span></button>
+                    <button class="reviews-filter-chip" data-estrellas="3">3 <span class="star-ico">★</span></button>
+                    <button class="reviews-filter-chip" data-estrellas="2">2 <span class="star-ico">★</span></button>
+                    <button class="reviews-filter-chip" data-estrellas="1">1 <span class="star-ico">★</span></button>
+                </div>
+                <div class="reviews-loading" id="reviewsLoading" style="display:none;">
+                    <span class="reviews-spinner"></span> Buscando reseñas...
+                </div>
+                <div class="reviews-list" id="reviewsList"></div>
+                <div class="reviews-gallery-wrap" id="reviewsGalleryWrap" style="display:none;">
+                    <p class="reviews-gallery-title">Fotos de la comunidad</p>
+                    <div id="reviewsGalleryGrid" class="reviews-gallery-grid"></div>
+                </div>
+                <div class="reviews-empty" id="reviewsEmpty" style="display:none;">
+                    Sé el primero en dejar una reseña de este negocio ⭐
+                </div>
+            </div>
+        </section>
+        <section id="secPromos" class="mb-28 reveal" style="display:none;">
+            <div class="mb-10">
+                <p class="uppercase tracking-[5px] accent text-sm mb-3">PROMOCIONES</p>
+                <h2 id="promoTitle" class="text-5xl md:text-7xl font-black leading-[.95]"></h2>
+            </div>
+            <div class="gallery-carousel-wrap" id="promoCarouselWrap">
+                <div id="promoCarousel"></div>
+            </div>
+        </section>
+
+        <section id="secCtaExplore" class="pb-20 reveal">
+            <div id="ctaBanner" class="relative overflow-hidden rounded-[42px] border border-white/10">
+                <div id="ctaGradient" class="absolute inset-0 transition-all duration-700"
+                    style="background: linear-gradient(135deg, rgba(var(--dr),var(--dg),var(--db),.55) 0%, #0a0010 60%, #000 100%)">
+                </div>
+                <div id="ctaGlow" class="absolute top-0 left-0 w-[500px] h-[500px] rounded-full blur-[120px]"
+                    style="background: rgba(var(--dr),var(--dg),var(--db),.3)"></div>
+                <div class="relative z-10 p-8 md:p-16 flex flex-col xl:flex-row gap-10 xl:items-center justify-between">
+                    <div class="max-w-4xl">
+                        <p class="uppercase tracking-[5px] text-sm mb-5" style="color: #fff;">Powered by GEINZ</p>
+                        <h2 class="text-5xl md:text-7xl font-black leading-[.95] mb-6">Descubre más negocios,
+                            promociones y servicios.</h2>
+                        <p class="text-gray-300 text-lg">Explora negocios modernos y experiencias increíbles dentro
+                            de
+                            Geinz.</p>
+                    </div>
+                    <a id="exploreBtn" href="https://geinztech.com"
+                        class="btn-primary px-10 py-5 rounded-[24px] text-lg font-bold whitespace-nowrap">
+                        Explorar Geinz
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="geinz-footer" id="geinzFooter">
+        <div class="geinz-footer-inner">
+            <div class="geinz-footer-top">
+                <div class="geinz-footer-brand">
+                    <div class="geinz-footer-logo-row">
+                        <img id="footerLogoImg" class="geinz-footer-logo-img" src="" alt="" style="display:none;" />
+                        <span id="footerBizName" class="geinz-footer-bizname">Negocio</span>
+                    </div>
+                    <p class="geinz-footer-tagline">
+                        Perfil digital — la plataforma que conecta negocios locales con sus clientes.
+                    </p>
+                    <div class="geinz-footer-social" id="footerSocialRow"></div>
+                </div>
+
+                <div class="geinz-footer-cols">
+                    <div>
+                        <div class="geinz-footer-col-title">Negocio</div>
+                        <ul class="geinz-footer-links">
+                            <li><a href="#secDesc">Sobre el negocio</a></li>
+                            <li><a href="#secProductos">Productos y servicios</a></li>
+                            <li><a href="#secAddr">Ubicación y horario</a></li>
+                            <li><a href="#" id="linkContactoFooter">Contacto</a></li>
+                            <li><a href="#" id="linkSeguimientoPedido" target="_blank" rel="noopener">Seguimiento de
+                                    pedidos</a></li>
+                            <li><a href="#" id="linkHistorialPedidos" rel="noopener">Historial de pedidos</a></li>
+                        </ul>
+                    </div>
+
+                    <div id="legalFooterCol">
+                        <div class="geinz-footer-col-title">Legal</div>
+                        <ul class="geinz-footer-links">
+                            <li><a href="#" id="linkLibroReclamaciones" target="_blank" rel="noopener">Libro de
+                                    Reclamaciones</a></li>
+                            <li><a href="#" id="linkSeguimientoReclamo" target="_blank" rel="noopener">Verifica el
+                                    seguimiento de tu reclamo</a></li>
+                            <li><a href="#" id="linkTerminos" target="_blank" rel="noopener">Términos y condiciones</a>
+                            </li>
+                            <li><a href="#" id="linkPrivacidad" target="_blank" rel="noopener">Política de
+                                    privacidad</a></li>
+                        </ul>
+                    </div>
+
+                    <div id="geinzFooterCol">
+                        <div class="geinz-footer-col-title">Geinz</div>
+                        <ul class="geinz-footer-links">
+                            <li><a href="https://geinztech.com/index.html" target="_blank" rel="noopener">Explorar
+                                    Geinz</a></li>
+                            <li><a href="https://geinztech.com/soporte.html" target="_blank" rel="noopener">Soporte</a>
+                            </li>
+                            <li><a href="https://geinztech.com/logindata/login.html?destino=registro" target="_blank"
+                                    rel="noopener">Registra tu negocio</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="geinz-footer-bottom">
+                <p class="geinz-footer-copy" id="footerCopyRow">
+                    © <span id="footerYear"></span> <strong id="footerCopyName">Negocio</strong>. Todos los derechos
+                    reservados.
+                </p>
+                <div class="geinz-footer-legal-row">
+                    <span class="geinz-footer-powered" id="footerPoweredRow">
+                        <img src="./img/icons/favicon-96x96.png" alt="Geinz" /> Powered by <b>GEINZ</b>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div id="toast">Copiado correctamente</div>
+
+    <div id="lightboxModal" class="lightbox-modal">
+        <button id="lightboxClose" class="lightbox-close" aria-label="Cerrar">✕</button>
+
+        <button id="lightboxPrev" class="lightbox-nav lightbox-prev" aria-label="Anterior">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </button>
+
+        <div class="lightbox-stage">
+            <img id="lightboxImg" src="" alt="">
+        </div>
+
+        <button id="lightboxNext" class="lightbox-nav lightbox-next" aria-label="Siguiente">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 6l6 6-6 6" />
+            </svg>
+        </button>
+
+        <div id="lightboxCounter" class="lightbox-counter"></div>
+    </div>
+
+    <div id="mesaReservaModal" class="mesa-reserva-modal">
+        <div class="mesa-reserva-box">
+            <button id="mesaReservaClose" class="mesa-reserva-close" aria-label="Cerrar">✕</button>
+            <h3 id="mesaReservaTitle">Reservar mesa</h3>
+            <p class="mesa-reserva-sub">Completa tus datos</p>
+            <input id="mesaReservaNombre" type="text" placeholder="Tu nombre" />
+            <div id="mesaReservaNombreLoader" class="mesa-reserva-nombre-loader">
+                <div class="mesa-reserva-nombre-loader-fill"></div>
+            </div>
+            <input id="mesaReservaPersonas" type="number" min="1" placeholder="Número de personas" />
+            <label class="mesa-reserva-hora-label">Hora de llegada (hoy)</label>
+            <div class="mesa-reserva-hora-chips" id="mesaReservaHoraChips"></div>
+            <p id="mesaReservaError" class="mesa-reserva-error"></p>
+            <button id="mesaReservaSubmit" class="mesa-reserva-submit">Reservar</button>
+        </div>
+    </div>
+    <div id="bannerModal" class="banner-modal">
+        <div class="banner-modal-box">
+            <button id="bannerModalClose" class="banner-modal-close" aria-label="Cerrar">✕</button>
+            <div class="banner-modal-media">
+                <img id="bannerBg" class="banner-modal-bg" src="" alt="" aria-hidden="true" />
+                <img id="bannerImg" src="" alt="Promoción" />
+                <div class="banner-modal-overlay"></div>
+            </div>
+        </div>
+    </div>
+    <div id="loginPromptModal" class="login-prompt-modal">
+        <div class="login-prompt-box">
+            <button id="loginPromptClose" class="login-prompt-close" aria-label="Cerrar">✕</button>
+            <div class="login-prompt-glow"></div>
+            <div id="loginPromptLogoWrap"></div>
+            <h3 class="login-prompt-title">Únete para seguir a <span id="loginPromptBizName">este negocio</span></h3>
+            <p class="login-prompt-desc">Inicia sesión o crea tu cuenta gratis en Geinz para seguir negocios, guardar
+                favoritos y enterarte primero de sus promociones.</p>
+            <div class="login-prompt-actions">
+                <a id="loginPromptLoginBtn" href="../logindata/login.html" class="login-prompt-btn-primary">Iniciar
+                    sesión</a>
+                <button id="loginPromptCancel" class="login-prompt-btn-secondary">Ahora no</button>
+            </div>
+        </div>
+    </div>
+    <div id="unfollowConfirmModal" class="login-prompt-modal">
+        <div class="login-prompt-box">
+            <button id="unfollowConfirmClose" class="login-prompt-close" aria-label="Cerrar">✕</button>
+            <div class="login-prompt-glow"></div>
+            <div class="login-prompt-letter">⚠️</div>
+            <h3 class="login-prompt-title">¿Dejar de seguir?</h3>
+            <p class="login-prompt-desc" id="unfollowConfirmDesc"></p>
+            <div class="login-prompt-actions">
+                <button id="unfollowConfirmAccept" class="login-prompt-btn-primary">Sí, dejar de seguir</button>
+                <button id="unfollowConfirmCancel" class="login-prompt-btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    <div id="reviewModal" class="mesa-reserva-modal">
+        <div class="mesa-reserva-box review-modal-box">
+            <button id="reviewModalClose" class="mesa-reserva-close" aria-label="Cerrar">✕</button>
+            <h3 id="reviewModalTitle">Deja tu reseña</h3>
+            <p class="mesa-reserva-sub">Cuéntale a otros cómo fue tu experiencia</p>
+
+            <div class="review-stars-picker" id="reviewStarsPicker">
+                <span class="review-star" data-val="1">★</span>
+                <span class="review-star" data-val="2">★</span>
+                <span class="review-star" data-val="3">★</span>
+                <span class="review-star" data-val="4">★</span>
+                <span class="review-star" data-val="5">★</span>
+            </div>
+
+            <textarea id="reviewDescInput" placeholder="Escribe tu experiencia..." maxlength="500"></textarea>
+
+            <div class="review-img-grid" id="reviewImgGrid"></div>
+            <input type="file" id="reviewImgInput" accept="image/*" style="display:none;">
+
+            <p id="reviewModalError" class="mesa-reserva-error"></p>
+            <button id="reviewSubmitBtn" class="mesa-reserva-submit">Publicar reseña</button>
+            <button id="reviewDeleteBtn" class="review-delete-btn" style="display:none;">Eliminar mi reseña</button>
+        </div>
+    </div>
+</body>
+
+
+</html>

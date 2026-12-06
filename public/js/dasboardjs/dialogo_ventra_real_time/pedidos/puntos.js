@@ -79,3 +79,19 @@ export function getPuntosPedido(pedidoId, p) {
   calcularPuntosPedidoAsync(pedidoId, p);
   return 0;
 }
+
+/* Puntos que dan estos ítems según la config ACTUAL de cada producto en el
+   catálogo (no se confía en ningún número que venga del cliente).
+   items: [{ id, categoria, cantidad, esCanje }] */
+export async function calcularPuntosItems(items) {
+  let total = 0;
+  for (const it of Array.isArray(items) ? items : []) {
+    if (it.esCanje && !CANJE_DA_PUNTOS) continue;
+    if (!it.id || !it.categoria) continue;
+    const conf = await obtenerPuntosProducto(it.categoria, it.id);
+    if (conf?.activo && Number(conf.cantidad) > 0) {
+      total += Number(conf.cantidad) * (Number(it.cantidad) || 0);
+    }
+  }
+  return total;
+}

@@ -15,6 +15,14 @@ export function sincronizarBotonesWa() {
   if (w) w.style.display = on ? "flex" : "none";
   const t = document.getElementById("tabsToggleBtn");
   if (t) t.style.display = on ? "flex" : "none";
+  // El escáner de pedidos solo sirve con el dashboard completo:
+  // en modo "solo WhatsApp" no hay QR ni seguimiento que escanear.
+  document
+    .getElementById("waScanBtn")
+    ?.classList.toggle(
+      "vista-oculta",
+      APP.bizDataGlobal?.pedidos_por_whatsapp === true,
+    );
 }
 
 export function iniciarBotonesWhatsapp() {

@@ -1306,3 +1306,12 @@ img.lazy-fade.ok { opacity: 1; }
 .pub-btn.is-pressed { transform: scale(.97); transition-duration: .09s; }
 .pub-btn.done { background: #10b981; }
 @media (max-width: 560px) { .nav-actions > .btn-sm { display: none; } .nav { padding: 0 8px 0 12px; } }
+
+/* Móvil: con sesión iniciada solo se ve el logo y la foto de perfil (sin texto) para que no se encime el botón luna/sol */
+@media (max-width: 760px) {
+  #userAvatarName { display: none !important; }
+  #userAvatarWrap { padding: 3px !important; }
+  .nav:has(#userAvatarWrap:not([style*="display:none"]):not([style*="display: none"])) .brand span { display: none; }
+  .nav-actions { gap: 6px; }
+  .brand { min-width: 0; }
+}

@@ -1,0 +1,540 @@
+/* ═══════════════════════════════════════════════════════════════
+   PERFIL DEL NEGOCIO · capa de pulido
+   Principios (Apple): simplicidad (lo importante primero), jerarquía
+   por tamaño y peso, familiaridad (barra lateral tipo «Ajustes»),
+   respuesta inmediata al tocar y respeto a reducir movimiento/transparencia.
+   Va al FINAL del <head>: solo sobrescribe, no cambia la lógica.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --pf-card: #0d0d14;
+  --pf-card-2: rgba(255, 255, 255, 0.035);
+  --pf-line: rgba(255, 255, 255, 0.08);
+  --pf-line-2: rgba(255, 255, 255, 0.05);
+  --pf-text: #f3f1fb;
+  --pf-dim: #a79fc2;
+  --pf-faint: #6f6890;
+  --pf-accent: #7c4dff;
+  --pf-accent-2: #a78bfa;
+  --pf-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ═══ Componentes comunes (PC y móvil) ═══ */
+
+/* Filas «texto a la izquierda, interruptor a la derecha» */
+html body .contact-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border: 0;
+  border-bottom: 1px solid var(--pf-line-2);
+  min-height: 56px;
+}
+html body .contact-item:last-child { border-bottom: 0; }
+html body .contact-text { flex: 1; min-width: 0; }
+html body .contact-name {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--pf-text);
+}
+html body .contact-text > div:not(.contact-name) {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--pf-faint);
+}
+html body .contact-icon-wrap {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--pf-card-2);
+  border: 1px solid var(--pf-line);
+}
+html body .contact-icon-wrap img { width: 24px; height: 24px; object-fit: contain; }
+
+/* Campos de contacto: se leen como texto; al tocar, se vuelven campo */
+html body .contact-val {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--pf-text);
+  font: 500 15px 'DM Sans', sans-serif;
+  text-overflow: ellipsis;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+html body .contact-val:hover { background: var(--pf-card-2); }
+html body .contact-val:focus {
+  outline: none;
+  background: #08080d;
+  border-color: var(--pf-accent);
+  box-shadow: 0 0 0 4px rgba(124, 77, 255, .16);
+}
+html body .contact-val::placeholder { color: var(--pf-faint); }
+
+/* Campos de formulario */
+html body .form-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--pf-faint);
+}
+html body .form-input {
+  width: 100%;
+  border-radius: 13px;
+  border: 1.5px solid var(--pf-line);
+  background: #09090e;
+  color: var(--pf-text);
+  font: 500 15px 'DM Sans', sans-serif;
+  transition: border-color .15s, box-shadow .15s;
+}
+html body .form-input:focus {
+  outline: none;
+  border-color: var(--pf-accent);
+  box-shadow: 0 0 0 4px rgba(124, 77, 255, .16);
+}
+html body .subcat-label {
+  margin: 20px 0 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--pf-faint);
+  border: 0;
+}
+
+/* Botones de guardar por campo */
+html body .field-save-btn {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #8b5cf6, #6d3df0);
+  color: #fff;
+  font: 700 14.5px 'DM Sans', sans-serif;
+  letter-spacing: -0.005em;
+  box-shadow: 0 12px 26px -12px rgba(124, 77, 255, .85), inset 0 1px 0 rgba(255, 255, 255, .2);
+  cursor: pointer;
+  transition: transform .1s, filter .15s, opacity .15s;
+}
+html body .field-save-btn:hover { filter: brightness(1.08); }
+html body .field-save-btn:active { transform: scale(.98); }
+html body .field-save-btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+
+/* Colores: muestras y selector */
+html body #colorPaleta,
+html body #colorPaleta2 { display: flex; flex-wrap: wrap; gap: 10px; }
+html body #colorPaleta > *,
+html body #colorPaleta2 > * {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .12);
+  cursor: pointer;
+  transition: transform .12s, border-color .15s, box-shadow .15s;
+}
+html body #colorPaleta > *:hover,
+html body #colorPaleta2 > *:hover { transform: scale(1.1); }
+html body #colorPaleta > *:active,
+html body #colorPaleta2 > *:active { transform: scale(.94); }
+html body div:has(> #colorManual),
+html body div:has(> #colorManual2) { display: flex; align-items: center; gap: 12px; }
+html body #colorManual,
+html body #colorManual2 {
+  flex: none;
+  width: 56px;
+  height: 46px;
+  padding: 0;
+  border: 1.5px solid var(--pf-line);
+  border-radius: 13px;
+  background: none;
+  cursor: pointer;
+}
+html body #colorPreview,
+html body #degradadoPreview {
+  flex: 1;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  font: 700 14px 'DM Sans', sans-serif;
+}
+
+/* Métodos de pago */
+html body .pay-method {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--pf-line);
+  background: var(--pf-card-2);
+  transition: border-color .18s, background .18s;
+}
+html body .pay-method:hover { border-color: rgba(167, 139, 250, .4); background: rgba(255, 255, 255, .05); }
+html body .pay-icon-img { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #fff; padding: 6px; }
+html body .pay-icon-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+html body .pay-info { flex: 1; min-width: 0; }
+
+/* Fotos: casillas uniformes */
+html body .photo-grid { gap: 10px; }
+html body .photo-grid > * {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px dashed var(--pf-line);
+  background: var(--pf-card-2);
+  transition: border-color .15s, background .15s, transform .1s;
+}
+html body .photo-grid > *:hover { border-color: var(--pf-accent-2); background: rgba(124, 77, 255, .08); }
+html body .photo-grid > *:active { transform: scale(.97); }
+html body .photo-grid img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Días especiales */
+html body .de-card {
+  border-radius: 16px;
+  border: 1px solid var(--pf-line);
+  background: var(--pf-card-2);
+  overflow: hidden;
+}
+html body .de-card > .contact-item { padding: 12px 16px; border-bottom: 0; }
+
+/* Estado del horario (abierto / cerrado) */
+html body #horario-estado { font-size: 13px; font-weight: 650; }
+
+/* Botón «Usar mi ubicación» */
+html body #btnUbicacionActual {
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--pf-line);
+  background: var(--pf-card-2);
+  color: var(--pf-text);
+  font: 650 14px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+html body #btnUbicacionActual:hover { background: rgba(255, 255, 255, .08); }
+html body #btnUbicacionActual:active { transform: scale(.97); }
+html body .map-wrapper, html body #mapBoxPerfil { border-radius: 16px; overflow: hidden; }
+
+/* Cabecera con foto + datos básicos */
+html body .profile-top-row .form-section {
+  border-radius: 22px;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-line);
+}
+html body .form-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pf-text);
+  margin-bottom: 14px;
+}
+
+/* ═══ PC: barra lateral + contenido (estilo «Ajustes») ═══ */
+@media (min-width: 1024px) {
+  html body .page-grid {
+    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    max-width: 1280px;
+    gap: 22px 28px;
+    padding: 28px 32px 64px;
+  }
+  html body .page-grid > .profile-top-row { grid-column: 1 / -1; grid-row: 1; }
+
+  /* Barra lateral */
+  html body .pc-tabs {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    position: sticky;
+    top: 20px;
+    display: flex !important;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 22px;
+    background: rgba(18, 16, 30, .72);
+    border: 1px solid var(--pf-line);
+    box-shadow: 0 24px 50px -30px rgba(0, 0, 0, .9);
+    overflow: visible;
+  }
+  html body .pc-tab {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 9px 12px 9px 9px;
+    border-radius: 14px;
+    font: 600 14px 'DM Sans', sans-serif;
+    letter-spacing: -0.005em;
+    color: var(--pf-dim);
+    box-shadow: none;
+    transition: background .18s var(--pf-ease), color .15s, transform .1s;
+  }
+  html body .pc-tab:active { transform: scale(.98); }
+  html body .pc-tab:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+  html body .pc-tab img {
+    display: block !important;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .07);
+    object-fit: contain;
+    opacity: 1;
+    transition: background .18s;
+  }
+  html body .pc-tab.activa {
+    background: rgba(124, 77, 255, .18);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(167, 139, 250, .38);
+  }
+  html body .pc-tab.activa img { background: linear-gradient(135deg, #8b5cf6, #6d3df0); }
+
+  /* Contenido: todas las secciones ocupan la columna derecha */
+  html body .page-grid > .wrapper,
+  html body .page-grid > .expand-section {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+  html body .page-grid > .tab-oculta { display: none !important; }
+
+  /* Tarjeta de cada sección */
+  html body .page-grid .expand-section {
+    border-radius: 24px;
+    background: var(--pf-card);
+    border: 1px solid var(--pf-line);
+    box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9);
+  }
+  html body .page-grid .expand-section:hover { border-color: var(--pf-line); box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9); }
+
+  /* Título de la sección: ahora visible (dónde estoy) */
+  html body .page-grid .expand-section > .expand-header {
+    display: flex !important;
+    align-items: center;
+    gap: 16px;
+    padding: 26px 30px 6px !important;
+    background: transparent !important;
+  }
+  html body .page-grid .expand-section > .expand-header .expand-header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+  }
+  html body .page-grid .expand-section > .expand-header .expand-header-icon img { width: 28px; height: 28px; }
+  html body .page-grid .expand-section > .expand-header .expand-header-title {
+    font: 700 21px 'Sora', 'DM Sans', sans-serif;
+    letter-spacing: -0.025em;
+    color: var(--pf-text);
+  }
+  html body .page-grid .expand-section > .expand-header .expand-header-sub {
+    margin-top: 3px;
+    font-size: 13.5px;
+    color: var(--pf-faint);
+  }
+  html body .page-grid .expand-section > .expand-body { padding: 14px 30px 30px !important; }
+
+  /* Anchos: ya no se aprietan al centro, llenan la tarjeta con un máximo cómodo */
+  html body #expCategoria > .expand-body,
+  html body #expColores > .expand-body,
+  html body #expContacto > .expand-body,
+  html body .page-grid #card-account { max-width: none !important; margin: 0 !important; }
+  html body #expContacto > .expand-body { max-width: none; }
+  html body #expContacto .card { gap: 0 44px; background: transparent; border: 0; padding: 0; }
+
+  /* Colores: 2 columnas, interruptor y botón a todo el ancho */
+  html body #expColores > .expand-body { column-gap: 48px; }
+
+  /* Pagos en 2 columnas */
+  html body #expPagos .pay-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+  /* Cuenta: misma anatomía que las demás */
+  html body .page-grid #card-account {
+    border-radius: 24px;
+    background: var(--pf-card);
+    border: 1px solid var(--pf-line);
+    box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9);
+  }
+  html body #card-account .exp-header { padding: 26px 30px 10px; }
+  html body #card-account .exp-title { font: 700 21px 'Sora', 'DM Sans', sans-serif; letter-spacing: -0.025em; }
+  html body #card-account .exp-body { padding: 0 30px 30px !important; }
+  html body #card-account .field {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--pf-line-2);
+  }
+  html body #card-account .field-label { color: var(--pf-faint); font-size: 13.5px; }
+  html body #card-account .field-value { font-weight: 650; }
+  html body #card-account .balance-title { font-size: 13px; font-weight: 650; color: var(--pf-faint); letter-spacing: .02em; }
+  html body #card-account .balance-num { font: 800 54px 'Sora', sans-serif; letter-spacing: -0.04em; }
+}
+
+/* ═══ MÓVIL / TABLET: acordeones compactos ═══ */
+@media (max-width: 1023px) {
+  html body .page-grid { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  html body .expand-section,
+  html body #card-account {
+    border-radius: 20px;
+    background: var(--pf-card);
+    border: 1px solid var(--pf-line);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  html body .expand-header,
+  html body #card-account .exp-header {
+    padding: 14px 16px;
+    min-height: 68px;
+    gap: 14px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  html body .expand-header:active { background: rgba(255, 255, 255, .04); }
+  html body .expand-header-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+  }
+  html body .expand-header-icon img { width: 26px; height: 26px; object-fit: contain; }
+  html body .expand-header-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; color: var(--pf-text); }
+  html body .expand-header-sub { font-size: 12.5px; color: var(--pf-faint); margin-top: 2px; }
+  html body .expand-arrow { color: var(--pf-faint); transition: transform .3s var(--pf-ease); }
+  html body .expand-body { padding-left: 16px; padding-right: 16px; }
+  html body .contact-item { padding: 13px 0; }
+  html body .field-save-btn { min-height: 52px; }
+  html body #colorPaleta > *, html body #colorPaleta2 > * { width: 44px; height: 44px; }
+  html body #expPagos .pay-methods { display: flex; flex-direction: column; gap: 10px; }
+  html body .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  html body .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .contact-name { font-size: 15px; }
+}
+
+/* ═══ Accesibilidad ═══ */
+@media (prefers-reduced-transparency: reduce) {
+  html body .pc-tabs { background: #12101e; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .pc-tab, html body .expand-arrow, html body .photo-grid > * { transition: none; }
+}
+
+/* ═══ Ajustes tras revisión visual ═══ */
+
+/* Contacto: íconos de red con tamaño legible */
+html body .contact-icon-wrap img { width: 24px !important; height: 24px !important; }
+html body .contact-icon-wrap { font-size: 20px; }
+
+/* Cajas anidadas: la tarjeta de la sección ya es el marco, no se repite adentro */
+html body .expand-body > .card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html body .pay-method-block { border: 0 !important; background: none !important; padding: 0 !important; box-shadow: none !important; }
+html body .pay-method-details { border-radius: 14px; margin-top: 8px; }
+
+@media (min-width: 1024px) {
+  /* Colores: una sola columna ordenada (etiqueta arriba, control abajo) */
+  html body #expColores > .expand-body {
+    display: flex !important;
+    flex-direction: column;
+    max-width: 720px;
+  }
+  html body #expColores > .expand-body > .subcat-label:first-of-type { margin-top: 8px; }
+  /* Pagos: filas parejas */
+  html body #expPagos .pay-methods { align-items: start; }
+}
+
+/* Fotos: dos tarjetas internas parejas, texto de ayuda discreto */
+html body .expand-section_Data {
+  border-radius: 18px !important;
+  border: 1px solid var(--pf-line) !important;
+  background: var(--pf-card-2) !important;
+  overflow: hidden;
+}
+html body .expand-section_Data > .expand-header {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  padding: 14px 16px !important;
+  border: 0 !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+html body .expand-section_Data > .expand-header .expand-arrow { display: none; }
+html body .expand-section_Data > .expand-body { padding: 2px 16px 16px !important; }
+html body .expand-section_Data > .expand-body > p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pf-faint);
+}
+
+/* Colores: la vista previa ocupa el resto de la fila */
+html body div:has(> #colorManual),
+html body div:has(> #colorManual2) { width: 100%; }
+html body #colorPreview,
+html body #degradadoPreview { flex: 1 1 0 !important; width: auto !important; min-width: 0; }
+html body #degradadoAngulo { flex: none; width: auto; min-width: 120px; }
+
+/* ═══ Móvil: sin doble borde, menos aire entre secciones, portada más baja ═══ */
+@media (max-width: 1023px) {
+  html body .page-grid { gap: 10px !important; }
+  html body .page-grid > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+  html body .expand-section,
+  html body #card-account { margin: 0 !important; }
+  html body .expand-section > .expand-header,
+  html body #card-account > .exp-header {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  html body .expand-section > .expand-body { padding-bottom: 18px; }
+  html body .profile-top-row { gap: 12px !important; }
+  html body .profile-top-row .profile-avatar {
+    height: 168px !important;
+    min-height: 0 !important;
+    border-radius: 22px !important;
+    overflow: hidden;
+  }
+}
+
+/* Íconos de redes: los PNG traen margen interno, se agrandan para que el dibujo se lea */
+html body .contact-icon-wrap { width: 46px; height: 46px; overflow: hidden; }
+html body .contact-icon-wrap img { width: 40px !important; height: 40px !important; }
+html body .pay-icon-img img { transform: scale(1.1); }
+
+/* Colores: una columna pareja, todo del mismo ancho */
+@media (min-width: 1024px) {
+  html body #expColores > .expand-body {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    max-width: 760px !important;
+    grid-template-columns: none !important;
+  }
+  html body #expColores > .expand-body > * { width: 100%; max-width: none; }
+}

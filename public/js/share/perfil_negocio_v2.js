@@ -1000,46 +1000,52 @@ function abrirLoginPopup(replaceHist = false) {
 }
 // Botón "Cerrar sesión": solo dominio personalizado + usuario logueado
 const WL_USER_HEADER_CSS = `
-  .wl-user-header{
-    position:relative; z-index:9400;
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    --wl-px:1rem;
-    padding:10px max(var(--wl-px), calc((100% - 1600px) / 2 + var(--wl-px)));
-    background:rgba(255,255,255,.04);
-    -webkit-backdrop-filter:blur(18px) saturate(140%);
-    backdrop-filter:blur(18px) saturate(140%);
-    border-bottom:1px solid rgba(255,255,255,.08);
-    animation:wl-header-in .4s ease both;
+  .wl-user-wrap{ position:relative; flex:none; }
+  .wl-user-btn{
+    width:44px; height:44px; padding:0; border-radius:50%; cursor:pointer;
+    display:grid; place-items:center; background:rgba(20,12,12,.55);
+    border:1px solid rgba(255,255,255,.14); -webkit-tap-highlight-color:transparent;
+    transition:transform .12s ease, box-shadow .2s ease;
   }
-    @media (min-width:768px){ .wl-user-header{ --wl-px:2rem; } }
-  @media (min-width:1024px){ .wl-user-header{ --wl-px:2.5rem; } }
-  @keyframes wl-header-in{ from{opacity:0;transform:translateY(-100%);} to{opacity:1;transform:translateY(0);} }
-  .wl-user-left{ display:flex; align-items:center; gap:11px; min-width:0; }
+  .wl-user-btn:active{ transform:scale(.94); }
+  .wl-user-btn[aria-expanded="true"]{ box-shadow:0 0 0 3px rgba(var(--dr),var(--dg),var(--db),.45); }
   .wl-user-avatar{
-    width:38px; height:38px; border-radius:50%; flex-shrink:0; overflow:hidden;
+    width:34px; height:34px; border-radius:50%; overflow:hidden;
     display:flex; align-items:center; justify-content:center;
     font-weight:800; font-size:14px; color:#fff;
-    background:linear-gradient(135deg,rgba(var(--dr),var(--dg),var(--db),.9),rgba(var(--dr),var(--dg),var(--db),.4));
-    border:1.5px solid rgba(var(--dr),var(--dg),var(--db),.55);
+    background:linear-gradient(135deg,rgba(var(--dr),var(--dg),var(--db),.95),rgba(var(--dr),var(--dg),var(--db),.55));
   }
   .wl-user-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .wl-user-text{ min-width:0; line-height:1.25; }
-  .wl-user-hello{ font-size:14px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .wl-user-sub{ font-size:11.5px; color:var(--muted,#9c9ca3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .wl-logout-btn{
-    flex-shrink:0; padding:8px 16px; border-radius:999px; cursor:pointer;
-    font-size:12.5px; font-weight:700; color:#fff;
-    background:rgba(255,255,255,.06);
-    -webkit-backdrop-filter:blur(8px);
-    backdrop-filter:blur(8px);
-    border:1px solid rgba(255,255,255,.18);
-    transition:background .2s ease, transform .15s ease;
+  .wl-user-menu{
+    position:absolute; top:calc(100% + 10px); left:0; z-index:9600; width:240px;
+    padding:8px; border-radius:20px; color:#FBF4EF;
+    background:rgba(23,14,13,.92); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 18px 40px -12px rgba(0,0,0,.6);
+    transform-origin:top left; animation:wl-menu-in .18s ease both;
   }
-  .wl-logout-btn:hover{ background:rgba(var(--dr),var(--dg),var(--db),.25); transform:translateY(-1px); }
-  @media (max-width:480px){
-    .wl-user-sub{ display:none; }
-    .wl-logout-btn{ padding:7px 12px; font-size:12px; }
+  .wl-user-menu[hidden]{ display:none; }
+  @keyframes wl-menu-in{ from{opacity:0;transform:scale(.94);} to{opacity:1;transform:scale(1);} }
+  .wl-user-menu-head{ padding:10px 12px 12px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:6px; }
+  .wl-user-hello{ font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wl-user-sub{ font-size:12px; color:#C9B5AC; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wl-user-item{
+    width:100%; display:flex; align-items:center; gap:10px; padding:12px; border:0; border-radius:12px;
+    background:transparent; color:inherit; font:600 14px Inter,sans-serif; text-align:left; cursor:pointer;
   }
+  .wl-user-item:hover, .wl-user-item:focus-visible{ background:rgba(255,255,255,.07); outline:none; }
+  .wl-user-item:active{ transform:scale(.98); }
+  .wl-user-salir{ color:#FF8A80; }
+  html[data-tema="claro"] .wl-user-menu{ color:#1A1212; background:rgba(255,255,255,.95); border-color:#ECE4E0; box-shadow:0 18px 40px -14px rgba(26,18,18,.25); }
+  html[data-tema="claro"] .wl-user-menu-head{ border-bottom-color:#ECE4E0; }
+  html[data-tema="claro"] .wl-user-sub{ color:#5E504B; }
+  html[data-tema="claro"] .wl-user-item:hover{ background:#F3EEEB; }
+  html[data-tema="claro"] .wl-user-salir{ color:#C62828; }
+  html.pf-con-usuario .pf-topbar .pf-pill{ display:none; }
+  .pf-top-pc .wl-user-btn{ background:var(--s2,rgba(255,255,255,.08)); border-color:var(--b1,rgba(255,255,255,.12)); }
+  .pf-top-pc .wl-user-menu{ top:calc(100% + 14px); }
+  .pf-top-pc:has(.wl-user-wrap){ position:relative; z-index:60; }
+  @media (prefers-reduced-motion:reduce){ .wl-user-menu{ animation:none; } }
   `;
 function injectUserHeaderStyles() {
   if (document.getElementById("wlUserHeaderStyle")) return;
@@ -1050,50 +1056,80 @@ function injectUserHeaderStyles() {
 }
 
 async function actualizarHeaderUsuario(user) {
-  let header = document.getElementById("wlUserHeader");
+  // El saludo ya no es una barra: es el avatar del usuario en la barra de
+  // arriba (en lugar del logo del negocio) y abre un menú con sus accesos.
+  document.getElementById("wlUserHeader")?.remove();
+  let btn = document.getElementById("wlUserBtn");
 
   if (!_esDominioPersonalizado || !user) {
-    header?.remove();
+    btn?.closest(".wl-user-wrap")?.remove();
+    document.documentElement.classList.remove("pf-con-usuario");
     return;
   }
-  if (header) return;
+  if (btn) return;
 
   injectUserHeaderStyles();
+  injectUserPanelStyles();
 
-  header = document.createElement("header");
-  header.id = "wlUserHeader";
-  header.className = "wl-user-header";
-  header.innerHTML = `
-      <div class="wl-user-left">
-        <div class="wl-user-avatar" id="wlUserAvatar"></div>
-        <div class="wl-user-text">
+  const wrap = document.createElement("div");
+  wrap.className = "wl-user-wrap";
+  wrap.innerHTML = `
+      <button class="wl-user-btn" id="wlUserBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Mi cuenta">
+        <span class="wl-user-avatar" id="wlUserAvatar"></span>
+      </button>
+      <div class="wl-user-menu" id="wlUserMenu" role="menu" hidden>
+        <div class="wl-user-menu-head">
           <div class="wl-user-hello" id="wlUserHello">Bienvenido 👋</div>
           <div class="wl-user-sub" id="wlUserSub"></div>
         </div>
-      </div>
-      <button class="wl-logout-btn" id="wlLogoutBtn" type="button">Cerrar sesión</button>
-    `;
+        <button class="wl-user-item" id="wlUserCuenta" type="button" role="menuitem">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          Mi cuenta y pedidos
+        </button>
+        <button class="wl-user-item wl-user-salir" id="wlLogoutBtn" type="button" role="menuitem">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          Cerrar sesión
+        </button>
+      </div>`;
 
-  const main = document.getElementById("mainContent");
-  if (main) main.before(header);
-  else document.body.prepend(header);
+  // Celular: arriba a la izquierda (en lugar del logo del negocio).
+  // PC: en la barra superior, a la izquierda del logo del negocio.
+  const mqPc = window.matchMedia("(min-width:1024px)");
+  const ubicarAvatar = () => {
+    const pc = document.getElementById("pfTopPc");
+    const topbar = document.querySelector(".pf-topbar");
+    const destino = mqPc.matches && pc ? pc : topbar || document.body;
+    if (wrap.parentElement !== destino) destino.prepend(wrap);
+  };
+  ubicarAvatar();
+  mqPc.addEventListener?.("change", ubicarAvatar);
+  document.documentElement.classList.add("pf-con-usuario");
 
-  header
-    .querySelector("#wlLogoutBtn")
-    .addEventListener("click", abrirConfirmarCerrarSesion);
-
-  injectUserPanelStyles();
-  const wlLeft = header.querySelector(".wl-user-left");
-  wlLeft.classList.add("wl-user-clickable");
-  wlLeft.setAttribute("role", "button");
-  wlLeft.setAttribute("aria-label", "Abrir mi cuenta");
-  wlLeft.tabIndex = 0;
-  wlLeft.addEventListener("click", abrirUserPanel);
-  wlLeft.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      abrirUserPanel();
-    }
+  btn = wrap.querySelector("#wlUserBtn");
+  const menu = wrap.querySelector("#wlUserMenu");
+  const cerrarMenu = () => {
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const abrir = menu.hidden;
+    menu.hidden = !abrir;
+    btn.setAttribute("aria-expanded", String(abrir));
+  });
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) cerrarMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarMenu();
+  });
+  wrap.querySelector("#wlUserCuenta").addEventListener("click", () => {
+    cerrarMenu();
+    abrirUserPanel();
+  });
+  wrap.querySelector("#wlLogoutBtn").addEventListener("click", () => {
+    cerrarMenu();
+    abrirConfirmarCerrarSesion();
   });
 
   document.getElementById("wlUserSub").textContent =
@@ -1102,7 +1138,7 @@ async function actualizarHeaderUsuario(user) {
   const perfil = await getUserProfile(user.uid);
 
   if (
-    !document.getElementById("wlUserHeader") ||
+    !document.getElementById("wlUserBtn") ||
     auth.currentUser?.uid !== user.uid
   )
     return;
@@ -1256,8 +1292,10 @@ const _cSet = (k, d) => {
   } catch { }
 };
 function aplicarManifest({ alias, id, localidad }) {
+  // Dominio propio: el host va en la URL para que la caché del CDN nunca
+  // le dé a un negocio el manifest o el ícono de otro.
   const q = _esDominioPersonalizado
-    ? ""
+    ? `h=${encodeURIComponent(window.location.hostname)}`
     : alias
       ? `a=${encodeURIComponent(alias)}`
       : `id=${encodeURIComponent(id)}&l=${encodeURIComponent(localidad)}`;
@@ -1271,7 +1309,8 @@ function aplicarManifest({ alias, id, localidad }) {
     m.rel = "manifest";
     document.head.appendChild(m);
   }
-  m.href = url("/api/manifest");
+  const nuevo = url("/api/manifest");
+  if (m.getAttribute("href") !== nuevo) m.href = nuevo;
 
   // 2) icono de iPhone (iOS ignora el manifest y usa apple-touch-icon)
   let a = document.querySelector('link[rel="apple-touch-icon"]');
@@ -1285,8 +1324,15 @@ function aplicarManifest({ alias, id, localidad }) {
 async function getParams() {
   // ═══ Detectar dominio conectado ═══
   const hostname = window.location.hostname;
+  // Solo para probar en la PC: localhost:PUERTO/perfil.html?alias=xxx
+  const esLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(hostname);
+  const aliasDev = esLocal
+    ? new URLSearchParams(window.location.search).get("alias")
+    : null;
   const esDominioPropio =
-    hostname !== "geinztech.com" && hostname !== "www.geinztech.com";
+    !esLocal &&
+    hostname !== "geinztech.com" &&
+    hostname !== "www.geinztech.com";
 
   if (esDominioPropio) {
     const key = `geinz_dom_${hostname}`;
@@ -1329,10 +1375,10 @@ async function getParams() {
   }
 
   const path = window.location.pathname;
-  const desdePath = path.startsWith("/perfil/");
+  const desdePath = path.startsWith("/perfil/") || !!aliasDev;
 
   if (desdePath) {
-    let alias = path.split("/perfil/")[1]?.trim();
+    let alias = (aliasDev || path.split("/perfil/")[1] || "").trim();
     if (!alias) throw new Error("Alias inválido");
 
     let wantsCarta = false;
@@ -2254,6 +2300,11 @@ async function loadPuntosCliente({ localidad, id }, uid) {
 }
 function renderPuntosBadge(puntos) {
   _currentPuntos = Number(puntos) || 0;
+  window.dispatchEvent(
+    new CustomEvent("pf:puntos", {
+      detail: { puntos: _currentPuntos, siguiendo: _siguiendoNegocio },
+    }),
+  );
   const badge = document.getElementById("puntosBadge");
   if (!badge) return;
   if (!_fidelizacionActiva || !_siguiendoNegocio || _currentPuntos <= 0) {
@@ -3605,6 +3656,7 @@ function createImageWithPlaceholder({
   const img = document.createElement("img");
   img.alt = alt;
   img.loading = "lazy";
+  img.decoding = "async";
 
   img.onload = () => {
     img.classList.add("loaded");
@@ -6223,6 +6275,17 @@ function tryHideLoader() {
   // Solo se espera lo visual crítico: logo/color de marca y banner promo (si hay).
   // Lo demás (promos, catálogo, reseñas, carta, mesas, pedidos, puntos) entra progresivo.
   if (_colorReady && _bannerReady) hideBizLoader();
+  // Avisa a perfil_v2.js qué bloques ya cargaron (quita sus skeletons)
+  window.dispatchEvent(
+    new CustomEvent("pf:progreso", {
+      detail: {
+        promos: _promosReady,
+        catalogo: _catalogoReady,
+        carta: _cartaReady,
+        servicios: _serviciosReady,
+      },
+    }),
+  );
 }
 async function loadServicios({ localidad, id }) {
   try {
@@ -6437,6 +6500,7 @@ function listenServiciosRealtime({ localidad, id }, cacheKey) {
       const s = snap.exists() ? snap.data() : {};
       _F = calcFlags(s);
       aplicarServicios();
+      window.dispatchEvent(new CustomEvent("pf:flags", { detail: { ..._F } }));
       _serviciosReady = true;
       tryHideLoader();
       const c = _cGet(cacheKey, 24 * 3600e3);
@@ -6569,6 +6633,12 @@ async function render(biz, isInitial = true) {
 
       heroImg.src = logoSrc(); // ← copia en memoria
       heroImg.style.display = "block";
+      const avatarImg = document.getElementById("pfAvatarImg");
+      if (avatarImg) {
+        avatarImg.src = logoSrc();
+        avatarImg.alt = nombre;
+        avatarImg.closest(".pf-avatar")?.classList.add("has-img");
+      }
       if (heroPlaceholder) heroPlaceholder.style.display = "none";
       setFaviconCircular(logoUrl);
       if (_tieneColor || colCached) {
@@ -6606,6 +6676,31 @@ async function render(biz, isInitial = true) {
   }
   // ── CONTENIDO: siempre se actualiza ──
   setText("bizName", nombre);
+  document
+    .getElementById("pfAvatar")
+    ?.setAttribute("data-ini", nombre.trim().charAt(0).toUpperCase());
+  setText(
+    "pfCategoria",
+    [
+      categoria !== "—" ? capitalizarPrimeraLetra(categoria) : "",
+      esPresencial ? ubicacion.zona || "" : "Solo delivery",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  {
+    // Portada del hero: primera foto de productos (o de ambientes)
+    const fotos = [...productos, ...ambientales].filter(Boolean);
+    const cover = document.getElementById("pfCoverImg");
+    if (cover && fotos.length && !fotos.includes(cover.getAttribute("src"))) {
+      let i = 0;
+      cover.onload = () => cover.closest(".pf-cover")?.classList.add("loaded");
+      cover.onerror = () => {
+        if (++i < fotos.length) cover.src = fotos[i];
+      };
+      cover.src = fotos[0];
+    }
+  }
   renderBlackFriday(biz);
   document.title = nombre;
   setText("productosTitle", `Lo mejor de ${nombre}`);
@@ -6752,7 +6847,9 @@ async function render(biz, isInitial = true) {
   if (isInitial && prodGrid && productos.length) {
     prodGrid.innerHTML = "";
 
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const isMobile =
+      window.matchMedia("(max-width: 767px)").matches &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches; // con animaciones se muestran todas (carrusel al hacer scroll)
     const maxVisible = isMobile ? 4 : productos.length;
     const realCount = Math.min(productos.length, maxVisible);
 
@@ -6794,7 +6891,9 @@ async function render(biz, isInitial = true) {
   if (isInitial && ambGrid && ambientales.length) {
     ambGrid.innerHTML = "";
 
-    const isMobileAmb = window.matchMedia("(max-width: 767px)").matches;
+    const isMobileAmb =
+      window.matchMedia("(max-width: 767px)").matches &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const maxVisibleAmb = isMobileAmb ? 4 : ambientales.length;
     const realCountAmb = Math.min(ambientales.length, maxVisibleAmb);
 
@@ -10902,8 +11001,6 @@ function renderInstallBanner() {
   if (anchor) anchor.before(sec);
   else document.getElementById("mainContent")?.appendChild(sec);
 }
-setupHoverCarousel("productosCarouselWrap", "productosGrid");
-setupHoverCarousel("ambientesCarouselWrap", "ambientesGrid");
 setupHoverCarousel("catalogoCarouselWrap", "catalogoList");
 setupHoverCarousel("promoCarouselWrap", "promoCarousel");
 // ═══════════════════════════════════════════════════════════════
@@ -12026,3 +12123,24 @@ function cerrarPedidoActualDialog() {
   m.classList.remove("open");
   document.body.style.overflow = "";
 }
+
+// ══════════════════════════════════════════
+//  API para perfil_v2.js (botones del diseño nuevo)
+// ══════════════════════════════════════════
+window.PerfilAPI = {
+  flags: () => ({ ..._F }),
+  nombre: () => _bizNombre,
+  puntos: () => _currentPuntos,
+  fidelActiva: () => _fidelizacionActiva,
+  siguiendo: () => _siguiendoNegocio,
+  irCarrito: () =>
+    _perfilCarritoItems.length
+      ? irACarritoConPerfil()
+      : irRapido(urlCarritoBase()),
+  contactar: () => abrirContactoModal(),
+  metodos: () => abrirMetodosModal(),
+  irFidelizacion: () => irAFidelizacion(),
+  girarTarjeta: (abrir = true) => _heroFlipToggle?.(abrir),
+  yo: () => (auth.currentUser ? abrirUserPanel() : openLoginPromptModal()),
+};
+window.dispatchEvent(new Event("pf:api"));

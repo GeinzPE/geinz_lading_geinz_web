@@ -69,6 +69,7 @@ import { iniciarFiltroFechaTipos } from "./dialogo_ventra_real_time/dialogos/fil
 import { iniciarAjustesVisuales } from "./dialogo_ventra_real_time/ui/ajustes-visuales.js";
 import { iniciarMovil } from "./dialogo_ventra_real_time/nuevo-pedido/movil.js";
 import { iniciarMensajesWhatsapp } from "./dialogo_ventra_real_time/dialogos/mensajes-whatsapp.js";
+import { iniciarModoPedidos } from "./dialogo_ventra_real_time/dialogos/modo-pedidos.js";
 import { iniciarCargaDiferida } from "./dialogo_ventra_real_time/nuevo-pedido/carga-diferida.js";
 
 // Guarda los mensajes del panel padre que lleguen mientras se descargan los .css
@@ -134,6 +135,7 @@ iniciarFiltroFechaTipos();
 iniciarAjustesVisuales();
 iniciarMovil();
 iniciarMensajesWhatsapp();
+iniciarModoPedidos();
 iniciarCargaDiferida();
 
 window.removeEventListener("message", guardarMensaje);

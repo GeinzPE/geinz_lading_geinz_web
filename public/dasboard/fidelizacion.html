@@ -2154,6 +2154,8 @@
       line-height: 1.5
     }
   </style>
+  <link rel="stylesheet" href="../style/fidelizacion-pulido.css">
+  <script type="module" src="../js/dasboardjs/fidelizacion_ui.js"></script>
 
 </head>
 
@@ -2167,61 +2169,30 @@
     <div>
       <header class="topbar">
         <div>
-          <div class="topbar-title" id="topbarTitle">Programa de fidelidad</div>
-          <div class="topbar-sub" id="topbarSub">Activa la tarjeta, controla el vencimiento de puntos y revisa el
-            resumen del distrito.
-          </div>
+          <div class="topbar-title" id="topbarTitle">Programa</div>
+          <div class="topbar-sub" id="topbarSub">Enciende la tarjeta y decide cuándo vencen los puntos.</div>
         </div>
       </header>
 
       <!-- ================= TABS (submenú de Fidelización) ================= -->
       <div class="tabs-wrap">
-        <nav class="tabs-scroll">
-          <span class="tab-group-label">Programa</span>
+<nav class="tabs-scroll">
           <div class="nav-item active" data-panel="estado">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M5 12l4 4L19 6" />
-            </svg>
-            Estado y vencimiento
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12l4 4L19 6" /></svg>
+            Programa
           </div>
-
-          <div class="tab-divider"></div>
-          <span class="tab-group-label">Catálogo</span>
           <div class="nav-item" data-panel="descuentos">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M20.6 12.6L12 21.2 2.8 12 2.8 2.8 12 2.8l8.6 9.8z" />
-              <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
-            </svg>
-            Productos a canjear
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12v9H4v-9M2 7h20v5H2V7zM12 22V7" /></svg>
+            Recompensas
           </div>
-
-          <div class="tab-divider"></div>
-          <span class="tab-group-label">Clientes</span>
           <div class="nav-item" data-panel="clientes">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="9" cy="8" r="3.2" />
-              <path
-                d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5M16 4.2c1.8.3 3.2 1.9 3.2 3.8S17.8 11.5 16 11.8M18 14.7c2 .4 3.6 1.8 4.5 5.3" />
-            </svg>
-            Clientes y puntos
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2" /><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5M16 4.2c1.8.3 3.2 1.9 3.2 3.8S17.8 11.5 16 11.8M18 14.7c2 .4 3.6 1.8 4.5 5.3" /></svg>
+            Clientes
           </div>
-          <div class="nav-item" data-panel="historial">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M3 12a9 9 0 1 0 3-6.7M3 12V5M3 12h6.5" />
-              <path d="M12 8v4.5l3 2" />
-            </svg>
-            Historial de canjes
-          </div>
-
-
-          <div class="tab-divider"></div>
-          <span class="tab-group-label">Cupones</span>
+          <div class="nav-item" data-panel="historial">Canjes</div>
           <div class="nav-item" data-panel="cupones">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path
-                d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v3z" />
-            </svg>
-            Crear cupones y métricas
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v3z" /></svg>
+            Cupones
           </div>
         </nav>
       </div>
@@ -2233,103 +2204,51 @@
   </div>
 
         <!-- ===== ESTADO Y VENCIMIENTO (unidos) ===== -->
-        <section class="panel active" id="panel-estado">
-          <div class="grid grid-2">
-            <div class="card">
-              <h3>Estado del programa</h3>
-              <p class="hint">Cuando está desactivado, los clientes dejan de acumular y canjear puntos, pero conservan
-                su historial.</p>
-              <div class="toggle-row">
-                <div>
-                  <div class="t-title">Tarjeta de fidelidad</div>
-                  <div class="t-sub">Visible en la app y en caja para este distrito</div>
-                </div>
-                <label class="switch">
-           <input type="checkbox" id="toggleActivo">
-                  <span class="slider"></span>
-                </label>
+<section class="panel active" id="panel-estado">
+          <div class="card prog-card">
+            <div class="prog-row">
+              <div>
+                <h3>Tarjeta de fidelidad</h3>
+                <p class="hint">Apagada, nadie suma ni canjea puntos. El historial se conserva.</p>
               </div>
-              <p class="hint" style="margin-top:8px; margin-bottom:0;">Si lo apagas, tus clientes dejan de ver la
-                tarjeta y no pueden acumular ni canjear puntos hasta que la actives de nuevo. Nada de su historial se
-                pierde.</p>
-              <div class="field" style="margin-top:16px;">
-                <label>Mensaje para el cliente cuando está desactivada</label>
-                <textarea id="mensajeInactivo"
-                  placeholder="Ej: Estamos actualizando nuestro programa de puntos, vuelve pronto.">Estamos actualizando nuestro programa de puntos, vuelve pronto.</textarea>
-                <div class="desc">Este texto es lo único que ve el cliente en la app mientras la tarjeta está apagada.
-                  Escribe algo corto y amable, como si le avisaras en persona.</div>
+              <div class="prog-right">
+                <span class="badge off" id="estadoBadge">Inactiva</span>
+                <label class="switch"><input type="checkbox" id="toggleActivo"><span class="slider"></span></label>
               </div>
+            </div>
+            <div class="field" style="margin-top:14px;">
+              <label>Mensaje cuando está apagada</label>
+              <textarea id="mensajeInactivo" rows="2" placeholder="Ej: Estamos actualizando nuestro programa de puntos, vuelve pronto.">Estamos actualizando nuestro programa de puntos, vuelve pronto.</textarea>
+              <div class="desc">Es lo único que verá el cliente mientras esté apagada. Corto y amable.</div>
+            </div>
 
-              <div style="height:1px;background:var(--border-soft);margin:20px 0;"></div>
+            <div class="prog-sep"></div>
 
-              <h3>Vencimiento de puntos</h3>
-              <p class="hint">Configura si los puntos acumulados caducan tras un periodo de inactividad.</p>
-              <div class="toggle-row" style="margin-bottom:16px;">
-                <div>
-                  <div class="t-title">Activar vencimiento</div>
-                  <div class="t-sub">Los puntos sin uso caducan automáticamente</div>
-                </div>
-                <label class="switch">
-                  <input type="checkbox" id="toggleVencimiento">
-                  <span class="slider"></span>
-                </label>
+            <div class="prog-row">
+              <div>
+                <h3>Vencimiento de puntos</h3>
+                <p class="hint">Los puntos sin uso caducan pasado un tiempo.</p>
               </div>
-              <p class="hint" style="margin-top:-8px;">Si está apagado, los puntos de tus clientes nunca expiran, sin
-                importar cuánto tiempo dejen de comprar.</p>
-              <div class="row-2">
-                <div class="field">
-                  <label>Vencen después de</label>
-                  <div class="suffix-input"><input type="number" id="diasVencimiento" value="90"
-                      min="1"><span>días</span>
-                  </div>
-                  <div class="desc">Días completos sin que el cliente sume o canjee puntos. Al cumplirse, su saldo
-                    vuelve
-                    a 0. Ej: 90 = si no vuelve en 3 meses, pierde lo acumulado.</div>
-                </div>
-                <div class="field">
-                  <label>Aviso previo al cliente</label>
-                  <div class="suffix-input"><input type="number" id="diasAviso" value="7" min="0"><span>días
-                      antes</span>
-                  </div>
-                  <div class="desc">Con cuántos días de anticipación le avisas que sus puntos están por vencer, para que
-                    tenga tiempo de venir a canjearlos. Pon 0 si no quieres avisarle.</div>
-                </div>
+              <div class="prog-right">
+                <label class="switch"><input type="checkbox" id="toggleVencimiento"><span class="slider"></span></label>
               </div>
-
-              <div class="actions-row">
-                <button class="btn btn-primary" data-save="estado">Guardar cambios</button>
-             <span class="badge off" id="estadoBadge">Inactiva</span>
+            </div>
+            <div class="row-2 prog-vence" id="progVence">
+              <div class="field">
+                <label>Vencen tras</label>
+                <div class="suffix-input"><input type="number" id="diasVencimiento" value="90" min="1"><span>días</span></div>
+                <div class="desc">Días sin sumar ni canjear. Al cumplirse, su saldo vuelve a 0.</div>
+              </div>
+              <div class="field">
+                <label>Avisar</label>
+                <div class="suffix-input"><input type="number" id="diasAviso" value="7" min="0"><span>días antes</span></div>
+                <div class="desc">Con cuánta anticipación se le avisa. 0 = no avisar.</div>
               </div>
             </div>
 
-            <div class="card">
-              <h3>Resumen rápido</h3>
-              <p class="hint">Estado actual de este distrito en Firestore.</p>
-              <div class="item-list">
-                <div class="item-row">
-                  <div class="item-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                    </svg>
-                  </div>
-                  <div class="item-main">
-                    <div class="item-title">Distrito activo</div>
-                    <div class="item-sub" id="resumenDistrito">barranca</div>
-                  </div>
-                </div>
-                <div class="item-row">
-                  <div class="item-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                      <path d="M12 6v6l4 2" />
-                      <circle cx="12" cy="12" r="9" />
-                    </svg>
-                  </div>
-                  <div class="item-main">
-                    <div class="item-title">Última actualización</div>
-                    <div class="item-sub" id="resumenFecha">—</div>
-                  </div>
-                </div>
-              </div>
+            <div class="prog-foot">
+              <span class="prog-meta">Distrito <b id="resumenDistrito">barranca</b> · Actualizado <b id="resumenFecha">—</b></span>
+              <button class="btn btn-primary" data-save="estado">Guardar cambios</button>
             </div>
           </div>
         </section>
@@ -2338,16 +2257,15 @@
         <section class="panel" id="panel-descuentos">
           <div class="grid grid-2">
             <div class="card">
-              <h3>Nuevo producto a canjear</h3>
-              <p class="hint">Elige un producto real de tu catálogo, o escribe uno libre si es un descuento u otra cosa
-                que no está en tu inventario.</p>
+              <h3>Nueva recompensa</h3>
+              <p class="hint">Lo que el cliente canjea con sus puntos.</p>
 
               <div class="mode-cards" style="margin-bottom:16px;">
                 <div class="mode-card selected" data-origen="catalogo" id="origenCatalogo">
                   <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                       <path d="M20 12v9H4v-9M2 7h20v5H2V7zM12 22V7" />
                     </svg></div>
-                  <h4>Desde tu catálogo</h4>
+                  <h4>De tu catálogo</h4>
                   <p>Elige un producto que ya tienes registrado, con su nombre, precio e imagen.</p>
                 </div>
                 <div class="mode-card" data-origen="manual" id="origenManual">
@@ -2386,10 +2304,8 @@
                 </div>
 
                 <div class="field">
-                  <label>¿Cómo se aplica el beneficio?</label>
-                  <div class="desc" style="margin-top:0;margin-bottom:8px;">Elige si el cliente canjea el producto
-                    completamente gratis, o si solo obtiene un descuento sobre su precio (útil para comida, bebidas o
-                    artículos que quieres seguir cobrando en parte).</div>
+                  <label>Beneficio</label>
+                  
                   <select class="field-input" id="tipoBeneficioCatalogo">
                     <option value="gratis">Gratis (canje total por puntos)</option>
                     <option value="monto">Descuento en soles (S/)</option>
@@ -2460,9 +2376,8 @@
 
               <div id="modo-manual" style="display:none;">
                 <div class="field">
-                  <label>¿Qué tipo de descuento es?</label>
-                  <div class="desc" style="margin-top:0;margin-bottom:8px;">Elige la que mejor describa tu promoción, el
-                    texto que ve el cliente se arma solo.</div>
+                  <label>Tipo</label>
+                  
                   <select class="field-input" id="tipoDescuentoManual">
                     <option value="personalizado">Personalizado (escribo el texto yo)</option>
                     <option value="porcentaje">% de descuento</option>
@@ -2540,10 +2455,9 @@
               </div>
             </div>
             <div class="card">
-              <h3>Productos a canjear</h3>
-              <p class="hint">Se guardan en Firestore dentro de la tienda seleccionada arriba.</p>
+              <h3>Tus recompensas</h3>
               <div class="item-list" id="listaDescuentos">
-                <div class="empty-state">Aún no hay productos. Crea el primero desde la izquierda.</div>
+                <div class="empty-state">Aún no tienes recompensas. Crea la primera.</div>
               </div>
             </div>
           </div>
@@ -2551,23 +2465,9 @@
         <div class="grid grid-2" id="ppSeccion" style="margin-top:18px;">
 
           <div class="card">
-            <h3>⭐ Productos que regalan puntos</h3>
-            <p class="hint">Elige qué productos de tu catálogo le dan puntos al cliente cuando los compra. Esto es
-              distinto a «Nuevo producto a canjear» (arriba): allá el cliente <b>gasta</b> puntos para llevarse algo;
-              aquí el cliente <b>gana</b> puntos por comprar.</p>
+            <h3>Nuevo producto con puntos</h3>
+            <p class="hint">Cuántos puntos gana el cliente al comprarlo.</p>
 
-            <div class="item-row" style="margin-bottom:16px; align-items:flex-start;">
-              <div class="item-main">
-                <div class="item-title">¿Cómo se configura?</div>
-                <div class="item-sub" style="line-height:1.6; white-space:normal;">
-                  1. Elige la <b>categoría</b> y el <b>producto</b>.<br>
-                  2. Escribe cuántos <b>puntos</b> gana el cliente al comprarlo.<br>
-                  3. Pulsa <b>Guardar puntos</b>. El producto aparecerá en la lista de la derecha.<br>
-                  <span style="display:block;margin-top:6px;">Los puntos solo se entregan si la tarjeta de fidelidad
-                    está <b>activa</b> (pestaña «Estado y vencimiento»).</span>
-                </div>
-              </div>
-            </div>
 
             <div class="row-2">
               <div class="field">
@@ -2616,9 +2516,8 @@
           <div class="card">
             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
               <div>
-                <h3>Productos con puntos</h3>
-                <p class="hint">Estos son los productos que hoy regalan puntos. Apaga el interruptor para pausar sin
-                  perder la configuración, o quita el producto para dejar de regalar puntos.</p>
+                <h3>Productos que regalan puntos</h3>
+                <p class="hint">Pausa o quita los que ya no quieras.</p>
               </div>
               <button class="btn btn-sm" id="ppRecargar">Recargar</button>
             </div>
@@ -2664,12 +2563,7 @@
             </div>
           </div>
 
-          <!-- ===================================================================
-     ESTADÍSTICAS DE CLIENTES
-     Pegar dentro de <section class="panel" id="panel-clientes">,
-     justo DESPUÉS del cierre </div> de <div class="stat-strip"> y
-     ANTES de <div class="card"> con el título "Clientes y su saldo".
-     =================================================================== -->
+          
           <div class="est-wrap">
             <div class="est-head">
               <div>
@@ -2712,7 +2606,7 @@
                   <h3>Pedidos por mes</h3>
                   <span id="estMesesDelta"></span>
                 </div>
-                <p class="hint">Últimos 6 meses. El mes actual se resalta y debajo de cada barra ves lo vendido.</p>
+                <p class="hint">Últimos 6 meses.</p>
                 <div class="est-bars" id="estMeses"></div>
               </div>
 
@@ -2765,17 +2659,17 @@
                 Escanear
               </button>
               <select class="field-input" id="filtroUltimaVisita" style="width:auto; flex-shrink:0;">
-                <option value="todos">Última visita: todas</option>
+                <option value="todos">Visita: todas</option>
                 <option value="hoy">Hoy</option>
                 <option value="semana">Esta semana</option>
                 <option value="mes">Este mes</option>
               </select>
               <select class="field-input" id="ordenClientes" style="width:auto; flex-shrink:0;">
-                <option value="nombre">Ordenar: nombre (A-Z)</option>
+                <option value="nombre">Orden: A-Z</option>
                 <option value="puntos_desc">Más puntos</option>
                 <option value="invertido_desc">Más invertido</option>
                 <option value="pedidos_desc">Más pedidos</option>
-                <option value="visita_reciente">Visita más reciente</option>
+                <option value="visita_reciente">Visita reciente</option>
               </select>
               <button class="btn btn-sm" id="btnRecargarClientes">Recargar</button>
               <button class="btn btn-sm" id="btnExportarClientes">Exportar CSV</button>
@@ -2796,8 +2690,7 @@
                 </thead>
                 <tbody id="tablaClientes">
                   <tr>
-                    <td colspan="6" style="text-align:center; color:var(--text-faint);">Selecciona una tienda y presiona
-                      «Recargar» para cargar clientes.</td>
+                    <td colspan="7"><div class="sk-row"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div></td>
                   </tr>
                 </tbody>
               </table>
@@ -2810,13 +2703,7 @@
 
         <!-- ===== HISTORIAL DE CANJES ===== -->
         <section class="panel" id="panel-historial">
-          <!-- ===================================================================
-     ESTADÍSTICAS DE CANJES
-     Pegar dentro de <section class="panel" id="panel-historial">,
-     ARRIBA del <div class="card"> que dice "Historial de canjes"
-     (o sea, como primer hijo de esa sección).
-     Reutiliza el CSS .est-* que ya pegaste para Clientes.
-     =================================================================== -->
+          
           <div class="est-wrap">
             <div class="est-head">
               <div>
@@ -2859,8 +2746,7 @@
                   <h3>Canjes por mes</h3>
                   <span id="hstMesesDelta"></span>
                 </div>
-                <p class="hint">Últimos 6 meses (sin contar cancelados ni ajustes). Debajo de cada barra ves los puntos
-                  canjeados.</p>
+                <p class="hint">Últimos 6 meses, sin cancelados.</p>
                 <div class="est-bars" id="hstMeses"></div>
               </div>
 
@@ -2894,8 +2780,7 @@
           </div>
           <div class="card">
             <h3>Historial de canjes</h3>
-            <p class="hint">Todo lo que canjearon tus clientes desde su tarjeta (activos, usados en pedido y cancelados)
-              más los canjes y ajustes que registras tú. Toca una fila para ver el detalle.</p>
+            <p class="hint">Toca una fila para ver el detalle.</p>
 
             <div class="hist-chips" id="histFiltros">
               <button type="button" class="hist-chip active" data-hfiltro="todos">Todos</button>
@@ -2932,7 +2817,7 @@
                 </thead>
                 <tbody id="tablaHistorial">
                   <tr>
-                    <td colspan="7" style="text-align:center; color:var(--text-faint);">Cargando…</td>
+                    <td colspan="7"><div class="sk-row"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div></td>
                   </tr>
                 </tbody>
               </table>

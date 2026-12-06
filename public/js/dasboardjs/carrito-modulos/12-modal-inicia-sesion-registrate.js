@@ -149,7 +149,11 @@ function prepararCheckoutInvitado() {
 /* Busca el número de WhatsApp del negocio probando los campos más comunes */
 function getBizWhatsapp() {
   if (!estadoGlobal.bizData) return null;
+  const mc = estadoGlobal.bizData.metodo_contacto || {};
   const candidatos = [
+    // Apartado Perfil > Contacto: primero WhatsApp, si no hay, el teléfono
+    mc.whatsapp?.numero,
+    mc.llamada?.numero,
     estadoGlobal.bizData.whatsapp,
     estadoGlobal.bizData.whatsApp,
     estadoGlobal.bizData.numero_whatsapp,
@@ -178,4 +182,4 @@ function paintActiveChip() {
   });
 }
 
-export { actualizarTextoWhatsapp, aplicarComportamientoBotonAtras, bindLoginPromptEvents, normalizarWhatsapp, openLoginPromptModal, paintActiveChip, prepararCheckoutInvitado, whatsappValido9 };
+export { actualizarTextoWhatsapp, aplicarComportamientoBotonAtras, bindLoginPromptEvents, getBizWhatsapp, normalizarWhatsapp, openLoginPromptModal, paintActiveChip, prepararCheckoutInvitado, whatsappValido9 };

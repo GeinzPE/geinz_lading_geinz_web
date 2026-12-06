@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Marketing</title>
+<style>
+  :root{
+    --bg:#000;--bg2:#0b0b0f;--card:#141418;--card2:#1c1c22;--line:rgba(255,255,255,.09);
+    --tx:#f5f5f7;--mut:#98989f;--mut2:#6e6e76;--accent:#a855f7;--ok:#30d158;--err:#ff453a;--warn:#ff9f0a;--blue:#0a84ff;
+    --spring:cubic-bezier(.32,.72,0,1);
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+    --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,rgba(168,85,247,.16),transparent 70%),var(--bg);color:var(--tx);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased;min-height:100dvh;padding-bottom:calc(96px + var(--sab))}
+  h1{font:700 30px/1.1 var(--font);letter-spacing:-.025em;margin:0}
+  h2{font:600 13px/1 var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 10px 4px}
+  .mut{color:var(--mut);font-size:13px}
+  code{background:#1c1c22;border-radius:6px;padding:1px 6px;font-size:12px;word-break:break-all}
+
+  /* ── barra superior translúcida ── */
+  header{position:sticky;top:0;z-index:20;padding:calc(14px + var(--sat)) max(16px,env(safe-area-inset-left)) 10px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1080px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .top .sub{font-size:13px;color:var(--mut);margin-top:3px}
+  .chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .pf{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--tx);font:600 14px var(--font);cursor:pointer;transition:transform .3s var(--spring),background .25s,border-color .25s}
+  .pf i{width:9px;height:9px;border-radius:50%;background:var(--c,#a855f7)}
+  .pf.on{background:#fff;color:#000;border-color:#fff}
+  .pf.add{color:var(--mut);padding:8px 13px}
+  .pf:active,.btn:active,.hr:active,.pill:active,.row-btn:active{transform:scale(.96);transition-duration:.08s}
+
+  main{max-width:1080px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 0}
+  .grid{display:grid;gap:22px;grid-template-columns:1fr}
+  .sec{animation:rise .5s var(--spring) both}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .li{display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:52px}
+  .li+.li{border-top:1px solid var(--line)}
+  .li .g{flex:1;min-width:0}.li .t{font-weight:600}.li .s{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--err);margin-right:6px}.dot.on{background:var(--ok)}
+
+  /* ── botones ── */
+  .btn{appearance:none;border:0;border-radius:14px;padding:12px 18px;font:600 15px var(--font);color:#fff;background:var(--accent);cursor:pointer;transition:transform .3s var(--spring),opacity .2s,background .2s;min-height:44px}
+  .btn.sec{background:var(--card2);color:var(--tx)}
+  .btn.gh{background:transparent;color:var(--blue);padding:8px 12px;min-height:36px}
+  .btn.red{background:rgba(255,69,58,.14);color:var(--err)}
+  .btn.sm{padding:8px 14px;font-size:13px;min-height:34px;border-radius:11px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}.btns .btn{flex:1 1 140px}
+
+  /* ── formulario ── */
+  .drop{border:1.5px dashed rgba(255,255,255,.18);border-radius:18px;padding:26px 16px;text-align:center;cursor:pointer;color:var(--mut);transition:border-color .25s,background .25s,transform .3s var(--spring)}
+  .drop:hover,.drop.over{border-color:var(--accent);background:rgba(168,85,247,.07)}
+  .drop b{display:block;color:var(--tx);font-size:16px;margin:6px 0 2px}
+  .drop svg{width:34px;height:34px;stroke:var(--accent)}
+  .files{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .file{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:12px;padding:9px 12px;font-size:13px}
+  .file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{height:5px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:12px;display:none}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s var(--spring)}
+  label.l{display:block;font-size:13px;color:var(--mut);margin:16px 4px 6px}
+  input[type=text],input[type=datetime-local],textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid transparent;border-radius:13px;padding:12px 14px;font:inherit;font-size:16px;transition:border-color .2s,background .2s}
+  input:focus,textarea:focus{outline:0;border-color:var(--accent);background:#202028}
+  textarea{min-height:92px;resize:vertical}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;background:var(--card2);color:var(--mut);font:600 14px var(--font);cursor:pointer;user-select:none;border:1px solid transparent;transition:transform .3s var(--spring),background .2s,color .2s}
+  .pill.on{background:rgba(168,85,247,.18);color:#e9d5ff;border-color:rgba(168,85,247,.55)}
+  .pill.off{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+  .hrs{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+  .hr{padding:10px 0;text-align:center;border-radius:11px;background:var(--card2);color:var(--mut);font:600 13px var(--font);cursor:pointer;user-select:none;transition:transform .3s var(--spring),background .2s,color .2s}
+  .hr.on{background:var(--accent);color:#fff}
+  @media(max-width:420px){.hrs{grid-template-columns:repeat(4,1fr)}}
+
+  /* ── interruptor ── */
+  .sw{position:relative;display:inline-block;width:51px;height:31px;flex:none}
+  .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+  .sw i{position:absolute;inset:0;border-radius:99px;background:#39393d;transition:background .3s var(--spring)}
+  .sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+  .sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{transform:translateX(20px)}
+
+  /* ── cola ── */
+  .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:2px;margin-bottom:12px}
+  .seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--mut);font:600 13px var(--font);padding:8px 4px;border-radius:9px;cursor:pointer;transition:background .25s var(--spring),color .2s}
+  .seg button.on{background:#3a3a42;color:#fff}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+  .item .t{font-weight:600;word-break:break-word}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;margin-left:8px;vertical-align:2px}
+  .tag.pendiente{background:rgba(255,159,10,.15);color:var(--warn)}.tag.publicado{background:rgba(48,209,88,.15);color:var(--ok)}
+  .tag.error{background:rgba(255,69,58,.15);color:var(--err)}.tag.publicando{background:rgba(168,85,247,.2);color:#d8b4fe}
+  .item a{color:var(--blue);text-decoration:none}
+  .empty{text-align:center;color:var(--mut);padding:34px 10px;background:var(--card);border:1px dashed var(--line);border-radius:18px}
+
+  /* ── navegación inferior (móvil) ── */
+  nav{position:fixed;left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);z-index:30;display:flex;gap:2px;padding:5px;border-radius:22px;background:rgba(28,28,34,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  nav button{appearance:none;border:0;background:transparent;color:var(--mut);font:600 12px var(--font);padding:9px 20px;border-radius:17px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:background .3s var(--spring),color .2s,transform .3s var(--spring)}
+  nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  nav button.on{background:rgba(255,255,255,.12);color:#fff}
+  nav button:active{transform:scale(.94)}
+  @media(max-width:959px){body:not([data-tab="publicar"]) .sec[data-sec="publicar"],body:not([data-tab="cola"]) .sec[data-sec="cola"],body:not([data-tab="ajustes"]) .sec[data-sec="ajustes"]{display:none}}
+  @media(min-width:960px){.grid{grid-template-columns:1.05fr 1fr;align-items:start}.col{display:flex;flex-direction:column;gap:22px}nav{display:none}body{padding-bottom:60px}}
+
+  /* ── hoja inferior ── */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .35s;z-index:40;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:520px;margin:0 auto;background:#1c1c22;border-radius:26px 26px 0 0;padding:10px 20px calc(24px + var(--sab));transform:translateY(105%);transition:transform .5s var(--spring);box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+  .sheet .grab{width:38px;height:5px;border-radius:9px;background:#48484f;margin:0 auto 16px}
+  .sheet h3{margin:0 0 4px;font:700 20px var(--font);letter-spacing:-.02em}
+  body.sh .scrim{opacity:1;pointer-events:auto}body.sh .sheet{transform:none}
+  @media(min-width:960px){.sheet{bottom:auto;top:50%;border-radius:26px;transform:translateY(-40%) scale(.96);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .3s}body.sh .sheet{transform:translateY(-50%);opacity:1;pointer-events:auto}}
+
+  /* ── aviso ── */
+  #toast{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translate(-50%,20px);opacity:0;z-index:60;max-width:min(92vw,520px);padding:12px 18px;border-radius:16px;background:rgba(44,44,50,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);font-size:14px;font-weight:500;text-align:center;pointer-events:none;transition:transform .45s var(--spring),opacity .3s}
+  #toast.show{transform:translate(-50%,0);opacity:1}#toast.err{color:#ffb4ae;border-color:rgba(255,69,58,.4)}#toast.ok{color:#9ff0b3}
+  @media(min-width:960px){#toast{bottom:28px}}
+
+  #login{min-height:70dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px}
+  #login h1{font-size:34px}
+  .hide{display:none!important}
+
+  /* ── accesibilidad ── */
+  @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}.sheet{transition:opacity .2s!important}}
+  @media(prefers-reduced-transparency:reduce){header,nav,#toast,.scrim{-webkit-backdrop-filter:none;backdrop-filter:none;background:#16161a}}
+  @media(prefers-contrast:more){.card,.list,.item{border-color:rgba(255,255,255,.35)}}
+</style>
+</head>
+<body data-tab="publicar">
+
+<div id="login" class="hide">
+  <div style="font-size:54px">🤖</div>
+  <h1>Marketing</h1>
+  <p id="loginTxt" class="mut" style="max-width:320px;margin:0">Acceso privado. Entra con tu cuenta de administrador.</p>
+  <button class="btn" id="btnLogin">Entrar con Google</button>
+</div>
+
+<div id="app" class="hide">
+  <header><div class="wrap">
+    <div class="top"><div><h1>Marketing</h1><div class="sub" id="subt">Publica solo, todos los días</div></div></div>
+    <div class="chips" id="perfiles"></div>
+  </div></header>
+
+  <main><div class="grid">
+    <div class="col">
+      <section class="sec" data-sec="publicar">
+        <h2>Nuevo contenido</h2>
+        <div class="card">
+          <div class="drop" id="drop">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <b>Elige videos o fotos</b><span>Puedes subir varios a la vez · MP4 vertical 9:16</span>
+          </div>
+          <input type="file" id="file" accept="video/*,image/*" multiple hidden>
+          <div class="files" id="files"></div>
+          <div class="bar" id="bar"><i></i></div>
+
+          <label class="l">Título</label><input type="text" id="titulo" maxlength="100" placeholder="Ej: ¿Sabías qué? Cómo funciona un parlante">
+          <label class="l">Descripción y hashtags</label><textarea id="desc" maxlength="2000" placeholder="Texto que acompaña la publicación"></textarea>
+          <label class="l">Publicar en</label>
+          <div class="pills" id="redesSel">
+            <div class="pill" data-red="facebook">Facebook</div><div class="pill" data-red="instagram">Instagram</div><div class="pill" data-red="youtube">YouTube</div>
+          </div>
+          <label class="l">Hora exacta (opcional) · vacío = entra en el próximo horario diario</label>
+          <input type="datetime-local" id="prog">
+          <div class="btns" style="margin-top:20px"><button class="btn" id="btnCola">Agregar a la cola</button><button class="btn sec" id="btnAhora">Publicar ahora</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="sec" data-sec="cola">
+        <h2>Cola e historial</h2>
+        <div class="seg" id="filtro"><button class="on" data-f="todo">Todo</button><button data-f="pendiente">Pendientes</button><button data-f="publicado">Publicados</button><button data-f="error">Con error</button></div>
+        <div id="lista"></div>
+      </section>
+
+      <section class="sec" data-sec="ajustes">
+        <h2>Cuentas de este perfil</h2>
+        <div class="list">
+          <div class="li"><div class="g"><div class="t">Facebook</div><div class="s" id="stFb">…</div></div><button class="btn sm sec" id="btnFb">Conectar</button><button class="btn sm red hide" id="btnFbOff">Quitar</button></div>
+          <div class="li"><div class="g"><div class="t">Instagram</div><div class="s" id="stIg">…</div></div><button class="btn sm sec" id="btnIg">Conectar</button><button class="btn sm red hide" id="btnIgOff">Quitar</button></div>
+          <div class="li"><div class="g"><div class="t">YouTube</div><div class="s" id="stYt">…</div></div><button class="btn sm sec" id="btnYt">Conectar</button><button class="btn sm red hide" id="btnYtOff">Quitar</button></div>
+        </div>
+        <div id="pickPag" class="card hide" style="margin-top:12px">
+          <div class="t" style="font-weight:600;margin-bottom:8px">Elige la página</div>
+          <div class="pills" id="pagList"></div>
+          <div class="btns" style="margin-top:14px"><button class="btn" id="btnPagOk">Conectar</button><button class="btn sec" id="btnPagNo">Cancelar</button></div>
+        </div>
+
+        <h2 style="margin-top:22px">Publicación automática</h2>
+        <div class="list">
+          <div class="li"><div class="g"><div class="t">Agente activo</div><div class="s">Publica solo en los horarios que elijas</div></div><label class="sw"><input type="checkbox" id="cfgActivo"><i></i></label></div>
+          <div class="li"><div class="g"><div class="t">Limpiar R2 al publicar</div><div class="s">Borra el archivo cuando salió en todas las redes</div></div><label class="sw"><input type="checkbox" id="cfgBorrar"><i></i></label></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="t" style="font-weight:600">Horarios de cada día</div>
+          <div class="mut" style="margin:2px 0 12px">Hora de Perú. Sale 1 video en cada horario marcado.</div>
+          <div class="hrs" id="horas"></div>
+          <div class="t" style="font-weight:600;margin-top:18px">Redes por defecto</div>
+          <div class="pills" style="margin-top:10px" id="redesCfg">
+            <div class="pill" data-red="facebook">Facebook</div><div class="pill" data-red="instagram">Instagram</div><div class="pill" data-red="youtube">YouTube</div>
+          </div>
+        </div>
+
+        <h2 style="margin-top:22px">Perfil</h2>
+        <div class="card">
+          <input type="text" id="cfgNombre" maxlength="30" placeholder="Nombre del perfil">
+          <div class="btns" style="margin-top:12px"><button class="btn sec" id="btnNombre">Renombrar</button><button class="btn red" id="btnPerfilDel">Eliminar perfil</button></div>
+        </div>
+
+        <h2 style="margin-top:22px">Para tus otros agentes</h2>
+        <div class="card mut">POST a <code id="apiUrl"></code> con el header <code>x-api-key</code> y cuerpo
+          <code>{"data":{"action":"subirUrl","ext":"mp4"}}</code> para obtener un enlace de subida, y luego
+          <code>{"data":{"action":"encolar","perfil":"<span id="pidEj">principal</span>","r2_key":"…","tipo":"video","titulo":"…"}}</code>.</div>
+      </section>
+    </div>
+  </div></main>
+
+  <nav aria-label="Secciones">
+    <button data-tab="publicar" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Publicar</button>
+    <button data-tab="cola"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Cola</button>
+    <button data-tab="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="grab"></div>
+  <h3 id="shT">Nuevo perfil</h3>
+  <p class="mut" style="margin:0 0 14px">Una marca o canal con sus propias cuentas, horarios y cola. Ej: Trabajo, Curiosidades.</p>
+  <input type="text" id="nuevoNombre" maxlength="30" placeholder="Nombre del perfil">
+  <div class="btns" style="margin-top:16px"><button class="btn" id="btnCrear">Crear perfil</button><button class="btn sec" id="btnCerrar">Cancelar</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fb-root"></div>
+
+<script type="module">
+import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { auth } from "../js/db/db.js";
+
+const FN = "https://us-central1-geinzworkapp.cloudfunctions.net/";
+const API = FN + "agenteMarketingApi";
+const YT_CLIENT_ID = "921389328767-gt62dnnieaan28buhfknvl27fn303oes.apps.googleusercontent.com";
+const FB_APP_ID = "1271138448339142";
+const FB_SCOPE = "public_profile,pages_show_list,pages_manage_posts,pages_read_engagement,publish_video";
+const IG_CONFIG_ID = "1451477530486757";
+const $ = (i) => document.getElementById(i);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let perfiles = [], pid = localStorage.getItem("agente_perfil") || "principal", est = null, itemsCache = [], filtro = "todo";
+let archivos = [], ocupado = false, pend = null, iniciada = false, tmCfg = null, tmToast = null;
+
+/* ── utilidades de interfaz ── */
+function toast(t, k = "") { const e = $("toast"); e.textContent = t; e.className = "show " + k; clearTimeout(tmToast); tmToast = setTimeout(() => (e.className = ""), k === "err" ? 7000 : 3200); }
+async function call(url, data) {
+  const u = auth.currentUser; if (!u) throw new Error("Inicia sesión primero");
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await u.getIdToken()) }, body: JSON.stringify({ data }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) { const e = new Error(j.error?.message || "Error " + r.status); e.status = r.status; throw e; }
+  return j.result;
+}
+const api = (action, d = {}) => call(API, { action, perfil: pid, ...d });
+function bloquear(v) { ocupado = v; $$("button.btn").forEach((b) => (b.disabled = v)); }
+const abrirSheet = () => { document.body.classList.add("sh"); setTimeout(() => $("nuevoNombre").focus(), 350); };
+const cerrarSheet = () => document.body.classList.remove("sh");
+function irTab(t) { document.body.dataset.tab = t; $$("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t)); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+/* ── perfiles ── */
+function pintarPerfiles() {
+  $("perfiles").innerHTML = perfiles.map((p) => `<button class="pf ${p.id === pid ? "on" : ""}" data-id="${esc(p.id)}" style="--c:${esc(p.color)}"><i></i>${esc(p.nombre)}</button>`).join("") + `<button class="pf add" id="pfAdd" aria-label="Nuevo perfil">＋ Perfil</button>`;
+}
+async function cargarPerfiles() {
+  perfiles = (await api("perfiles")).perfiles;
+  if (!perfiles.some((p) => p.id === pid)) pid = perfiles[0].id;
+  pintarPerfiles();
+}
+async function cambiarPerfil(id) {
+  if (ocupado || id === pid) return;
+  pid = id; localStorage.setItem("agente_perfil", id); pintarPerfiles(); pend = null; $("pickPag").classList.add("hide");
+  try { await Promise.all([estado(), listar()]); } catch (e) { toast(e.message, "err"); }
+}
+
+/* ── estado de un perfil ── */
+const conectada = (k) => !!est?.conexiones?.[k]?.ok;
+function dot(el, ok, txt) { $(el).innerHTML = `<i class="dot ${ok ? "on" : ""}"></i>${esc(txt)}`; }
+async function estado() {
+  est = await api("estado"); const c = est.conexiones;
+  dot("stFb", c.facebook.ok, c.facebook.ok ? c.facebook.nombre || "Conectada" : "Sin conectar");
+  dot("stIg", c.instagram.ok, c.instagram.ok ? "@" + (c.instagram.usuario || "") : "Sin conectar");
+  dot("stYt", c.youtube.ok, c.youtube.ok ? c.youtube.canal || c.youtube.email : "Sin conectar");
+  [["Fb", c.facebook], ["Ig", c.instagram], ["Yt", c.youtube]].forEach(([k, v]) => { $("btn" + k).textContent = v.ok ? "Cambiar" : "Conectar"; $("btn" + k + "Off").classList.toggle("hide", !v.ok); });
+  $("cfgActivo").checked = est.activo; $("cfgBorrar").checked = est.borrar_tras_publicar; $("cfgNombre").value = est.nombre;
+  $$(".hr").forEach((b) => b.classList.toggle("on", est.horas.includes(Number(b.dataset.h))));
+  $$("#redesCfg .pill").forEach((p) => p.classList.toggle("on", !!est.redes_activas?.[p.dataset.red]));
+  $$("#redesSel .pill").forEach((p) => { const k = p.dataset.red; p.classList.toggle("off", !conectada(k === "facebook" ? "facebook" : k === "instagram" ? "instagram" : "youtube")); p.classList.toggle("on", !p.classList.contains("off") && !!est.redes_activas?.[k]); });
+  $("btnPerfilDel").classList.toggle("hide", pid === "principal"); $("pidEj").textContent = pid;
+  document.documentElement.style.setProperty("--accent", est.color);
+  $("subt").textContent = est.activo ? "Agente activo · publica solo" : "Agente en pausa";
+  ajustarImg();
+}
+function ajustarImg() { if (archivos.length && archivos.every((f) => !f.type.startsWith("video"))) $('#redesSel .pill[data-red="youtube"]')?.classList.remove("on"); }
+
+function guardarCfg(msj = true) {
+  clearTimeout(tmCfg);
+  tmCfg = setTimeout(async () => {
+    try {
+      const horas = $$(".hr.on").map((b) => Number(b.dataset.h));
+      if (!horas.length) return toast("Marca al menos un horario", "err");
+      const redes = {}; $$("#redesCfg .pill").forEach((p) => (redes[p.dataset.red] = p.classList.contains("on")));
+      await api("config", { activo: $("cfgActivo").checked, borrar_tras_publicar: $("cfgBorrar").checked, horas, redes });
+      est.activo = $("cfgActivo").checked; $("subt").textContent = est.activo ? "Agente activo · publica solo" : "Agente en pausa";
+      if (msj) toast("Guardado", "ok");
+    } catch (e) { toast(e.message, "err"); }
+  }, 450);
+}
+
+/* ── cola ── */
+async function listar() { itemsCache = (await api("listar")).items; pintarLista(); }
+function pintarLista() {
+  const its = itemsCache.filter((i) => filtro === "todo" || i.estado === filtro || (filtro === "pendiente" && i.estado === "publicando"));
+  if (!its.length) { $("lista").innerHTML = `<div class="empty">${filtro === "todo" ? "Aún no hay nada en la cola.<br>Sube tu primer video en <b>Publicar</b>." : "Nada por aquí."}</div>`; return; }
+  $("lista").innerHTML = its.map((i) => {
+    const res = Object.entries(i.resultados || {}).map(([r, v]) => v.ok ? `✅ ${r}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener">ver</a>` : ""}` : `❌ ${r}: ${esc(v.mensaje)}`).join("<br>");
+    const meta = [(i.redes || []).join(", "), i.programada ? "a las " + new Date(i.programada).toLocaleString() : "", i.archivo_borrado ? "archivo limpiado" : "", i.origen === "apikey" ? "agente" : ""].filter(Boolean).join(" · ");
+    return `<div class="item"><div class="t">${i.tipo === "video" ? "🎬" : "🖼️"} ${esc(i.titulo || "(sin título)")}<span class="tag ${i.estado}">${i.estado}</span></div>
+      <div class="mut" style="margin-top:3px">${esc(meta)}</div>${res ? `<div class="mut" style="margin-top:8px;color:var(--tx)">${res}</div>` : ""}
+      <div class="btns" style="margin-top:12px">${i.estado !== "publicando" && i.estado !== "publicado" ? `<button class="btn sm sec" data-a="publicarYa" data-id="${i.id}">${i.estado === "error" ? "Reintentar" : "Publicar ahora"}</button>` : ""}<button class="btn sm red" data-a="borrar" data-id="${i.id}">Borrar</button></div></div>`;
+  }).join("");
+}
+
+/* ── subida a R2 ── */
+function pintarArchivos() {
+  $("files").innerHTML = archivos.map((f) => `<div class="file"><span>${f.type.startsWith("video") ? "🎬" : "🖼️"} ${esc(f.name)}</span><span class="mut">${(f.size / 1048576).toFixed(1)} MB</span></div>`).join("");
+  $("drop").querySelector("b").textContent = archivos.length ? `${archivos.length} archivo(s) listo(s)` : "Elige videos o fotos";
+  ajustarImg();
+}
+const redesSel = () => $$("#redesSel .pill.on:not(.off)").map((p) => p.dataset.red);
+async function subirR2(f) {
+  const ext = (f.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const { key, upload_url } = await api("subirUrl", { ext });
+  $("bar").style.display = "block";
+  await new Promise((ok, ko) => {
+    const x = new XMLHttpRequest(); x.open("PUT", upload_url);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) $("bar").firstElementChild.style.width = (e.loaded / e.total * 100) + "%"; };
+    x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : ko(new Error("R2 rechazó la subida (" + x.status + "). Revisa el CORS del bucket.")));
+    x.onerror = () => ko(new Error("No se pudo subir a R2. Revisa el CORS del bucket y las variables R2_*."));
+    x.send(f);
+  });
+  return key;
+}
+async function agregar(ahora) {
+  if (ocupado) return;
+  if (!archivos.length) return toast("Elige al menos un archivo", "err");
+  if (!redesSel().length) return toast("Elige al menos una red conectada", "err");
+  bloquear(true);
+  try {
+    let n = 0, mal = 0;
+    for (const f of archivos) {
+      n++; toast(`Subiendo ${n}/${archivos.length}: ${f.name}…`);
+      const key = await subirR2(f);
+      const titulo = $("titulo").value.trim() || (archivos.length > 1 ? f.name.replace(/\.[^.]+$/, "") : "");
+      if (ahora) toast("Publicando… puede tardar unos minutos");
+      const r = await api("encolar", { r2_key: key, tipo: f.type.startsWith("video") ? "video" : "imagen", titulo, descripcion: $("desc").value.trim(), redes: redesSel(), programada: $("prog").value ? new Date($("prog").value).getTime() : null, publicar_ahora: !!ahora && archivos.length === 1 });
+      if (ahora && r.estado !== "publicado") mal++;
+    }
+    toast(mal ? "No se pudo publicar. Mira el detalle en Cola" : ahora ? "Publicado ✅" : `Agregado${n > 1 ? "s" : ""} a la cola ✅`, mal ? "err" : "ok");
+    archivos = []; $("file").value = ""; $("titulo").value = ""; $("desc").value = ""; $("prog").value = ""; $("bar").style.display = "none"; $("bar").firstElementChild.style.width = "0"; pintarArchivos();
+    await listar(); if (window.matchMedia("(max-width:959px)").matches) irTab("cola");
+  } catch (e) { toast(e.message, "err"); } finally { bloquear(false); }
+}
+
+/* ── YouTube ── */
+const cargarScript = (src) => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("No cargó " + src)); document.head.appendChild(s); });
+async function conectarYt() {
+  try {
+    if (!window.google?.accounts?.oauth2) await cargarScript("https://accounts.google.com/gsi/client");
+    const perfilActual = pid;
+    google.accounts.oauth2.initCodeClient({
+      client_id: YT_CLIENT_ID, scope: "https://www.googleapis.com/auth/youtube.upload openid email profile", ux_mode: "popup",
+      callback: function (r) { ytListo(r, perfilActual); },
+    }).requestCode();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function ytListo(r, perfil) {
+  if (r.error || !r.code) return toast("Conexión cancelada", "err");
+  try { toast("Conectando YouTube…"); const x = await call(FN + "ytConectar", { code: r.code, perfil }); toast("YouTube conectado: " + (x.canal || x.email), "ok"); await Promise.all([estado(), cargarPerfiles()]); }
+  catch (e) { toast(e.message, "err"); }
+}
+
+/* ── Facebook / Instagram ── */
+let sdk = null;
+const cargarFb = () => (sdk ||= new Promise((ok, ko) => { window.fbAsyncInit = () => { FB.init({ appId: FB_APP_ID, cookie: true, xfbml: false, version: "v21.0" }); ok(); }; cargarScript("https://connect.facebook.net/es_LA/sdk.js").catch(ko); }));
+async function conectarMeta(tipo) {
+  try {
+    await cargarFb();
+    const opts = tipo === "ig" ? { config_id: IG_CONFIG_ID, response_type: "token" } : { scope: FB_SCOPE };
+    const perfilActual = pid;
+    FB.login(function (r) { metaListo(r, tipo, perfilActual); }, opts); // el SDK de Facebook rechaza callbacks async
+  } catch (e) { toast(e.message, "err"); }
+}
+async function metaListo(r, tipo, perfil) {
+  const tok = r.authResponse?.accessToken;
+  if (!tok) return toast("Cancelaste el login o no diste los permisos", "err");
+  try {
+    toast("Buscando tus páginas…");
+    let { paginas } = await api("metaPaginas", { user_access_token: tok });
+    if (tipo === "ig") paginas = paginas.filter((p) => p.ig);
+    if (!paginas.length) return toast(tipo === "ig" ? "Ninguna página concedida tiene Instagram profesional vinculado" : "No se encontraron páginas", "err");
+    pend = { tipo, tok, perfil, sel: paginas[0].id };
+    $("pagList").innerHTML = paginas.map((p, i) => `<div class="pill ${i === 0 ? "on" : ""}" data-p="${esc(p.id)}">${esc(p.name)}${p.ig ? " · @" + esc(p.ig.username) : ""}</div>`).join("");
+    $("pickPag").classList.remove("hide"); $("pickPag").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) { toast(e.message, "err"); }
+}
+
+/* ── arranque ── */
+function eventos() {
+  $("perfiles").onclick = (e) => { if (e.target.closest("#pfAdd")) return abrirSheet(); const b = e.target.closest(".pf[data-id]"); if (b) cambiarPerfil(b.dataset.id); };
+  $("scrim").onclick = cerrarSheet; $("btnCerrar").onclick = cerrarSheet;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarSheet(); });
+  $("btnCrear").onclick = async () => {
+    const nombre = $("nuevoNombre").value.trim(); if (!nombre) return toast("Ponle un nombre", "err");
+    try { const r = await api("perfilCrear", { nombre }); $("nuevoNombre").value = ""; cerrarSheet(); await cargarPerfiles(); await cambiarPerfil(r.id); irTab("ajustes"); toast("Perfil creado. Conecta sus cuentas", "ok"); }
+    catch (e) { toast(e.message, "err"); }
+  };
+  $("btnNombre").onclick = async () => { try { await api("config", { nombre: $("cfgNombre").value }); await cargarPerfiles(); toast("Guardado", "ok"); } catch (e) { toast(e.message, "err"); } };
+  $("btnPerfilDel").onclick = async () => {
+    if (!confirm(`¿Eliminar el perfil "${est.nombre}"? Se borran sus cuentas conectadas y su historial.`)) return;
+    try { await api("perfilBorrar"); pid = "principal"; localStorage.setItem("agente_perfil", pid); await cargarPerfiles(); await Promise.all([estado(), listar()]); toast("Perfil eliminado", "ok"); }
+    catch (e) { toast(e.message, "err"); }
+  };
+  $$("nav button").forEach((b) => (b.onclick = () => irTab(b.dataset.tab)));
+  const d = $("drop");
+  d.onclick = () => $("file").click();
+  ["dragenter", "dragover"].forEach((t) => d.addEventListener(t, (e) => { e.preventDefault(); d.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => d.addEventListener(t, (e) => { e.preventDefault(); d.classList.remove("over"); }));
+  d.addEventListener("drop", (e) => { archivos = [...e.dataTransfer.files].filter((f) => /^(video|image)\//.test(f.type)); pintarArchivos(); });
+  $("file").onchange = (e) => { archivos = [...e.target.files]; pintarArchivos(); };
+  $("redesSel").onclick = (e) => { const p = e.target.closest(".pill"); if (!p) return; if (p.classList.contains("off")) return toast("Esa red no está conectada en este perfil", "err"); p.classList.toggle("on"); };
+  $("redesCfg").onclick = (e) => { const p = e.target.closest(".pill"); if (p) { p.classList.toggle("on"); guardarCfg(); } };
+  $("horas").innerHTML = Array.from({ length: 24 }, (_, h) => `<div class="hr" data-h="${h}">${String(h).padStart(2, "0")}:00</div>`).join("");
+  $("horas").onclick = (e) => { const b = e.target.closest(".hr"); if (b) { b.classList.toggle("on"); guardarCfg(); } };
+  $("cfgActivo").onchange = () => guardarCfg(); $("cfgBorrar").onchange = () => guardarCfg();
+  $("btnCola").onclick = () => agregar(false); $("btnAhora").onclick = () => agregar(true);
+  $("btnYt").onclick = conectarYt; $("btnFb").onclick = () => conectarMeta("fb"); $("btnIg").onclick = () => conectarMeta("ig");
+  [["Fb", "fbDesconectar"], ["Ig", "igDesconectar"], ["Yt", "ytDesconectar"]].forEach(([k, a]) => ($("btn" + k + "Off").onclick = async () => { if (confirm("¿Quitar esta cuenta del perfil?")) { try { await api(a); await Promise.all([estado(), cargarPerfiles()]); } catch (e) { toast(e.message, "err"); } } }));
+  $("pagList").onclick = (e) => { const p = e.target.closest(".pill"); if (!p || !pend) return; pend.sel = p.dataset.p; $$("#pagList .pill").forEach((x) => x.classList.toggle("on", x === p)); };
+  $("btnPagNo").onclick = () => { pend = null; $("pickPag").classList.add("hide"); };
+  $("btnPagOk").onclick = async () => {
+    if (!pend) return;
+    try { const r = await call(API, { action: pend.tipo === "ig" ? "igConectar" : "fbConectar", perfil: pend.perfil, user_access_token: pend.tok, page_id: pend.sel }); toast("Conectado: " + (r.nombre || "@" + r.usuario), "ok"); pend = null; $("pickPag").classList.add("hide"); await Promise.all([estado(), cargarPerfiles()]); }
+    catch (e) { toast(e.message, "err"); }
+  };
+  $("filtro").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; $$("#filtro button").forEach((x) => x.classList.toggle("on", x === b)); pintarLista(); };
+  $("lista").onclick = async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    if (b.dataset.a === "borrar" && !confirm("¿Borrar de la cola?")) return;
+    if (b.dataset.a === "publicarYa") toast("Publicando… puede tardar unos minutos");
+    bloquear(true);
+    try { await api(b.dataset.a, { id: b.dataset.id }); if (b.dataset.a === "publicarYa") toast("Listo", "ok"); } catch (er) { toast(er.message, "err"); }
+    bloquear(false); listar();
+  };
+}
+
+async function iniciar() {
+  if (iniciada) return; iniciada = true;
+  $("login").classList.add("hide"); $("app").classList.remove("hide"); $("apiUrl").textContent = API;
+  eventos();
+  await cargarPerfiles(); await Promise.all([estado(), listar()]);
+}
+function mostrarLogin(t) { $("app").classList.add("hide"); $("login").classList.remove("hide"); if (t) $("loginTxt").textContent = t; }
+$("btnLogin").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { toast(e.message, "err"); } };
+onAuthStateChanged(auth, async (u) => {
+  if (!u || u.isAnonymous) return mostrarLogin();
+  try { await api("estado"); await iniciar(); }
+  catch (e) { if (e.status === 403 || e.status === 401) mostrarLogin("Esta cuenta (" + (u.email || "") + ") no tiene acceso. Entra con tu cuenta de administrador."); else { toast(e.message, "err"); mostrarLogin(); } }
+});
+</script>
+</body>
+</html>

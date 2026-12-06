@@ -137,6 +137,7 @@
       { "source": "/perfil/**", "function": "perfilShare" },
       { "source": "/turismo/**", "function": "turismoSSR" },
       { "source": "/sitemap.xml", "function": "sitemap" },
+      { "source": "/robots.txt", "function": "robots" },
       { "source": "/redirect/**", "destination": "/redirect/index.html" },
       { "source": "/api/share", "function": "share" },
 

@@ -36,7 +36,8 @@ import { checkoutModal, checkoutOverlay, closeCheckout, efectivoCollapse, obtene
 import { abrirLoginPopup, abrirModalSalirCupon, cuponDeCanjeActivo, envioGratisActivo, guardarCarritoParaLogin, limpiarCarritoPersistido, pedirCalleSiFalta, salidaCuponConfirmada, showToast } from "./carrito-modulos/23-chips-de-con-cuanto-paga.js";
 import { DISP_CSS } from "./carrito-modulos/24-disponibilidad-por-categoria-producto.js";
 import { init } from "./carrito-modulos/25-adicionales-solo-comida-y-restaurantes.js";
-import { mostrarCampanaNoDisponible } from "./carrito-modulos/26-campanas-fisicas-el-servidor-cuenta-todo.js";
+import { campanaIdActiva, mostrarCampanaNoDisponible } from "./carrito-modulos/26-campanas-fisicas-el-servidor-cuenta-todo.js";
+import { construirLinkWhatsapp, pedidoPorWhatsappActivo, registrarPedidoWhatsapp } from "./carrito-modulos/27-pedido-directo-por-whatsapp.js";
 
 configurarColoresNegocio({ legible: true });
 
@@ -423,6 +424,52 @@ document
       );
       return;
     }
+    // ══ Modo "pedido directo por WhatsApp": no se guarda en el dashboard ══
+    // (no aplica a mesas ni campañas, que siempre van al dashboard)
+    if (pedidoPorWhatsappActivo() && !mesaId && !campanaIdActiva()) {
+      const link = construirLinkWhatsapp({
+        items,
+        nombre,
+        whatsapp,
+        direccion,
+        vuelto:
+          estadoGlobal.metodoPagoKey === "efectivo" ? vuelto || "" : "",
+        nota,
+        subtotal,
+        descuentoCupon,
+        deliv,
+        total,
+      });
+      if (!link) {
+        showToast("⚠️ Este negocio no tiene WhatsApp configurado");
+        return;
+      }
+      if (esInvitado) {
+        try {
+          localStorage.setItem(
+            "geinz_guest",
+            JSON.stringify({ nombre, whatsapp }),
+          );
+        } catch {}
+      }
+      // Registro simple para que el negocio lo vea en su dashboard (sin seguimiento)
+      document.getElementById("sendWhatsappBtn").disabled = true; // evita doble toque
+      await registrarPedidoWhatsapp({
+        items,
+        nombre,
+        whatsapp,
+        direccion,
+        vuelto:
+          estadoGlobal.metodoPagoKey === "efectivo" ? vuelto || "" : "",
+        nota,
+        total,
+        deliveryCosto: deliv?.costo || 0,
+      });
+      // El carrito se conserva: si el cliente no llega a enviar el mensaje, no pierde su pedido
+      window.location.href = link;
+      return;
+    }
+
     const btn = document.getElementById("sendWhatsappBtn");
     btn.disabled = true;
     const textoOriginal = btn.innerHTML;

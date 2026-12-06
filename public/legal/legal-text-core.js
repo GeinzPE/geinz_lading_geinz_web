@@ -157,6 +157,35 @@ export async function initLegalTextPage({
       );
     }
 
+    // SEO: título y metas con el nombre del negocio lo antes posible
+    // (antes de leer el contenido legal) para que el render de Googlebot ya lo vea.
+    {
+      const nombreSeo = biz.nombre_tienda || biz.nombre || "Negocio";
+      const tituloSeo = `${labelSuperior} · ${nombreSeo}`;
+      const descSeo = `${labelSuperior} de ${nombreSeo}.`;
+      document.title = tituloSeo;
+      const setMeta = (attr, key, content) => {
+        let m = document.head.querySelector(`meta[${attr}="${key}"]`);
+        if (!m) {
+          m = document.createElement("meta");
+          m.setAttribute(attr, key);
+          document.head.appendChild(m);
+        }
+        m.setAttribute("content", content);
+      };
+      setMeta("name", "description", descSeo);
+      setMeta("property", "og:title", tituloSeo);
+      setMeta("property", "og:description", descSeo);
+      setMeta("property", "og:site_name", nombreSeo);
+      let canon = document.head.querySelector('link[rel="canonical"]');
+      if (!canon) {
+        canon = document.createElement("link");
+        canon.rel = "canonical";
+        document.head.appendChild(canon);
+      }
+      canon.href = location.origin + location.pathname;
+    }
+
     // 2) Contenido legal específico (políticas o términos)
     const contenidoRef = getContenidoDoc(localidad, id);
     const contenidoSnap = await getDoc(contenidoRef);

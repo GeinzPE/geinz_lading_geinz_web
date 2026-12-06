@@ -1,0 +1,390 @@
+/* ================================================================
+   GEINZ · PERFIL — MOVIMIENTO (va con /js/share/perfil_motion.js)
+   Todo vive bajo .m-on: si el JS no corre o la persona pidió
+   reducir movimiento, la página queda exactamente como antes.
+   No toca colores del negocio: usa --dr/--dg/--db.
+   ================================================================ */
+
+:root {
+    --m-ease: cubic-bezier(.22, 1, .36, 1);
+    --hs-pad: 1rem;
+    --hs-gap: 14px;
+    --hs-card: min(76vw, 44svh, 420px);
+}
+
+@media (min-width: 768px) {
+    :root {
+        --hs-pad: 2rem;
+        --hs-gap: 22px;
+        --hs-card: min(46svh, 42vw, 440px);
+    }
+}
+
+@media (min-width: 1024px) {
+    :root {
+        --hs-pad: max(2.5rem, calc((100vw - 1600px) / 2 + 2.5rem));
+        --hs-gap: 28px;
+        --hs-card: min(50svh, 30vw, 470px);
+    }
+}
+
+/* ================================================================
+   1. TÍTULOS DE SECCIÓN: entrada en dos tiempos
+      (.m-h / .m-eb los pone el JS solo en títulos que observa)
+   ================================================================ */
+.m-on .m-eb {
+    display: inline-flex !important;
+    align-items: center;
+    gap: .7em;
+}
+
+.m-on .m-eb::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .9s var(--m-ease) .2s;
+}
+
+.m-on .m-eb.m-in::before {
+    transform: scaleX(1);
+}
+
+.m-on .m-h {
+    opacity: 0;
+    transform: translate3d(0, .45em, 0);
+    transition: opacity .9s var(--m-ease) .1s, transform 1.1s var(--m-ease) .1s;
+}
+
+.m-on .m-h.m-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ================================================================
+   2. PRODUCTOS / AMBIENTES — sección fija, fotos que pasan de lado
+   ================================================================ */
+html body main section.hs-on {
+    position: relative;
+    height: calc(100svh + var(--hs-dist, 0px));
+    margin-bottom: 2.5rem !important;
+}
+
+/* La transición del "reveal" no debe mover la sección fija */
+html body main section.hs-on.reveal {
+    transform: none !important;
+}
+
+.hs-on > .hs-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: clamp(62px, 9svh, 92px);
+    padding-bottom: clamp(12px, 3svh, 32px);
+    contain: layout paint;
+}
+
+.hs-on .hs-sticky > .mb-8 {
+    position: relative;
+    z-index: 2;
+    padding-inline: var(--hs-pad);
+    margin-bottom: clamp(.25rem, 1.5svh, 1rem) !important;
+}
+
+.hs-on .gallery-carousel-wrap {
+    position: relative;
+    z-index: 1;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html body .hs-on :is(#productosGrid, #ambientesGrid) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    width: max-content !important;
+    max-width: none !important;
+    gap: var(--hs-gap) !important;
+    padding: clamp(14px, 3svh, 30px) var(--hs-pad) clamp(26px, 5svh, 56px) !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+}
+
+html body .hs-on :is(#productosGrid, #ambientesGrid) .gallery-card {
+    flex: none !important;
+    width: var(--hs-card) !important;
+    height: var(--hs-card) !important;
+    aspect-ratio: auto !important;
+    border-radius: 28px !important;
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .8);
+    transform-origin: 50% 60%;
+    will-change: transform;
+    transition: border-color .4s ease, box-shadow .4s ease !important;
+}
+
+html body .hs-on :is(#productosGrid, #ambientesGrid) .gallery-card img {
+    transition: opacity .4s ease !important;
+    will-change: transform;
+}
+
+/* La tarjeta del centro toma el color del negocio */
+html body .hs-on :is(#productosGrid, #ambientesGrid) .gallery-card.is-current {
+    border-color: rgba(var(--dr), var(--dg), var(--db), .55);
+    box-shadow: 0 36px 70px -26px rgba(var(--dr), var(--dg), var(--db), .55),
+        0 30px 60px -24px rgba(0, 0, 0, .8);
+}
+
+/* Número de la foto, estilo editorial */
+html body .hs-on :is(#productosGrid, #ambientesGrid) .gallery-card::after {
+    content: attr(data-n);
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 3;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .5);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    opacity: .9;
+}
+
+/* Texto gigante de fondo que corre al revés */
+.hs-ghost {
+    position: absolute;
+    left: 0;
+    bottom: 4svh;
+    z-index: 0;
+    white-space: nowrap;
+    font-weight: 900;
+    font-size: clamp(7rem, 22vw, 22rem);
+    line-height: 1;
+    letter-spacing: -.05em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, .09);
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+}
+
+.m-lite .hs-ghost {
+    display: none;
+}
+
+/* Contador + barra de avance */
+.hs-meta {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-inline: var(--hs-pad);
+    color: rgba(255, 255, 255, .55);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.hs-count b {
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.hs-sep {
+    margin: 0 .35em;
+    opacity: .5;
+}
+
+.hs-bar {
+    position: relative;
+    flex: 0 1 260px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .12);
+    overflow: hidden;
+}
+
+.hs-bar i {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(var(--dr), var(--dg), var(--db));
+    box-shadow: 0 0 12px rgba(var(--dr), var(--dg), var(--db), .8);
+    transform: scaleX(.02);
+    transform-origin: left;
+    will-change: transform;
+}
+
+.hs-hint {
+    margin-left: auto;
+    text-transform: uppercase;
+    font-size: .68rem;
+    transition: opacity .4s ease;
+}
+
+.hs-hint-arrow {
+    display: inline-block;
+    animation: hs-nudge 1.8s var(--m-ease) infinite;
+}
+
+.hs-end .hs-hint {
+    opacity: 0;
+}
+
+@keyframes hs-nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+}
+
+@media (max-width: 640px) {
+    .hs-hint { display: none; }
+    .hs-bar { flex: 1 1 auto; }
+}
+
+/* Pantallas muy bajitas (celular acostado / laptop pequeña) */
+@media (max-height: 560px) {
+    :root { --hs-card: min(52svh, 40vw); }
+    .hs-on .hs-sticky > .mb-8 h2 { font-size: 2rem !important; }
+}
+
+/* ================================================================
+   3. ENTRADA ESCALONADA DE LAS FOTOS
+      (fijas o en rejilla cuando son pocas)
+   ================================================================ */
+.m-on :is(.hs-on, .hs-grid) :is(#productosGrid, #ambientesGrid) .gallery-card > :first-child {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) scale(.94);
+    transition: opacity .7s ease, transform 1s var(--m-ease);
+    transition-delay: calc(min(var(--i, 0), 6) * 80ms);
+}
+
+.m-on :is(.hs-on, .hs-grid).hs-ready :is(#productosGrid, #ambientesGrid) .gallery-card > :first-child {
+    opacity: 1;
+    transform: none;
+}
+
+/* ================================================================
+   4. CARTA: foco al centro, entrada al cambiar de filtro,
+      flechas y arrastre en PC
+   ================================================================ */
+.m-on #cartaGrid .gallery-card.m-enter > :first-child {
+    animation: m-rise .8s var(--m-ease) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes m-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(36px, 24px, 0) scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Las tarjetas crecen al pasar por el centro (sin JS, lo hace el navegador) */
+@supports (animation-timeline: view()) {
+    .m-on:not(.m-lite) #cartaGrid .gallery-card {
+        animation: m-focus linear both;
+        animation-timeline: view(inline);
+    }
+
+    @keyframes m-focus {
+        0% { transform: scale(.88) translateY(18px); opacity: .4; }
+        16%, 84% { transform: none; opacity: 1; }
+        100% { transform: scale(.88) translateY(18px); opacity: .4; }
+    }
+}
+
+.m-on #cartaGrid.m-dragging {
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    cursor: grabbing;
+    user-select: none;
+}
+
+.m-on #cartaGrid.m-dragging .gallery-card {
+    pointer-events: none;
+}
+
+.m-arrow {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    .m-on #cartaGrid {
+        cursor: grab;
+    }
+
+    .m-on .m-row-wrap.m-row-scrollable .m-arrow {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        top: calc(50% - 12px);
+        z-index: 6;
+        width: 52px;
+        height: 52px;
+        margin-top: -26px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, .16);
+        background: rgba(12, 12, 14, .72);
+        color: #fff;
+        box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .8);
+        cursor: pointer;
+        transition: opacity .3s ease, transform .3s var(--m-ease), background .3s ease, border-color .3s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .m-on .m-arrow-prev { left: -6px; }
+    .m-on .m-arrow-next { right: -6px; }
+
+    .m-on .m-row-wrap .m-arrow:hover {
+        background: rgba(var(--dr), var(--dg), var(--db), .9);
+        border-color: rgba(var(--dr), var(--dg), var(--db), 1);
+        transform: scale(1.06);
+    }
+
+    .m-on .m-row-wrap .m-arrow:active {
+        transform: scale(.94);
+        transition-duration: .08s;
+    }
+
+    .m-on .m-row-wrap .m-arrow.off {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(.8);
+    }
+
+    /* Carta un poco más grande en PC */
+    html body .m-on #cartaGrid .gallery-card {
+        flex-basis: 280px;
+        width: 280px;
+        height: 420px;
+    }
+}
+
+/* Filtros de la carta: la ficha activa crece con suavidad */
+.m-on .carta-filter-chip {
+    transition: transform .35s var(--m-ease), background-color .3s ease, color .3s ease, border-color .3s ease;
+}

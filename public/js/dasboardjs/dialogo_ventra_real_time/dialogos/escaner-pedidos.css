@@ -98,3 +98,70 @@ html body #detailModal .dm-meta-grid{gap:12px}
 *::-webkit-scrollbar {
   display: none;
 }
+
+/* ══════════ Escáner de pedidos (ventana con cámara) ══════════ */
+
+.wsc-box{
+  position:relative;width:min(380px,92vw);padding:22px 18px 18px;border-radius:28px;
+  background:linear-gradient(180deg,#181824,#0e0e15);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  color:#fff;text-align:center;
+  opacity:0;transform:translateY(24px) scale(.95);
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+}
+.dlv-ov.show .wsc-box{opacity:1;transform:none;}
+.wsc-x{
+  position:absolute;top:12px;right:12px;width:34px;height:34px;border:none;border-radius:50%;
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background .15s;
+}
+.wsc-x:hover{background:rgba(255,255,255,.16);}
+.wsc-ico{
+  width:44px;height:44px;margin:0 auto 8px;border-radius:14px;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);
+}
+.wsc-title{font-size:17px;font-weight:800;letter-spacing:-.01em;}
+.wsc-sub{font-size:12.5px;color:var(--ink-dim);margin:3px 0 14px;}
+.wsc-cam{
+  position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08);
+}
+.wsc-cam video{width:100%;height:100%;object-fit:cover;}
+.wsc-cam::after{ /* oscurece los bordes para resaltar el recuadro */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at center,transparent 52%,rgba(0,0,0,.45) 100%);
+}
+.wsc-c{position:absolute;width:34px;height:34px;border:3px solid #a78bfa;z-index:2;filter:drop-shadow(0 0 6px rgba(124,92,255,.7));}
+.wsc-c.tl{top:18px;left:18px;border-right:0;border-bottom:0;border-top-left-radius:14px;}
+.wsc-c.tr{top:18px;right:18px;border-left:0;border-bottom:0;border-top-right-radius:14px;}
+.wsc-c.bl{bottom:18px;left:18px;border-right:0;border-top:0;border-bottom-left-radius:14px;}
+.wsc-c.br{bottom:18px;right:18px;border-left:0;border-top:0;border-bottom-right-radius:14px;}
+.wsc-line{
+  position:absolute;left:14%;right:14%;top:50%;height:2px;z-index:2;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#a78bfa,transparent);
+  box-shadow:0 0 14px #7c5cff;animation:wsc-scan 1.8s ease-in-out infinite;
+}
+@keyframes wsc-scan{0%,100%{transform:translateY(-70px)}50%{transform:translateY(70px)}}
+.wsc-status{
+  margin:12px 0 4px;min-height:36px;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.05);color:var(--ink-dim);transition:background .2s,color .2s;
+}
+.wsc-status.err{background:rgba(248,113,113,.14);color:#fca5a5;animation:wsc-shake .4s;}
+@keyframes wsc-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wsc-or{display:flex;align-items:center;gap:10px;margin:12px 0 10px;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;}
+.wsc-or::before,.wsc-or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1);}
+.wsc-input{display:flex;gap:8px;}
+.wsc-input input{
+  flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;font-size:16px;color:#fff;
+  background:#0a0a0f;border:1.5px solid rgba(255,255,255,.1);outline:none;color-scheme:dark;
+  text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+}
+.wsc-input input::placeholder{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-faint);}
+.wsc-input input:focus{border-color:#7c5cff;box-shadow:0 0 0 4px rgba(124,92,255,.15);}
+.wsc-input button{
+  height:46px;padding:0 18px;border:none;border-radius:14px;cursor:pointer;font-weight:800;font-size:13px;color:#fff;
+  background:linear-gradient(135deg,#9a6bff,#7a45f0);transition:transform .12s;
+}
+.wsc-input button:active{transform:scale(.95);}
+@media (prefers-reduced-motion:reduce){.wsc-line,.wsc-status.err{animation:none;}}

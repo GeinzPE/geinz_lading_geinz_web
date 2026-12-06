@@ -2,20 +2,34 @@
 <html lang="es">
 
 <head>
-  <link rel="stylesheet" href="./style/desing/reset-tap.css">
-  <script src="./style/desing/reset-tap.js" defer></script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4BP2DTKKBR"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-4BP2DTKKBR');
-    </script>
     <meta charset="UTF-8" />
-    <script>document.documentElement.classList.add('geinz-loading');</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050505" />
+    <script>
+        (function () {
+            var d = document.documentElement, t = null;
+            d.classList.add('geinz-loading');
+            try { t = localStorage.getItem('pfTema'); } catch (e) { }
+            if (t !== 'claro' && t !== 'oscuro')
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+            d.setAttribute('data-tema', t);
+            var m = document.querySelector('meta[name=theme-color]');
+            if (m) m.content = t === 'claro' ? '#FAF7F5' : '#0A0606';
+            // Manifest desde el inicio: cada negocio es su propia app instalada
+            var h = location.hostname, q = null;
+            if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)) {
+                if (h === 'geinztech.com' || h === 'www.geinztech.com') {
+                    var a = (location.pathname.match(/^\/perfil\/([^\/?#]+)/) || [])[1];
+                    if (a) q = 'a=' + a;
+                } else q = 'h=' + encodeURIComponent(h);
+            }
+            if (q) {
+                var l = document.createElement('link');
+                l.rel = 'manifest'; l.href = '/api/manifest?' + q;
+                document.head.appendChild(l);
+            }
+        })();
+    </script>
 
     <title>Geinz Business</title>
     <!-- SEO base (el JS las sobreescribe con datos reales) -->
@@ -28,64 +42,77 @@
     <meta property="og:locale" content="es_PE" />
     <link rel="canonical" href="https://geinztech.com/perfil_negocio.html" />
 
+    <!-- Conexiones tempranas (Firebase primero: de ahí sale todo el perfil) -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+    <link rel="modulepreload" href="/js/share/perfil_negocio_v2.js?v=7">
+
+    <!-- Una sola carga de la fuente, sin bloquear el pintado -->
+    <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+    <link rel="stylesheet" media="print" onload="this.media='all'"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+    <!-- Íconos: no bloquean (solo se usan en footer, reseñas y modales) -->
+    <link rel="stylesheet" media="print" onload="this.media='all'"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <link rel="stylesheet" href="./style/desing/reset-tap.css">
     <link rel="stylesheet" href="/tailwind-perfil.css" />
     <link rel="stylesheet" href="/style/shareStyle/perfil_negocio_v2.css" />
-    <script type="module" src="/js/share/perfil_negocio_v2.js"></script>
+    <link rel="stylesheet" href="/style/shareStyle/perfil_v2.css?v=7" />
+
+    <script type="module" src="/js/share/perfil_negocio_v2.js?v=7"></script>
+    <script defer src="/js/share/perfil_v2.js?v=5"></script>
+    <script defer src="./style/desing/reset-tap.js"></script>
+    <!-- Zoom de la galería: se usa recién al abrir una foto -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4BP2DTKKBR"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-4BP2DTKKBR');
+    </script>
+
     <link rel="icon" href="./img/icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="./img/icons/favicon-96x96.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./img/icons/favicon-16x16.png">
     <link rel="apple-touch-icon" href="./img/icons/apple-touch-icon.png">
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&display=swap"
-        rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-    <!-- Panzoom bloquea el render: ponle defer -->
-    <script defer src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
-
-    <!-- Conexiones tempranas -->
-    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
 </head>
 
 <body>
-    <div class="geinz-loader" id="geinzLoader">
-        <div class="sk-container">
-            <div class="sk-hero">
-                <div class="sk-hero-left">
-                    <div class="sk-title"></div>
-                    <div class="sk-status"></div>
-                    <div class="sk-tags">
-                        <div class="sk-tag"></div>
-                        <div class="sk-tag"></div>
-                        <div class="sk-tag"></div>
-                    </div>
-                    <div class="sk-desc"></div>
-                    <div class="sk-buttons">
-                        <div class="sk-btn"></div>
-                        <div class="sk-btn"></div>
+    <div class="geinz-loader pf-loader" id="geinzLoader" aria-hidden="true">
+        <div class="pfsk">
+            <div class="pfsk-cover pfsk-b"></div>
+            <div class="pfsk-body">
+                <div class="pfsk-row">
+                    <div class="pfsk-avatar pfsk-b"></div>
+                    <div class="pfsk-col">
+                        <div class="pfsk-line pfsk-b" style="width:46%"></div>
                     </div>
                 </div>
-                <div class="sk-hero-right">
-                    <div class="sk-image"></div>
+                <div class="pfsk-title pfsk-b"></div>
+                <div class="pfsk-title pfsk-b" style="width:58%"></div>
+                <div class="pfsk-pill pfsk-b"></div>
+                <div class="pfsk-line pfsk-b"></div>
+                <div class="pfsk-line pfsk-b" style="width:82%"></div>
+                <div class="pfsk-btns">
+                    <div class="pfsk-btn pfsk-b"></div>
+                    <div class="pfsk-btn pfsk-b"></div>
+                    <div class="pfsk-btn pfsk-b"></div>
+                </div>
+                <div class="pfsk-chips">
+                    <div class="pfsk-chip pfsk-b"></div>
+                    <div class="pfsk-chip pfsk-b"></div>
+                    <div class="pfsk-chip pfsk-b"></div>
                 </div>
             </div>
-            <div class="sk-section">
-                <div class="sk-section-header"></div>
-                <div class="sk-grid">
-                    <div class="sk-card"></div>
-                    <div class="sk-card"></div>
-                    <div class="sk-card"></div>
-                </div>
-            </div>
+            <div class="pfsk-card pfsk-b"></div>
         </div>
     </div>
     <div class="dynamic-bg" id="dynamicBg"></div>
@@ -94,220 +121,311 @@
         <img src="../img/icons/favicon-96x96.png" alt="Geinz" class="geinz-header-logo" />
         <span class="geinz-header-name">GEINZ</span>
     </a>
-    <main id="mainContent" class="max-w-[1600px] mx-auto px-4 md:px-8 lg:px-10 py-6 pt-24 md:pt-24">
+    <main id="mainContent" class="pf-main">
+
+        <!-- BARRA SUPERIOR (PC) -->
+        <header class="pf-top-pc" id="pfTopPc">
+            <a class="pf-brand" href="#pfHero"><img class="pf-logo-sm" data-pf-logo alt="" decoding="async"><span data-pf-nombre></span></a>
+            <nav class="pf-top-links" id="pfTopLinks" aria-label="Secciones"></nav>
+            <button type="button" class="pf-top-cta" data-pf-cta>Pedir ahora</button>
+        </header>
 
         <!-- HERO -->
-        <section class="grid lg:grid-cols-[1fr_.8fr] gap-10 xl:gap-14 items-center mb-24">
-            <div>
-                <h1 id="bizName" class="text-[90px] xl:text-[120px] font-black leading-[.88] tracking-[-5px] mb-8"></h1>
-                <div id="puntosBadge" class="puntos-badge" style="display:none;"></div>
-                <div class="mb-7">
-                    <div id="statusBadge" class="status-badge open">
+        <section id="pfHero" class="pf-hero">
+            <div class="pf-hero-media">
+                <div class="pf-cover" aria-hidden="true">
+                    <img id="pfCoverImg" alt="" decoding="async" fetchpriority="high" />
+                    <div class="pf-cover-shade"></div>
+                </div>
+                <!-- En PC la tarjeta (o el logo) flota aquí -->
+                <div class="pf-card-slot-hero" id="pfCardSlotHero"></div>
+            </div>
+
+            <!-- Barra de arriba (celular) -->
+            <div class="pf-topbar">
+                <div class="pf-pill">
+                    <span id="pfAvatar" class="pf-avatar" data-ini=""><img id="pfAvatarImg" data-pf-logo alt="" decoding="async" /></span>
+                    <span class="pf-pill-name" data-pf-nombre></span>
+                </div>
+                <div class="pf-topbar-btns">
+                    <button id="followBtn" class="follow-btn pf-glass-btn">
+                        <span id="followIcon" class="follow-icon">➕</span>
+                        <span id="followText">Seguir</span>
+                    </button>
+                    <button id="pfTemaBtn" type="button" class="pf-glass-btn pf-icon-btn pf-tema-btn" aria-label="Cambiar a modo claro">
+                        <svg class="pf-ico-sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                        <svg class="pf-ico-luna" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                    </button>
+                    <button id="shareBtn" class="pf-glass-btn pf-icon-btn" aria-label="Compartir">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pf-hero-info">
+                <div class="pf-chip-row">
+                    <span id="pfCategoria" class="pf-hchip"></span>
+                    <div id="statusBadge" class="status-badge open pf-hchip">
                         <div class="status-dot"></div>
                         <span id="statusText">Cargando horario...</span>
                     </div>
                 </div>
-
-                <section id="secDesc" class="section glass mb-8 reveal">
-                    <div class="section-header">Sobre el negocio</div>
-                    <div class="section-body">
-                        <p id="descText" class="text-gray-300 text-lg leading-relaxed"></p>
-                    </div>
-                </section>
-
-                <div class="flex flex-wrap gap-4">
-                    <button id="routeBtn" class="btn-primary px-8 py-4 rounded-2xl font-bold">Cómo llegar</button>
-                    <button id="shareBtn" class="btn-primary px-8 py-4 rounded-2xl font-bold">Compartir Perfil</button>
-                    <button id="followBtn" class="follow-btn">
-                        <span id="followIcon" class="follow-icon">➕</span>
-                        <span id="followText">Seguir</span>
+                <h1 id="pfName" class="pf-name"></h1>
+                <span id="bizName" class="pf-sr"></span>
+                <p id="descText" class="pf-hero-desc"></p>
+                <div id="puntosBadge" class="puntos-badge" style="display:none;"></div>
+                <div class="pf-actions">
+                    <button type="button" class="pf-cta" data-pf-cta>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-pf-cta-icon d="M3 3h2l2.7 12.4a2 2 0 002 1.6h7.7a2 2 0 002-1.5L21 8H6M9 21h.01M18 21h.01"/></svg>
+                        <span data-pf-cta-txt>Pedir ahora</span>
+                    </button>
+                    <button id="routeBtn" class="pf-sq" aria-label="Cómo llegar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+                        <span class="pf-sq-txt">Cómo llegar</span>
+                    </button>
+                    <button type="button" class="pf-sq" id="pfContactBtn" aria-label="Contactar">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.3 7.5L3 21l2-5.6A8.4 8.4 0 1121 11.5z"/></svg>
+                        <span class="pf-sq-txt">Contactar</span>
                     </button>
                 </div>
-                <div id="quickNavRow" class="flex flex-wrap gap-3 mt-5"></div>
+                <nav id="quickNavRow" class="pf-chips" aria-label="Secciones del perfil"></nav>
             </div>
+        </section>
 
-            <div class="relative">
-                <div id="heroBlobBg"
-                    class="absolute -top-20 right-0 w-[400px] h-[400px] blur-[120px] rounded-full transition-colors duration-700"
-                    style="background: rgba(var(--dr), var(--dg), var(--db), 0.2)"></div>
+        <!-- MARQUESINA (sale de las categorías de la carta y del catálogo) -->
+        <div class="pf-marquee" id="pfMarquee" hidden>
+            <div class="pf-mq"><span id="pfMqTxt"></span><span id="pfMqTxt2" aria-hidden="true"></span></div>
+        </div>
 
-                <div id="heroFlip" class="hero-flip">
-                    <div class="hero-flip-inner">
-                        <!-- FRENTE: logo -->
-                        <div id="heroFlipFront" class="hero-flip-face hero-flip-front">
-                            <div id="heroLogoContainer" class="hero-logo-container">
-                                <img id="bizLogoHero" style="display:none;" crossorigin="anonymous" />
-                                <div id="bizLogoPlaceholderHero"
-                                    class="w-full h-full flex items-center justify-center bg-zinc-900 text-gray-500">
-                                    Logo del negocio</div>
-                            </div>
-                            <span class="hero-flip-hint"><span>🎁</span> Ver mi tarjeta</span>
-                        </div>
+        <!-- Ancla del "Día especial": el JS lo pone justo antes de este bloque -->
+        <div class="pf-datos">
+            <section id="secAddr">
+                <div id="addrRealContent">
+                    <p id="addrText"></p>
+                    <p id="refText"></p>
+                    <div id="zonaSection"><p id="zonaText"></p></div>
+                </div>
+                <div id="addrVirtualContent" style="display:none;">
+                    <a id="addrVirtualBuyBtn" href="#">Ir a comprar</a>
+                </div>
+            </section>
+        </div>
 
-                        <!-- REVERSO: tarjeta de fidelización -->
-                        <div class="hero-flip-face hero-flip-back">
-                            <div id="heroCardSlot" class="hero-card-slot">
-                                <div class="hero-card-skel" id="heroCardSkel" aria-hidden="true">
-                                    <div class="hcs-avatar"></div>
-                                    <div class="hcs-line hcs-w60"></div>
-                                    <div class="hcs-line hcs-w40 hcs-sm"></div>
-                                    <div class="hcs-divider"></div>
-                                    <div class="hcs-line hcs-w50 hcs-sm"></div>
-                                    <div class="hcs-line hcs-w70"></div>
-                                    <div class="hcs-points"></div>
-                                    <div class="hcs-divider"></div>
+        <!-- TARJETA DE FIDELIZACIÓN -->
+        <section id="pfClub" class="pf-sec pf-club" hidden>
+            <div class="pf-club-text">
+                <p class="pf-ey">CLUB <span data-pf-nombre-up></span></p>
+                <h2 class="pf-h2 pf-club-h-m">Tu tarjeta</h2>
+                <h2 class="pf-h2 pf-club-h-d">Cada pedido<br>te acerca a un premio</h2>
+                <p class="pf-club-p">Muestra tu QR al pagar, junta puntos y canjéalos por premios del negocio.</p>
+                <div class="pf-club-btns pf-only-d">
+                    <button type="button" class="pf-btn-light" data-pf-fidel>Ganar puntos</button>
+                    <button type="button" class="pf-btn-dark" data-pf-fidel>Ver historial</button>
+                </div>
+            </div>
+            <span class="pf-club-hint">Toca para ver tu QR</span>
+            <div class="pf-card-slot-movil" id="pfCardSlotMovil">
+                <!-- Caja de la tarjeta: se mueve entre el hero (PC) y aquí (celular) -->
+                <div id="pfCardBox" class="pf-card-box">
+                    <div id="heroBlobBg" class="pf-blob" style="background: rgba(var(--dr), var(--dg), var(--db), 0.2)"></div>
+                    <div id="heroFlip" class="hero-flip">
+                        <div class="hero-flip-inner">
+                            <div id="heroFlipFront" class="hero-flip-face hero-flip-front">
+                                <!-- Sin fidelización: el logo -->
+                                <div id="heroLogoContainer" class="hero-logo-container">
+                                    <img id="bizLogoHero" style="display:none;" crossorigin="anonymous" decoding="async" alt="" />
+                                    <div id="bizLogoPlaceholderHero" class="pf-logo-ph">Logo del negocio</div>
                                 </div>
+                                <!-- Con fidelización: la tarjeta -->
+                                <div class="pf-cardf" aria-hidden="true">
+                                    <div class="pf-cardf-top">
+                                        <div class="pf-cardf-id"><img data-pf-logo alt="" decoding="async"><div><p class="pf-cardf-name" data-pf-nombre></p><p class="pf-cardf-k">FIDELIZACIÓN</p></div></div>
+                                        <span class="pf-cardf-tag">CLIENTE</span>
+                                    </div>
+                                    <div class="pf-cardf-bot">
+                                        <div><p class="pf-cardf-k">TARJETA DE CLIENTE</p><p class="pf-cardf-mono">TOCA PARA VER TU QR</p></div>
+                                        <div class="pf-cardf-pts" id="pfCardPtsBox" hidden><p id="pfCardPts">0</p><p class="pf-cardf-k">PUNTOS</p></div>
+                                    </div>
+                                </div>
+                                <span class="hero-flip-hint"><span>🎁</span> Ver mi tarjeta</span>
                             </div>
-                            <button id="heroFlipBack" type="button" class="hero-flip-back-btn"
-                                aria-label="Volver al logo">↺</button>
+                            <div class="hero-flip-face hero-flip-back">
+                                <div id="heroCardSlot" class="hero-card-slot">
+                                    <div class="hero-card-skel" id="heroCardSkel" aria-hidden="true">
+                                        <div class="hcs-avatar"></div>
+                                        <div class="hcs-line hcs-w60"></div>
+                                        <div class="hcs-line hcs-w40 hcs-sm"></div>
+                                        <div class="hcs-divider"></div>
+                                        <div class="hcs-line hcs-w50 hcs-sm"></div>
+                                        <div class="hcs-line hcs-w70"></div>
+                                        <div class="hcs-points"></div>
+                                        <div class="hcs-divider"></div>
+                                    </div>
+                                </div>
+                                <button id="heroFlipBack" type="button" class="hero-flip-back-btn" aria-label="Volver">↺</button>
+                            </div>
                         </div>
                     </div>
+                </div>
+            </div>
+            <div class="pf-club-box">
+                <div class="pf-club-box-row"><p>Tus puntos</p><p class="pf-mono-y"><span id="pfClubPts">—</span> pts</p></div>
+                <p class="pf-club-box-p" id="pfClubMsg">Sigue al negocio y compra para empezar a sumar puntos.</p>
+                <div class="pf-club-box-btns">
+                    <button type="button" class="pf-btn-light" data-pf-fidel>Ganar puntos</button>
+                    <button type="button" class="pf-btn-dark" data-pf-fidel>Historial</button>
                 </div>
             </div>
         </section>
 
+        <!-- Skeleton mientras llegan ofertas, catálogo y carta -->
+        <div id="pfSkelSecciones" class="pf-skel-secciones" aria-hidden="true">
+            <div class="pfsk-line pfsk-b" style="width:140px;height:12px"></div>
+            <div class="pfsk-h2 pfsk-b"></div>
+            <div class="pf-skel-row">
+                <div class="pf-skel-card pfsk-b"></div>
+                <div class="pf-skel-card pfsk-b"></div>
+                <div class="pf-skel-card pfsk-b"></div>
+                <div class="pf-skel-card pfsk-b"></div>
+            </div>
+        </div>
 
-
-        <section id="secPromosActivas" class="mb-20 reveal" style="display:none;">
+        <!-- OFERTAS -->
+        <section id="secPromosActivas" class="pf-sec mb-20" style="display:none;">
             <div class="mb-8">
-                <p class="uppercase tracking-[5px] accent text-sm mb-3">PROMOCIONES ACTIVAS</p>
-                <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Ofertas del momento</h2>
+                <p class="pf-ey">PROMOCIONES ACTIVAS</p>
+                <h2 class="pf-h2">Ofertas del momento</h2>
             </div>
             <div class="gallery-carousel-wrap" id="promosActivasCarouselWrap">
                 <div id="promosActivasGrid" class="promos-activas-scroll-row"></div>
             </div>
         </section>
 
-        <section id="secCatalogo" class="mb-20 reveal" style="display:none;">
-            <div class="mb-8">
-                <p class="uppercase tracking-[5px] accent text-sm mb-3">CATÁLOGO</p>
-                <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Catálogo de productos</h2>
+        <!-- CATÁLOGO -->
+        <section id="secCatalogo" class="pf-sec mb-20" style="display:none;">
+            <div class="pf-sec-head">
+                <div><p class="pf-ey">CATÁLOGO</p><h2 class="pf-h2">Catálogo de productos</h2></div>
+                
             </div>
             <div class="gallery-carousel-wrap" id="catalogoCarouselWrap">
                 <div id="catalogoList"></div>
             </div>
             <div id="catalogoBtnWrap"></div>
         </section>
-        <section id="secProductos" class="mb-20 reveal">
-            <div class="mb-8">
-                <p class="uppercase tracking-[5px] accent text-sm mb-3">PRODUCTOS Y SERVICIOS</p>
-                <h2 id="productosTitle" class="text-4xl md:text-6xl font-black leading-[.95]">Lo mejor del negocio
-                </h2>
-            </div>
-            <div class="gallery-carousel-wrap" id="productosCarouselWrap">
-                <div id="productosGrid" class="grid grid-cols-2 md:grid-cols-3 gap-5"></div>
-            </div>
-        </section>
 
-
-
-
-        <section id="secAmbientes" class="mb-20 reveal">
-            <div class="mb-8">
-                <p id="ambientesEyebrow" class="uppercase tracking-[5px] accent text-sm mb-3">AMBIENTES</p>
-                <h2 id="ambientesTitle" class="text-4xl md:text-6xl font-black leading-[.95]">Espacios y experiencia
-                </h2>
-            </div>
-            <div class="gallery-carousel-wrap" id="ambientesCarouselWrap">
-                <div id="ambientesGrid" class="grid grid-cols-2 md:grid-cols-3 gap-5"></div>
-            </div>
-        </section>
-
-        <section id="secCarta" class="mb-20 reveal" style="display:none;">
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <p class="uppercase tracking-[5px] accent text-sm mb-3">CARTA DIGITAL</p>
-                    <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Explora el menú</h2>
+        <!-- LO MEJOR (productos / ambientes en pestañas) -->
+        <section id="secGaleria" class="pf-sec pf-gal">
+            <div class="pf-sec-head">
+                <h2 id="productosTitle" class="pf-h2">Lo mejor del negocio</h2>
+                <div class="pf-tabs" id="pfTabs" role="tablist">
+                    <button type="button" role="tab" data-tab="prod" aria-selected="true"><span class="pf-only-d">Productos y servicios</span><span class="pf-only-m">Productos</span> · <span id="pfTabProdN">0</span></button>
+                    <button type="button" role="tab" data-tab="amb" aria-selected="false"><span id="pfTabAmbL">Ambientes</span> · <span id="pfTabAmbN">0</span></button>
                 </div>
-                <button id="cartaShareBtn" class="carta-share-btn"><span>📤</span> Compartir carta</button>
             </div>
-            <div id="cartaFilters" class="flex flex-wrap gap-3 mb-8"></div>
+            <div id="secProductos" class="pf-panel" data-panel="prod">
+                <div class="gallery-carousel-wrap" id="productosCarouselWrap">
+                    <div id="productosGrid"></div>
+                </div>
+            </div>
+            <div id="secAmbientes" class="pf-panel" data-panel="amb">
+                <span id="ambientesEyebrow" class="pf-sr">AMBIENTES</span>
+                <span id="ambientesTitle" class="pf-sr">Espacios y experiencia</span>
+                <div class="gallery-carousel-wrap" id="ambientesCarouselWrap">
+                    <div id="ambientesGrid"></div>
+                </div>
+            </div>
+            <div class="pf-gal-foot">
+                <div class="pf-gal-bar"><i id="pfGalFill"></i></div>
+                <span class="pf-gal-hint">Desliza para ver más →</span>
+                <div class="pf-gal-arrows">
+                    <button type="button" class="pf-arrow" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                    <button type="button" class="pf-arrow" data-dir="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARTA DIGITAL -->
+        <section id="secCarta" class="pf-sec mb-20" style="display:none;">
+            <div class="pf-sec-head">
+                <div><p class="pf-ey">CARTA DIGITAL</p><h2 class="pf-h2">Explora el menú</h2></div>
+                <button id="cartaShareBtn" class="carta-share-btn pf-share-sq" aria-label="Compartir carta">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>
+                    <span class="pf-only-d">Compartir carta</span>
+                </button>
+            </div>
+            <div id="cartaFilters" class="pf-filters"></div>
             <div class="gallery-carousel-wrap" id="cartaCarouselWrap">
                 <div id="cartaGrid"></div>
             </div>
         </section>
 
-        <section id="secMesas" class="mb-20 reveal" style="display:none;">
-            <div class="mb-8">
-                <p class="uppercase tracking-[5px] accent text-sm mb-3">MESAS</p>
-                <h2 class="text-4xl md:text-6xl font-black leading-[.95]">Disponibilidad</h2>
+        <!-- MESAS -->
+        <section id="secMesas" class="pf-sec pf-mesas mb-20" style="display:none;">
+            <div class="pf-mesas-text">
+                <p class="pf-ey">MESAS</p>
+                <h2 class="pf-h2">Disponibilidad <span class="pf-only-d">ahora</span></h2>
+                <div class="pf-leyenda"><span><b style="color:#34D399">●</b> Libre</span><span><b style="color:#F87171">●</b> Ocupada</span><span><b style="color:#F5C451">●</b> Reservada</span></div>
             </div>
-            <div id="mesasGrid" class="mesas-grid"></div>
-            <div id="mesasMultiWrap" class="mesas-multi-wrap">
-                <input id="mesasMultiInput" type="text" inputmode="numeric" pattern="[0-9,\s]*"
-                    placeholder="Ej: 4,3,2,1" /> <button id="mesasMultiBtn" class="mesas-multi-btn">Reservar varias
-                    mesas</button>
+            <div class="pf-mesas-grid-wrap">
+                <div id="mesasGrid" class="mesas-grid"></div>
+                <div id="mesasMultiWrap" class="mesas-multi-wrap">
+                    <input id="mesasMultiInput" type="text" inputmode="numeric" pattern="[0-9,\s]*" placeholder="Ej: 4,3,2,1" />
+                    <button id="mesasMultiBtn" class="mesas-multi-btn">Reservar varias mesas</button>
+                </div>
             </div>
         </section>
 
-        <section class="grid xl:grid-cols-[1fr_.8fr] gap-8 mb-10">
-            <section id="secAddr" class="section glass reveal">
-                <div class="section-header">Ubicación </div>
-                <div class="section-body">
-
-                    <div id="addrRealContent" class="space-y-8">
-                        <div>
-                            <h3 class="text-sm uppercase tracking-[3px] text-gray-500 mb-3">Dirección</h3>
-                            <p id="addrText" class="text-4xl md:text-5xl font-black leading-tight"></p>
-                        </div>
-                        <div>
-                            <h3 class="text-sm uppercase tracking-[3px] text-gray-500 mb-3">Referencia</h3>
-                            <p id="refText" class="text-gray-300 text-lg leading-relaxed"></p>
-                        </div>
-
-                        <div id="zonaSection">
-                            <h3 class="text-sm uppercase tracking-[3px] text-gray-500 mb-3">Zona y Aforo</h3>
-                            <p style="font-size:11px;color:var(--muted);margin-top:6px;opacity:.6;">
-                                Zona aproximada según el cuadrante comercial de Geinz
-                            </p>
-                            <p id="zonaText" class="text-gray-300 text-lg leading-relaxed"></p>
-                        </div>
-                    </div>
-                    <div id="addrVirtualContent" class="addr-virtual-badge" style="display:none;">
-                        <div class="addr-virtual-icon">🚚</div>
-                        <h3 class="addr-virtual-title">Venta 100% Delivery</h3>
-                        <p class="addr-virtual-desc">Este negocio no cuenta con local físico. Todos los pedidos se
-                            coordinan y entregan directamente donde tú estés.</p>
-                        <a id="addrVirtualBuyBtn" href="#" class="btn-primary addr-virtual-buy-btn">
-                            🛒 Ir a comprar
-                        </a>
-                    </div>
-
+        <!-- INFO RÁPIDA -->
+        <section id="pfInfo" class="pf-sec pf-info">
+            <h2 class="pf-h2 pf-only-m">Info rápida</h2>
+            <div class="pf-bento" id="pfBento">
+                <div class="pf-b pf-b-hoy">
+                    <p class="pf-b-k" id="pfHoyDia">Hoy</p>
+                    <p class="pf-b-big" id="pfHoyHoras">—</p>
+                    <button type="button" class="pf-b-link" id="pfVerSemana">Ver semana →</button>
                 </div>
-            </section>
-
-            <section id="secSchedule" class="section glass reveal">
-                <div class="section-header">Horario</div>
-                <div class="section-body">
-                    <div id="schedGrid"></div>
+                <div class="pf-b pf-b-aforo" id="pfAforo" hidden>
+                    <p class="pf-b-k">Aforo</p>
+                    <p class="pf-b-num" id="pfAforoN">0</p>
+                    <p class="pf-b-k">personas</p>
                 </div>
+                <button type="button" class="pf-b pf-b-dir" id="pfDir" hidden>
+                    <span class="pf-b-map" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 10-14 0c0 5.7 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.5" fill="#fff"/></svg></span>
+                    <span class="pf-b-dir-txt">
+                        <span class="pf-b-dir-t" id="pfDirT"></span>
+                        <span class="pf-b-dir-s" id="pfDirS"></span>
+                        <span class="pf-b-link-y">Cómo llegar →</span>
+                    </span>
+                </button>
+                <div class="pf-b pf-b-delivery" id="pfDelivery" hidden>
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    <p>Venta 100% delivery</p>
+                </div>
+                <div class="pf-b pf-b-virtual" id="pfVirtual" hidden>
+                    <span class="pf-b-vicon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5C451" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/><path d="M2 2l20 20"/></svg></span>
+                    <div class="pf-b-vtxt"><p class="pf-b-vt">Este negocio no tiene local físico</p><p class="pf-b-vs">Los pedidos se entregan donde estés.</p></div>
+                    <button type="button" class="pf-btn-light" id="pfIrComprar" hidden>Ir a comprar</button>
+                </div>
+                <div class="pf-b pf-b-sobre" id="pfSobre" hidden>
+                    <p class="pf-b-k">Sobre el negocio</p>
+                    <p class="pf-b-sobre-t" id="pfSobreT"></p>
+                </div>
+            </div>
+            <section id="secSchedule" class="pf-semana" hidden>
+                <div class="section-header">Horario de la semana</div>
+                <div class="section-body"><div id="schedGrid"></div></div>
             </section>
         </section>
-        <div id="contactFidelWrap" class="contact-fidel-grid mb-10">
 
-
-
-
-            <section id="secFidelizacion" class="fx-wrap mb-10 reveal" style="display:none;">
-                <div id="fidelizacionCard" class="fx-card" role="button" tabindex="0"
-                    aria-label="Obtener tarjeta de fidelización">
-                    <div class="fx-glow"></div>
-                    <div class="fx-main">
-                        <div class="fx-icon"><span>🎁</span></div>
-                        <div class="fx-text">
-                            <h3>Obtén tu tarjeta de fidelización</h3>
-                            <p>Consigue recompensas y descuentos exclusivos</p>
-                        </div>
-                        <div class="fx-cta">
-                            <span class="fx-cta-label">Ver mi tarjeta</span>
-                            <span class="fx-arrow">→</span>
-                        </div>
-                    </div>
+        <div id="contactFidelWrap" class="contact-fidel-grid">
+            <section id="secFidelizacion" class="fx-wrap" style="display:none;">
+                <div id="fidelizacionCard" class="fx-card" role="button" tabindex="0" aria-label="Obtener tarjeta de fidelización">
                     <div id="fidelizacionMeta" class="fx-meta"></div>
                 </div>
             </section>
         </div>
-        <section id="secReviews" class="section glass mb-10 reveal" style="display:none;visibility:hidden;">
+
+        <section id="secReviews" class="section glass mb-10 pf-reviews" style="display:none;visibility:hidden;">
             <div class="section-header">Reseñas y calificaciones</div>
             <div class="section-body">
                 <div class="reviews-summary" id="reviewsSummary">
@@ -358,100 +476,55 @@
             </div>
         </section>
 
-        <section id="secCtaExplore" class="pb-20 reveal">
-            <div id="ctaBanner" class="relative overflow-hidden rounded-[42px] border border-white/10">
-                <div id="ctaGradient" class="absolute inset-0 transition-all duration-700"
-                    style="background: linear-gradient(135deg, rgba(var(--dr),var(--dg),var(--db),.55) 0%, #0a0010 60%, #000 100%)">
-                </div>
-                <div id="ctaGlow" class="absolute top-0 left-0 w-[500px] h-[500px] rounded-full blur-[120px]"
-                    style="background: rgba(var(--dr),var(--dg),var(--db),.3)"></div>
-                <div class="relative z-10 p-8 md:p-16 flex flex-col xl:flex-row gap-10 xl:items-center justify-between">
-                    <div class="max-w-4xl">
-                        <p class="uppercase tracking-[5px] text-sm mb-5" style="color: #fff;">Powered by GEINZ</p>
-                        <h2 class="text-5xl md:text-7xl font-black leading-[.95] mb-6">Descubre más negocios,
-                            promociones y servicios.</h2>
-                        <p class="text-gray-300 text-lg">Explora negocios modernos y experiencias increíbles dentro
-                            de
-                            Geinz.</p>
-                    </div>
-                    <a id="exploreBtn" href="https://geinztech.com"
-                        class="btn-primary px-10 py-5 rounded-[24px] text-lg font-bold whitespace-nowrap">
-                        Explorar Geinz
-                    </a>
-                </div>
-            </div>
-        </section>
+        <!-- Banner "Descubre más negocios" eliminado. Solo queda como ancla:
+             el JS inserta "Instalar app" y "Redes" justo antes de este elemento. -->
+        <div id="secCtaExplore" class="pf-anchor" aria-hidden="true"></div>
     </main>
 
-    <footer class="geinz-footer" id="geinzFooter">
-        <div class="geinz-footer-inner">
-            <div class="geinz-footer-top">
-                <div class="geinz-footer-brand">
-                    <div class="geinz-footer-logo-row">
-                        <img id="footerLogoImg" class="geinz-footer-logo-img" src="" alt="" style="display:none;" />
-                        <span id="footerBizName" class="geinz-footer-bizname">Negocio</span>
-                    </div>
-                    <p class="geinz-footer-tagline">
-                        Perfil digital — la plataforma que conecta negocios locales con sus clientes.
-                    </p>
-                    <div class="geinz-footer-social" id="footerSocialRow"></div>
+    <!-- FOOTER -->
+    <footer class="geinz-footer pf-footer" id="geinzFooter">
+        <div class="pf-foot-in">
+            <div class="pf-foot-brand">
+                <div class="pf-foot-id">
+                    <img id="footerLogoImg" class="geinz-footer-logo-img" src="" alt="" style="display:none;" />
+                    <div><p id="footerBizName" class="pf-foot-name">Negocio</p><p class="pf-foot-sub">Perfil digital en Geinz</p></div>
                 </div>
-
-                <div class="geinz-footer-cols">
-                    <div>
-                        <div class="geinz-footer-col-title">Negocio</div>
-                        <ul class="geinz-footer-links">
-                            <li><a href="#secDesc">Sobre el negocio</a></li>
-                            <li><a href="#secProductos">Productos y servicios</a></li>
-                            <li><a href="#secAddr">Ubicación y horario</a></li>
-                            <li><a href="#" id="linkContactoFooter">Contacto</a></li>
-                            <li><a href="#" id="linkSeguimientoPedido" target="_blank" rel="noopener">Seguimiento de
-                                    pedidos</a></li>
-                            <li><a href="#" id="linkHistorialPedidos" rel="noopener">Historial de pedidos</a></li>
-                        </ul>
-                    </div>
-
-                    <div id="legalFooterCol">
-                        <div class="geinz-footer-col-title">Legal</div>
-                        <ul class="geinz-footer-links">
-                            <li><a href="#" id="linkLibroReclamaciones" target="_blank" rel="noopener">Libro de
-                                    Reclamaciones</a></li>
-                            <li><a href="#" id="linkSeguimientoReclamo" target="_blank" rel="noopener">Verifica el
-                                    seguimiento de tu reclamo</a></li>
-                            <li><a href="#" id="linkTerminos" target="_blank" rel="noopener">Términos y condiciones</a>
-                            </li>
-                            <li><a href="#" id="linkPrivacidad" target="_blank" rel="noopener">Política de
-                                    privacidad</a></li>
-                        </ul>
-                    </div>
-
-                    <div id="geinzFooterCol">
-                        <div class="geinz-footer-col-title">Geinz</div>
-                        <ul class="geinz-footer-links">
-                            <li><a href="https://geinztech.com/index.html" target="_blank" rel="noopener">Explorar
-                                    Geinz</a></li>
-                            <li><a href="https://geinztech.com/soporte.html" target="_blank" rel="noopener">Soporte</a>
-                            </li>
-                            <li><a href="https://geinztech.com/logindata/login.html?destino=registro" target="_blank"
-                                    rel="noopener">Registra tu negocio</a></li>
-                        </ul>
-                    </div>
-                </div>
+                <div class="geinz-footer-social pf-foot-social" id="footerSocialRow"></div>
             </div>
-
-            <div class="geinz-footer-bottom">
-                <p class="geinz-footer-copy" id="footerCopyRow">
-                    © <span id="footerYear"></span> <strong id="footerCopyName">Negocio</strong>. Todos los derechos
-                    reservados.
-                </p>
-                <div class="geinz-footer-legal-row">
-                    <span class="geinz-footer-powered" id="footerPoweredRow">
-                        <img src="./img/icons/favicon-96x96.png" alt="Geinz" /> Powered by <b>GEINZ</b>
-                    </span>
-                </div>
+            <nav class="pf-foot-col" aria-label="Negocio">
+                <p class="pf-foot-t">TUS PEDIDOS</p>
+                <a href="#" id="linkSeguimientoPedido" target="_blank" rel="noopener">Seguir mi pedido</a>
+                <a href="#" id="linkHistorialPedidos" rel="noopener">Historial de pedidos</a>
+                <a href="#" id="linkContactoFooter">Contacto</a>
+            </nav>
+            <nav class="pf-foot-col" id="legalFooterCol" aria-label="Legal">
+                <p class="pf-foot-t">LEGAL</p>
+                <a href="#" id="linkLibroReclamaciones" target="_blank" rel="noopener">Libro de reclamaciones</a>
+                <a href="#" id="linkSeguimientoReclamo" target="_blank" rel="noopener">Seguimiento de reclamo</a>
+                <a href="#" id="linkTerminos" target="_blank" rel="noopener">Términos y condiciones</a>
+                <a href="#" id="linkPrivacidad" target="_blank" rel="noopener">Política de privacidad</a>
+            </nav>
+            <div class="pf-foot-geinz" id="geinzFooterCol">
+                <a class="pf-geinz-card" href="https://geinztech.com/logindata/login.html?destino=registro" target="_blank" rel="noopener">
+                    <span class="pf-geinz-k">¿TIENES UN NEGOCIO?</span>
+                    <span class="pf-geinz-t">Crea tu web con pedidos, puntos y caja</span>
+                    <span class="pf-geinz-b">Registra tu negocio en Geinz</span>
+                </a>
+                <nav class="pf-foot-col pf-geinz-links" aria-label="Geinz">
+                    <a href="https://geinztech.com/index.html" target="_blank" rel="noopener">Explorar Geinz</a>
+                    <a href="https://geinztech.com/soporte.html" target="_blank" rel="noopener">Soporte</a>
+                </nav>
             </div>
         </div>
+        <div class="pf-foot-bottom">
+            <p class="geinz-footer-copy" id="footerCopyRow">© <span id="footerYear"></span> <span id="footerCopyName">Negocio</span></p>
+            <span class="geinz-footer-powered" id="footerPoweredRow">Powered by <b>GEINZ</b></span>
+        </div>
     </footer>
+
+    <!-- BARRA FLOTANTE (celular) -->
+    <nav class="pf-bnav" id="pfBnav" aria-label="Navegación rápida"></nav>
+
     <div id="toast">Copiado correctamente</div>
 
     <div id="lightboxModal" class="lightbox-modal">

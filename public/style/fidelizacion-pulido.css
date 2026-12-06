@@ -1,0 +1,565 @@
+/* ═══════════════════════════════════════════════════════════════
+   FIDELIZACIÓN · capa de pulido
+   Principios (Apple): simplicidad (lo común primero, lo demás a un
+   toque), jerarquía por peso/tamaño, materiales translúcidos,
+   respuesta inmediata al tocar, y respeto a reducir movimiento.
+   Va DESPUÉS del <style> de la página y solo sobrescribe.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --glass: rgba(18, 18, 24, 0.66);
+  --glass-line: rgba(255, 255, 255, 0.09);
+  --pill: rgba(255, 255, 255, 0.06);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ── Tipografía: títulos con tracking negativo, texto base cómodo ── */
+html body .topbar-title {
+  font-size: clamp(22px, 3.2vw, 28px);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+html body .topbar-sub {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--text-faint);
+  max-width: 52ch;
+}
+html body .card h3 {
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+}
+
+/* ═══ PESTAÑAS: 4 píldoras en una barra translúcida ═══ */
+html body .tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 18px;
+  padding: 10px 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .85), rgba(0, 0, 0, 0));
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 0;
+}
+html body .tabs-scroll {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .8);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html body .tabs-scroll::-webkit-scrollbar { display: none; }
+html body .tab-group-label,
+html body .tab-divider { display: none !important; }
+/* El historial de canjes vive dentro de «Clientes» (switch Saldos / Canjes) */
+html body .nav-item[data-panel="historial"] { display: none !important; }
+
+html body .nav-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s var(--ease-out), color .18s, transform .1s;
+}
+html body .nav-item:hover { color: #fff; background: var(--pill); }
+html body .nav-item:active { transform: scale(.97); }
+html body .nav-item svg { width: 16px; height: 16px; opacity: .85; }
+html body .nav-item.active,
+html body .nav-item.tab-on {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(139, 92, 246, .95), rgba(106, 63, 214, .95));
+  box-shadow: 0 8px 20px -10px rgba(139, 92, 246, .9), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+html body .nav-item.tab-on svg,
+html body .nav-item.active svg { opacity: 1; }
+/* Cuando se está en «Canjes», la pestaña oculta queda activa: el resalte lo lleva «Clientes» */
+html body .nav-item[data-panel="clientes"].active ~ .nav-item { box-shadow: none; }
+
+/* ═══ SWITCH SEGMENTADO (une dos vistas en una pestaña) ═══ */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin: 0 0 16px;
+  border-radius: 12px;
+  background: var(--pill);
+  border: 1px solid var(--glass-line);
+}
+.seg button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-dim);
+  font: 600 13px var(--font-body);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background .16s, color .16s, transform .1s;
+}
+.seg button:active { transform: scale(.96); }
+.seg button.on {
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 4px 10px -6px rgba(0, 0, 0, .8);
+}
+
+/* ═══ TARJETAS ═══ */
+html body .card {
+  border-radius: 20px;
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012)), var(--surface);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 24px 48px -30px rgba(0, 0, 0, .9);
+}
+/* Menos ruido: los hints se vuelven una línea discreta */
+html body .card .hint {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-faint);
+  margin: 4px 0 14px;
+  max-width: 60ch;
+}
+/* Ayuda larga de cada campo: aparece solo al enfocarlo (divulgación progresiva) */
+html body .field .desc {
+  max-height: 0;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-faint);
+  transition: max-height .25s var(--ease-out), opacity .2s, margin .2s;
+}
+html body .field:focus-within .desc {
+  max-height: 160px;
+  margin-top: 6px;
+  opacity: 1;
+}
+html body .field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0;
+}
+
+/* Inputs / selects con el mismo carácter */
+html body .field input:not([type="checkbox"]),
+html body .field select,
+html body .field textarea,
+html body .field-input {
+  border-radius: 13px;
+  border: 1.5px solid var(--glass-line);
+  background: #0a0a0f;
+  transition: border-color .15s, box-shadow .15s;
+}
+html body .field input:focus,
+html body .field select:focus,
+html body .field textarea:focus,
+html body .field-input:focus {
+  outline: none;
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, .16);
+}
+
+/* Botones: respuesta inmediata al presionar */
+html body .btn { border-radius: 12px; font-weight: 650; letter-spacing: -0.005em; transition: transform .1s, filter .15s, background .15s; }
+html body .btn:active { transform: scale(.96); }
+html body .btn-primary {
+  background: linear-gradient(135deg, #9a6bff, #7a45f0);
+  box-shadow: 0 10px 22px -10px rgba(139, 92, 246, .85), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+html body .btn-primary:hover { filter: brightness(1.08); }
+
+/* ═══ PROGRAMA (estado + vencimiento en una sola tarjeta) ═══ */
+.prog-card { max-width: 720px; }
+.prog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.prog-row h3 { margin: 0; }
+.prog-row .hint { margin: 3px 0 0; }
+.prog-right { display: flex; align-items: center; gap: 12px; flex: none; }
+.prog-sep { height: 1px; margin: 22px 0; background: var(--glass-line); }
+.prog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.prog-meta { font-size: 12px; color: var(--text-faint); }
+.prog-meta b { color: var(--text-dim); font-weight: 600; }
+.prog-vence { margin-top: 16px; transition: opacity .2s; }
+
+/* ═══ RECOMPENSAS ═══ */
+/* Las dos tarjetas «Desde catálogo / Texto libre» pasan a ser un switch compacto */
+html body .mode-cards {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--pill);
+  border: 1px solid var(--glass-line);
+  margin-bottom: 18px !important;
+}
+html body .mode-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+html body .mode-card .icon-wrap { width: 18px; height: 18px; background: none; border: 0; padding: 0; }
+html body .mode-card p { display: none; }
+html body .mode-card h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-dim); }
+html body .mode-card.selected { background: rgba(255, 255, 255, .12); }
+html body .mode-card.selected h4 { color: #fff; }
+
+/* Lista de ítems (recompensas / productos con puntos) */
+html body .item-list { gap: 10px; }
+html body .item-row {
+  border-radius: 16px;
+  border: 1px solid var(--glass-line);
+  background: rgba(255, 255, 255, .03);
+  transition: border-color .18s, background .18s, transform .12s;
+}
+html body .item-row:hover { border-color: rgba(167, 139, 250, .4); background: rgba(255, 255, 255, .05); }
+html body .item-row .item-title { font-weight: 650; letter-spacing: -0.01em; }
+html body .empty-state {
+  border: 1.5px dashed var(--glass-line);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text-faint);
+  padding: 28px 16px;
+}
+
+/* ═══ MÉTRICAS (tiras de KPIs y gráficos) ═══ */
+html body .stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+html body .stat,
+html body .est-kpi,
+html body .cs-kpi {
+  border-radius: 18px;
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .012));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset;
+}
+html body .stat .stat-label,
+html body .est-kpi-label,
+html body .cs-kpi small {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--text-faint);
+}
+html body .stat .stat-value,
+html body .est-kpi-value,
+html body .cs-kpi b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+html body .est-kpi.main {
+  background: linear-gradient(135deg, rgba(139, 92, 246, .22), rgba(139, 92, 246, .06));
+  border-color: rgba(167, 139, 250, .35);
+}
+html body .est-head { margin-bottom: 14px; }
+html body .est-title { letter-spacing: -0.02em; }
+html body .est-card, html body .cs-box { border-radius: 20px; }
+
+/* Chips de rango */
+html body .hist-chips { gap: 2px; padding: 3px; border-radius: 12px; background: var(--pill); border: 1px solid var(--glass-line); display: inline-flex; flex-wrap: wrap; }
+html body .hist-chip { border: 0; background: transparent; border-radius: 9px; padding: 7px 13px; font-weight: 600; color: var(--text-dim); transition: background .16s, color .16s, transform .1s; }
+html body .hist-chip:active { transform: scale(.96); }
+html body .hist-chip.active { background: rgba(255, 255, 255, .13); color: #fff; }
+
+/* ═══ TABLAS (clientes / historial) ═══ */
+html body .table-wrap { border-radius: 18px; border: 1px solid var(--glass-line); overflow: hidden; }
+html body .table-wrap thead th {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--text-faint);
+  background: rgba(255, 255, 255, .03);
+}
+html body .table-wrap tbody tr { transition: background .15s; }
+html body .table-wrap tbody tr:hover { background: rgba(255, 255, 255, .035); }
+html body .search-bar { gap: 8px; margin-bottom: 14px; }
+html body .search-input-wrap input { border-radius: 13px; }
+
+/* Estado como chip suave */
+html body .badge { border-radius: 999px; font-weight: 650; letter-spacing: 0; }
+
+/* ═══ PAGINADOR (lo inyecta fidelizacion_ui.js) ═══ */
+.pg-hide { display: none !important; }
+.pg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+.pg[hidden] { display: none; }
+.pg-btns { display: flex; gap: 6px; }
+.pg-btns button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--glass-line);
+  background: var(--pill);
+  color: var(--text);
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.pg-btns button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.pg-btns button:active:not(:disabled) { transform: scale(.94); }
+.pg-btns button:disabled { opacity: .35; cursor: default; }
+
+/* ═══ CARGA: esqueleto en vez de «Cargando…» ═══ */
+@keyframes fz-shimmer { to { background-position: -200% 0; } }
+.sk {
+  display: block;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .04) 25%, rgba(255, 255, 255, .11) 37%, rgba(255, 255, 255, .04) 63%);
+  background-size: 200% 100%;
+  animation: fz-shimmer 1.3s linear infinite;
+}
+.sk-row { display: flex; gap: 14px; padding: 16px; }
+.sk-row .sk:nth-child(1) { width: 18%; }
+.sk-row .sk:nth-child(2) { flex: 1; }
+.sk-row .sk:nth-child(3) { width: 12%; }
+
+/* ═══ CUPONES: creación + métricas ═══ */
+html body #vista-cupones .card { padding: 22px; }
+html body #vista-cupones .sec-title { font-size: 17px; letter-spacing: -0.02em; }
+html body #vista-cupones .sec-sub { font-size: 12.5px; color: var(--text-faint); margin-top: 3px; }
+html body #vista-cupones .cp-layout { gap: 28px; }
+html body #vista-cupones .cp-lbl { font-size: 12.5px; font-weight: 600; color: var(--text-dim); }
+html body #vista-cupones .cp-chip { border-radius: 999px; padding: 8px 15px; transition: background .15s, color .15s, transform .1s; }
+html body #vista-cupones .cp-chip:active { transform: scale(.95); }
+html body #vista-cupones .cp-chip.active { background: linear-gradient(135deg, #9a6bff, #7a45f0); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -10px rgba(139, 92, 246, .9); }
+html body #vista-cupones .cp-input { height: 46px; border-radius: 13px; background: #0a0a0f; border: 1.5px solid var(--glass-line); }
+html body #vista-cupones .cp-input:focus-within { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(139, 92, 246, .16); }
+html body #vista-cupones .cp-submit { height: 50px; border-radius: 15px; font-size: 14.5px; letter-spacing: -0.005em; }
+html body #vista-cupones .cp-submit:active { transform: scale(.98); }
+/* Los hints largos bajan de volumen */
+html body #vista-cupones .cp-hint { background: transparent; border: 0; padding: 0; color: var(--text-faint); }
+html body #vista-cupones #cpLimite .cp-hint { background: var(--pill); border: 1px solid var(--glass-line); border-radius: 14px; padding: 10px 14px; }
+html body #vista-cupones .cp-ticket { border-radius: 22px; }
+html body #vista-cupones .cp-list { gap: 12px; }
+html body #vista-cupones .cp-item { border-radius: 20px; border-color: var(--glass-line); transition: border-color .18s, transform .15s; }
+html body #vista-cupones .cp-item:hover { transform: translateY(-2px); }
+html body #vista-cupones .cp-mini { border-radius: 10px; }
+html body #vista-cupones .cs-head h3 { letter-spacing: -0.02em; }
+html body #vista-cupones .cs-box h4 { font-size: 12px; letter-spacing: .01em; text-transform: none; color: var(--text-dim); font-weight: 600; }
+html body #vista-cupones .cs-pdf { background: var(--pill); color: #fff; border: 1px solid var(--glass-line); }
+
+/* ═══ Móvil ═══ */
+@media (max-width: 640px) {
+  html body .tabs-scroll { width: 100%; }
+  html body .nav-item { padding: 9px 13px; flex: 1 0 auto; justify-content: center; }
+  html body .nav-item svg { display: none; }
+  .prog-row { align-items: flex-start; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; }
+}
+
+/* ═══ Accesibilidad ═══ */
+@media (prefers-reduced-transparency: reduce) {
+  html body .tabs-wrap { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html body .tabs-scroll { background: #101014; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+  html body .field .desc { transition: none; }
+}
+
+/* Campos con sufijo («días», «S/»): un solo borde, el de la caja */
+html body .suffix-input {
+  border-radius: 13px;
+  border: 1.5px solid var(--glass-line);
+  background: #0a0a0f;
+  transition: border-color .15s, box-shadow .15s;
+}
+html body .suffix-input:focus-within {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, .16);
+}
+html body .suffix-input input,
+html body .suffix-input input:focus {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .suffix-input:has(input:disabled) { opacity: .6; }
+
+/* ═══════════════════════════════════════════════════════════════
+   AJUSTES DE MAQUETACIÓN (móvil y PC)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Barra de pestañas: aire a los lados (antes quedaba pegada al borde) ── */
+html body .tabs-wrap { padding: 10px 28px; margin: 0 0 6px; }
+@media (max-width: 900px) {
+  html body .tabs-wrap { padding: 8px 14px; margin: 0; }
+}
+
+/* ── Anti-desborde: ningún hijo puede ensanchar la página.
+   Causa real: los gráficos (Chart.js) conservan el ancho que tenían en
+   pantalla grande y las celdas de una grilla no se encogen por defecto. ── */
+html body main,
+html body .panel,
+html body #vista-cupones,
+html body .card { min-width: 0; max-width: 100%; }
+html body :is(.grid, .grid-2, .est-grid, .est-kpis, .stat-strip, .row-2, .row-3,
+  .cp-layout, .cp-row2, .cp-list, .cs-grid, .cs-grid2, .cs-kpis, .designer-wrap) > * { min-width: 0; }
+html body :is(.cs-box, .est-card, .cs-cv, .est-bars, .est-wk, .cs-cli, .est-rank) {
+  min-width: 0;
+  max-width: 100%;
+}
+html body :is(.cs-box, .cs-cv) { overflow: hidden; }
+html body .cs-cv canvas { max-width: 100% !important; }
+html body main { overflow-x: clip; }
+
+/* ── Lista de cupones: nunca más ancha que la pantalla ── */
+html body #vista-cupones .cp-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+}
+html body #vista-cupones .cp-item-main { min-width: 0; }
+html body #vista-cupones .cp-code { max-width: 100%; }
+
+/* ── Paginación de clientes: mismo look que el resto ── */
+html body #paginacionClientes {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px !important;
+}
+html body #paginacionClientes > div { display: flex; align-items: center; gap: 6px; }
+html body #paginacionClientes .btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--pill);
+  border: 1px solid var(--glass-line);
+}
+html body #paginacionClientes .btn:disabled { opacity: .35; }
+
+/* ═══ MÓVIL ═══ */
+@media (max-width: 640px) {
+  /* Deja espacio abajo: el botón flotante del menú no tapa lo último */
+  html body main { padding: 14px 14px calc(96px + env(safe-area-inset-bottom)); }
+  html body .card { padding: 16px 14px 18px; border-radius: 18px; }
+  html body #vista-cupones .card { padding: 16px 14px; }
+
+  /* Barras de búsqueda: grilla ordenada de 2 columnas (antes, una torre de botones) */
+  html body .search-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  html body .search-bar .search-input-wrap { grid-column: 1 / -1; }
+  html body .search-bar select.field-input,
+  html body .search-bar .btn { width: 100%; min-width: 0; justify-content: center; height: 42px; }
+
+  /* Paginación (clientes y las demás): centrada y con botones cómodos al pulgar */
+  html body #paginacionClientes,
+  .pg { flex-direction: column; align-items: stretch; text-align: center; gap: 10px; }
+  html body #paginacionClientes > div,
+  .pg .pg-btns { width: 100%; justify-content: space-between; }
+  html body #paginacionClientes .btn,
+  .pg-btns button { height: 42px; flex: 1; }
+
+  /* Métricas de cupones: 2 por fila, gráficos más bajos */
+  html body #vista-cupones .cs-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  html body #vista-cupones .cs-cv { height: 180px; }
+  html body #vista-cupones .cs-head { align-items: flex-start; }
+  html body #vista-cupones .cp-head { align-items: flex-start; flex-wrap: wrap; }
+  html body #vista-cupones .cp-actions { gap: 6px; }
+
+  /* Chips de rango: ocupan todo el ancho en lugar de desbordar */
+  html body .est-head { flex-direction: column; align-items: stretch; }
+  html body .est-head .hist-chips { width: 100%; }
+  html body .est-head .hist-chip { flex: 1; text-align: center; }
+  html body #histFiltros { display: flex; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; max-width: 100%; }
+  html body #histFiltros::-webkit-scrollbar { display: none; }
+  html body #histFiltros .hist-chip { flex: none; }
+}
+
+/* ═══ MODAL: bottom sheet en móvil, diálogo centrado en PC ═══ */
+html body #modalContent {
+  border-radius: 22px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
+}
+@media (max-width: 640px) {
+  html body #modalOverlay { align-items: flex-end; padding: 0; }
+  html body #modalContent {
+    max-width: none;
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 26px 26px 0 0;
+    padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+    opacity: 1;
+    transform: translateY(100%);
+    transition: transform .42s var(--ease-out);
+    overscroll-behavior: contain;
+  }
+  html body #modalOverlay.show #modalContent { transform: translateY(0); }
+  /* Tirador del sheet */
+  html body #modalContent::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 2px auto 16px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .22);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #modalContent { transition: opacity .2s; }
+}
+
+/* Móvil: las 4 pestañas caben sin deslizar y los selectores no cortan el texto */
+@media (max-width: 640px) {
+  html body .nav-item { padding: 9px 6px; font-size: 12.5px; gap: 0; }
+  html body .tabs-scroll { gap: 2px; padding: 4px; }
+  html body .search-bar select.field-input { font-size: 13px; padding-inline: 10px 28px; text-overflow: ellipsis; }
+}

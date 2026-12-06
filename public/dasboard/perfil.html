@@ -1215,6 +1215,7 @@
     }
 }
     </style>
+    <link rel="stylesheet" href="../style/dasboardcss/perfil-pulido.css">
 </head>
 
 <body>
@@ -1373,7 +1374,7 @@
 
                 <div class="expand-section_Data">
                     <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                        <div class="expand-header-icon icon-blue"><img src="../img/iconos_dasboard/ambiente_icon.png"
+                        <div class="expand-header-icon icon-blue"><img src="../img/iconos_perfil/ambiente_icon.webp"
                                 alt=""></div>
                         <div class="expand-header-text">
                             <div class="expand-header-title">Fotos de ambiente</div>
@@ -1392,7 +1393,7 @@
 
                 <div class="expand-section_Data">
                     <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                        <div class="expand-header-icon icon-orange"><img src="../img/iconos_dasboard/productos_icon.png"
+                        <div class="expand-header-icon icon-orange"><img src="../img/iconos_dasboard/productos.png"
                                 alt=""></div>
                         <div class="expand-header-text">
                             <div class="expand-header-title">Servicios y productos</div>
@@ -1433,7 +1434,7 @@
         <!-- ===== COLORES DE LA MARCA ===== -->
         <div class="expand-section" id="expColores">
             <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                <div class="expand-header-icon icon-pink"><img src="../img/iconos_dasboard/colores_icon.png" alt="">
+                <div class="expand-header-icon icon-pink"><img src="../img/iconos_dasboard/paleta_colores_icon.png" alt="">
                 </div>
                 <div class="expand-header-text">
                     <div class="expand-header-title">Colores de la marca</div>
@@ -1544,7 +1545,7 @@
         <!-- ===== UBICACIÓN ===== -->
         <div class="expand-section" id="expUbicacionSection">
             <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                <div class="expand-header-icon icon-blue"><img src="../img/iconos_dasboard/ubicacion_icon.png" alt="">
+                <div class="expand-header-icon icon-blue"><img src="../img/google_maps_icono.webp" alt="">
                 </div>
                 <div class="expand-header-text">
                     <div class="expand-header-title">Ubicación</div>
@@ -1585,7 +1586,7 @@
         <!-- ===== HORARIO ===== -->
         <div class="expand-section" id="expHorario">
             <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                <div class="expand-header-icon icon-green"><img src="../img/iconos_dasboard/horario_icon.png" alt="">
+                <div class="expand-header-icon icon-green"><img src="../img/iconos_dasboard/reloj_icon.png" alt="">
                 </div>
                 <div class="expand-header-text">
                     <div class="expand-header-title">Horario de atención</div>
@@ -1601,7 +1602,7 @@
         <!-- ===== CONTACTO Y REDES ===== -->
         <div class="expand-section" id="expContacto">
             <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                <div class="expand-header-icon icon-pink"><img src="../img/iconos_dasboard/contacto_icon.png" alt="">
+                <div class="expand-header-icon icon-pink"><img src="../img/iconos_dasboard/redes_contacto_icon.png" alt="">
                 </div>
                 <div class="expand-header-text">
                     <div class="expand-header-title">Contacto y Redes</div>
@@ -1709,7 +1710,7 @@
         <!-- ===== MÉTODOS DE PAGO ===== -->
         <div class="expand-section" id="expPagos">
             <div class="expand-header" onclick="PanelPerfil.toggleExpand(this)">
-                <div class="expand-header-icon icon-green"><img src="../img/iconos_dasboard/pagos_icon.png" alt="">
+                <div class="expand-header-icon icon-green"><img src="../img/iconos_dasboard/tarjeta_icon.png" alt="">
                 </div>
                 <div class="expand-header-text">
                     <div class="expand-header-title">Metodos de pago</div>
@@ -2160,12 +2161,12 @@
                 { sel: ".page-grid > .wrapper", label: "Cuenta", icon: "ajustes.png" },
                 { sel: "#expFotos", label: "Fotos", icon: "camara_icon.png" },
                 { sel: "#expCategoria", label: "Categoría", icon: "carpeta_cat_su.png" },
-                { sel: "#expColores", label: "Colores", icon: "colores_icon.png" },
+                { sel: "#expColores", label: "Colores", icon: "paleta_colores_icon.png" },
                 { sel: "#expDiasEspeciales", label: "Días especiales", icon: "dias_especiales_icon.png" },
-                { sel: "#expUbicacionSection", label: "Ubicación", icon: "ubicacion_icon.png" },
-                { sel: "#expHorario", label: "Horario", icon: "horario_icon.png" },
-                { sel: "#expContacto", label: "Contacto", icon: "contacto_icon.png" },
-                { sel: "#expPagos", label: "Pagos", icon: "pagos_icon.png" }
+                { sel: "#expUbicacionSection", label: "Ubicación", icon: "../google_maps_icono.webp" },
+                { sel: "#expHorario", label: "Horario", icon: "reloj_icon.png" },
+                { sel: "#expContacto", label: "Contacto", icon: "redes_contacto_icon.png" },
+                { sel: "#expPagos", label: "Pagos", icon: "tarjeta_icon.png" }
             ];
             var nav = null, actual = 0;
 

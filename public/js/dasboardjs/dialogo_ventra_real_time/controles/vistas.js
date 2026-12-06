@@ -7,6 +7,7 @@ import {
 } from "../ui/badges-origen.js";
 import { sincronizarBotonesWa } from "../ui/botones-whatsapp.js";
 import { autorejPop } from "./auto-rechazo.js";
+import { modoSoloWhatsapp, mostrarPanelSoloWa } from "../pedidos/solo-whatsapp.js";
 import { autoresBtn, autoresPop } from "./auto-reservas.js";
 import { actualizarVisibilidadDeli } from "./tarifa-delivery.js";
 
@@ -27,8 +28,11 @@ export function aplicarVista(origen) {
     el.classList.toggle("vista-oculta", !show);
     el.style.display = show ? displayMostrado : ""; // quita el inline viejo
   };
-  set("board", v.board);
-  set("statusTabs", v.tabs);
+  // Negocio en modo "solo WhatsApp": sin Kanban ni buscador, solo tarjetas
+  const soloWa = origen !== "mesa" && origen !== "directo" && modoSoloWhatsapp();
+  mostrarPanelSoloWa(soloWa);
+  set("board", v.board && !soloWa);
+  set("statusTabs", v.tabs && !soloWa);
   set("mesasStripWrap", v.mesas, "flex");
   set("nuevoPedidoWrap", v.directo, "flex");
 
@@ -49,7 +53,7 @@ export function aplicarVista(origen) {
   // Buscador por código: oculto en "Nuevo pedido" y en "Mesas"
   document
     .getElementById("pedidoSearchWrap")
-    ?.classList.toggle("vista-oculta", v.directo || v.mesas);
+    ?.classList.toggle("vista-oculta", v.directo || v.mesas || soloWa);
 
   if (v.directo || v.mesas)
     document.getElementById("cfgPanel")?.classList.remove("show");
@@ -69,6 +73,10 @@ let mesasStripWrap;
 
 export function iniciarVistas() {
   aplicarVista("whatsapp");
+  // Cuando se carga o cambia la config del negocio (modo de pedidos), se repinta la vista
+  window.addEventListener("geinz:modo-pedidos", () =>
+    aplicarVista(APP.originFilter || "whatsapp"),
+  );
   originBar = document.getElementById("originBar");
   mesasStripWrap = document.getElementById("mesasStripWrap");
 

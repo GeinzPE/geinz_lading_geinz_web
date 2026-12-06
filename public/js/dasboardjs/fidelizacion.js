@@ -277,20 +277,11 @@ function currentConfigDoc() {
    NAVEGACIÓN
    =================================================================== */
 const titles = {
-  estado: [
-    "Estado y vencimiento",
-    "Activa la tarjeta de fidelidad y controla la caducidad de los puntos acumulados.",
-  ],
-  descuentos: [
-    "Productos a canjear",
-    "Crea y administra lo que tus clientes pueden canjear con puntos.",
-  ],
-  clientes: [
-    "Clientes y puntos",
-    "Consulta el saldo de puntos y sellos de cada cliente.",
-  ],
-  historial: ["Historial de canjes", "Revisa las recompensas ya canjeadas."],
-  cupones: ["Cupones", "Crea cupones y revisa sus métricas."],
+  estado: ["Programa", "Enciende la tarjeta y decide cuándo vencen los puntos."],
+  descuentos: ["Recompensas", "Qué canjean tus clientes y qué productos les dan puntos."],
+  clientes: ["Clientes", "Saldos, métricas y todo lo que ya canjearon."],
+  historial: ["Clientes", "Saldos, métricas y todo lo que ya canjearon."],
+  cupones: ["Cupones", "Crea cupones y mira cómo rinden."],
 };
 
 document.querySelectorAll(".nav-item").forEach((item) => {
@@ -2450,6 +2441,10 @@ async function loadConfig() {
       document.getElementById("mensajeInactivo").value = d.mensajeInactivo;
     document.getElementById("toggleVencimiento").checked =
       d.vencimientoActivo === true;
+    // Avisa a la interfaz (atenúa o habilita los días según el interruptor)
+    document
+      .getElementById("toggleVencimiento")
+      .dispatchEvent(new Event("change"));
     if (d.diasVencimiento != null)
       document.getElementById("diasVencimiento").value = d.diasVencimiento;
     if (d.diasAviso != null)

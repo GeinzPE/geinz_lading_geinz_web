@@ -226,6 +226,12 @@ function setConnStatus(text, ok) {
 }
 
 let unsubscribePedidos = null;
+let unsubscribeWaDirecto = null;
+let pedidosBase = []; // colección "pedidos"
+let pedidosWaDirecto = []; // ventas del modo "solo WhatsApp" (pedidos_whatsapp)
+const recomponerPedidos = () => {
+  pedidosRaw = [...pedidosBase, ...pedidosWaDirecto];
+};
 let reqId = 0; // descarta respuestas viejas si el usuario cambia de rango rápido
 
 function ocultarLoader() {
@@ -545,6 +551,11 @@ function listenPedidos() {
     unsubscribePedidos();
     unsubscribePedidos = null;
   }
+  if (unsubscribeWaDirecto) {
+    unsubscribeWaDirecto();
+    unsubscribeWaDirecto = null;
+  }
+  pedidosWaDirecto = [];
   const myReq = ++reqId;
   mostrarCargaRango();
 
@@ -589,7 +600,8 @@ function listenPedidos() {
 
   const alLlegar = (snap, etiqueta) => {
     if (myReq !== reqId) return;
-    pedidosRaw = snap.docs.map((d) => normalizarPedido(d.id, d.data()));
+    pedidosBase = snap.docs.map((d) => normalizarPedido(d.id, d.data()));
+    recomponerPedidos();
     setConnStatus(`conectado · ${pedidosRaw.length} pedidos ${etiqueta}`, true);
     renderAllNow();
     ocultarLoader();
@@ -604,8 +616,27 @@ function listenPedidos() {
     ocultarCargaRango();
   };
 
+  // Ventas que llegaron por WhatsApp en modo "solo WhatsApp" (solo cuentan las ya atendidas)
+  const qWa = query(
+    tiendaSubCol(localidad, "tiendas", tiendaId, "pedidos_whatsapp"),
+    where("fecha", ">=", Timestamp.fromDate(from)),
+    where("fecha", "<=", Timestamp.fromDate(to)),
+    orderBy("fecha", "desc"),
+    limit(1000),
+  );
+  const waLlega = (snap) => {
+    if (myReq !== reqId) return;
+    pedidosWaDirecto = snap.docs
+      .map((d) => normalizarWaDirecto(d.id, d.data()))
+      .filter(Boolean);
+    recomponerPedidos();
+    renderAllNow();
+  };
+  const waFalla = (e) => console.error("pedidos_whatsapp (historial):", e);
+
   // "Hoy" se queda en vivo. Otros rangos: una sola lectura.
   if (currentRange === "hoy") {
+    unsubscribeWaDirecto = onSnapshot(qWa, waLlega, waFalla);
     unsubscribePedidos = onSnapshot(
       q,
       (snap) => alLlegar(snap, "hoy"),
@@ -613,10 +644,53 @@ function listenPedidos() {
     );
   } else {
     setConnStatus("cargando…", null);
+    getDocs(qWa).then(waLlega).catch(waFalla);
     getDocs(q)
       .then((snap) => alLlegar(snap, "en el rango"))
       .catch(alFallar);
   }
+}
+
+/* Venta del modo "solo WhatsApp" -> misma forma que un pedido normal.
+   Los pendientes no se muestran: aún no son una venta. */
+function normalizarWaDirecto(id, d) {
+  const est = d.estado || "pendiente";
+  if (est !== "entregado" && est !== "rechazado") return null;
+  const productos = (d.items || []).map((it) => {
+    const cant = Number(it.cantidad) || 0;
+    const precio = Number(it.precio) || 0;
+    return {
+      id: it.id || null,
+      categoria: it.categoria || null,
+      nombre: it.nombre || "",
+      cantidad: cant,
+      precio_unitario: precio,
+      subtotal: +(cant * precio).toFixed(2),
+      opciones: it.seleccion || null,
+      esCanje: it.esCanje === true,
+    };
+  });
+  const costoDelivery = Number(d.delivery_costo) || 0;
+  return {
+    id: "wa_" + id,
+    esWhatsappDirecto: true,
+    estado: est,
+    total: Number(d.total) || 0,
+    timestamp: d.fecha || null,
+    productos,
+    total_items: productos.reduce((s, p) => s + p.cantidad, 0),
+    cliente: {
+      nombre: d.nombre || "",
+      whatsapp: d.whatsapp || "",
+      tipo_entrega: d.tipo_entrega || "",
+      direccion: d.direccion || "",
+      id_cliente: d.id_cliente || null,
+    },
+    pago: { metodo: d.pago || "" },
+    delivery: costoDelivery > 0 ? { costo: costoDelivery } : null,
+    nota: d.nota || "",
+    esMesa: false,
+  };
 }
 
 // Los pedidos de mesa guardan los datos reales dentro de `pedido`; esto los deja con la misma forma.
@@ -2663,7 +2737,7 @@ setInterval(tickClock, 30000);
 
 // Libera los listeners de Firestore al salir de la página
 window.addEventListener("pagehide", () => {
-  [unsubscribePedidos, unsubGastos, unsubTurnos, unsubCfgCaja].forEach(
+  [unsubscribePedidos, unsubscribeWaDirecto, unsubGastos, unsubTurnos, unsubCfgCaja].forEach(
     (u) => u && u(),
   );
 });

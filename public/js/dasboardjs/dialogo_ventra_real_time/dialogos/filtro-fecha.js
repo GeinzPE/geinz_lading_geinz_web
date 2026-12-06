@@ -40,6 +40,7 @@ export function waFiltro(f, pendId = null) {
   waPintarFecha();
   renderBoard();
   suscribirPedidos();
+  window.dispatchEvent(new Event("geinz:filtro-fecha"));
 }
 export let waFechaOv;
 let wfStyle;
