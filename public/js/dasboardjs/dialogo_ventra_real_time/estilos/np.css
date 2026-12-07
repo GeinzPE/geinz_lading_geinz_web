@@ -50,6 +50,8 @@
 .np-cart-row .npc-name .n{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .np-cart-row .npc-name .p{color:var(--ink-dim);font-size:11px;}
 .np-cart-total{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px;}
+.np-comprobante-chk{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:700;cursor:pointer;user-select:none;}
+.np-comprobante-chk input{width:18px;height:18px;accent-color:#22c55e;cursor:pointer;margin:0;}
 .np-confirmar-btn{width:100%;padding:12px 0;border-radius:12px;border:none;background:#22c55e;color:#04240f;font-weight:800;font-size:13px;cursor:pointer;}
 .np-confirmar-btn:disabled{opacity:.4;cursor:not-allowed;}
 

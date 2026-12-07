@@ -12,9 +12,13 @@ import {
   serverTimestamp,
   doc,
   arrayUnion,
+  deleteField,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 import { auth, db } from "../db/db.js";
+import { crearRecuperacion } from "../sesion/recuperacion.js";
+import { dialogoGeinz } from "../acceso/acceso_geinz.js";
+import { tomarCandado, vigilarCandado, liberarCandado, reclamarCandado, avisarCerrado } from "../sesion/un_dispositivo.js";
 import {
   tiendaDoc,
   tiendaSubDoc,
@@ -176,9 +180,16 @@ const KEYS_ESPECIALES = new Set(PERMISOS_ESPECIALES.map((p) => p.key));
 const ACCESOS_ESPECIALES = [
   { key: "mozo", label: "Mozo (panel de mozos)" },
   { key: "remitente_insumos", label: "Remitente de insumos" },
+  { key: "produccion_ver", label: "Producción: solo lectura (stock en vivo)" },
+  { key: "produccion_editar", label: "Producción: lectura y escritura" },
 ];
 // Colección aparte dentro de la tienda por cada acceso especial
-const COL_ESPECIAL = { mozo: "mozos", remitente_insumos: "remitentes_insumos" };
+const COL_ESPECIAL = {
+  mozo: "mozos",
+  remitente_insumos: "remitentes_insumos",
+  produccion_ver: "produccion_lectores",
+  produccion_editar: "produccion_editores",
+};
 
 // Permisos que SÍ abren el dashboard
 const KEYS_DASHBOARD = SECCIONES.filter((s) => s.grupo).map((s) => s.key);
@@ -230,6 +241,8 @@ function planPermite(key) {
     return nodoActivo(mesa?.activo) && nodoActivo(mesa?.mozos);
   }
   if (key === "remitente_insumos") return planPermite("avisoinsumo");
+  if (key === "produccion_ver" || key === "produccion_editar")
+    return planPermite("productos");
   if (key === "mispublicaciones") {
     return SERVICIOS.cliente_y_fidelizacion?.review?.activo === true;
   }
@@ -561,6 +574,10 @@ let unsubNegocio = null,
   unsubRoles = null,
   statusTimer = null;
 let ultimosRoles = null;
+let unsubCandado = null;
+// Candado de "un solo dispositivo" por ROL: se toma al entrar con usuario y contraseña,
+// no por tener abierta la cuenta de Google/Facebook/GitHub.
+const refRol = (id) => tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", id);
 
 async function boot() {
   showView("view-loading");
@@ -573,7 +590,17 @@ async function boot() {
 
   const sesion = getSession();
   if (sesion && tieneAccesoDashboard(sesion)) {
-    enterPanel(sesion);
+    // Sesión guardada de este rol: si está abierto en otro dispositivo, se pregunta
+    if (await tomarCandado(refRol(sesion.roleId), { quien: "Este usuario", olvide: { usuario: sesion.usuario } })) {
+      enterPanel(sesion);
+      return;
+    }
+    sessionStorage.removeItem("rolActivo");
+    borrarRolPWA();
+    broadcastRolActivo(null);
+    resetAuthForms();
+    showView("view-login");
+    setMsg("loMsg", "Sesión no iniciada: este usuario sigue abierto en otro dispositivo.", "error");
     return;
   }
   if (sesion) {
@@ -603,6 +630,11 @@ async function boot() {
 }
 
 function cerrarRol() {
+  // Libera el candado de este rol (solo si es de este dispositivo)
+  const antes = getSession();
+  unsubCandado?.();
+  unsubCandado = null;
+  if (antes?.roleId) liberarCandado(refRol(antes.roleId));
   sessionStorage.removeItem("rolActivo");
   borrarRolPWA();
   broadcastRolActivo(null);
@@ -691,6 +723,7 @@ document
         permisos: TODOS_LOS_PERMISOS,
       };
       saveSession(sesion);
+      reclamarCandado(refRol(docRef.id));
       pendingSesion = sesion;
       recoveryContext = "bootstrap";
       document.getElementById("recoveryCodeText").textContent = recoveryCode;
@@ -748,6 +781,13 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
         "Tu cuenta no tiene permiso para entrar al dashboard. Pide al administrador que te active un apartado.",
         "error",
       );
+      btn.disabled = false;
+      btn.textContent = "Ingresar";
+      return;
+    }
+    // Un usuario = un dispositivo: si está abierto en otro, se pregunta antes de cerrarlo
+    if (!(await tomarCandado(refRol(match.id), { quien: "Este usuario", olvide: { usuario } }))) {
+      setMsg("loMsg", "Sesión no iniciada: este usuario sigue abierto en otro dispositivo.", "error");
       btn.disabled = false;
       btn.textContent = "Ingresar";
       return;
@@ -894,6 +934,25 @@ function enterPanel(sesion) {
   listenServicios();
   listenPedidos();
   listenMiRol(sesion);
+  // Si otro dispositivo abre este mismo usuario, este se cierra solo
+  unsubCandado?.();
+  unsubCandado = vigilarCandado(refRol(sesion.roleId), (otro) => {
+    unsubCandado?.();
+    unsubCandado = null;
+    // El aviso lo muestra el panel completo (no solo Inicio) y bloquea todas las secciones
+    let enPanel = false;
+    try {
+      if (window.parent !== window) {
+        window.parent.postMessage(
+          { tipo: "SESION_CERRADA_OTRO", otro: { nombre: otro?.nombre || "" }, esAdmin: !!sesion.esAdmin },
+          window.location.origin,
+        );
+        enPanel = true;
+      }
+    } catch (e) {}
+    cerrarRol(); // quita el rol al instante: sin rol no se puede usar nada
+    if (!enPanel) avisarCerrado(otro);
+  });
 }
 
 // ══════════════════════════════════════════
@@ -1166,7 +1225,10 @@ function buildPermGrid(gridId) {
             (p) =>
               `<label class="perm-chip"><input type="checkbox" value="${p.key}"> ${esc(p.label)}</label>`,
           )
-          .join(""),
+          .join("") +
+        (especiales.some((p) => p.key.startsWith("produccion_"))
+          ? `<p class="perm-grupo-t" style="text-transform:none;letter-spacing:0;grid-column:1/-1;">Enlace de Producción: <b>https://geinztech.com/produccion/produccion</b> (entran con el alias del negocio, su usuario y contraseña)</p>`
+          : ""),
     );
   }
   grid
@@ -1222,11 +1284,15 @@ function renderRoles(docs) {
       const btnEdit = `<button class="rb" data-edit-id="${d.id}" data-edit-nombre="${esc(data.nombre)}"
           data-edit-permisos="${esc(JSON.stringify(data.permisos || []))}">Editar permisos</button>`;
 
+      // PIN / patrón de recuperación de este rol (entrar en otro celular o si olvida la contraseña)
+      const rec = data.recuperacion?.hash ? data.recuperacion.tipo : "";
+      const btnRec = `<button class="rb" data-rec-id="${d.id}" data-rec-nombre="${esc(data.nombre)}" data-rec-tipo="${rec}">${rec ? "Cambiar PIN / patrón" : "Crear PIN / patrón"}</button>`;
+
       let acciones = "";
       if (data.esAdmin) {
-        if (!esYo) acciones = btnPw + btnDel;
+        acciones = esYo ? btnRec : btnRec + btnPw + btnDel;
       } else {
-        acciones = btnEdit + btnPw + btnDel;
+        acciones = btnEdit + btnRec + btnPw + btnDel;
       }
 
       return `
@@ -1238,7 +1304,7 @@ function renderRoles(docs) {
               <p class="rc-user">@${esc(data.usuario)}</p>
             </div>
           </div>
-          <div class="role-perms">${perms}</div>
+          <div class="role-perms">${perms}${rec ? `<span class="perm-tag">🔒 ${rec === "pin" ? "PIN" : "Patrón"} de recuperación</span>` : ""}</div>
           ${acciones ? `<div class="rc-acts">${acciones}</div>` : ""}
         </div>`;
     })
@@ -1253,6 +1319,11 @@ function renderRoles(docs) {
       );
       await sincronizarEspeciales(btn.dataset.id);
     });
+  });
+  list.querySelectorAll("[data-rec-id]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      gestionarRecuperacion(btn.dataset.recId, btn.dataset.recNombre, btn.dataset.recTipo),
+    );
   });
   list.querySelectorAll("[data-reset-id]").forEach((btn) => {
     btn.addEventListener("click", () =>
@@ -1269,6 +1340,45 @@ function renderRoles(docs) {
       );
     });
   });
+}
+
+// ── PIN o patrón de recuperación de un rol ──
+async function gestionarRecuperacion(roleId, nombre, tipoActual) {
+  const ref = tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", roleId);
+  let crear = true;
+  if (tipoActual) {
+    const r = await dialogoGeinz({
+      titulo: `Recuperación de ${nombre}`,
+      texto: `Hoy tiene un <b>${tipoActual === "pin" ? "PIN" : "patrón"}</b>. Se pide para entrar desde otro celular o si olvida su contraseña.`,
+      botones: [
+        { t: "Cancelar", valor: null, tipo: "soft" },
+        { t: "Cambiar PIN / patrón", valor: "cambiar", tipo: "primary" },
+        { t: "Quitar", valor: "quitar", tipo: "danger" },
+      ],
+    });
+    if (!r) return;
+    if (r === "quitar") {
+      try {
+        await updateDoc(ref, { recuperacion: deleteField() });
+        showToast("Recuperación quitada.");
+      } catch (e) {
+        console.error(e);
+        showToast("No se pudo quitar. Intenta de nuevo.");
+      }
+      return;
+    }
+    crear = true;
+  }
+  if (!crear) return;
+  const rec = await crearRecuperacion(roleId);
+  if (!rec) return;
+  try {
+    await updateDoc(ref, { recuperacion: rec });
+    showToast(`Listo: ${rec.tipo === "pin" ? "PIN" : "patrón"} guardado para ${nombre}.`);
+  } catch (e) {
+    console.error(e);
+    showToast("No se pudo guardar. Intenta de nuevo.");
+  }
 }
 
 // ── Restablecer contraseña de un trabajador ──

@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mozo">
+  <title>Modo Mozo</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("mozo_tema");
+        if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../style/desing/reset-tap.css">
+  <link rel="stylesheet" href="../style/tailwind.css">
+  <link rel="stylesheet" href="mozo-mobile.css?v=3">
+  <script src="../style/desing/reset-tap.js" defer></script>
+  <script src="mozo-native-ui.js" defer></script>
+  <script type="module" src="../js/dasboardjs/mozo.js"></script>
+</head>
+<body>
+
+  <div id="pageLoader">
+    <div class="mz-spin"></div>
+    <p>Cargando…</p>
+  </div>
+
+  <!-- Login: alias del negocio + usuario + contraseña -->
+  <div id="mozoSelectOverlay" class="overlay">
+    <div class="mz-login">
+      <div class="login-icon">🧑‍🍳</div>
+      <h2>Ingreso de trabajadores</h2>
+      <p>Alias del negocio, usuario y contraseña</p>
+      <input id="mzAlias" type="text" placeholder="Alias del negocio (ej. granchifacentral2710)" class="field-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="mzUser" type="text" placeholder="Usuario" class="field-input" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="mzPin" type="password" placeholder="Contraseña" class="field-input" autocomplete="current-password">
+      <p id="mzError" class="hidden mz-err"></p>
+      <button id="mzLoginBtn" class="btn-primary">Entrar</button>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="hidden">
+    <header class="mz-top">
+      <div class="mz-top-in">
+        <div class="mz-avatar">🧑‍🍳</div>
+        <div class="mz-who">
+          <b>Modo Mozo</b>
+          <small>Atendiendo: <span id="mozoActivoNombre">—</span></small>
+        </div>
+        <button id="btnTema" class="mz-icon-btn" title="Tema">🌙</button>
+        <button id="btnSonido" class="mz-icon-btn" title="Sonido">🔔</button>
+        <button id="btnCambiarMozo" class="mz-text-btn">Salir</button>
+      </div>
+    </header>
+
+    <main class="mz-main">
+      <!-- Stats amplios en 1 fila -->
+      <div class="mz-stats">
+        <div class="mz-stat st-ocupada">
+          <b id="ind-ocupadas">0</b>
+          <span>Ocupadas</span>
+        </div>
+        <div class="mz-stat st-pendiente">
+          <b id="ind-pendientes">0</b>
+          <span>Confirmar</span>
+        </div>
+        <div class="mz-stat st-ayuda">
+          <b id="ind-llamados">0</b>
+          <span>Llamados</span>
+        </div>
+        <div class="mz-stat st-listo">
+          <b id="ind-listos">0</b>
+          <span>Listos</span>
+        </div>
+        <div class="mz-stat st-cuenta">
+          <b id="ind-cuenta">0</b>
+          <span>Cuenta</span>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="mz-filters" id="mzFiltros">
+        <button class="mz-fchip active" data-f="todas">Todas</button>
+        <button class="mz-fchip" data-f="atender">🔔 Atender</button>
+        <button class="mz-fchip" data-f="ocupadas">🍽️ Ocupadas</button>
+        <button class="mz-fchip" data-f="libres">🟢 Libres</button>
+      </div>
+
+      <!-- Leyenda -->
+      <div class="mz-legend">
+        <span class="st-libre"><i></i>Libre</span>
+        <span class="st-pendiente"><i></i>Confirmar</span>
+        <span class="st-preparacion"><i></i>Cocina</span>
+        <span class="st-listo"><i></i>Listo</span>
+        <span class="st-cuenta"><i></i>Cuenta</span>
+        <span class="st-ayuda"><i></i>Llama</span>
+      </div>
+
+      <div id="mesaGrid" class="mz-grid"></div>
+
+      <div id="emptyMesas" class="hidden mz-empty">
+        <div class="big">🍽️</div>
+        <div>No hay mesas para mostrar</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detalle de mesa: todo baja junto en el scroll; sticky solo Confirmar y Guardar -->
+  <div class="overlay" id="overlay-detalle">
+    <div class="mz-sheet">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-body">
+        <div class="mz-sheet-head" id="det-head">
+          <div class="mz-head-row">
+            <div class="mz-grow">
+              <h2 id="det-titulo">Mesa —</h2>
+              <p id="det-subtitulo">—</p>
+            </div>
+            <button data-close="overlay-detalle" class="mz-x" aria-label="Cerrar">✕</button>
+          </div>
+          <div class="mz-chips">
+            <span class="chip" id="det-chip-estado">—</span>
+            <span class="chip" id="det-chip-tiempo">⏱ —</span>
+          </div>
+        </div>
+
+        <div id="det-llamado-banner" class="hidden mz-alert">
+          <div class="mz-grow">
+            <small>Solicitud del cliente</small>
+            <b id="det-llamado-motivo">—</b>
+          </div>
+          <button id="det-llamado-atender">Atendido ✓</button>
+        </div>
+
+        <div>
+          <span class="mz-label">Pedido</span>
+          <div id="det-productos"></div>
+          <p id="det-sin-productos" class="hidden mz-note">Aún no hay productos</p>
+          <button type="button" id="btn-agregar-producto" class="mz-add-big">
+            <span class="mz-add-plus">＋</span>
+            <b>Agregar pedido</b>
+            <small>Toca para añadir productos</small>
+          </button>
+        </div>
+
+        <div class="mz-total">
+          <span>Total</span>
+          <b class="mono" id="det-total">S/ 0.00</b>
+        </div>
+
+        <div class="mz-card">
+          <div class="mz-pers">
+            <button type="button" id="det-pers-menos" class="mz-qbtn">−</button>
+            <div class="mz-pers-val" id="det-pers-val">—</div>
+            <button type="button" id="det-pers-mas" class="mz-qbtn">+</button>
+            <div class="mz-pers-lbl">
+              Personas
+              <small>en la mesa</small>
+            </div>
+          </div>
+          <input id="det-personas" type="hidden">
+        </div>
+
+        <div class="hidden">
+          <span class="mz-label">Nota del cliente</span>
+          <div class="mz-note" id="det-nota-cliente">—</div>
+        </div>
+
+        <div>
+          <span class="mz-label">Nota interna</span>
+          <textarea id="det-nota-interna" rows="2" placeholder="Ej. alérgico, sin cebolla…" class="field-input"></textarea>
+        </div>
+
+        <div id="det-cobro"></div>
+
+        <!-- Acciones que bajan junto con la mesa en el scroll -->
+        <div class="mz-sheet-actions-flow">
+          <div class="mz-row">
+            <button id="det-btn-prep" class="mz-btn mz-btn-sm mz-btn-blue">En preparación</button>
+            <button id="det-btn-entregado" class="mz-btn mz-btn-sm mz-btn-purple">Entregado</button>
+          </div>
+          <div class="mz-row">
+            <button id="det-btn-liberar" class="mz-btn mz-btn-sm mz-btn-soft">Liberar mesa</button>
+            <button id="det-btn-cancelar-pedido" class="mz-btn mz-btn-sm mz-btn-danger">Cancelar pedido</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky únicamente Confirmar y Guardar -->
+      <div class="mz-foot">
+        <div class="mz-foot-sticky-row">
+          <button id="det-btn-confirmar" class="mz-btn mz-btn-ok mz-btn-xl">
+            <span id="det-btn-confirmar-label">Confirmar y enviar a cocina</span>
+          </button>
+          <button id="det-btn-guardar" class="mz-btn mz-btn-sm mz-btn-soft mz-btn-save">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agregar producto -->
+  <div class="overlay" id="overlay-picker">
+    <div class="mz-sheet sheet-full">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-sheet-head">
+        <div class="mz-head-row">
+          <h2 class="mz-grow">Agregar producto</h2>
+          <button data-close="overlay-picker" class="mz-x" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+      <div class="mz-search">
+        <input id="picker-search" type="search" placeholder="Buscar plato o bebida…" class="field-input">
+        <button type="button" id="picker-search-clear" class="mz-search-clear hidden" aria-label="Limpiar">✕</button>
+      </div>
+      <div id="picker-categorias" class="mz-cats"></div>
+      <div id="picker-lista" class="mz-list"></div>
+    </div>
+  </div>
+
+  <!-- Variantes -->
+  <div class="overlay" id="overlay-picker-opciones" style="z-index:110;">
+    <div class="mz-sheet">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-sheet-head">
+        <div class="mz-head-row">
+          <div class="mz-grow">
+            <h2 id="opciones-prod-nombre">Opciones</h2>
+            <p id="opciones-prod-precio">Elige precio y variantes</p>
+          </div>
+          <button data-close="overlay-picker-opciones" class="mz-x" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+      <div class="mz-body" id="opciones-body"></div>
+      <div class="mz-foot">
+        <button id="opciones-btn-agregar" class="mz-btn mz-btn-brand mz-btn-xl">Agregar al pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmación -->
+  <div class="overlay" id="overlay-confirm" style="z-index:120;">
+    <div class="mz-sheet sm">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-body confirm-body">
+        <h3 id="confirm-title">¿Confirmar?</h3>
+        <p id="confirm-body">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="mz-foot">
+        <div class="mz-row">
+          <button data-close="overlay-confirm" class="mz-btn mz-btn-soft">Volver</button>
+          <button id="btn-confirm-action" class="mz-btn mz-btn-ok">
+            <span id="btn-confirm-action-label">Sí, continuar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+</body>
+</html>

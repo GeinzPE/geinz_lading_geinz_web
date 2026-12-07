@@ -2,6 +2,12 @@
 <html lang="es">
 
 <head>
+    <script>
+        /* PWA por negocio: la app instalada abre /dasboard/p/<id>/ (scope propio por negocio).
+           Ahí las rutas relativas (../style, ../js...) deben resolverse como desde /dasboard/.
+           En la ruta normal /dasboard/panel_perfil esto NO hace nada. */
+        if (location.pathname.indexOf("/dasboard/p/") === 0) document.write('<base href="/dasboard/">');
+    </script>
     <link rel="stylesheet" href="../style/desing/native-app.css">
     <script src="../style/desing/native-app.js" defer></script>
     <link rel="stylesheet" href="../style/desing/reset-tap.css">
@@ -484,6 +490,7 @@
             }
 
             function cargar(sec) {
+                if (window.__panelBloqueado) return; // sesión cerrada por otro dispositivo: no se carga nada
                 var iframe = sec.querySelector("iframe[data-src]");
                 if (!iframe) return;
                 var url = iframe.getAttribute("data-src");

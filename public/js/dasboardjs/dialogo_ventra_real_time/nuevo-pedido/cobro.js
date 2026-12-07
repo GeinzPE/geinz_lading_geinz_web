@@ -258,6 +258,9 @@ export const NP_COBRO = {
 
       this.carrito.clear();
       document.getElementById("npClienteNombre").value = "";
+      // El comprobante se pide venta por venta: vuelve a quedar sin marcar
+      const chkComp = document.getElementById("npEmitirComprobante");
+      if (chkComp) chkComp.checked = false;
       this.renderMetodosPago();
       this.renderGrid();
       this.renderCarrito();

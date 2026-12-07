@@ -8,6 +8,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mozo">
   <title>Modo Mozo</title>
+  <meta name="theme-color" content="#12161f">
+  <link rel="icon" href="/img/icons/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="/img/icons/favicon-96x96.png">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
@@ -21,12 +24,12 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="../style/desing/reset-tap.css">
-  <link rel="stylesheet" href="../style/tailwind.css">
-  <link rel="stylesheet" href="mozo-mobile.css?v=3">
-  <script src="../style/desing/reset-tap.js" defer></script>
-  <script src="mozo-native-ui.js" defer></script>
-  <script type="module" src="../js/dasboardjs/mozo.js"></script>
+  <link rel="stylesheet" href="/style/desing/reset-tap.css">
+  <link rel="stylesheet" href="/style/tailwind.css">
+  <link rel="stylesheet" href="/mozo/mozo-mobile.css?v=9">
+  <script src="/style/desing/reset-tap.js" defer></script>
+  <script src="/mozo/mozo-native-ui.js?v=2" defer></script>
+  <script type="module" src="/js/dasboardjs/mozo.js"></script>
 </head>
 <body>
 
@@ -38,7 +41,7 @@
   <!-- Login: alias del negocio + usuario + contraseña -->
   <div id="mozoSelectOverlay" class="overlay">
     <div class="mz-login">
-      <div class="login-icon">🧑‍🍳</div>
+      <div class="mark gz"><img src="/img/icons/apple-touch-icon.png" alt="Geinz" width="64" height="64" decoding="async"></div>
       <h2>Ingreso de trabajadores</h2>
       <p>Alias del negocio, usuario y contraseña</p>
       <input id="mzAlias" type="text" placeholder="Alias del negocio (ej. granchifacentral2710)" class="field-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -46,6 +49,9 @@
       <input id="mzPin" type="password" placeholder="Contraseña" class="field-input" autocomplete="current-password">
       <p id="mzError" class="hidden mz-err"></p>
       <button id="mzLoginBtn" class="btn-primary">Entrar</button>
+      <button id="mzRec" type="button" class="btn-ghost mz-inst">Entrar con PIN o patrón</button>
+      <button id="mzOlv" type="button" class="mz-lnk">Olvidé mi cuenta</button>
+      <button id="mzInstalar" type="button" class="btn-ghost mz-inst">⬇ Instalar acceso directo</button>
     </div>
   </div>
 
@@ -53,14 +59,18 @@
   <div id="app" class="hidden">
     <header class="mz-top">
       <div class="mz-top-in">
-        <div class="mz-avatar">🧑‍🍳</div>
+        <div class="mz-avatar" id="mzLogo"><svg class="mz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></div>
         <div class="mz-who">
           <b>Modo Mozo</b>
-          <small>Atendiendo: <span id="mozoActivoNombre">—</span></small>
+          <div class="mz-meta">
+            <span class="mz-live" id="mzLive"><i></i><span id="mzLiveT">En vivo</span></span>
+            <span aria-hidden="true">·</span>
+            <span class="mz-nm" id="mzNegocio">—</span>
+            <span class="mz-tag" id="mozoActivoNombre">—</span>
+          </div>
         </div>
-        <button id="btnTema" class="mz-icon-btn" title="Tema">🌙</button>
-        <button id="btnSonido" class="mz-icon-btn" title="Sonido">🔔</button>
-        <button id="btnCambiarMozo" class="mz-text-btn">Salir</button>
+        <button id="btnTema" class="mz-icon-btn" title="Tema" aria-label="Cambiar tema">🌙</button>
+        <button id="btnAjustes" class="mz-icon-btn" title="Ajustes" aria-label="Ajustes y avisos"><svg class="mz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
       </div>
     </header>
 
@@ -110,7 +120,7 @@
       <div id="mesaGrid" class="mz-grid"></div>
 
       <div id="emptyMesas" class="hidden mz-empty">
-        <div class="big">🍽️</div>
+        <div class="big"><svg class="mz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></div>
         <div>No hay mesas para mostrar</div>
       </div>
     </main>
@@ -263,6 +273,63 @@
             <span id="btn-confirm-action-label">Sí, continuar</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ajustes: apariencia, sonido, avisos, instalación -->
+  <div class="overlay" id="overlay-ajustes">
+    <div class="mz-sheet">
+      <div class="mz-grabber-zone"><div class="mz-grabber"></div></div>
+      <div class="mz-sheet-head">
+        <div class="mz-head-row">
+          <div class="mz-grow">
+            <h2>Ajustes</h2>
+            <p id="ajSub">—</p>
+          </div>
+          <button data-close="overlay-ajustes" class="mz-x" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+      <div class="mz-body">
+        <div class="mz-card">
+          <span class="mz-label">Apariencia</span>
+          <div class="mz-seg" id="ajTema" role="group" aria-label="Apariencia">
+            <button type="button" data-t="auto">Auto</button>
+            <button type="button" data-t="light">☀️ Claro</button>
+            <button type="button" data-t="dark">🌙 Oscuro</button>
+          </div>
+        </div>
+        <div class="mz-card" id="ajSonido">
+          <span class="mz-label">Sonido</span>
+          <p class="mz-hint">Suena dentro de la app cuando llega un pedido, un llamado o algo listo.</p>
+          <button id="btnSonido" type="button" class="mz-btn mz-btn-soft">🔔 Sonido: <b id="sonidoEstado">Activado</b></button>
+        </div>
+        <div class="mz-card" id="ajAvisos">
+          <span class="mz-label">Avisos en este dispositivo</span>
+          <p class="mz-hint">Te llega una notificación aunque tengas la pantalla apagada: llamados de mesa, pedidos nuevos y pedidos listos.</p>
+          <button id="btnAvisos" type="button" class="mz-btn mz-btn-soft">Activar avisos en este dispositivo</button>
+          <p class="mz-hint mz-hint-c" id="avisoMsg"></p>
+        </div>
+        <div class="mz-card" id="ajApp">
+          <span class="mz-label">Aplicación</span>
+          <p class="mz-hint">Instala el acceso directo para entrar con un toque, o actualiza si algo no se ve bien.</p>
+          <div class="mz-row">
+            <button id="btnInstalar" type="button" class="mz-btn mz-btn-soft">⬇ Instalar</button>
+            <button id="btnRecargar" type="button" class="mz-btn mz-btn-soft">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div class="mz-card" id="ajRecBox">
+          <span class="mz-label">Recuperación</span>
+          <p class="mz-hint" id="rcT">Revisando…</p>
+          <button id="rcB" type="button" class="mz-btn mz-btn-soft" disabled>…</button>
+          <button id="rcQ" type="button" class="mz-btn mz-btn-danger hidden" style="margin-top:8px">Quitar PIN o patrón</button>
+        </div>
+        <div class="mz-card" id="ajCuentaBox">
+          <span class="mz-label">Cuenta Geinz</span>
+          <p class="mz-hint" id="ajCuenta">—</p>
+          <button id="btnCuentaGeinz" type="button" class="mz-btn mz-btn-soft">Cambiar de cuenta</button>
+        </div>
+        <button id="btnCambiarMozo" type="button" class="mz-btn mz-btn-danger">Salir del Modo Mozo</button>
       </div>
     </div>
   </div>

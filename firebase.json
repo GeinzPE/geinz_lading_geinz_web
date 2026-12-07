@@ -43,8 +43,14 @@
       }
     ],
     "rewrites": [
+      {
+        "source": "/dasboard/p/**",
+        "destination": "/dasboard/panel_perfil.html"
+      },
       { "source": "/perfil/*/insumos/*", "destination": "/insumos.html" },
       { "source": "/insumos/*", "destination": "/insumos.html" },
+      { "source": "/perfil/*/produccion", "destination": "/produccion/produccion.html" },
+      { "source": "/produccion", "destination": "/produccion/produccion.html" },
       { "source": "/perfil/*/carrito", "destination": "/carrito/carrito.html" },
       { "source": "/perfil/*/carrito-oferta", "function": "carritoShare" },
       { "source": "/carrito", "destination": "/carrito/carrito.html" },
@@ -109,7 +115,7 @@
       { "source": "/pedido/**", "destination": "/pedidos/pedidos.html" },
       {
         "source": "/perfil/*/trabajadores",
-        "destination": "/pedidos/mozo.html"
+        "destination": "/mozo/mozo.html"
       },
       { "source": "/trabajadores", "destination": "/mozo/mozo.html" },
       {

@@ -1,0 +1,774 @@
+/* ═══════════════════════════════════════════════════════════════
+   PERFIL DEL NEGOCIO · capa final de diseño (v2)
+   Estilo «Ajustes» de Apple sobre NEGRO PURO, a pantalla completa.
+   - Solo estilos: no cambia ids, clases ni lógica.
+   - Va DESPUÉS de perfil-pulido.css.
+   - Rendimiento: sin animaciones infinitas costosas, sin desenfoques
+     en móvil, solo transform/opacity en lo que se mueve.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Negro puro + grises neutros (sin tinte morado) */
+  --ap-bg: #000;
+  --ap-card: #0a0a0a;
+  --ap-card-hi: #111;
+  --ap-fill: rgba(255, 255, 255, .05);
+  --ap-fill-2: rgba(255, 255, 255, .08);
+  --ap-line: rgba(255, 255, 255, .08);
+  --ap-hair: rgba(255, 255, 255, .06);
+  --ap-text: #f5f5f7;
+  --ap-dim: #a1a1aa;
+  --ap-faint: #71717a;
+  --ap-accent: #7c4dff;
+  --ap-accent-soft: rgba(124, 77, 255, .14);
+  --ap-accent-line: rgba(124, 77, 255, .45);
+  --ap-ok: #30d158;
+  --ap-ease: cubic-bezier(.32, .72, 0, 1);
+
+  /* Las variables del CSS base también pasan a negro neutro */
+  --bg: #000;
+  --surface: #0a0a0a;
+  --surface2: #111;
+  --surface3: #181818;
+  --border: rgba(255, 255, 255, .08);
+  --border-light: rgba(255, 255, 255, .08);
+  --border2: rgba(255, 255, 255, .08);
+  --border3: rgba(255, 255, 255, .14);
+  --pf-card: #0a0a0a;
+  --pf-card-2: rgba(255, 255, 255, .05);
+  --pf-line: rgba(255, 255, 255, .08);
+  --pf-line-2: rgba(255, 255, 255, .06);
+  --pf-dim: #a1a1aa;
+  --pf-faint: #71717a;
+}
+
+html,
+html body {
+  background: #000 !important;
+}
+html body {
+  color: var(--ap-text);
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ Rendimiento ═══ */
+html body .page-grid > *,
+html body .row-4 > * {
+  -webkit-animation: none !important;
+  animation: none !important;
+}
+html body .btn-renovar { -webkit-animation: none !important; animation: none !important; }
+html body .cat-chip { transition: background-color .15s, border-color .15s, color .15s, transform .12s var(--ap-ease); }
+html body .copy-btn { transition: background-color .15s, color .15s, transform .12s var(--ap-ease); }
+
+/* ═══ Tipografía ═══ */
+html body .form-section-title,
+html body .expand-header-title,
+html body .exp-title {
+  font-family: 'Sora', 'DM Sans', system-ui, sans-serif;
+  text-shadow: none;
+  color: var(--ap-text);
+}
+
+/* ═══ Superficies: todas negras y neutras ═══ */
+html body .profile-top-row,
+html body .expand-section,
+html body #card-account,
+html body .exp-card {
+  background: var(--ap-card) !important;
+  border: 1px solid var(--ap-line) !important;
+  box-shadow: none !important;
+}
+html body .expand-header,
+html body .exp-header,
+html body .expand-body,
+html body .exp-body,
+html body .form-section {
+  background: transparent !important;
+}
+
+/* ═══ Controles ═══ */
+
+/* Interruptor tipo iOS */
+html body .switch { flex: none; width: 50px; height: 30px; }
+html body .slider {
+  border-radius: 99px;
+  background: #39393d;
+  transition: background-color .25s var(--ap-ease);
+}
+html body .slider:before {
+  width: 26px;
+  height: 26px;
+  left: 2px;
+  bottom: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+  transition: transform .3s var(--ap-ease);
+}
+html body input:checked + .slider { background: var(--ap-accent); }
+html body input:checked + .slider:before { transform: translateX(20px); }
+html body .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(124, 77, 255, .45); }
+
+/* Campos */
+html body .form-label {
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ap-dim);
+}
+html body .form-input {
+  min-height: 48px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--ap-line);
+  background: #141414;
+  font-size: 15.5px;
+  color: var(--ap-text);
+}
+html body .form-input:hover { border-color: rgba(255, 255, 255, .14); }
+html body .form-input:focus {
+  background: #0d0d0d;
+  border-color: var(--ap-accent);
+  box-shadow: 0 0 0 4px rgba(124, 77, 255, .18);
+}
+html body .form-input::placeholder,
+html body .contact-val::placeholder { color: #55555c; }
+html body .field-hint {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ap-faint);
+}
+html body .form-field { margin-bottom: 16px; }
+html body .subcat-label {
+  margin: 22px 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ap-dim);
+}
+
+/* Botón principal */
+html body .field-save-btn {
+  min-height: 50px;
+  border-radius: 14px;
+  background: var(--ap-accent);
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 650;
+  transition: transform .12s var(--ap-ease), filter .15s, opacity .2s;
+}
+html body .field-save-btn:hover { filter: brightness(1.1); }
+html body .field-save-btn:active { transform: scale(.97); }
+
+/* Chips de categoría */
+html body .cat-selector { gap: 8px; }
+html body .cat-chip {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--ap-line);
+  background: #141414;
+  color: var(--ap-dim);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+html body .cat-chip:hover:not(.selected) { border-color: rgba(255, 255, 255, .2); color: #fff; }
+html body .cat-chip:active { transform: scale(.96); }
+html body .cat-chip.selected {
+  background: var(--ap-accent);
+  border-color: var(--ap-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Filas de ajustes */
+html body .contact-item { gap: 14px; min-height: 60px; border-bottom-color: var(--ap-hair); }
+html body .contact-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--ap-text); }
+html body .contact-text > div:not(.contact-name) { color: var(--ap-faint); font-size: 12.5px; }
+html body .contact-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #161616;
+  border: 0;
+}
+html body .contact-icon-wrap img { width: 34px !important; height: 34px !important; }
+html body .contact-val { font-size: 15px; color: var(--ap-dim); }
+html body .contact-val:hover { background: rgba(255, 255, 255, .04); }
+html body .contact-val:focus { color: var(--ap-text); background: #0d0d0d; }
+
+/* Copiar ID */
+html body .copy-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--ap-fill-2);
+  color: var(--ap-dim);
+}
+html body .copy-btn:hover { background: var(--ap-accent); color: #fff; }
+html body .copy-btn:active { transform: scale(.92); }
+
+/* Íconos de sección sobre negro */
+html body .expand-header-icon,
+html body .exp-icon {
+  background: #161616 !important;
+  border: 0 !important;
+}
+
+/* ═══ Fotos ═══ */
+html body .photo-grid { gap: 10px; }
+html body .photo-grid > * {
+  border-radius: 16px;
+  border: 1.5px dashed rgba(255, 255, 255, .13);
+  background: #0f0f0f;
+}
+html body .photo-grid > *:hover { border-color: var(--ap-accent-line); background: rgba(124, 77, 255, .06); }
+html body .expand-section_Data {
+  border-radius: 20px !important;
+  border: 1px solid var(--ap-line) !important;
+  background: #050505 !important;
+}
+html body .expand-section_Data > .expand-header .expand-header-title { font-size: 15.5px; }
+
+/* ═══ Métodos de pago: cada método es UNA tarjeta ═══ */
+html body .pay-method-block {
+  border: 1px solid var(--ap-line) !important;
+  border-radius: 20px !important;
+  background: #050505 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+html body .pay-method-block:has(.pay-method-details.open) { border-color: rgba(255, 255, 255, .14) !important; }
+html body .pay-method {
+  min-height: 68px;
+  padding: 13px 16px !important;
+  gap: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--ap-line);
+  background: #050505;
+}
+html body .pay-method:hover { background: #0b0b0b; border-color: var(--ap-line); }
+html body .pay-method-block > .pay-method {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html body .pay-name { font-size: 15.5px; font-weight: 650; color: var(--ap-text); letter-spacing: -0.01em; }
+html body .pay-icon-img { width: 40px; height: 40px; border-radius: 11px; padding: 5px; }
+html body .pay-method-details {
+  margin: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--ap-hair) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html body .pay-method-details.open { padding: 16px !important; }
+html body .pay-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #111;
+}
+html body .pay-qr-preview {
+  flex: none;
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  border: 0 !important;
+  cursor: pointer;
+}
+html body .pay-qr-preview img { width: 100%; height: 100%; object-fit: cover; }
+html body .pay-qr-text { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ap-dim); }
+
+/* ═══ Ubicación ═══ */
+html body #btnUbicacionActual {
+  border: 1px solid var(--ap-line) !important;
+  background: #141414 !important;
+  color: var(--ap-text) !important;
+  font-weight: 600 !important;
+  border-radius: 14px !important;
+}
+html body #btnUbicacionActual:hover { background: #1a1a1a !important; }
+html body .map-wrapper,
+html body #mapBoxPerfil { border-radius: 18px; overflow: hidden; }
+html body .addr-suggest { background: #0d0d0d; border-color: var(--ap-line); }
+html body .addr-suggest-item:hover { background: #1a1a1a; }
+
+/* ═══ Días especiales y horario ═══ */
+html body .de-card {
+  border-radius: 18px;
+  border: 1px solid var(--ap-line);
+  background: #050505;
+}
+html body .de-card.de-hoy,
+html body #scheduleBody .hoy {
+  border: 1px solid var(--ap-accent) !important;
+  background: rgba(124, 77, 255, .08) !important;
+  box-shadow: none !important;
+}
+html body .hoy-badge { border-radius: 6px; padding: 2px 7px; font-size: 10px; letter-spacing: .04em; }
+
+/* Estado del horario */
+html body #horario-estado:empty { display: none; }
+html body #horario-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: #141414;
+  border: 1px solid var(--ap-hair);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ap-dim);
+}
+
+/* ═══ Cabecera: logo + información básica ═══ */
+html body .profile-top-row { position: relative; }
+html body .profile-top-row .form-section {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html body .form-section-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+}
+html body .profile-top-row .profile-avatar {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #141414;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1);
+  transition: transform .2s var(--ap-ease);
+}
+html body .profile-top-row .profile-avatar:active { transform: scale(.97); }
+html body .profile-top-row .profile-avatar .avatar-img { object-fit: cover; }
+html body .profile-top-row .profile-avatar::after {
+  content: "";
+  inset: auto 8px 8px auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E") center / 17px no-repeat;
+  border: 1px solid rgba(255, 255, 255, .18);
+}
+html body .profile-avatar-placeholder { background: #141414; font-size: 44px; }
+
+/* ═══ Cuenta ═══ */
+html body #card-account .exp-icon { width: 42px; height: 42px; border-radius: 12px; }
+html body #card-account .exp-divider { display: none; }
+html body #card-account .exp-content {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 28px !important;
+  row-gap: 0 !important;
+  padding: 4px 0 0;
+}
+html body #card-account .balance-title,
+html body #card-account .balance-big {
+  grid-column: 1 / -1 !important;
+  margin: 0 !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+  border-left: 0 !important;
+  background: #0f0b1c;
+}
+html body #card-account .balance-title {
+  grid-row: 1 !important;
+  align-self: stretch !important;
+  padding-top: 20px !important;
+  border-radius: 20px 20px 0 0;
+  font: 600 13px 'DM Sans', sans-serif;
+  color: #b9a6ff;
+}
+html body #card-account .balance-big {
+  grid-row: 2 !important;
+  align-self: stretch !important;
+  padding-top: 6px;
+  padding-bottom: 22px;
+  border-radius: 0 0 20px 20px;
+  margin-bottom: 14px !important;
+}
+html body #card-account .balance-num {
+  font: 800 52px/1 'Sora', sans-serif;
+  letter-spacing: -0.05em;
+  color: #fff;
+}
+html body #card-account .balance-img { width: 36px; height: 36px; }
+html body #card-account .action-container {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  padding: 0 !important;
+  margin: 0 0 12px !important;
+  border-left: 0 !important;
+}
+html body .btn-renovar {
+  min-height: 50px;
+  border-radius: 14px;
+  background: #ff453a;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 650;
+}
+html body .btn-renovar:hover { transform: none; filter: brightness(1.08); box-shadow: none; }
+html body .btn-renovar:active { transform: scale(.97); }
+html body #card-account .exp-content > .field {
+  grid-column: auto !important;
+  min-height: 54px;
+  padding: 12px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ap-hair) !important;
+}
+html body #card-account .exp-content > .field:last-of-type { border-bottom: 0 !important; }
+html body #card-account .field-label { font-size: 15px; color: var(--ap-dim); }
+html body #card-account .field-value {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ap-text);
+}
+html body #card-account .field-value.purple { color: #ffd60a; }
+html body #card-account #user-id {
+  font: 500 13px ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  color: var(--ap-dim);
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .dot-pulse { background: var(--ap-ok); width: 8px; height: 8px; margin-right: 6px; }
+html body .renewal-label { font-size: 12.5px; }
+
+/* ═══════════════════════════════════════════
+   PC (≥1024px): menú lateral de alto completo + contenido a todo el ancho
+   ═══════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  html body .page-grid {
+    grid-template-columns: 250px minmax(0, 1fr) !important;
+    grid-template-rows: auto 1fr !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    gap: 20px 24px !important;
+    padding: 24px 28px 64px !important;
+  }
+
+  /* Menú lateral: ocupa la columna izquierda entera y se queda fijo */
+  html body .pc-tabs {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    align-self: start !important;
+    position: sticky !important;
+    top: 24px !important;
+    padding: 10px !important;
+    gap: 2px !important;
+    border-radius: 24px !important;
+    background: var(--ap-card) !important;
+    border: 1px solid var(--ap-line) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html body .pc-tab {
+    min-height: 48px;
+    padding: 8px 12px 8px 8px !important;
+    gap: 12px !important;
+    border-radius: 14px !important;
+    color: var(--ap-dim) !important;
+    font: 600 14.5px 'DM Sans', sans-serif !important;
+    letter-spacing: -0.01em;
+    transition: background-color .15s, color .15s, transform .12s var(--ap-ease) !important;
+  }
+  html body .pc-tab:hover { background: rgba(255, 255, 255, .05) !important; color: #fff !important; }
+  html body .pc-tab:active { transform: scale(.98); opacity: 1; }
+  html body .pc-tab img {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 6px !important;
+    border-radius: 10px !important;
+    background: #161616 !important;
+  }
+  html body .pc-tab.activa {
+    background: #161616 !important;
+    color: #fff !important;
+    box-shadow: inset 3px 0 0 var(--ap-accent) !important;
+  }
+  html body .pc-tab.activa img { background: var(--ap-accent) !important; }
+
+  /* Cabecera en la columna derecha */
+  html body .page-grid > .profile-top-row {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: 176px minmax(0, 1fr) !important;
+    gap: 32px !important;
+    align-items: start !important;
+    padding: 28px 32px !important;
+    border-radius: 28px !important;
+  }
+  html body .profile-top-row .profile-avatar {
+    order: 0 !important;
+    width: 176px !important;
+    height: 176px !important;
+    border-radius: 32px !important;
+    cursor: pointer;
+  }
+  html body .profile-top-row .profile-avatar:hover { transform: scale(1.015); }
+  html body .profile-top-row .form-section {
+    order: 1 !important;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    column-gap: 16px;
+    align-content: start;
+  }
+  html body .profile-top-row .form-section > .form-section-title,
+  html body .profile-top-row .form-section > #horario-estado { grid-column: 1 / -1; }
+  html body .profile-top-row .form-section > #horario-estado { justify-self: start; }
+  html body .profile-top-row .form-field:has(#businessName) { grid-column: 1; grid-row: 2; }
+  html body .profile-top-row .form-field:has(#fieldAforo) { grid-column: 2; grid-row: 2; }
+  html body .profile-top-row .form-field:has(#businessDesc) { grid-column: 1 / -1; grid-row: 3; }
+  html body .profile-top-row .form-field { margin-bottom: 14px; }
+
+  /* Secciones en la columna derecha, a todo el ancho */
+  html body .page-grid > .wrapper,
+  html body .page-grid > .expand-section {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  html body .page-grid .expand-section,
+  html body .page-grid #card-account { border-radius: 28px !important; }
+  html body .page-grid .expand-section:hover,
+  html body .page-grid .exp-card:hover { border-color: var(--ap-line) !important; box-shadow: none !important; }
+
+  html body .page-grid .expand-section > .expand-header,
+  html body #card-account .exp-header {
+    padding: 28px 32px 6px !important;
+    gap: 16px;
+  }
+  html body .page-grid .expand-section > .expand-header .expand-header-icon {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+  }
+  html body .page-grid .expand-section > .expand-header .expand-header-title,
+  html body #card-account .exp-title {
+    font: 700 26px/1.15 'Sora', sans-serif !important;
+    letter-spacing: -0.04em !important;
+  }
+  html body .page-grid .expand-section > .expand-header .expand-header-sub { font-size: 14px; color: var(--ap-faint); margin-top: 4px; }
+  html body .page-grid .expand-section > .expand-body,
+  html body #card-account .exp-body { padding: 22px 32px 32px !important; }
+
+  /* Cuenta: datos a la izquierda, saldo a la derecha */
+  html body .page-grid #card-account .exp-content {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) !important;
+    column-gap: 48px !important;
+    align-items: start !important;
+  }
+  html body .page-grid #card-account .exp-content > .field { grid-column: 1 !important; }
+  html body .page-grid #card-account .balance-title,
+  html body .page-grid #card-account .balance-big,
+  html body .page-grid #card-account .action-container { grid-column: 2 !important; border-left: 0 !important; }
+  html body .page-grid #card-account .balance-title { grid-row: 1 !important; padding: 24px 26px 0 !important; }
+  html body .page-grid #card-account .balance-big {
+    grid-row: 2 / span 2 !important;
+    align-self: start !important;
+    padding: 8px 26px 26px !important;
+    margin: 0 !important;
+  }
+  html body .page-grid #card-account .action-container {
+    grid-row: 4 / span 2 !important;
+    align-self: start !important;
+    margin: 12px 0 0 !important;
+  }
+
+  /* Fotos: dos bloques lado a lado */
+  html body #expFotos > .expand-body { gap: 16px !important; }
+  html body #expFotos .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+  /* Contacto: tarjetas que se reparten según el ancho */
+  html body #expContacto .card {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 12px !important;
+  }
+  html body #expContacto .contact-item {
+    padding: 12px 16px !important;
+    border: 1px solid var(--ap-line) !important;
+    border-radius: 18px;
+    background: #050505;
+  }
+
+  /* Pagos: tarjetas que se reparten según el ancho */
+  html body #expPagos .pay-methods {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+    gap: 14px !important;
+    align-items: start !important;
+  }
+  html body #expPagos .pay-methods > .pay-method { grid-column: auto !important; order: 99; }
+
+  /* Categoría */
+  html body #expCategoria > .expand-body { max-width: none !important; }
+
+  /* Colores: dos columnas en pantallas anchas */
+  html body #expColores > .expand-body { max-width: 760px !important; }
+  html body #expColores .contact-item,
+  html body #expDiasEspeciales > .expand-body > .contact-item {
+    padding: 12px 16px !important;
+    border: 1px solid var(--ap-line) !important;
+    border-radius: 18px;
+    background: #050505;
+  }
+  html body #expDiasEspeciales > .expand-body > .contact-item { margin-bottom: 16px !important; }
+  html body #diasEspecialesList { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; }
+
+  /* Ubicación: mapa más alto */
+  html body #mapBoxPerfil { min-height: 420px; }
+
+  /* Scrollbars discretas */
+  html body .row-4::-webkit-scrollbar-thumb,
+  html body #scheduleBody::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); }
+  html body #scheduleBody { scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+}
+
+/* ═══════════════════════════════════════════
+   MÓVIL / TABLET (<1024px): lista agrupada tipo iOS
+   ═══════════════════════════════════════════ */
+@media (max-width: 1023px) {
+  html body .page-grid {
+    max-width: none !important;
+    padding: 12px 12px calc(40px + env(safe-area-inset-bottom)) !important;
+    gap: 10px !important;
+  }
+
+  html body .profile-top-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 18px !important;
+    padding: 22px 16px 18px !important;
+    margin: 0 0 4px !important;
+    border-radius: 24px !important;
+  }
+  html body .profile-top-row .profile-avatar {
+    width: 116px !important;
+    height: 116px !important;
+    min-height: 0 !important;
+    border-radius: 30px !important;
+  }
+  html body .profile-top-row .form-section { width: 100%; }
+  html body .profile-top-row .form-section-title { text-align: center; font-size: 18px; margin-bottom: 14px; }
+  html body .profile-top-row .form-field { margin-bottom: 14px; }
+  html body .profile-top-row #horario-estado { display: flex; justify-content: center; }
+  html body .profile-top-row #horario-estado:empty { display: none; }
+
+  html body .expand-section,
+  html body #card-account { border-radius: 22px !important; }
+  html body .wrapper,
+  html body .cards-stack { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+  html body .expand-header,
+  html body #card-account .exp-header {
+    min-height: 68px;
+    padding: 12px 14px 12px 12px !important;
+    gap: 13px !important;
+  }
+  html body .expand-header:active,
+  html body #card-account .exp-header:active { background: rgba(255, 255, 255, .04) !important; transform: none !important; }
+  html body .expand-header-icon,
+  html body #card-account .exp-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 13px !important;
+  }
+  html body .expand-header-title,
+  html body #card-account .exp-title { font-size: 16.5px !important; font-weight: 650 !important; letter-spacing: -0.025em !important; }
+  html body .expand-header-sub { font-size: 12.5px !important; color: var(--ap-faint) !important; }
+
+  /* Flecha que gira */
+  html body .expand-arrow {
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 0 !important;
+    background: #161616;
+  }
+  html body .expand-arrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--ap-dim);
+    border-bottom: 2px solid var(--ap-dim);
+    transform: translateY(-2px) rotate(45deg);
+  }
+  html body #card-account .chevron { background: #161616 !important; border: 0 !important; }
+  html body #card-account .chevron svg { stroke: var(--ap-dim); }
+
+  html body .expand-section > .expand-body.open,
+  html body .expand-section > .expand-body.cm-anim { padding-left: 14px !important; padding-right: 14px !important; }
+  html body .expand-section > .expand-body.open { padding-top: 4px !important; padding-bottom: 18px !important; border: 0 !important; }
+  html body #card-account .exp-content { padding: 4px 14px 14px !important; }
+
+  /* Apertura más corta */
+  html body .expand-body {
+    transition: height .3s var(--ap-ease), padding-top .3s var(--ap-ease), padding-bottom .3s var(--ap-ease), opacity .2s ease, visibility 0s !important;
+  }
+  html body .expand-body.cm-c {
+    transition: height .3s var(--ap-ease), padding-top .3s var(--ap-ease), padding-bottom .3s var(--ap-ease), opacity .18s ease, visibility 0s linear .3s !important;
+  }
+  html body .expand-arrow,
+  html body .chevron { transition: transform .3s var(--ap-ease) !important; }
+
+  html body .expand-section_Data { margin-top: 12px !important; }
+  html body .expand-section_Data:first-child { margin-top: 0 !important; }
+  html body #expContacto .contact-item { padding: 10px 0 !important; min-height: 62px; }
+  html body #expPagos .pay-methods { gap: 10px !important; }
+
+  /* Sin desenfoques en móvil */
+  html body .modal-overlay,
+  html body .cm-overlay,
+  html body .mobile-menu-overlay {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html body .cm-overlay { background: rgba(0, 0, 0, .85); }
+  html body .cm-box { background: #0d0d0d; border-color: var(--ap-line); }
+}
+
+@media (max-width: 380px) {
+  html body .page-grid { padding-left: 8px !important; padding-right: 8px !important; }
+  html body #card-account .balance-num { font-size: 44px; }
+}
+
+/* ═══ Accesibilidad ═══ */
+@media (prefers-reduced-motion: reduce) {
+  html body .expand-body,
+  html body .expand-body.cm-c { transition: opacity .15s ease !important; }
+  html body .profile-top-row .profile-avatar,
+  html body .slider,
+  html body .slider:before { transition: none !important; }
+}
+@media (prefers-contrast: more) {
+  :root { --ap-line: rgba(255, 255, 255, .22); --ap-hair: rgba(255, 255, 255, .16); --ap-faint: #b4b4bb; }
+}

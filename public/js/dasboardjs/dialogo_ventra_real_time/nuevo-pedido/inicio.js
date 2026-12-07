@@ -58,7 +58,12 @@ export const NP_INICIO = {
       ?.addEventListener("click", () => this.refrescar());
     document
       .getElementById("npConfirmarBtn")
-      ?.addEventListener("click", () => this.confirmar());
+      ?.addEventListener("click", () =>
+        this.confirmar(
+          null,
+          !!document.getElementById("npEmitirComprobante")?.checked,
+        ),
+      );
 
     // ── Catálogo ──
     document.getElementById("npGrid")?.addEventListener("click", (e) => {
