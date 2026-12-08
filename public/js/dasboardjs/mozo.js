@@ -1,7 +1,8 @@
 import { app, db } from "../db/db.js";
 import { exigirSesion, usuarioGeinz, cerrarSesionGeinz, dialogoGeinz } from "/js/acceso/acceso_geinz.js";
 import { tomarCandado, vigilarCandado, liberarCandado, avisarCerrado } from "/js/sesion/un_dispositivo.js";
-import { verificarRecuperacion, crearRecuperacion, abrirWhatsAppRecuperacion } from "/js/sesion/recuperacion.js";
+import { verificarRecuperacion, crearRecuperacion, abrirWhatsAppRecuperacion, pedirSecreto, hashSecreto } from "/js/sesion/recuperacion.js";
+import { negocio as negocioRol, rolLogin, rolRenovar, rolSalir, rolSecretoTipo, rolEntrarConSecreto } from "/js/sesion/roles_api.js";
 import { tiendaDoc, tiendaSubDoc, tiendaSubCol, setUbicacion } from "../rutas/rutas.js";
 import {
   abrirModalComprobante,
@@ -721,7 +722,10 @@ function visibleParaMozo(m) {
 const SES_KEY = "mozo_sess";
 let aliasSesion = null;
 
-const rolesColRef = () => tiendaSubCol(localidad, "tiendas", tiendaId, "roles");
+// "roles" (con contraseñas) ya no se lee desde el navegador. Se usa la copia pública "perfiles_rol"
+// (candado de 1 dispositivo y PIN/patrón); el login lo verifica el servidor.
+const rolesColRef = () => tiendaSubCol(localidad, "tiendas", tiendaId, "perfiles_rol");
+const NEGM = () => negocioRol(tiendaId, localidad);
 const hashPass = async (p) =>
   [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p)))]
     .map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -809,25 +813,27 @@ async function loginMozo() {
     if (!t) return fallo("No existe un negocio con ese alias");
     fijarTienda(t);
 
-    const h = await hashPass(pass);
-    const snap = await getDocs(
-      query(rolesColRef(), where("usuario", "==", usuario)),
-    );
-    const d = snap.docs.find((x) => x.data().passwordHash === h);
-    if (!d) return fallo("Usuario o contraseña incorrectos");
-    if (!permisoMozo(d.data()))
+    // El servidor verifica usuario y contraseña (el navegador ya no los compara)
+    let r;
+    try { r = await rolLogin(NEGM(), usuario, pass); }
+    catch (e) { return fallo(e.code === "resource-exhausted" ? e.message : "Usuario o contraseña incorrectos"); }
+    if (!permisoMozo({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) {
+      rolSalir(NEGM());
       return fallo("Tu cuenta no tiene permiso de Mozo");
+    }
     // Un usuario = un dispositivo: si está abierto en otro, se pregunta antes de cerrarlo
-    if (!(await tomarCandado(doc(rolesColRef(), d.id), { quien: "Este usuario", olvide: { alias, usuario } })))
+    if (!(await tomarCandado(doc(rolesColRef(), r.roleId), { quien: "Este usuario", olvide: { alias, usuario } }))) {
+      rolSalir(NEGM());
       return fallo("Sesión no iniciada: ese usuario sigue abierto en otro dispositivo.");
+    }
 
     localStorage.setItem(
       SES_KEY,
-      JSON.stringify({ id: d.id, hash: h, tienda: t, uid: usuarioGeinz()?.uid || "" }),
+      JSON.stringify({ id: r.roleId, hash: "srv", tienda: t, uid: usuarioGeinz()?.uid || "" }),
     );
     try { localStorage.setItem("mozo_alias", alias); } catch {}
     ponerManifest(alias);
-    seleccionarMozo(d.id, d.data().nombre);
+    seleccionarMozo(r.roleId, r.nombre);
   } catch (e) {
     console.error(e);
     fallo("No se pudo iniciar sesión");
@@ -845,12 +851,10 @@ async function restaurarSesion() {
       return false;
     }
     fijarTienda(s.tienda);
+    // El servidor confirma que el rol sigue activo y renueva su acceso
+    try { await rolRenovar(NEGM(), s.id); } catch { localStorage.removeItem(SES_KEY); return false; }
     const d = await getDoc(doc(rolesColRef(), s.id));
-    if (
-      !d.exists() ||
-      !permisoMozo(d.data()) ||
-      d.data().passwordHash !== s.hash
-    ) {
+    if (!d.exists() || !permisoMozo(d.data())) {
       localStorage.removeItem(SES_KEY);
       return false;
     }
@@ -881,18 +885,19 @@ async function loginMozoRec() {
     const t = await resolverAlias(alias);
     if (!t) return fallo("No existe un negocio con ese alias");
     fijarTienda(t);
-    const snap = await getDocs(query(rolesColRef(), where("usuario", "==", usuario)));
-    if (!snap.docs.length) return fallo("No encontramos ese usuario en el negocio");
-    const d = snap.docs.find((x) => x.data().recuperacion?.hash && permisoMozo(x.data()));
-    if (!d) return fallo("Ese usuario no tiene PIN ni patrón. Usa «Olvidé mi cuenta».");
-    const ok = await verificarRecuperacion(d.data(), d.id, { titulo: "Entrar con PIN o patrón", olvide: { alias, usuario } });
-    if (ok !== true) return;
-    if (!(await tomarCandado(doc(rolesColRef(), d.id), { quien: "Este usuario", yaVerificado: true })))
-      return fallo("Sesión no iniciada: ese usuario sigue abierto en otro dispositivo.");
-    localStorage.setItem(SES_KEY, JSON.stringify({ id: d.id, hash: d.data().passwordHash, tienda: t, uid: usuarioGeinz()?.uid || "" }));
+    let info;
+    try { info = await rolSecretoTipo(NEGM(), usuario); } catch { return fallo("Ese usuario no tiene PIN ni patrón. Usa «Olvidé mi cuenta»."); }
+    const secreto = await pedirSecreto({ tipo: info.tipo, titulo: "Entrar con PIN o patrón", olvide: { alias, usuario } });
+    if (secreto === null) return;
+    let r;
+    try { r = await rolEntrarConSecreto(NEGM(), usuario, await hashSecreto(info.roleId, secreto)); }
+    catch (e) { return fallo(e.message || "PIN o patrón incorrecto"); }
+    if (!permisoMozo({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) { rolSalir(NEGM()); return fallo("Tu cuenta no tiene permiso de Mozo"); }
+    if (!(await tomarCandado(doc(rolesColRef(), r.roleId), { quien: "Este usuario", yaVerificado: true }))) { rolSalir(NEGM()); return fallo("Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."); }
+    localStorage.setItem(SES_KEY, JSON.stringify({ id: r.roleId, hash: "srv", tienda: t, uid: usuarioGeinz()?.uid || "" }));
     try { localStorage.setItem("mozo_alias", alias); } catch {}
     ponerManifest(alias);
-    seleccionarMozo(d.id, d.data().nombre);
+    seleccionarMozo(r.roleId, r.nombre);
   } catch (e) {
     console.error(e);
     fallo("No se pudo iniciar sesión");
@@ -951,6 +956,7 @@ on("btnCambiarMozo", "click", async () => {
   await desactivarDispositivo();
   desvigilarRol?.();
   if (mozoActivo?.id && mozoActivo.id !== "admin") await liberarCandado(doc(rolesColRef(), mozoActivo.id));
+  rolSalir(NEGM());
   localStorage.removeItem(SES_KEY);
   if (r === "todo") return cerrarSesionGeinz();
   location.reload();

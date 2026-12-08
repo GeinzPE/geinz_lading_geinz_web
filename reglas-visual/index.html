@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Permisos de Geinz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0a0a0f; --panel:#12121a; --card:#171722; --line:#262634; --tx:#f2f2f7; --mut:#9a9ab0; --ac:#8b5cf6; --bad:#f87171; --rol:#f59e0b; --ease:cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+  button,select { font:inherit; color:inherit; cursor:pointer; }
+  code { background:#1c1c28; padding:1px 6px; border-radius:6px; font-size:12.5px; color:#c4b5fd; }
+
+  header { display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--line); background:rgba(18,18,26,.72); backdrop-filter:blur(20px) saturate(160%); position:relative; z-index:5; flex-wrap:wrap; }
+  header h1 { font-size:17px; letter-spacing:-.02em; margin:0 6px 0 0; line-height:1.15; }
+  header h1 small { display:block; font-weight:400; font-size:12px; letter-spacing:0; color:var(--mut); }
+  .seg { display:inline-flex; background:#1c1c28; border-radius:10px; padding:3px; }
+  .seg button { border:0; background:none; padding:6px 14px; border-radius:8px; color:var(--mut); transition:background .15s,color .15s; }
+  .seg button.on { background:#2d2d40; color:var(--tx); }
+  .sp { flex:1; }
+  .btn { background:#1f1f2d; border:1px solid var(--line); border-radius:10px; padding:7px 13px; transition:transform .1s,border-color .15s; }
+  .btn:hover { border-color:#4b4b66; } .btn:active { transform:scale(.97); } .btn:disabled { opacity:.4; cursor:default; }
+  .btn.pri { background:var(--ac); border-color:var(--ac); font-weight:600; }
+
+  main { flex:1; min-height:0; display:grid; grid-template-columns:300px 1fr; }
+  main.solo { grid-template-columns:1fr; } main.solo nav { display:none; }
+  nav { border-right:1px solid var(--line); background:var(--panel); overflow:auto; padding:12px; }
+  #detalle { overflow:auto; padding:22px clamp(16px,4vw,48px) 70px; }
+  .gt { font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--mut); margin:16px 8px 6px; }
+  .gt:first-child { margin-top:4px; }
+  .item { width:100%; display:flex; align-items:center; gap:8px; text-align:left; background:none; border:0; border-radius:10px; padding:8px 10px; transition:background .12s; }
+  .item:hover { background:#1b1b27; } .item.on { background:#2a2147; }
+  .item b { flex:1; font-weight:500; font-size:14px; min-width:0; }
+  .tag { font-size:11px; padding:2px 8px; border-radius:999px; white-space:nowrap; border:1px solid transparent; }
+  .tag.pub { color:#fbbf6a; background:#2b2010; border-color:#4a3414; } .tag.ses { color:#7dd3fc; background:#0f2330; border-color:#164055; }
+  .tag.eq { color:#fcd34d; background:#2a2008; border-color:#4a3a10; } .tag.dueno { color:#c4b5fd; background:#241a45; border-color:#4a3a85; } .tag.cer { color:var(--mut); background:#181821; border-color:var(--line); }
+  .tag.perm { color:#fcd34d; background:#2a2008; border-color:#4a3a10; }
+  .tag.sin { color:var(--mut); background:#181821; border-color:var(--line); }
+
+  .crumb { color:var(--mut); font-size:13px; margin-bottom:4px; }
+  h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.025em; line-height:1.1; margin:0 0 8px; }
+  h3 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin:26px 0 10px; }
+  .lead { color:var(--mut); max-width:66ch; margin:0 0 14px; }
+  .caja { border-radius:14px; padding:11px 15px; margin:0 0 12px; font-size:14px; border:1px solid; }
+  .caja.info { border-color:#2d3b57; background:#101a2b; color:#a9c4f5; }
+  .caja.nota { border-color:#4a3414; background:#231a0d; color:#fbbf6a; }
+  .caja.mal { border-color:#6b2a2a; background:#2a1414; color:#fca5a5; }
+  .flujo { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:14px; font-size:14px; }
+  .flujo i { color:var(--mut); font-style:normal; }
+
+  details.dato { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-bottom:10px; }
+  details.dato[open] { border-color:#3a3a52; }
+  details.dato > summary { list-style:none; cursor:pointer; padding:13px 16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  details.dato > summary::-webkit-details-marker { display:none; }
+  details.dato > summary::before { content:"›"; color:var(--mut); font-size:20px; line-height:1; transition:transform .15s; width:12px; }
+  details.dato[open] > summary::before { transform:rotate(90deg); }
+  .dn { font-weight:600; font-size:15.5px; letter-spacing:-.01em; flex:1; min-width:160px; }
+  .rolmini { display:flex; gap:4px; flex-wrap:wrap; }
+  .m { font-size:12px; padding:2px 8px; border-radius:999px; background:#1c1c28; color:#5d5d75; border:1px solid var(--line); }
+  .m.si { color:#fcd34d; background:#2a2008; border-color:#4a3a10; }
+  .cuerpo { padding:2px 16px 16px; }
+  .presets { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px; align-items:center; }
+  .presets span { color:var(--mut); font-size:13px; }
+  .chip { background:#1b1b28; border:1px solid var(--line); border-radius:999px; padding:5px 13px; font-size:13px; transition:transform .1s,border-color .15s; }
+  .chip:hover { border-color:var(--ac); } .chip:active { transform:scale(.96); }
+  .fila { display:grid; grid-template-columns:110px 1fr; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .fila .o b { display:block; font-size:15px; } .fila .o small { color:var(--mut); font-size:12px; }
+  .pills { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  .pill { display:flex; align-items:center; gap:7px; background:#101018; border:1.5px solid var(--line); border-radius:999px; padding:5px 12px 5px 8px; transition:transform .1s,border-color .15s,background .15s; font-size:13.5px; }
+  .pill:active { transform:scale(.96); }
+  .pill .sw { width:16px; height:16px; border-radius:50%; border:2px solid var(--col); flex:none; display:grid; place-items:center; }
+  .pill.on { border-color:var(--col); background:color-mix(in srgb,var(--col) 14%,#101018); }
+  .pill.on .sw { background:var(--col); }
+  .pill.on .sw::after { content:""; width:4px; height:8px; border:solid #0a0a0f; border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px); }
+  .rchip { display:inline-flex; align-items:center; gap:6px; background:#2a2008; border:1.5px solid var(--rol); color:#fcd34d; border-radius:999px; padding:4px 6px 4px 12px; font-size:13px; }
+  .rchip button { border:0; background:#00000040; color:inherit; width:18px; height:18px; border-radius:50%; line-height:1; padding:0; }
+  .rchip button:hover { background:#f8717155; }
+  .rchip.otro { }
+  select.add { background:#101018; border:1.5px dashed #5b4a1c; color:#fbbf6a; border-radius:999px; padding:5px 10px; font-size:13px; max-width:230px; }
+  .sep { width:1px; height:22px; background:var(--line); margin:0 4px; }
+
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:12px; color:var(--mut); font-weight:600; padding:8px; position:sticky; top:-22px; background:var(--bg); z-index:1; }
+  td { padding:7px 8px; border-top:1px solid var(--line); vertical-align:middle; }
+  tr.clic { cursor:pointer; } tr.clic:hover td { background:#13131c; }
+  tr.grp td { border-top:0; padding-top:20px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--mut); font-weight:600; }
+  .celda { width:74px; height:34px; border-radius:10px; border:1.5px solid var(--line); background:#101018; color:#4b4b60; display:grid; place-items:center; font-weight:700; transition:transform .1s,border-color .15s; }
+  .celda:hover { border-color:var(--rol); } .celda:active { transform:scale(.94); }
+  .celda.si { background:#2a2008; border-color:var(--rol); color:#fcd34d; }
+  .celda.pub { background:#1c1c28; border-style:dashed; color:#7a7a92; cursor:default; font-size:11px; font-weight:500; }
+  .dot { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:700; color:#0a0a0f; background:var(--col); margin-right:3px; }
+  .nadie { color:#4b4b60; }
+  .leyenda { display:flex; gap:16px; flex-wrap:wrap; margin:6px 0 16px; font-size:13px; color:var(--mut); }
+  label.chk { display:inline-flex; gap:8px; align-items:center; color:var(--mut); font-size:13px; margin:0 0 10px; cursor:pointer; }
+
+  #cod { position:fixed; inset:0 0 0 auto; width:min(680px,100%); z-index:10; background:rgba(8,8,12,.94); backdrop-filter:blur(24px); border-left:1px solid var(--line); transform:translateX(102%); transition:transform .3s var(--ease); display:flex; flex-direction:column; }
+  #cod.on { transform:none; } #cod header { background:none; backdrop-filter:none; }
+  #cod pre { margin:0; padding:16px; overflow:auto; flex:1; font:12px/1.5 ui-monospace,Consolas,monospace; color:#c2c2d6; white-space:pre-wrap; }
+  #toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); background:#262636; border:1px solid var(--line); padding:9px 16px; border-radius:12px; opacity:0; pointer-events:none; transition:all .25s var(--ease); z-index:20; }
+  #toast.on { opacity:1; transform:translate(-50%,0); }
+  @media (max-width:820px) { main { grid-template-columns:1fr; } nav { max-height:30vh; border-right:0; border-bottom:1px solid var(--line); } .fila { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce) { * { transition-duration:.01ms !important; } }
+  @media (prefers-reduced-transparency:reduce) { header,#cod { backdrop-filter:none; background:var(--panel); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Permisos de Geinz<small>Igual que tu dashboard: elige una pantalla y decide quién toca qué</small></h1>
+  <div class="seg" id="vistas">
+    <button data-v="pantalla">Por pantalla</button><button data-v="permiso">Por permiso de rol</button><button data-v="resumen">Resumen</button>
+  </div>
+  <span class="sp"></span>
+  <button class="btn" id="bUndo" disabled>↶ Deshacer</button>
+  <button class="btn" id="bBase">Propuesta segura</button>
+  <button class="btn" id="bVer">Ver código</button>
+  <button class="btn pri" id="bLocal" title="Guarda el mapa y recarga las reglas del emulador local (producción NO se toca)">Aplicar en local</button>
+  <button class="btn" id="bDesc">Descargar reglas</button>
+</header>
+<main id="main">
+  <nav id="nav"></nav>
+  <div id="detalle"></div>
+</main>
+<aside id="cod"><header><b>firestore.rules</b><span class="sp"></span><button class="btn" id="bCopiar">Copiar</button><button class="btn" id="bCerrar">Cerrar</button></header><pre id="code"></pre></aside>
+<div id="toast"></div>
+<script src="generador.js"></script>
+<script>
+const R = window.REGLAS;
+const $ = (s) => document.querySelector(s);
+const ACT = {
+  v: { nombre: "Cualquiera", col: "#9ca3af", letra: "V" },
+  c: { nombre: "Con sesión", col: "#38bdf8", letra: "S" },
+  d: { nombre: "Dueño", col: "#a78bfa", letra: "D" },
+  p: { nombre: "Cada usuario (lo suyo)", col: "#34d399", letra: "U" },
+};
+const ROLCOL = "#f59e0b";
+const OPS = R.OPS;
+const SENSIBLES = new Set(["roles", "mozos", "pagos_tiendas", "caja", "historial_financiero", "gastos_insumos", "sesiones_panel", "u_correos"]);
+
+let cfg = R.norm(JSON.parse(localStorage.getItem("geinz_reglas_v2") || "null") || R.defaultCfg());
+let FIJOS = { roles: "Cerrado a todos los navegadores: las contraseñas y los datos del rol solo los toca el servidor (Cloud Functions de roles). No se puede abrir desde este mapa." };
+let vista = "pantalla", selPantalla = "productos", selPermiso = "productos", soloSuyos = true, hist = [];
+const abiertos = new Set();
+
+const LISTA = {};
+Object.values(R.TIENDA).forEach((b) => (LISTA[b.id] = { ...b, kind: "tienda" }));
+Object.values(R.GLOBAL).forEach((b) => (LISTA[b.id] = { ...b, kind: "global" }));
+const sitio = (id) => (LISTA[id].kind === "tienda" ? cfg.tienda[id] : cfg.global[id]);
+const esTienda = (id) => LISTA[id].kind === "tienda";
+const actoresDe = (id) => (esTienda(id) ? ["v", "c", "d"] : LISTA[id].tipo === "uid" ? ["v", "c", "p"] : ["v", "c"]);
+const pantallas = R.PANTALLAS.flatMap((g) => g.items.map((i) => ({ ...i, grupo: g.grupo })));
+const pantallaDe = (dato) => pantallas.find((p) => p.datos.includes(dato));
+const nomPerm = (id) => R.PERM[id]?.nombre || id;
+const rolesDe = (arr) => R.permsDe(arr);
+
+function snapshot() { hist.push(JSON.stringify(cfg)); if (hist.length > 80) hist.shift(); $("#bUndo").disabled = false; }
+function guardar(msg) { localStorage.setItem("geinz_reglas_v2", JSON.stringify(cfg)); render(); if (msg) toast(msg); }
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2200); }
+const lista = (id, op) => sitio(id)[op];
+
+function nivel(id) {
+  if (FIJOS[id]) return ["cer", "Solo servidor"];
+  const r = lista(id, "read");
+  if (r.includes("v")) return ["pub", "Público"];
+  if (r.includes("c")) return ["ses", "Con sesión"];
+  if (r.includes("p")) return ["ses", "Cada usuario"];
+  if (rolesDe(r).length) return ["eq", "Roles + dueño"];
+  if (r.includes("d")) return ["dueno", "Solo dueño"];
+  return ["cer", "Cerrado"];
+}
+const enRiesgo = (id) => SENSIBLES.has(id) && OPS.some((o) => lista(id, o.id).some((a) => a === "v" || a === "c"));
+
+function frase(arr) {
+  if (!arr.length) return "Nadie";
+  if (arr.includes("v")) return "Cualquiera";
+  const p = [];
+  if (arr.includes("c")) p.push("Con sesión");
+  if (arr.includes("p")) p.push("Cada usuario");
+  if (arr.includes("d")) p.push("Dueño");
+  const r = rolesDe(arr);
+  if (r.length) p.push("roles con " + r.map(nomPerm).join(", "));
+  return p.join(" · ");
+}
+
+/* ───────── navegación ───────── */
+function renderNav() {
+  const n = $("#nav"); n.innerHTML = "";
+  if (vista === "pantalla") {
+    R.PANTALLAS.forEach((g) => {
+      n.insertAdjacentHTML("beforeend", `<div class="gt">${g.grupo}</div>`);
+      g.items.forEach((it) => {
+        const b = document.createElement("button"); b.className = "item" + (it.id === selPantalla ? " on" : "");
+        b.innerHTML = `<b>${it.nombre}</b>${it.perm ? `<span class="tag perm">${nomPerm(it.perm)}</span>` : `<span class="tag sin">todos</span>`}`;
+        b.onclick = () => { selPantalla = it.id; render(); $("#detalle").scrollTop = 0; };
+        n.appendChild(b);
+      });
+    });
+  } else if (vista === "permiso") {
+    [["Permisos de pantallas (los de la lista de Inicio)", "pantalla"], ["Permisos especiales", "especial"]].forEach(([t, tipo]) => {
+      n.insertAdjacentHTML("beforeend", `<div class="gt">${t}</div>`);
+      R.PERMISOS.filter((p) => p.tipo === tipo).forEach((p) => {
+        const b = document.createElement("button"); b.className = "item" + (p.id === selPermiso ? " on" : "");
+        b.innerHTML = `<b>${p.nombre}</b>`; b.onclick = () => { selPermiso = p.id; render(); $("#detalle").scrollTop = 0; };
+        n.appendChild(b);
+      });
+    });
+  }
+  $("#main").classList.toggle("solo", vista === "resumen");
+}
+
+/* ───────── filas de acciones de un dato ───────── */
+function filasOps(id) {
+  if (FIJOS[id]) return `<div class="caja info" style="margin-top:8px">${FIJOS[id]}</div>`;
+  const acts = actoresDe(id), tienda = esTienda(id);
+  let h = "";
+  OPS.forEach((op) => {
+    const l = lista(id, op.id), r = rolesDe(l);
+    h += `<div class="fila"><div class="o"><b>${op.nombre}</b><small>${op.sub}</small></div><div class="pills">`;
+    acts.forEach((a) => { const on = l.includes(a); h += `<button class="pill ${on ? "on" : ""}" style="--col:${ACT[a].col}" data-id="${id}" data-op="${op.id}" data-a="${a}" aria-pressed="${on}"><i class="sw"></i>${ACT[a].nombre}</button>`; });
+    if (tienda) {
+      h += `<i class="sep"></i>`;
+      r.forEach((p) => (h += `<span class="rchip" title="Los roles con este permiso">Rol: ${nomPerm(p)}<button data-id="${id}" data-op="${op.id}" data-rm="${p}" aria-label="Quitar">×</button></span>`));
+      const libres = R.PERMISOS.filter((p) => !r.includes(p.id));
+      h += `<select class="add" data-id="${id}" data-op="${op.id}"><option value="">＋ Dar a un rol…</option>${["pantalla", "especial"].map((t) => `<optgroup label="${t === "pantalla" ? "Pantallas" : "Especiales"}">${libres.filter((p) => p.tipo === t).map((p) => `<option value="${p.id}">${p.nombre}</option>`).join("")}</optgroup>`).join("")}</select>`;
+    }
+    h += `</div></div>`;
+  });
+  return h;
+}
+function presets(id) {
+  if (FIJOS[id]) return "";
+  const t = esTienda(id), b = LISTA[id], rol = t ? ["t:" + b.perm, "d"] : ["c"];
+  const l = t
+    ? [["publico", "Todos lo ven · solo equipo lo cambia"], ["sesion", "Solo con sesión"], ["equipo", "Solo dueño y roles"], ["dueno", "Solo dueño"], ["cerrado", "Cerrado"]]
+    : [["publico", "Todos lo ven"], ["sesion", "Solo con sesión"], ...(b.tipo === "uid" ? [["propio", "Cada uno lo suyo"]] : []), ["cerrado", "Cerrado"]];
+  return `<div class="presets"><span>Atajos:</span>${l.map(([k, tx]) => `<button class="chip" data-id="${id}" data-pre="${k}">${tx}</button>`).join("")}</div>`;
+}
+function aplicarPreset(id, k) {
+  snapshot();
+  const s = sitio(id), t = esTienda(id), rol = t ? ["t:" + LISTA[id].perm, "d"] : ["c"], dueno = t ? ["d"] : ["c"];
+  const set = (r, c, u, d) => { s.read = r; s.create = c; s.update = u; s.delete = d; };
+  if (k === "publico") set(["v"], rol, rol, rol);
+  if (k === "sesion") set(["c"], rol, rol, rol);
+  if (k === "equipo") set(rol, rol, rol, rol);
+  if (k === "dueno") set(dueno, dueno, dueno, dueno);
+  if (k === "propio") set(["p"], ["p"], ["p"], ["p"]);
+  if (k === "cerrado") set([], [], [], []);
+  guardar("Aplicado");
+}
+
+/* ───────── vista: por pantalla ───────── */
+function vPantalla() {
+  const p = pantallas.find((x) => x.id === selPantalla), aparte = p.grupo.startsWith("Paneles aparte");
+  let h = `<div class="crumb">${p.grupo}</div><h2>${p.nombre}</h2><p class="lead">${p.desc}</p>`;
+  h += `<div class="flujo"><span>Menú</span><i>→</i><b>${p.nombre}</b><i>→</i><span>carga el iframe</span><code>${p.archivo}</code><i>→</i>${p.perm ? `<span>lo abre un rol con el permiso</span><span class="tag perm">${nomPerm(p.perm)}</span>` : `<span>lo ven todos los roles</span>`}</div>`;
+  if (aparte) h += `<div class="caja mal">Este panel no es un iframe del dashboard: la persona entra con su <b>alias + usuario + contraseña</b>, que el servidor verifica. Pruébalo en local con un trabajador real antes de desplegar.</div>`;
+  h += `<h3>Datos que usa esta pantalla (${p.datos.length})</h3>`;
+  p.datos.forEach((id) => {
+    const [cl, tx] = nivel(id);
+    const mini = p.perm && esTienda(id) ? `<span class="rolmini" title="Qué puede hacer un rol que SOLO tenga el permiso ${nomPerm(p.perm)}">${OPS.map((o) => { const l = lista(id, o.id); const si = l.includes("v") ? o.id === "read" : l.includes("t:" + p.perm); return `<span class="m ${si ? "si" : ""}">${o.nombre}${si ? " ✓" : ""}</span>`; }).join("")}</span>` : "";
+    h += `<details class="dato" data-k="${id}" ${abiertos.has(id) ? "open" : ""}><summary><span class="dn">${LISTA[id].nombre}</span>${enRiesgo(id) ? '<span class="tag" style="color:#fca5a5;background:#2a1414;border-color:#6b2a2a">sensible</span>' : ""}${mini}<span class="tag ${cl}">${tx}</span></summary><div class="cuerpo">${presets(id)}${filasOps(id)}</div></details>`;
+  });
+  return h;
+}
+
+/* ───────── vista: por permiso de rol ───────── */
+function vPermiso() {
+  const pm = R.PERM[selPermiso], suyas = pantallas.filter((p) => p.perm === selPermiso);
+  const dePant = new Set(suyas.flatMap((p) => p.datos));
+  let h = `<div class="crumb">Permiso de rol</div><h2>${pm.nombre}</h2>
+  <p class="lead">Cuando en <b>Inicio → Mis trabajadores</b> le des este permiso a un rol, esa persona podrá hacer lo que marques aquí. Cada casilla amarilla = «sí puede».</p>`;
+  if (suyas.length) h += `<div class="flujo"><span>Abre:</span>${suyas.map((s) => `<b>${s.nombre}</b> <code>${s.archivo}</code>`).join(" · ")}</div>`;
+  else h += `<div class="caja info">Este permiso no abre una pantalla: es una capacidad extra (por ejemplo, anular ventas o entrar al panel de mozos).</div>`;
+  h += `<label class="chk"><input type="checkbox" id="soloSuyos" ${soloSuyos ? "checked" : ""}> Mostrar solo los datos que usan sus pantallas o que ya tienen este permiso</label>`;
+  h += `<table><tr><th>Dato</th>${OPS.map((o) => `<th>${o.nombre}</th>`).join("")}</tr>`;
+  let g = "";
+  Object.values(LISTA).filter((b) => b.kind === "tienda").forEach((b) => {
+    const tiene = OPS.some((o) => lista(b.id, o.id).includes("t:" + selPermiso));
+    if (soloSuyos && !dePant.has(b.id) && !tiene) return;
+    if (b.grupo !== g) { g = b.grupo; h += `<tr class="grp"><td colspan="5">${g}</td></tr>`; }
+    h += `<tr><td>${b.nombre}</td>`;
+    OPS.forEach((o) => {
+      const l = lista(b.id, o.id), si = l.includes("t:" + selPermiso), pub = l.includes("v");
+      h += pub ? `<td><div class="celda pub" title="Ya lo puede hacer cualquiera">todos</div></td>` : `<td><button class="celda ${si ? "si" : ""}" data-id="${b.id}" data-op="${o.id}" data-tp="${selPermiso}">${si ? "✓" : "—"}</button></td>`;
+    });
+    h += `</tr>`;
+  });
+  return h + "</table>";
+}
+
+/* ───────── vista: resumen ───────── */
+function vResumen() {
+  let h = `<h2>Resumen</h2><p class="lead">Todo de un vistazo. Cada círculo es quien SÍ puede hacer esa acción. Toca una fila para cambiarla.</p>
+  <div class="leyenda">${["v", "c", "d", "p"].map((a) => `<span><i class="dot" style="--col:${ACT[a].col}">${ACT[a].letra}</i>${ACT[a].nombre}</span>`).join("")}<span><i class="dot" style="--col:${ROLCOL}">R</i>Roles (pasa el mouse para ver cuáles)</span></div>
+  <table><tr><th>Dato</th>${OPS.map((o) => `<th>${o.nombre}</th>`).join("")}</tr>`;
+  let g = "";
+  Object.values(LISTA).forEach((b) => {
+    if (b.grupo !== g) { g = b.grupo; h += `<tr class="grp"><td colspan="5">${g}</td></tr>`; }
+    h += `<tr class="clic" data-ir="${b.id}"><td>${b.nombre}</td>`;
+    OPS.forEach((o) => {
+      const l = lista(b.id, o.id), r = rolesDe(l);
+      const d = ["v", "c", "d", "p"].filter((a) => l.includes(a)).map((a) => `<i class="dot" style="--col:${ACT[a].col}" title="${ACT[a].nombre}">${ACT[a].letra}</i>`).join("");
+      const rr = r.length ? `<i class="dot" style="--col:${ROLCOL}" title="Roles con: ${r.map(nomPerm).join(", ")}">R</i>` : "";
+      h += `<td>${d + rr || '<span class="nadie">—</span>'}</td>`;
+    });
+    h += `</tr>`;
+  });
+  return h + "</table>";
+}
+
+/* ───────── eventos ───────── */
+function render() {
+  document.querySelectorAll("#vistas button").forEach((b) => b.classList.toggle("on", b.dataset.v === vista));
+  renderNav();
+  const d = $("#detalle"), top = d.scrollTop;
+  const av = R.avisos(cfg);
+  d.innerHTML = (vista === "pantalla" ? vPantalla() : vista === "permiso" ? vPermiso() : vResumen());
+  if (av.length && vista !== "permiso") d.insertAdjacentHTML("afterbegin", av.map((x) => `<div class="caja mal">⚠ ${x}</div>`).join(""));
+  d.scrollTop = top;
+  $("#code").textContent = R.generar(cfg);
+}
+$("#detalle").addEventListener("click", (e) => {
+  const t = e.target.closest("button, tr.clic"); if (!t) return;
+  if (t.dataset.ir) { const p = pantallaDe(t.dataset.ir); if (p) { selPantalla = p.id; vista = "pantalla"; abiertos.add(t.dataset.ir); render(); } return; }
+  if (t.dataset.pre) return aplicarPreset(t.dataset.id, t.dataset.pre);
+  if (t.dataset.rm) { snapshot(); const s = sitio(t.dataset.id); s[t.dataset.op] = s[t.dataset.op].filter((x) => x !== "t:" + t.dataset.rm); return guardar(); }
+  if (t.dataset.tp) { snapshot(); const s = sitio(t.dataset.id), k = "t:" + t.dataset.tp, l = s[t.dataset.op]; s[t.dataset.op] = l.includes(k) ? l.filter((x) => x !== k) : [...l, k]; return guardar(); }
+  if (t.dataset.a) { snapshot(); const s = sitio(t.dataset.id), l = s[t.dataset.op], a = t.dataset.a; s[t.dataset.op] = l.includes(a) ? l.filter((x) => x !== a) : [...l, a]; return guardar(); }
+});
+$("#detalle").addEventListener("change", (e) => {
+  const s = e.target;
+  if (s.id === "soloSuyos") { soloSuyos = s.checked; return render(); }
+  if (s.classList.contains("add") && s.value) { snapshot(); const x = sitio(s.dataset.id); x[s.dataset.op] = [...x[s.dataset.op], "t:" + s.value]; guardar("Permiso agregado"); }
+});
+$("#detalle").addEventListener("toggle", (e) => { const d = e.target; if (d.classList?.contains("dato")) d.open ? abiertos.add(d.dataset.k) : abiertos.delete(d.dataset.k); }, true);
+document.querySelectorAll("#vistas button").forEach((b) => (b.onclick = () => { vista = b.dataset.v; render(); $("#detalle").scrollTop = 0; }));
+$("#bUndo").onclick = deshacer;
+function deshacer() { if (!hist.length) return; cfg = R.norm(JSON.parse(hist.pop())); $("#bUndo").disabled = !hist.length; guardar("Deshecho"); }
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !["INPUT", "SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); deshacer(); } });
+$("#bBase").onclick = () => { if (confirm("¿Volver a la propuesta segura? Se pierden tus cambios (puedes deshacer).")) { snapshot(); cfg = R.defaultCfg(); guardar("Propuesta segura cargada"); } };
+$("#bVer").onclick = () => $("#cod").classList.add("on");
+$("#bCerrar").onclick = () => $("#cod").classList.remove("on");
+$("#bCopiar").onclick = async () => { await navigator.clipboard.writeText(R.generar(cfg)); toast("Código copiado"); };
+$("#bDesc").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([R.generar(cfg)], { type: "text/plain" })); a.download = "firestore.rules"; a.click(); toast("Descargado firestore.rules"); };
+$("#bLocal").onclick = async () => {
+  try {
+    const r = await fetch("/aplicar-local", { method: "POST", body: JSON.stringify(cfg) }).then((x) => x.json());
+    if (!r.ok) throw new Error(r.error);
+    toast("Aplicado en LOCAL ✔ El emulador recarga las reglas en unos segundos");
+  } catch (e) { toast("No se pudo aplicar: " + e.message); }
+};
+// Si ya hay un mapa guardado en el proyecto, ese manda
+fetch("/mapa-actual.json").then((x) => (x.ok ? x.json() : null)).then((m) => { if (m) { cfg = R.norm(m); render(); } }).catch(() => {});
+render();
+</script>
+</body>
+</html>

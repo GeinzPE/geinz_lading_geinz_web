@@ -20,6 +20,9 @@ import { crearRecuperacion } from "../sesion/recuperacion.js";
 import { dialogoGeinz } from "../acceso/acceso_geinz.js";
 import { tomarCandado, vigilarCandado, liberarCandado, reclamarCandado, avisarCerrado } from "../sesion/un_dispositivo.js";
 import {
+  negocio as _negocio, rolEstado, rolLogin, rolRenovar, rolSalir, rolAdmin, rolRecuperar, negocioVincular, mantenerAcceso,
+} from "../sesion/roles_api.js";
+import {
   tiendaDoc,
   tiendaSubDoc,
   tiendaSubCol,
@@ -388,50 +391,21 @@ function broadcastServicios() {
   } catch (e) {}
 }
 
+// "roles" (con contraseñas) ya no se lee desde el navegador: solo lo toca el servidor.
+// Aquí se usa la copia pública "perfiles_rol" (nombre, permisos, candado, PIN/patrón).
 function rolesRef() {
-  return tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles");
+  return tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, "perfiles_rol");
 }
+const NEG = () => _negocio(NEGOCIO_ID, LOCALIDAD);
+// Mensaje legible de un error de las funciones
+const msgErr = (e, def) => (e?.message && !/^internal$/i.test(e.message) ? e.message : def);
 const colEspecial = (n) => tiendaSubCol(LOCALIDAD, "tiendas", NEGOCIO_ID, n);
 const docEspecial = (n, id) =>
   tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, n, id);
 
 // Lee el rol y deja las colecciones "mozos" / "remitentes_insumos" igual que sus permisos
-async function sincronizarEspeciales(roleId) {
-  let data = null;
-  try {
-    const s = await getDoc(docEspecial("roles", roleId));
-    data = s.exists() ? s.data() : null;
-  } catch (e) {
-    return;
-  }
-  for (const [perm, col] of Object.entries(COL_ESPECIAL)) {
-    try {
-      const ref = docEspecial(col, roleId);
-      if (
-        data &&
-        data.activo !== false &&
-        (data.permisos || []).includes(perm) &&
-        planPermite(perm)
-      ) {
-        await setDoc(
-          ref,
-          {
-            rolId: roleId,
-            nombre: data.nombre,
-            usuario: data.usuario,
-            activo: true,
-            actualizadoEn: serverTimestamp(),
-          },
-          { merge: true },
-        );
-      } else {
-        await deleteDoc(ref);
-      }
-    } catch (e) {
-      console.warn("sync especial", col, e);
-    }
-  }
-}
+// (Ahora lo hace la función rolAdmin en el servidor, al crear / editar / borrar el rol.)
+async function sincronizarEspeciales(_roleId) {}
 async function hashPassword(plain) {
   const enc = new TextEncoder().encode(plain);
   const buf = await crypto.subtle.digest("SHA-256", enc);
@@ -582,7 +556,8 @@ let ultimosRoles = null;
 let unsubCandado = null;
 // Candado de "un solo dispositivo" por ROL: se toma al entrar con usuario y contraseña,
 // no por tener abierta la cuenta de Google/Facebook/GitHub.
-const refRol = (id) => tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", id);
+const refRol = (id) => tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "perfiles_rol", id);
+let detenerRenovar = null;
 
 async function boot() {
   showView("view-loading");
@@ -593,7 +568,21 @@ async function boot() {
   window.PanelNegocio.TIENDA_ID = NEGOCIO_ID;
   window.PanelNegocio.LOCALIDAD_TIENDA = LOCALIDAD;
 
-  const sesion = getSession();
+  let sesion = getSession();
+  // La sesión guardada en el navegador NO basta: el servidor confirma que el rol sigue activo
+  // y renueva su acceso (así Firebase sabe qué permisos tiene esta persona).
+  if (sesion) {
+    try {
+      const f = await rolRenovar(NEG(), sesion.roleId);
+      sesion = { ...sesion, nombre: f.nombre, esAdmin: f.esAdmin, permisos: f.esAdmin ? TODOS_LOS_PERMISOS : f.permisos || [], v: f.v };
+      saveSession(sesion);
+    } catch (e) {
+      console.warn("[roles] sesión guardada ya no es válida:", e.message);
+      sessionStorage.removeItem("rolActivo");
+      borrarRolPWA();
+      sesion = null;
+    }
+  }
   if (sesion && tieneAccesoDashboard(sesion)) {
     // Sesión guardada de este rol: si está abierto en otro dispositivo, se pregunta
     if (await tomarCandado(refRol(sesion.roleId), { quien: "Este usuario", olvide: { usuario: sesion.usuario } })) {
@@ -616,17 +605,15 @@ async function boot() {
   resetAuthForms();
 
   try {
-    // Pregunta directo al servidor (no a la copia local)
-    // Tope de 8 s: si la conexión quedó dormida (pestaña inactiva un rato),
-    // getDocsFromServer podía quedarse esperando para siempre.
-    const snap = await Promise.race([
-      getDocsFromServer(query(rolesRef(), where("esAdmin", "==", true))),
-      new Promise((_, rej) =>
-        setTimeout(() => rej(new Error("Tiempo de espera agotado")), 8000),
-      ),
+    // Pregunta al servidor si ya hay administrador. Tope de 8 s por si la conexión quedó dormida.
+    const est = await Promise.race([
+      rolEstado(NEG()),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("Tiempo de espera agotado")), 8000)),
     ]);
-    // Solo si el servidor confirma que NO hay admin, ofrece crearlo
-    showView(snap.empty ? "view-bootstrap" : "view-login");
+    // Solo si no hay admin Y esta cuenta es propietaria del negocio, ofrece crearlo
+    showView(!est.hayAdmin && est.propietario ? "view-bootstrap" : "view-login");
+    if (!est.hayAdmin && !est.propietario)
+      setMsg("loMsg", "Este negocio aún no tiene administrador. Entra con la cuenta del propietario para crearlo.", "info");
   } catch (err) {
     console.error(err);
     // Ante cualquier error o falta de conexión: login, nunca crear cuenta
@@ -640,6 +627,9 @@ function cerrarRol() {
   unsubCandado?.();
   unsubCandado = null;
   if (antes?.roleId) liberarCandado(refRol(antes.roleId));
+  detenerRenovar?.();
+  detenerRenovar = null;
+  rolSalir(NEG()); // el servidor borra el acceso de esta persona
   sessionStorage.removeItem("rolActivo");
   borrarRolPWA();
   broadcastRolActivo(null);
@@ -662,7 +652,7 @@ function listenMiRol(sesion) {
     unsubMiRol = null;
   }
   unsubMiRol = onSnapshot(
-    tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", sesion.roleId),
+    tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "perfiles_rol", sesion.roleId),
     (snap) => {
       if (!snap.exists() || snap.data().activo === false) {
         cerrarRol();
@@ -673,10 +663,22 @@ function listenMiRol(sesion) {
         ...getSession(),
         nombre: d.nombre,
         permisos: sesion.esAdmin ? TODOS_LOS_PERMISOS : d.permisos || [],
+        v: d.v,
       };
       if (!tieneAccesoDashboard(nueva)) {
         showToast("Tu cuenta ya no tiene acceso al dashboard.");
         cerrarRol();
+        return;
+      }
+      // El administrador cambió este rol: el servidor cerró su acceso; se renueva con los permisos nuevos
+      const actual = getSession();
+      if (d.v && actual?.v && d.v !== actual.v) {
+        rolRenovar(NEG(), sesion.roleId).then((f) => {
+          const n2 = { ...nueva, esAdmin: f.esAdmin, permisos: f.esAdmin ? TODOS_LOS_PERMISOS : f.permisos || [], v: f.v };
+          saveSession(n2);
+          broadcastRolActivo(n2);
+          aplicarVisibilidad();
+        }).catch(() => { showToast("Tu acceso fue cambiado por el administrador."); cerrarRol(); });
         return;
       }
       saveSession(nueva);
@@ -705,37 +707,27 @@ document
         .value.trim()
         .toLowerCase();
       const password = document.getElementById("bsPassword").value;
-      const passwordHash = await hashPassword(password);
-      const recoveryCode = randomCode();
-      const recoveryCodeHash = await hashPassword(recoveryCode);
 
-      const docRef = await addDoc(rolesRef(), {
-        nombre,
-        usuario,
-        passwordHash,
-        esAdmin: true,
-        recoveryCodeHash,
-        permisos: TODOS_LOS_PERMISOS,
-        activo: true,
-        creadoEn: serverTimestamp(),
-      });
+      // El servidor crea el administrador (solo si esta cuenta es propietaria del negocio)
+      const r = await rolAdmin(NEG(), "bootstrap", { nombre, usuario, password });
 
       const sesion = {
-        roleId: docRef.id,
+        roleId: r.sesion.roleId,
         nombre,
         usuario,
         esAdmin: true,
         permisos: TODOS_LOS_PERMISOS,
+        v: r.sesion.v,
       };
       saveSession(sesion);
-      reclamarCandado(refRol(docRef.id));
+      reclamarCandado(refRol(sesion.roleId));
       pendingSesion = sesion;
       recoveryContext = "bootstrap";
-      document.getElementById("recoveryCodeText").textContent = recoveryCode;
+      document.getElementById("recoveryCodeText").textContent = r.codigoRecuperacion;
       showView("view-recovery");
     } catch (err) {
       console.error(err);
-      setMsg("bsMsg", "No se pudo crear la cuenta. Intenta de nuevo.", "error");
+      setMsg("bsMsg", msgErr(err, "No se pudo crear la cuenta. Intenta de nuevo."), "error");
       btn.disabled = false;
       btn.textContent = "Crear cuenta de administrador";
     }
@@ -756,31 +748,27 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       .value.trim()
       .toLowerCase();
     const password = document.getElementById("loPassword").value;
-    const passwordHash = await hashPassword(password);
 
-    const q = query(rolesRef(), where("usuario", "==", usuario));
-    const snap = await getDocs(q);
-
-    const match = snap.docs.find((d) => {
-      const data = d.data();
-      return data.passwordHash === passwordHash && data.activo !== false;
-    });
-
-    if (!match) {
-      setMsg("loMsg", "Usuario o contraseña incorrectos.", "error");
+    // El servidor verifica usuario y contraseña (el navegador ya no los compara)
+    let r;
+    try {
+      r = await rolLogin(NEG(), usuario, password);
+    } catch (e) {
+      setMsg("loMsg", msgErr(e, "Usuario o contraseña incorrectos."), "error");
       btn.disabled = false;
       btn.textContent = "Ingresar";
       return;
     }
-    const data = match.data();
     const sesion = {
-      roleId: match.id,
-      nombre: data.nombre,
-      usuario: data.usuario,
-      esAdmin: !!data.esAdmin,
-      permisos: data.esAdmin ? TODOS_LOS_PERMISOS : data.permisos || [],
+      roleId: r.roleId,
+      nombre: r.nombre,
+      usuario: r.usuario,
+      esAdmin: !!r.esAdmin,
+      permisos: r.esAdmin ? TODOS_LOS_PERMISOS : r.permisos || [],
+      v: r.v,
     };
     if (!tieneAccesoDashboard(sesion)) {
+      rolSalir(NEG());
       setMsg(
         "loMsg",
         "Tu cuenta no tiene permiso para entrar al dashboard. Pide al administrador que te active un apartado.",
@@ -791,7 +779,8 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       return;
     }
     // Un usuario = un dispositivo: si está abierto en otro, se pregunta antes de cerrarlo
-    if (!(await tomarCandado(refRol(match.id), { quien: "Este usuario", olvide: { usuario } }))) {
+    if (!(await tomarCandado(refRol(r.roleId), { quien: "Este usuario", olvide: { usuario } }))) {
+      rolSalir(NEG());
       setMsg("loMsg", "Sesión no iniciada: este usuario sigue abierto en otro dispositivo.", "error");
       btn.disabled = false;
       btn.textContent = "Ingresar";
@@ -799,14 +788,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     }
     saveSession(sesion);
 
-    updateDoc(
-      tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", match.id),
-      {
-        ultimoAcceso: serverTimestamp(),
-      },
-    ).catch(() => {});
-
-    setMsg("loMsg", `Bienvenido, ${data.nombre}. Ingresando…`, "info");
+    setMsg("loMsg", `Bienvenido, ${r.nombre}. Ingresando…`, "info");
     setTimeout(() => enterPanel(sesion), 400);
   } catch (err) {
     console.error(err);
@@ -855,39 +837,20 @@ document.getElementById("forgotForm").addEventListener("submit", async (e) => {
       .value.trim()
       .toUpperCase();
     const nuevaPassword = document.getElementById("fgPassword").value;
-    const codigoHash = await hashPassword(codigo);
 
-    const q = query(
-      rolesRef(),
-      where("usuario", "==", usuario),
-      where("esAdmin", "==", true),
-    );
-    const snap = await getDocs(q);
-    const match = snap.docs.find(
-      (d) => d.data().recoveryCodeHash === codigoHash,
-    );
-
-    if (!match) {
-      setMsg("fgMsg", "Usuario o código de recuperación incorrectos.", "error");
+    // El servidor valida el código y cambia la contraseña
+    let rr;
+    try {
+      rr = await rolRecuperar(NEG(), usuario, codigo, nuevaPassword);
+    } catch (e) {
+      setMsg("fgMsg", msgErr(e, "Usuario o código de recuperación incorrectos."), "error");
       btn.disabled = false;
       btn.textContent = "Restablecer contraseña";
       return;
     }
 
-    const nuevoHash = await hashPassword(nuevaPassword);
-    const nuevoCodigo = randomCode();
-    const nuevoCodigoHash = await hashPassword(nuevoCodigo);
-
-    await updateDoc(
-      tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", match.id),
-      {
-        passwordHash: nuevoHash,
-        recoveryCodeHash: nuevoCodigoHash,
-      },
-    );
-
     recoveryContext = "forgot";
-    document.getElementById("recoveryCodeText").textContent = nuevoCodigo;
+    document.getElementById("recoveryCodeText").textContent = rr.codigoRecuperacion;
     e.target.reset();
     btn.disabled = false;
     btn.textContent = "Restablecer contraseña";
@@ -939,6 +902,9 @@ function enterPanel(sesion) {
   listenServicios();
   listenPedidos();
   listenMiRol(sesion);
+  // Mantiene vivo el acceso (caduca a las 12 h) mientras el rol siga activo
+  detenerRenovar?.();
+  detenerRenovar = mantenerAcceso(NEG(), sesion.roleId, null, () => { showToast("Tu acceso ya no es válido."); cerrarRol(); });
   // Si otro dispositivo abre este mismo usuario, este se cierra solo
   unsubCandado?.();
   unsubCandado = vigilarCandado(refRol(sesion.roleId), (otro) => {
@@ -1319,10 +1285,11 @@ function renderRoles(docs) {
     btn.addEventListener("click", async () => {
       if (!confirm("¿Eliminar este rol? La persona ya no podrá ingresar."))
         return;
-      await deleteDoc(
-        tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", btn.dataset.id),
-      );
-      await sincronizarEspeciales(btn.dataset.id);
+      try {
+        await rolAdmin(NEG(), "borrar", { roleId: btn.dataset.id });
+      } catch (e) {
+        showToast(msgErr(e, "No se pudo eliminar el rol."));
+      }
     });
   });
   list.querySelectorAll("[data-rec-id]").forEach((btn) => {
@@ -1349,7 +1316,7 @@ function renderRoles(docs) {
 
 // ── PIN o patrón de recuperación de un rol ──
 async function gestionarRecuperacion(roleId, nombre, tipoActual) {
-  const ref = tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", roleId);
+  const ref = tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "perfiles_rol", roleId);
   let crear = true;
   if (tipoActual) {
     const r = await dialogoGeinz({
@@ -1442,18 +1409,12 @@ document
     btn.disabled = true;
     btn.textContent = "Guardando…";
     try {
-      await updateDoc(
-        tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", editPermRoleId),
-        {
-          permisos: nuevosPermisos,
-        },
-      );
-      await sincronizarEspeciales(editPermRoleId);
+      await rolAdmin(NEG(), "editar", { roleId: editPermRoleId, permisos: nuevosPermisos });
       showToast("Permisos actualizados correctamente.");
       cerrarEditPermisos();
     } catch (err) {
       console.error(err);
-      setMsg("epMsg", "No se pudo guardar. Intenta de nuevo.", "error");
+      setMsg("epMsg", msgErr(err, "No se pudo guardar. Intenta de nuevo."), "error");
     } finally {
       btn.disabled = false;
       btn.textContent = "Guardar permisos";
@@ -1494,18 +1455,12 @@ document
     btn.textContent = "Guardando…";
     try {
       const nuevaPassword = document.getElementById("rwPassword").value;
-      const nuevoHash = await hashPassword(nuevaPassword);
-      await updateDoc(
-        tiendaSubDoc(LOCALIDAD, "tiendas", NEGOCIO_ID, "roles", resetWorkerId),
-        {
-          passwordHash: nuevoHash,
-        },
-      );
+      await rolAdmin(NEG(), "password", { roleId: resetWorkerId, password: nuevaPassword });
       showToast("Contraseña actualizada. Compártela con el trabajador.");
       cerrarResetWorker();
     } catch (err) {
       console.error(err);
-      setMsg("rwMsg", "No se pudo guardar. Intenta de nuevo.", "error");
+      setMsg("rwMsg", msgErr(err, "No se pudo guardar. Intenta de nuevo."), "error");
     } finally {
       btn.disabled = false;
       btn.textContent = "Guardar nueva contraseña";
@@ -1572,33 +1527,9 @@ document.getElementById("roleForm").addEventListener("submit", async (e) => {
   btn.disabled = true;
   btn.textContent = "Creando…";
   try {
-    const dup = await getDocs(
-      query(rolesRef(), where("usuario", "==", usuario)),
-    );
-    if (!dup.empty) {
-      setMsg("formMsg", "Ese nombre de usuario ya existe.", "error");
-      return;
-    }
-    const passwordHash = await hashPassword(password);
-    const data = {
-      nombre,
-      usuario,
-      passwordHash,
-      esAdmin: esAdminNuevo,
-      permisos,
-      activo: true,
-      creadoPor: sesion?.usuario || null,
-      creadoEn: serverTimestamp(),
-    };
-
-    let codigo = null;
-    if (esAdminNuevo) {
-      codigo = randomCode();
-      data.recoveryCodeHash = await hashPassword(codigo);
-    }
-
-    const nuevoRef = await addDoc(rolesRef(), data);
-    await sincronizarEspeciales(nuevoRef.id);
+    // El servidor crea el rol (guarda la contraseña con sal y arma sus permisos)
+    const res = await rolAdmin(NEG(), "crear", { nombre, usuario, password, esAdmin: esAdminNuevo, permisos });
+    const codigo = res.codigoRecuperacion;
 
     setMsg(
       "formMsg",
@@ -1614,7 +1545,7 @@ document.getElementById("roleForm").addEventListener("submit", async (e) => {
       .forEach((i) => (i.checked = false));
   } catch (err) {
     console.error(err);
-    setMsg("formMsg", "No se pudo crear el rol. Intenta de nuevo.", "error");
+    setMsg("formMsg", msgErr(err, "No se pudo crear el rol. Intenta de nuevo."), "error");
   } finally {
     btn.disabled = contarNoAdmin() >= MAX_ROLES;
     btn.textContent = "Crear rol";
@@ -1795,11 +1726,24 @@ function prepararAgregarNegocio() {
     try {
       const { yaVinculado, ...datos } = n;
       if (!yaVinculado) {
-        await updateDoc(
-          doc(db, "Tiendas", "peru", "departamento", n.departamento, "provincia",
-            n.provincia, "distrito", n.distrito, "tiendas", n.id_negocio),
-          { propietario_id: arrayUnion(uid) },
-        );
+        // Para vincular un negocio hay que demostrar que eres su ADMINISTRADOR:
+        // el servidor verifica usuario y contraseña (ya no basta con conocer el ID).
+        const nNeg = { tid: n.id_negocio, dep: n.departamento, prov: n.provincia, dist: n.distrito };
+        const adminUser = (window.prompt("Usuario del ADMINISTRADOR de ese negocio:") || "").trim().toLowerCase();
+        const adminPass = adminUser ? window.prompt("Contraseña del administrador:") || "" : "";
+        if (!adminUser || !adminPass) {
+          setMsg("ajNegMsg", "Se necesita el usuario y la contraseña del administrador de ese negocio.", "error");
+          return;
+        }
+        let s;
+        try { s = await rolLogin(nNeg, adminUser, adminPass); }
+        catch (e) { setMsg("ajNegMsg", msgErr(e, "Usuario o contraseña incorrectos."), "error"); return; }
+        if (!s.esAdmin) {
+          rolSalir(nNeg);
+          setMsg("ajNegMsg", "Solo el administrador del negocio puede vincularlo a una cuenta.", "error");
+          return;
+        }
+        await negocioVincular(nNeg);
       }
       // Se SUMA a la lista; tienda_propietario (principal) no se toca
       await setDoc(

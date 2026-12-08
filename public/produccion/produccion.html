@@ -389,7 +389,8 @@ import { app, db } from "/js/db/db.js";
 import { tiendaDoc, tiendaSubCol, tiendaSubDoc, setUbicacion } from "/js/rutas/rutas.js";
 import { exigirSesion, usuarioGeinz, cerrarSesionGeinz, dialogoGeinz } from "/js/acceso/acceso_geinz.js";
 import { tomarCandado, vigilarCandado, liberarCandado, avisarCerrado } from "/js/sesion/un_dispositivo.js";
-import { verificarRecuperacion, crearRecuperacion, abrirWhatsAppRecuperacion } from "/js/sesion/recuperacion.js";
+import { verificarRecuperacion, crearRecuperacion, abrirWhatsAppRecuperacion, pedirSecreto, hashSecreto } from "/js/sesion/recuperacion.js";
+import { rolLogin, rolRenovar, rolSalir, rolSecretoTipo, rolEntrarConSecreto } from "/js/sesion/roles_api.js";
 
 const $ = id => document.getElementById(id), root = $("root");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -499,8 +500,9 @@ async function resolverAlias(alias) {
   return { alias, id: d.id, localidad: loc, departamento: d.departamento, provincia: d.provincia, pais: d.pais || "peru" };
 }
 function fijar(t) { T = t; setUbicacion({ pais: t.pais, departamento: t.departamento, provincia: t.provincia }); }
-const rolesCol = () => tiendaSubCol(T.localidad, "tiendas", T.id, "roles");
-const rolDoc = id => tiendaSubDoc(T.localidad, "tiendas", T.id, "roles", id);
+// "roles" (con contraseñas) ya no se lee desde el navegador. Se usa la copia pública "perfiles_rol".
+const rolDoc = id => tiendaSubDoc(T.localidad, "tiendas", T.id, "perfiles_rol", id);
+const NEGT = (t = T) => ({ tid: t.id, dep: t.departamento, prov: t.provincia, dist: t.localidad });
 const catsCol = () => tiendaSubCol(T.localidad, "tiendas", T.id, "productos");
 const prodsCol = cat => collection(tiendaSubDoc(T.localidad, "tiendas", T.id, "productos", cat), cat);
 const prodDoc = (cat, id) => doc(prodsCol(cat), id);
@@ -523,8 +525,11 @@ function olvidar(alias) { guardarNegocios(negocios().filter(x => x.tienda.alias 
 // Valida el rol guardado de un negocio y entra a él
 async function entrarA(ses) {
   fijar(ses.tienda); window.__pwa(ses.tienda.alias);
+  // El servidor confirma que el rol sigue activo y renueva su acceso
+  let f; try { f = await rolRenovar(NEGT(ses.tienda), ses.roleId); } catch { return false; }
   const r = await getDoc(rolDoc(ses.roleId));
-  if (!(r.exists() && puedeVer(r.data()) && r.data().passwordHash === ses.hash)) return false;
+  if (!(r.exists() && puedeVer(r.data()))) return false;
+  ses = { ...ses, v: f.v };
   // Un usuario = un dispositivo: si está abierto en otro, se pregunta antes de cerrarlo
   if (!(await tomarCandado(rolDoc(ses.roleId), { quien: "Este usuario", olvide: { alias: ses.tienda.alias, usuario: ses.usuario } }))) return null;
   S = { ...ses, uid: usuarioGeinz()?.uid || "", nombre: r.data().nombre, edit: puedeEditar(r.data()) };
@@ -582,16 +587,15 @@ async function intentarRecuperacion(alias, u) {
   try {
     const t = await resolverAlias(alias); if (!t) return "No existe un negocio con ese alias.";
     fijar(t);
-    const snap = await getDocs(query(rolesCol(), where("usuario", "==", u)));
-    if (!snap.docs.length) return "No encontramos ese usuario en el negocio.";
-    const m = snap.docs.find(d => d.data().recuperacion?.hash && puedeVer(d.data()));
-    if (!m) return "Ese usuario no tiene PIN ni patrón. Usa «Olvidé mi cuenta».";
-    const ok = await verificarRecuperacion(m.data(), m.id, { titulo: "Entrar con PIN o patrón", olvide: { alias, usuario: u } });
-    if (ok !== true) return "";
-    if (!(await tomarCandado(rolDoc(m.id), { quien: "Este usuario", yaVerificado: true }))) return "Sesión no iniciada: ese usuario sigue abierto en otro dispositivo.";
+    let info; try { info = await rolSecretoTipo(NEGT(t), u); } catch (e) { return "Ese usuario no tiene PIN ni patrón. Usa «Olvidé mi cuenta»."; }
+    const secreto = await pedirSecreto({ tipo: info.tipo, titulo: "Entrar con PIN o patrón", olvide: { alias, usuario: u } });
+    if (secreto === null) return "";
+    let r; try { r = await rolEntrarConSecreto(NEGT(t), u, await hashSecreto(info.roleId, secreto)); } catch (e) { return e.message || "PIN o patrón incorrecto."; }
+    if (!puedeVer({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) { rolSalir(NEGT(t)); return "Tu cuenta no tiene permiso de Producción."; }
+    if (!(await tomarCandado(rolDoc(r.roleId), { quien: "Este usuario", yaVerificado: true }))) { rolSalir(NEGT(t)); return "Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."; }
     try { localStorage.setItem("prod_alias", alias); } catch {}
     window.__pwa(alias);
-    S = { uid: usuarioGeinz()?.uid || "", roleId: m.id, nombre: m.data().nombre, usuario: m.data().usuario, hash: m.data().passwordHash, tienda: t, edit: puedeEditar(m.data()) };
+    S = { uid: usuarioGeinz()?.uid || "", roleId: r.roleId, nombre: r.nombre, usuario: r.usuario, hash: "srv", v: r.v, tienda: t, edit: puedeEditar({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos }) };
     localStorage.setItem(SKEY, JSON.stringify(S)); recordar(S); return true;
   } catch (e) { console.error(e); return "No se pudo conectar. Intenta de nuevo."; }
 }
@@ -606,14 +610,14 @@ async function intentar(alias, u, p) {
   try {
     const t = await resolverAlias(alias); if (!t) return falla("No existe un negocio con ese alias.");
     fijar(t);
-    const h = await hash(p), snap = await getDocs(query(rolesCol(), where("usuario", "==", u)));
-    const m = snap.docs.find(d => d.data().passwordHash === h);
-    if (!m) return falla();
-    if (!puedeVer(m.data())) return "Tu cuenta no tiene permiso de Producción.";
-    if (!(await tomarCandado(rolDoc(m.id), { quien: "Este usuario", olvide: { alias, usuario: u } }))) return "Sesión no iniciada: ese usuario sigue abierto en otro dispositivo.";
+    // El servidor verifica usuario y contraseña (el navegador ya no los compara)
+    let r; try { r = await rolLogin(NEGT(t), u, p); } catch (e) { return e.code === "resource-exhausted" ? e.message : falla(); }
+    const d = { activo: true, esAdmin: r.esAdmin, permisos: r.permisos };
+    if (!puedeVer(d)) { rolSalir(NEGT(t)); return "Tu cuenta no tiene permiso de Producción."; }
+    if (!(await tomarCandado(rolDoc(r.roleId), { quien: "Este usuario", olvide: { alias, usuario: u } }))) { rolSalir(NEGT(t)); return "Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."; }
     try { localStorage.removeItem(LKEY); localStorage.setItem("prod_alias", alias); } catch {}
     window.__pwa(alias);
-    S = { uid: usuarioGeinz()?.uid || "", roleId: m.id, nombre: m.data().nombre, usuario: m.data().usuario, hash: h, tienda: t, edit: puedeEditar(m.data()) };
+    S = { uid: usuarioGeinz()?.uid || "", roleId: r.roleId, nombre: r.nombre, usuario: r.usuario, hash: "srv", v: r.v, tienda: t, edit: puedeEditar(d) };
     localStorage.setItem(SKEY, JSON.stringify(S)); recordar(S); return true;
   } catch (e) { console.error(e); return "No se pudo conectar. Intenta de nuevo."; }
 }
@@ -626,7 +630,7 @@ function limpiarEstado() {
 // Sale del negocio actual: si hay otros vinculados pasa al siguiente; si no, vuelve al login
 async function salir(msg = "") {
   const actual = S?.tienda?.alias; if (actual) olvidar(actual);
-  if (S) await liberarCandado(rolDoc(S.roleId));
+  if (S) { await liberarCandado(rolDoc(S.roleId)); rolSalir(NEGT()); }
   limpiarEstado(); localStorage.removeItem(SKEY);
   for (const x of negocios()) { try { const r = await entrarA(x); if (r === true) { if (msg) toast(msg, true); return; } if (r === null) return login(msg); } catch {} olvidar(x.tienda.alias); limpiarEstado(); }
   login(msg);
@@ -693,9 +697,11 @@ function pintarRol() { const t = $("tagRol"); if (!t) return; t.textContent = S.
 function pintarVistaBtn() { const b = $("bVista"); if (!b) return; const l = vista === "lista";
   b.innerHTML = ic(l ? "grid" : "list"); b.setAttribute("aria-label", l ? "Ver como cuadrícula" : "Ver como lista"); b.title = b.getAttribute("aria-label"); }
 function escucharRol() {
-  unsubRol = onSnapshot(rolDoc(S.roleId), s => {
+  unsubRol = onSnapshot(rolDoc(S.roleId), async s => {
     const d = s.data();
-    if (!s.exists() || !puedeVer(d) || d.passwordHash !== S.hash) return salir("Tu acceso fue cambiado o desactivado por el administrador.");
+    if (!s.exists() || !puedeVer(d)) return salir("Tu acceso fue cambiado o desactivado por el administrador.");
+    // Cambió el rol: se renueva el acceso con los permisos nuevos (si cambió la contraseña, el servidor lo rechaza y se sale)
+    if (d.v && S.v && d.v !== S.v) { try { const f = await rolRenovar(NEGT(), S.roleId); S.v = f.v; localStorage.setItem(SKEY, JSON.stringify(S)); } catch { return salir("Tu acceso fue cambiado o desactivado por el administrador."); } }
     const e = puedeEditar(d); if (e !== S.edit) { S.edit = e; pintarRol(); pintar(); toast(e ? "Ahora puedes editar el stock" : "Tu acceso cambió a solo lectura"); }
   }, () => {});
 }

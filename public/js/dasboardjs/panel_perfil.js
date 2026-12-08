@@ -2816,9 +2816,11 @@ window.PanelPerfil = {
         btn.innerHTML = `<span class="vincular-spinner"></span> Vinculando...`;
       }
 
-      await this._updateDoc(this.TIENDA_REF, {
-        propietario_id: arrayUnion(uid),
-      });
+      // Ya no basta con estar en el panel: el servidor agrega tu cuenta como propietaria
+      // SOLO si entraste con el rol de ADMINISTRADOR. Un trabajador común no se vuelve dueño.
+      const { negocio: _negRol, negocioVincular } = await import("../sesion/roles_api.js");
+      const _r = await negocioVincular(_negRol(this.TIENDA_ID, this.LOCALIDAD_TIENDA));
+      if (!_r.propietario) this.showToast("ℹ️ Negocio agregado a tu lista (sin permisos de propietario)");
 
       // ── Se SUMA a la lista; ya no se desvincula el negocio anterior ──
       // tienda_propietario queda como negocio principal (lo leen Android y
@@ -2834,9 +2836,10 @@ window.PanelPerfil = {
       }
       await setDoc(userRef, cambios, { merge: true });
 
-      if (!this.currentData.propietario_id)
-        this.currentData.propietario_id = [];
-      this.currentData.propietario_id.push(uid);
+      if (_r.propietario) {
+        if (!this.currentData.propietario_id) this.currentData.propietario_id = [];
+        this.currentData.propietario_id.push(uid);
+      }
 
       this._mostrarBtnVincular(false);
       this.showToast("🔗 Cuenta vinculada correctamente");

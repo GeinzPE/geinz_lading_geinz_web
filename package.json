@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "main": "tailwind.config.js",
 "scripts": {
+  "local": "node local.js",
+  "reglas": "node reglas-visual/servir.js",
+  "seed": "node functions-local/seed.js",
+  "traer-tienda": "node functions-local/traer-tienda.js",
+  "test:roles": "node functions-local/test/roles.test.mjs",
   "test": "echo \"Error: no test specified\" && exit 1",
   "build:perfil": "tailwindcss -c tailwind.config.perfil.js -i ./src/perfil.input.css -o ./public/tailwind-perfil.css --minify",
   "watch:perfil": "tailwindcss -c tailwind.config.perfil.js -i ./src/perfil.input.css -o ./public/tailwind-perfil.css --watch",

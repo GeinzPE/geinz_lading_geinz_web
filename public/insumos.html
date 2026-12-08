@@ -74,6 +74,7 @@ input{transition:border-color .15s,box-shadow .15s}input:focus{border-color:var(
 import { getDoc, getDocs, doc, query, where, orderBy, onSnapshot, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "/js/db/db.js";
 import { tiendaDoc, tiendaSubCol, tiendaSubDoc, setUbicacion } from "/js/rutas/rutas.js";
+import { negocio, rolLogin, rolRenovar, rolSalir } from "/js/sesion/roles_api.js";
 
 const $ = id => document.getElementById(id), root = $("root");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -94,7 +95,8 @@ else if ((m = path.match(/^\/insumos\/([A-Za-z0-9]{20})$/))) ID = m[1];
 
 let L, tienda, S = null, items = [], editing = null, unsubI = null, unsubR = null, visto = null, nuevosIds = new Set();
 const SKEY = "insumo_sesion_" + ID, LKEY = "insumo_lock_" + ID, CK = "insumo_cache_" + ID;
-const rolesCol = () => tiendaSubCol(L, "tiendas", ID, "roles");
+// "roles" (con contraseñas) ya no se lee desde el navegador: el servidor verifica el login.
+const NEGI = () => negocio(ID, L);
 const insCol = () => tiendaSubCol(L, "tiendas", ID, "insumos");
 const insRef = id => tiendaSubDoc(L, "tiendas", ID, "insumos", id);
 const nomTienda = () => esc(tienda?.nombre_tienda || tienda?.nombre || "Mi negocio");
@@ -134,8 +136,8 @@ async function init() {
   try { const t = await getDoc(tiendaDoc(L, "tiendas", ID)); if (!t.exists()) return fatal("Negocio no encontrado."); tienda = t.data(); marca(); }
   catch { return fatal("No se pudo cargar el negocio."); }
   try { const s = JSON.parse(localStorage.getItem(SKEY) || "null");
-    if (s && s.exp > Date.now() && s.id === ID) { const r = await getDoc(tiendaSubDoc(L, "tiendas", ID, "roles", s.roleId));
-      if (r.exists() && permiso(r.data())) { S = { ...s, nombre: r.data().nombre, exp: Date.now() + 7 * 24 * 36e5 }; localStorage.setItem(SKEY, JSON.stringify(S)); return entrar(); } }
+    if (s && s.exp > Date.now() && s.id === ID) { const f = await rolRenovar(NEGI(), s.roleId);
+      if (permiso({ activo: true, esAdmin: f.esAdmin, permisos: f.permisos })) { S = { ...s, nombre: f.nombre, exp: Date.now() + 7 * 24 * 36e5 }; localStorage.setItem(SKEY, JSON.stringify(S)); return entrar(); } }
   } catch {}
   localStorage.removeItem(SKEY); login();
 }
@@ -157,15 +159,14 @@ async function intentar(u, p) {
   u = u.trim().toLowerCase();
   if (!/^[a-z0-9_.-]{3,40}$/.test(u) || p.length < 4 || p.length > 100) return falla();
   try {
-    const h = await hash(p), snap = await getDocs(query(rolesCol(), where("usuario", "==", u)));
-    const ok = snap.docs.find(d => d.data().passwordHash === h && permiso(d.data()));
-    if (!ok) return falla();
+    let r; try { r = await rolLogin(NEGI(), u, p); } catch (e) { return e.code === "resource-exhausted" ? e.message : falla(); }
+    if (!permiso({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) { rolSalir(NEGI()); return "Tu cuenta no tiene permiso para avisar insumos."; }
     try { localStorage.removeItem(LKEY); } catch {}
-    S = { id: ID, roleId: ok.id, nombre: ok.data().nombre, usuario: ok.data().usuario, exp: Date.now() + 7 * 24 * 36e5 };
+    S = { id: ID, roleId: r.roleId, nombre: r.nombre, usuario: r.usuario, exp: Date.now() + 7 * 24 * 36e5 };
     localStorage.setItem(SKEY, JSON.stringify(S)); return true;
   } catch { return "No se pudo conectar. Intenta de nuevo."; }
 }
-function salir(msg = "") { unsubI?.(); unsubR?.(); unsubI = unsubR = null; S = null; items = []; editing = null; localStorage.removeItem(SKEY); try { localStorage.removeItem(CK); } catch {} visto = null; login(msg); }
+function salir(msg = "") { rolSalir(NEGI()); unsubI?.(); unsubR?.(); unsubI = unsubR = null; S = null; items = []; editing = null; localStorage.removeItem(SKEY); try { localStorage.removeItem(CK); } catch {} visto = null; login(msg); }
 
 // ── 3. Pantalla del trabajador ──
 function entrar() {
@@ -178,7 +179,7 @@ function entrar() {
   <aside class="side"><h2><span class="dot"></span>Pendientes del equipo</h2><div id="team">${SKC}</div></aside></div>`;
   $("fN").addEventListener("keydown", e => { if (e.key === "Enter") act("add"); });
   cargarCache();
-  unsubR = onSnapshot(tiendaSubDoc(L, "tiendas", ID, "roles", S.roleId), s => {
+  unsubR = onSnapshot(tiendaSubDoc(L, "tiendas", ID, "perfiles_rol", S.roleId), s => {
     const d = s.data(); if (!s.exists() || !permiso(d)) salir("Tu acceso fue desactivado por el administrador."); else { S.nombre = d.nombre; if ($("who")) $("who").textContent = d.nombre; } }, () => {});
   unsubI = onSnapshot(query(insCol(), orderBy("creado", "desc")), s => { items = s.docs.map(d => ({ id: d.id, ...d.data() }));
     nuevosIds = new Set(); if (visto) items.forEach(i => { if (!visto.has(i.id) && i.porId !== S.roleId) nuevosIds.add(i.id); }); visto = new Set(items.map(i => i.id));
