@@ -87,7 +87,10 @@ function vistaCajero() {
   ["filterOrigen", "filterComprobante"].forEach((id) =>
     ocultar($id(id)?.parentElement),
   );
-  ["semana", "mes", "custom"].forEach((r) =>
+  // Sin permiso solo ve "Hoy"; con "ventas_dias_atras" también Ayer y fechas a elección
+  const rangos = ["semana", "mes"];
+  if (!tienePermiso("ventas_dias_atras")) rangos.push("ayer", "custom");
+  rangos.forEach((r) =>
     ocultar(document.querySelector(`[data-range="${r}"]`)),
   );
   const gridTop = $id("kpiTotal")?.parentElement.parentElement;

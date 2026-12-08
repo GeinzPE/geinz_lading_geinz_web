@@ -174,6 +174,7 @@ const PERMISOS_ESPECIALES = [
   { key: "ventas_editar", label: "Editar sus ventas" },
   { key: "ventas_anular", label: "Anular sus ventas" },
   { key: "ventas_ver_todas", label: "Ver las ventas de todos" },
+  { key: "ventas_dias_atras", label: "Ver ventas de días anteriores (con fechas)" },
 ];
 const KEYS_ESPECIALES = new Set(PERMISOS_ESPECIALES.map((p) => p.key));
 // Accesos especiales: NO abren el dashboard, abren otros paneles
@@ -528,7 +529,11 @@ function saveSession(rolData) {
 // Borra el rol guardado de ESTE negocio (no toca el de otras apps)
 function borrarRolPWA() {
   localStorage.removeItem("rolActivo_pwa");
-  if (tiendaId) localStorage.removeItem(`rolActivo_pwa:${tiendaId}`);
+  if (tiendaId) {
+    localStorage.removeItem(`rolActivo_pwa:${tiendaId}`);
+    // Copia que deja "Cambiar de negocio": si cierras sesión aquí, no debe revivir al volver
+    sessionStorage.removeItem(`rolActivo:${tiendaId}`);
+  }
 }
 function getSession() {
   let raw = sessionStorage.getItem("rolActivo");

@@ -75,7 +75,7 @@ const RAIZ_PRODUCTOS = "operacion_ventas.produtos";
 
 // Grupos del formulario de producto. "activo" = la sección entera; el resto = campos sueltos dentro.
 const CAMPOS_PRODUCTO = {
-  inventario: ["activo", "registro_ingresos", "ingreso_vence", "ingreso_nota", "se_vende_por"],
+  inventario: ["activo", "registro_ingresos", "registro_danados", "ingreso_vence", "ingreso_nota", "se_vende_por"],
   produccion: ["activo", "registro_produccion", "calcular_moldes"],
   disponibilidad: ["activo"],
   descuento: ["activo"],

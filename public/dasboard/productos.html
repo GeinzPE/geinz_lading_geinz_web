@@ -2836,6 +2836,37 @@
                   <div id="ingresos-historial" class="ing-hist hidden"></div>
                 </div>
 
+                <!-- Dañados / mermas (descuentan stock y quedan con fecha) -->
+                <div class="pm-field" id="danados-wrap" data-campo="inventario.registro_danados">
+                  <span class="pm-label">Registrar dañados <em>(baja el stock)</em></span>
+                  <div class="pm-grid2">
+                    <div>
+                      <span class="pm-sub">Cantidad dañada</span>
+                      <input type="number" id="input-dan-cantidad" class="pm-input mono" inputmode="numeric" min="1"
+                        step="1" placeholder="Ej. 2">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Fecha</span>
+                      <input type="date" id="input-dan-fecha" class="pm-input mono">
+                    </div>
+                  </div>
+                  <div style="margin-top:10px">
+                    <span class="pm-sub">Motivo <em>(opcional)</em></span>
+                    <input type="text" id="input-dan-motivo" class="pm-input" maxlength="60"
+                      placeholder="Se cayó, venció, llegó roto…">
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <button type="button" id="btn-dan-agregar" class="pm-addbtn"
+                      style="background:rgba(239,68,68,.16);color:#fca5a5">− Descontar del stock y registrar</button>
+                    <button type="button" id="btn-dan-cancelar" class="pm-addbtn hidden"
+                      style="background:rgba(255,255,255,.06);color:#a1a1aa">Cancelar edición</button>
+                  </div>
+                  <p class="pm-help">Resta del stock y queda guardado con fecha y motivo para que el dueño lo vea.
+                    Pulsa «Guardar cambios» para confirmar. Si usas stock por opción (sabor, talla…), ajusta también
+                    esas cantidades.</p>
+                  <div id="danados-historial" class="ing-hist hidden"></div>
+                </div>
+
                 <label class="pm-opt">
                   <span><b>Desactivar al llegar a 0</b><small>Cuando se agote, el producto se apaga solo.</small></span>
                   <span class="pm-sw"><input type="checkbox" id="input-prod-auto-desactivar"><i></i></span>

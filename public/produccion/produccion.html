@@ -313,6 +313,18 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 [hidden]{display:none!important}
 @keyframes ent{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes cnspin{to{transform:rotate(360deg)}}
+#root{transition:opacity .24s ease,transform .32s cubic-bezier(.22,1,.36,1)}
+#root.cn{opacity:0;transform:translate3d(0,8px,0);pointer-events:none}
+.cnov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.cnov.on{opacity:1}
+.cnov div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;transform:translateY(8px);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.cnov.on div{transform:none}
+.cnov i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line,rgba(128,128,128,.25));border-top-color:var(--ac,#7c5cff);animation:cnspin .8s linear infinite}
+.cnov b{font-size:15px;font-weight:700;letter-spacing:.2px;color:var(--tx,inherit)}
+.cnov small{display:block;font-size:12px;opacity:.6;font-weight:500;margin-top:2px}
+@media (prefers-reduced-motion:reduce){#root,.cnov,.cnov div{transition:none}.cnov i{animation-duration:2s}}
+
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes bump{40%{transform:scale(1.22)}100%{transform:none}}
 @keyframes shake{15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(3px)}100%{transform:none}}
@@ -621,13 +633,22 @@ async function salir(msg = "") {
 }
 async function cambiarNegocio(alias) {
   const x = negocios().find(n => n.tienda.alias === alias); if (!x || S?.tienda.alias === alias) return;
-  const prev = S, refPrev = prev ? rolDoc(prev.roleId) : null; limpiarEstado();
-  if (refPrev) await liberarCandado(refPrev);
-  let r = false; try { r = await entrarA(x); } catch {}
-  if (r === true) return;
-  if (r === false) { olvidar(alias); toast("Ese negocio ya no te da acceso.", true); }
-  if (prev && await entrarA(prev).catch(() => false)) return;
-  login();
+  const prev = S, refPrev = prev ? rolDoc(prev.roleId) : null;
+  // Transición suave: la pantalla se desvanece, aparece "Cambiando a…" y el negocio nuevo entra con fundido
+  const ov = document.createElement("div"); ov.className = "cnov"; ov.setAttribute("role", "status");
+  ov.innerHTML = `<div><i></i><b>Cambiando de negocio<small>${esc(x.nom || x.tienda.alias)}</small></b></div>`;
+  root.classList.add("cn"); document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
+  const fin = () => { root.classList.remove("cn"); ov.classList.remove("on"); setTimeout(() => ov.remove(), 320); };
+  try {
+    await new Promise(r => setTimeout(r, reduceMotion() ? 0 : 260));
+    limpiarEstado();
+    if (refPrev) await liberarCandado(refPrev);
+    let r = false; try { r = await entrarA(x); } catch {}
+    if (r === true) return;
+    if (r === false) { olvidar(alias); toast("Ese negocio ya no te da acceso.", true); }
+    if (prev && await entrarA(prev).catch(() => false)) return;
+    login();
+  } finally { requestAnimationFrame(() => requestAnimationFrame(fin)); }
 }
 async function agregarNegocio(alias, u, p) {
   const prevT = T, prevS = S, refPrev = prevS ? rolDoc(prevS.roleId) : null, r = await intentar(alias, u, p);

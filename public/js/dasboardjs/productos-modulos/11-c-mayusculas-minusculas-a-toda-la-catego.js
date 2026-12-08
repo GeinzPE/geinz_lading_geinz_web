@@ -76,6 +76,7 @@ import { ico } from "./00-iconos.js";
 import { cargarIngresosEnModal, ingresosParaGuardar } from "./19-ingresos-inventario.js";
 import { menuParaGuardar, prepararModalMenu } from "./20-menu-por-fecha.js";
 import { cargarProduccionesEnModal, produccionesParaGuardar } from "./21-produccion-historial.js";
+import { cargarDanadosEnModal, danadosParaGuardar } from "./22-danados-inventario.js";
 /* ============ C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA ============ */
 let casoMasivoCatId = null;
 
@@ -245,6 +246,7 @@ function abrirModalNuevoProducto(
   pintarResumenProduccion();
   cargarIngresosEnModal([]);
   cargarProduccionesEnModal([]);
+  cargarDanadosEnModal([]);
   document.getElementById("input-prod-auto-desactivar").checked = false;
   prepararModalMenu(categoriaId, null);
   document.getElementById("input-prod-agotado-hoy").checked = false;
@@ -360,6 +362,7 @@ function abrirModalEditarProducto(
   pintarResumenProduccion();
   cargarIngresosEnModal(data.ingresos);
   cargarProduccionesEnModal(data.producciones);
+  cargarDanadosEnModal(data.danados);
   document.getElementById("input-prod-auto-desactivar").checked =
     !!data.autoDesactivar;
   prepararModalMenu(categoriaId, data);
@@ -623,6 +626,8 @@ document
     const produccionesGuardar = produccionesParaGuardar();
     if (produccionesGuardar !== undefined)
       extraIngresos.producciones = produccionesGuardar; // historial de producción
+    const danadosGuardar = danadosParaGuardar();
+    if (danadosGuardar !== undefined) extraIngresos.danados = danadosGuardar; // historial de dañados
     const btn = document.getElementById("btn-guardar-producto");
     const label = document.getElementById("btn-guardar-producto-label");
     const originalText = label.textContent;

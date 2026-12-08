@@ -5,6 +5,47 @@ import { iniciarVentaAtrasada } from "./venta-atrasada.js";
 
 export const NP_INICIO = {
   async init() {
+    // Delivery: se enlaza ANTES de cargar el catálogo para que la suma sea inmediata
+    if (!this._dlvListo) {
+      this._dlvListo = true;
+      const chkDlv = document.getElementById("npDeliveryChk");
+      const montoDlv = document.getElementById("npDeliveryMonto");
+      const campo = document.getElementById("npDeliveryField");
+      const refrescar = () => this.renderCarrito();
+      chkDlv?.addEventListener("change", () => {
+        if (campo) campo.style.display = chkDlv.checked ? "" : "none";
+        if (chkDlv.checked) montoDlv?.focus();
+        else if (montoDlv) montoDlv.value = "";
+        refrescar();
+      });
+      ["input", "keyup", "change"].forEach((ev) =>
+        montoDlv?.addEventListener(ev, refrescar),
+      );
+    }
+    // Venta al dueño: sin cobro, así que se apagan delivery, comprobante y método de pago
+    this.aplicarModoDueno = () => {
+      const on = this.esDueno();
+      if (on) {
+        const d = document.getElementById("npDeliveryChk");
+        const m = document.getElementById("npDeliveryMonto");
+        const c = document.getElementById("npEmitirComprobante");
+        if (d) d.checked = false;
+        if (m) m.value = "";
+        if (c) c.checked = false;
+        const campo = document.getElementById("npDeliveryField");
+        if (campo) campo.style.display = "none";
+      }
+      ["npDeliveryBox", "npCompBox", "npPagoRow"].forEach((id) =>
+        document.getElementById(id)?.classList.toggle("is-off", on),
+      );
+      this.renderCarrito();
+    };
+    if (!this._duenoListo) {
+      this._duenoListo = true;
+      document
+        .getElementById("npDuenoChk")
+        ?.addEventListener("change", () => this.aplicarModoDueno());
+    }
     await this.cargarCatalogo();
 
     if (this.listenersListos) return; // evita re-registrar listeners

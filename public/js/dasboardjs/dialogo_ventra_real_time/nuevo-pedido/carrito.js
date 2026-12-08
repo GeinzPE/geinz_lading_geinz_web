@@ -87,10 +87,36 @@ export const NP_CARRITO = {
     this.renderCarrito();
   },
 
+  // Monto de delivery (0 si el check está apagado o el valor no es válido)
+  getDelivery() {
+    if (!document.getElementById("npDeliveryChk")?.checked) return 0;
+    const v = parseFloat(document.getElementById("npDeliveryMonto")?.value);
+    return Number.isFinite(v) && v > 0 ? +v.toFixed(2) : 0;
+  },
+
+  esDueno() {
+    return !!document.getElementById("npDuenoChk")?.checked;
+  },
+  textoBoton() {
+    return this.esDueno() ? "Registrar retiro del dueño" : "Registrar pedido";
+  },
+
   renderCarrito() {
     const wrap = document.getElementById("npCartItems");
     const items = [...this.carrito.values()];
-    const total = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    const subtotal = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    const dueno = this.esDueno();
+    const delivery = dueno ? 0 : this.getDelivery();
+    const total = dueno ? 0 : subtotal + delivery;
+    const subEl = document.getElementById("npCartSub");
+    if (subEl) {
+      subEl.style.display = items.length && (dueno || delivery > 0) ? "" : "none";
+      subEl.innerHTML = dueno
+        ? `<span>👑 Retiro del dueño · valor ${fmtMoney(subtotal)}</span><span>no se cobra</span>`
+        : `<span>Productos ${fmtMoney(subtotal)} + 🛵 ${fmtMoney(delivery)}</span>`;
+    }
+    const btnOk = document.getElementById("npConfirmarBtn");
+    if (btnOk && !btnOk.dataset.busy) btnOk.textContent = this.textoBoton();
 
     if (!items.length) {
       this.cartRowElements.clear();
