@@ -122,7 +122,7 @@ async function accesoVigente(t) {
 // Copia pública del rol + colecciones de accesos especiales (mozos, producción…)
 async function publicar(t, id, r) {
   await perfilesCol(t).doc(id).set({
-    nombre: r.nombre, usuario: r.usuario, esAdmin: !!r.esAdmin, permisos: r.permisos || [], activo: r.activo !== false, v: r.v || 1,
+    nombre: r.nombre || r.usuario || "Sin nombre", usuario: r.usuario || "", esAdmin: !!r.esAdmin, permisos: r.permisos || [], activo: r.activo !== false, v: r.v || 1,
     creadoPor: r.creadoPor || null, creadoEn: r.creadoEn || FieldValue.serverTimestamp(),
   }, { merge: true });
   for (const [perm, col] of Object.entries(COL_ESPECIAL)) {
@@ -176,7 +176,10 @@ exports.rolLogin = onCall(OPC, async (req) => {
   const cambios = { ultimoAcceso: FieldValue.serverTimestamp() };
   if (hallado.legacy) { cambios.passHash = await hashPass(password); cambios.passwordHash = FieldValue.delete(); }
   await rolesCol(t).doc(id).set(cambios, { merge: true });
-  await perfilesCol(t).doc(id).set({ ultimoAcceso: FieldValue.serverTimestamp() }, { merge: true });
+  const perfilRef = perfilesCol(t).doc(id);
+  const perfil = await perfilRef.get();
+  if (!perfil.exists || !perfil.data().usuario) await publicar(t, id, r); // roles del sistema anterior
+  await perfilRef.set({ ultimoAcceso: FieldValue.serverTimestamp() }, { merge: true });
   const expira = await darAcceso(t, id, r);
   return sesionDe(id, r, expira);
 });
@@ -279,6 +282,32 @@ exports.rolAdmin = onCall(OPC, async (req) => {
     const ref = await rolesCol(t).add(r);
     await publicar(t, ref.id, r);
     return { roleId: ref.id, codigoRecuperacion: codigo };
+  }
+
+  // Limpieza y alta de copias públicas (perfiles_rol) de los roles del sistema anterior
+  if (accion === "sincronizar") {
+    const [roles, perfiles] = await Promise.all([rolesCol(t).get(), perfilesCol(t).get()]);
+    const rolPorId = new Map(roles.docs.map((d) => [d.id, d.data()]));
+    const tieneUsuario = (r) => typeof r?.usuario === "string" && r.usuario.trim() !== "";
+    let publicados = 0, quitados = 0;
+    // 1) Copias "fantasma": no hay rol real detrás (o el rol no tiene usuario/@). No las crea nadie: se quitan.
+    for (const p of perfiles.docs) {
+      const r = rolPorId.get(p.id);
+      if (r && tieneUsuario(r)) continue;
+      if (!r && tieneUsuario(p.data())) continue; // copia con usuario: no se toca, por si acaso
+      await p.ref.delete();
+      quitados++;
+    }
+    // 2) Roles reales sin copia pública (creados con el sistema anterior): se publican
+    for (const d of roles.docs) {
+      const r = d.data();
+      if (!tieneUsuario(r)) continue;
+      const p = perfiles.docs.find((x) => x.id === d.id)?.data();
+      if (p && p.nombre && p.usuario && Array.isArray(p.permisos)) continue; // ya está al día
+      await publicar(t, d.id, r);
+      publicados++;
+    }
+    return { ok: true, publicados, quitados };
   }
 
   const roleId = texto(req.data.roleId, 60, "El rol");

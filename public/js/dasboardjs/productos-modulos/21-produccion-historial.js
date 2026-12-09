@@ -157,11 +157,46 @@ function descargarCSV() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+const autoStockActivo = () => !!$("input-prod-auto-stock")?.checked;
+
 function sumarAProduccion(n) {
+  // Con «Pasar a stock automáticamente»: lo nuevo va directo al stock
+  if (n > 0 && autoStockActivo()) {
+    const st = $("input-prod-stock");
+    st.value = (parseInt(st.value, 10) || 0) + n;
+    st.dispatchEvent(new Event("input", { bubbles: true }));
+    compartido.registrarIngreso?.({ cantidad: n, nota: "De producción" });
+    marcarProduccionAStock(n);
+    return true;
+  }
   const inp = $("input-prod-produccion");
   inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + n);
   inp.dispatchEvent(new Event("input", { bubbles: true }));
+  return false;
 }
+
+// Con el automático activo no hace falta el bloque manual «Ya salieron de producción»
+function aplicarVistaAutoStock() {
+  $("pm-manual-stock")?.classList.toggle("hidden", autoStockActivo());
+}
+
+// La preferencia se recuerda en este equipo (el formulario se limpia al abrir cada producto)
+const AUTO_KEY = "producto_auto_stock";
+const leerPref = () => {
+  try { return localStorage.getItem(AUTO_KEY) === "1"; } catch { return false; }
+};
+$("input-prod-auto-stock")?.addEventListener("change", (e) => {
+  try { localStorage.setItem(AUTO_KEY, e.target.checked ? "1" : "0"); } catch {}
+  aplicarVistaAutoStock();
+});
+$("form-producto")?.addEventListener("reset", () => {
+  setTimeout(() => {
+    if ($("input-prod-auto-stock")) $("input-prod-auto-stock").checked = leerPref();
+    aplicarVistaAutoStock();
+  }, 0);
+});
+if ($("input-prod-auto-stock")) $("input-prod-auto-stock").checked = leerPref();
+aplicarVistaAutoStock();
 
 function limpiarCampos() {
   $("input-prh-cantidad").value = "";
@@ -217,9 +252,13 @@ $("btn-prh-agregar").addEventListener("click", () => {
   }
 
   registrarProduccion({ cantidad, fecha, nota });
-  sumarAProduccion(cantidad);
+  const aStock = sumarAProduccion(cantidad);
   limpiarCampos();
-  toast(`${cantidad} en producción desde el ${fmtFecha(fecha)}. Pulsa «Guardar cambios» para confirmar.`);
+  toast(
+    aStock
+      ? `${cantidad} pasaron directo a stock. Pulsa «Guardar cambios» para confirmar.`
+      : `${cantidad} en producción desde el ${fmtFecha(fecha)}. Pulsa «Guardar cambios» para confirmar.`,
+  );
 });
 
 $("btn-prh-cancelar").addEventListener("click", () => {
@@ -262,5 +301,6 @@ $("produccion-historial").addEventListener("click", (e) => {
 
 compartido.registrarProduccion = registrarProduccion;
 compartido.marcarProduccionAStock = marcarProduccionAStock;
+compartido.sumarProduccionOAStock = sumarAProduccion;
 
 export { cargarProduccionesEnModal, produccionesParaGuardar, registrarProduccion, marcarProduccionAStock };

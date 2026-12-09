@@ -174,5 +174,12 @@
       { "source": "/-reviews", "destination": "/perfil.html" },
       { "source": "!/ffmpeg/**", "destination": "/app-shell.html" }
     ]
-  }
+  },
+  "functions": [
+    {
+      "source": "functions-local",
+      "codebase": "roles",
+      "ignore": ["node_modules", ".git", "test", "seed.js", "seed-negocio.js", "traer-tienda.js"]
+    }
+  ]
 }

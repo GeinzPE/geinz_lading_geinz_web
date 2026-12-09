@@ -78,18 +78,86 @@ document.getElementById("btn-moldes-usar").addEventListener("click", () => {
   if (moldes <= 0 || tajadas <= 0)
     return toast("Escribe los moldes y las tajadas por molde.", "error");
   // Se suma a lo que ya está en producción y queda registrado con la fecha de hoy
-  const prodIn = document.getElementById("input-prod-produccion");
-  prodIn.value = (parseInt(prodIn.value, 10) || 0) + moldes * tajadas;
+  const total = moldes * tajadas;
   compartido.registrarProduccion?.({
-    cantidad: moldes * tajadas,
+    cantidad: total,
     nota: `${moldes} molde${moldes === 1 ? "" : "s"} × ${tajadas}`,
   });
+  const aStock = compartido.sumarProduccionOAStock?.(total);
   validarConsistenciaStock();
   pintarResumenProduccion();
   toast(
-    `${moldes * tajadas} tajadas puestas en producción. Pulsa «Guardar cambios».`,
+    aStock
+      ? `${total} tajadas pasaron directo a stock. Pulsa «Guardar cambios».`
+      : `${total} tajadas puestas en producción. Pulsa «Guardar cambios».`,
   );
 });
+
+// Escribir a mano en «En producción» con el automático activo: lo que se sube pasa solo a stock
+// 3 segundos después de dejar de escribir (también al salir del campo, con Enter o al guardar).
+{
+  const DELAY_AUTO_MS = 3000;
+  const prodIn = document.getElementById("input-prod-produccion");
+  const aviso = document.getElementById("auto-stock-aviso");
+  let previo = parseInt(prodIn.value, 10) || 0;
+  let timer = null;
+  const autoActivo = () => !!document.getElementById("input-prod-auto-stock")?.checked;
+  const cancelar = () => {
+    clearTimeout(timer);
+    timer = null;
+    aviso?.classList.add("hidden");
+  };
+  const aplicarAuto = () => {
+    cancelar();
+    const nuevo = parseInt(prodIn.value, 10) || 0;
+    const delta = nuevo - previo;
+    if (!autoActivo() || delta <= 0) {
+      previo = nuevo;
+      return;
+    }
+    // Lo anterior se queda en producción; solo lo nuevo pasa a stock
+    prodIn.value = previo || "";
+    compartido.registrarProduccion?.({ cantidad: delta, nota: "Directo a stock" });
+    compartido.sumarProduccionOAStock?.(delta);
+    validarConsistenciaStock();
+    pintarResumenProduccion();
+    toast(`${delta} pasaron directo a stock. Pulsa «Guardar cambios» para confirmar.`);
+  };
+  prodIn.addEventListener("focus", () => {
+    if (!timer) previo = parseInt(prodIn.value, 10) || 0;
+  });
+  prodIn.addEventListener("input", (e) => {
+    if (!e.isTrusted) return; // ignora los cambios hechos por código
+    cancelar();
+    if (!autoActivo()) return;
+    if ((parseInt(prodIn.value, 10) || 0) > previo) {
+      aviso?.classList.remove("hidden");
+      timer = setTimeout(aplicarAuto, DELAY_AUTO_MS);
+    }
+  });
+  prodIn.addEventListener("change", aplicarAuto);
+  prodIn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      aplicarAuto();
+    }
+  });
+  // Si se apaga el switch a medias, no se pasa nada
+  document.getElementById("input-prod-auto-stock")?.addEventListener("change", () => {
+    if (!autoActivo()) {
+      cancelar();
+      previo = parseInt(prodIn.value, 10) || 0;
+    }
+  });
+  const form = document.getElementById("form-producto");
+  // Al guardar, lo pendiente pasa a stock antes de leer el formulario
+  form.addEventListener("submit", aplicarAuto, true);
+  // Al abrir otro producto se descarta lo pendiente (el formulario se limpia)
+  form.addEventListener("reset", () => {
+    cancelar();
+    previo = 0;
+  });
+}
 
 document.getElementById("input-prod-imgs").addEventListener("change", (e) => {
   const file = e.target.files[0];

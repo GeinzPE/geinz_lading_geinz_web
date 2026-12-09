@@ -2898,6 +2898,11 @@
                 </svg>
               </summary>
               <div class="pm-sec-body">
+                <label class="pm-opt">
+                  <span><b>Pasar a stock automáticamente</b><small>Lo que escribas en «En producción» pasa solo al
+                      stock a los 3 segundos. Apágalo para pasar a stock a mano.</small></span>
+                  <span class="pm-sw"><input type="checkbox" id="input-prod-auto-stock"><i></i></span>
+                </label>
                 <p class="pm-ejemplo">Ejemplo: tienes <strong>20 mini tortas en producción</strong> y
                   <strong>5 en stock</strong>. El total del producto será <strong>25</strong>.
                   Cuando las tortas salgan, usa «Pasar a stock».
@@ -2908,6 +2913,7 @@
                   <input type="number" id="input-prod-produccion" class="pm-input mono" inputmode="numeric" step="1"
                     min="0" placeholder="Vacío = nada en producción">
                   <p class="pm-help">Son las unidades que se están preparando y todavía no están en el stock.</p>
+                  <p class="pm-help hidden" id="auto-stock-aviso">Pasará a stock en unos segundos…</p>
                 </div>
                 <!-- Registro de producción (fecha de lo que se produce cada día) -->
                 <div class="pm-field" data-campo="produccion.registro_produccion">
@@ -2956,7 +2962,7 @@
 
                 <div id="produccion-resumen" class="pm-tip hidden"></div>
 
-                <div class="pm-field">
+                <div class="pm-field" id="pm-manual-stock">
                   <span class="pm-label">Ya salieron de producción <em>(opcional)</em></span>
                   <div class="pm-row">
                     <input type="number" id="input-prod-mover" class="pm-input mono" inputmode="numeric" step="1"

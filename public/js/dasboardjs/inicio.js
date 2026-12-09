@@ -1484,7 +1484,15 @@ function openRoles() {
   if (!unsubRoles) {
     unsubRoles = onSnapshot(rolesRef(), (snap) => renderRoles(snap.docs));
   }
+  // Roles del sistema anterior: el servidor publica su copia para que aparezcan en la lista (una vez por visita)
+  if (!rolesSincronizados) {
+    rolesSincronizados = true;
+    rolAdmin(NEG(), "sincronizar").catch(() => {
+      rolesSincronizados = false;
+    });
+  }
 }
+var rolesSincronizados = false;
 
 // Si marcan "Administrador", se ocultan las secciones (tendrá todo)
 document.getElementById("fEsAdmin")?.addEventListener("change", (e) => {

@@ -64,6 +64,8 @@ export async function tomarCandado(ref, { quien = "Esta cuenta", olvide = null, 
       if (ok !== true) return false;
     }
   }
+  // Las copias de rol (perfiles_rol) las crea el servidor: si no existe, no se inventa una vacía
+  if (!snap.exists() && String(ref.path).includes("/perfiles_rol/")) return true;
   try { await setDoc(ref, { sesionActiva: { dispositivo: deviceId, nombre: nombreDispositivo(), en: serverTimestamp() } }, { merge: true }); }
   catch (e) { console.warn("[candado] no se pudo tomar:", e); }
   return true;
@@ -71,6 +73,7 @@ export async function tomarCandado(ref, { quien = "Esta cuenta", olvide = null, 
 
 /** Toma el candado sin preguntar (p. ej. al crear el primer administrador). */
 export async function reclamarCandado(ref) {
+  if (String(ref.path).includes("/perfiles_rol/") && !(await getDoc(ref).catch(() => null))?.exists()) return;
   try { await setDoc(ref, { sesionActiva: { dispositivo: deviceId, nombre: nombreDispositivo(), en: serverTimestamp() } }, { merge: true }); } catch {}
 }
 
