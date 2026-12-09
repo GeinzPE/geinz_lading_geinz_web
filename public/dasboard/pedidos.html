@@ -266,7 +266,46 @@
                     <button type="button" class="np-pago-btn" data-pago="Yape / Plin">📱 Yape / Plin</button>
                 </div>
                 <div class="np-cart-items" id="npCartItems"></div>
+                <div class="np-cart-sub" id="npCartSub" style="display:none"></div>
                 <div class="np-cart-total"><span>Total</span><span id="npCartTotal">S/ 0.00</span></div>
+                <div class="np-more" id="npMore">
+                    <button type="button" class="np-more-btn" id="npMoreBtn" aria-expanded="false" aria-controls="npMoreBody">
+                        <span class="np-more-ico">⚙️</span>
+                        <span class="np-more-txt"><b>Más opciones</b><small id="npMoreSum">Dueño · Delivery · Comprobante</small></span>
+                        <svg class="np-more-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                    </button>
+                    <div class="np-more-body" id="npMoreBody"><div class="np-more-inner">
+                    <div class="np-dlv np-dueno" id="npDuenoBox">
+                        <label class="np-dlv-head" for="npDuenoChk">
+                            <span class="np-dlv-ico">👑</span>
+                            <span class="np-dlv-txt"><b>Venta al dueño</b><small>Baja el stock, no se cobra</small></span>
+                            <input type="checkbox" id="npDuenoChk">
+                            <span class="np-switch-track"></span>
+                        </label>
+                    </div>
+                    <div class="np-dlv" id="npDeliveryBox">
+                        <label class="np-dlv-head" for="npDeliveryChk">
+                            <span class="np-dlv-ico">🛵</span>
+                            <span class="np-dlv-txt"><b>Delivery</b><small>Suma el envío al total</small></span>
+                            <input type="checkbox" id="npDeliveryChk">
+                            <span class="np-switch-track"></span>
+                        </label>
+                        <div class="np-dlv-body" id="npDeliveryField" style="display:none">
+                            <span class="np-dlv-cur">S/</span>
+                            <input type="number" id="npDeliveryMonto" min="0" step="0.5" inputmode="decimal"
+                                placeholder="0.00" aria-label="Costo de delivery">
+                        </div>
+                    </div>
+                    <div class="np-dlv np-compact" id="npCompBox">
+                        <label class="np-dlv-head" for="npEmitirComprobante">
+                            <span class="np-dlv-ico">🧾</span>
+                            <span class="np-dlv-txt"><b>Imprimir comprobante</b></span>
+                            <input type="checkbox" id="npEmitirComprobante">
+                            <span class="np-switch-track"></span>
+                        </label>
+                    </div>
+                    </div></div>
+                </div>
                 <button type="button" id="npConfirmarBtn" class="np-confirmar-btn" disabled>Registrar pedido</button>
             </div>
         </div>
@@ -449,6 +488,24 @@
     </div>
     <div id="toast"></div>
 
+<script>
+(function(){
+  var box=document.getElementById('npMore'); if(!box) return;
+  var btn=document.getElementById('npMoreBtn'), sum=document.getElementById('npMoreSum');
+  var ids=[['npDuenoChk','Dueño'],['npDeliveryChk','Delivery'],['npEmitirComprobante','Comprobante']];
+  function upd(){
+    var on=ids.filter(function(x){var e=document.getElementById(x[0]);return e&&e.checked;}).map(function(x){return x[1];});
+    sum.textContent=on.length?on.join(' · '):'Dueño · Delivery · Comprobante';
+    box.classList.toggle('has-on',on.length>0);
+  }
+  btn.addEventListener('click',function(){
+    var o=box.classList.toggle('open'); btn.setAttribute('aria-expanded',o);
+  });
+  box.addEventListener('change',upd);
+  setInterval(upd,600);
+  upd();
+})();
+</script>
 </body>
 
 </html>

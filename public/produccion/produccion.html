@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f2f2f7" id="tc">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Producción">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Producción · Stock en vivo</title>
+<link rel="icon" href="/img/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/img/icons/favicon-96x96.png">
+<script>
+/* Tema antes del primer pintado: auto (según el sistema), claro u oscuro */
+(function () {
+  var K = "prod_tema", m = matchMedia("(prefers-color-scheme: dark)");
+  function get() { try { return localStorage.getItem(K) || "auto"; } catch (e) { return "auto"; } }
+  function ap() {
+    var p = get(), d = p === "dark" || (p === "auto" && m.matches);
+    document.documentElement.dataset.theme = d ? "dark" : "light";
+    var t = document.getElementById("tc"); if (t) t.content = d ? "#000000" : "#f2f2f7";
+  }
+  window.__tema = { get: get, set: function (v) { try { localStorage.setItem(K, v); } catch (e) {} ap(); } };
+  ap();
+  /* Acceso directo (PWA): manifest e ícono del negocio, listos ANTES del login para que el navegador deje instalar */
+  window.__pwa = function (alias) {
+    alias = String(alias || "").trim().toLowerCase();
+    if (!/^[a-z0-9_.-]{2,60}$/.test(alias) || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return false;
+    var a = "a=" + encodeURIComponent(alias);
+    var q = a + "&panel=1&app=produccion&s=" + encodeURIComponent("/perfil/" + alias + "/produccion");
+    function put(rel, href) {
+      var l = document.querySelector('link[rel="' + rel + '"]');
+      if (!l) { l = document.createElement("link"); l.rel = rel; document.head.appendChild(l); }
+      if (l.getAttribute("href") !== href) l.setAttribute("href", href);
+    }
+    put("manifest", "/api/manifest?" + q);
+    put("apple-touch-icon", "/api/icon?" + a + "&app=produccion&p=1&s=180");
+    return true;
+  };
+  (function () {
+    var u = (location.pathname.match(/^\/perfil\/([^/]+)\/produccion\/?$/) || [])[1], l = "";
+    try { l = localStorage.getItem("prod_alias") || ""; } catch (e) {}
+    try { u = u ? decodeURIComponent(u) : l; } catch (e) { u = l; }
+    window.__pwa(u);
+  })();
+  if (m.addEventListener) m.addEventListener("change", ap); else if (m.addListener) m.addListener(ap);
+})();
+</script>
+<style>
+/* ───────── Tokens ───────── */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --pad:16px;
+}
+[data-theme=light]{
+  color-scheme:light;
+  --bg:#f2f2f7;--s:#fff;--s3:#e5e5ea;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.2);
+  --line:rgba(60,60,67,.14);--line2:rgba(60,60,67,.28);
+  --ink:#111114;--ink2:#3a3a3f;--mut:#6c6c72;
+  --ac:#6236ee;--ac-soft:rgba(98,54,238,.1);--ac-t:#5428d9;
+  --red:#d1180f;--red-f:#ff3b30;--red-soft:rgba(255,59,48,.12);
+  --amb:#9a4d00;--amb-f:#ff9f0a;--amb-soft:rgba(255,159,10,.16);
+  --grn:#1b7a34;--grn-f:#34c759;
+  --mat:rgba(242,242,247,.8);--scrim:rgba(0,0,0,.3);--seg-on:#fff;
+  --sh:0 1px 2px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.04);
+  --sh-hover:0 8px 24px -10px rgba(0,0,0,.22);
+  --sh-lg:0 -8px 40px -12px rgba(0,0,0,.2);
+  --ph:#ece8fb;--badge:#fff;
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#000;--s:#1c1c1e;--s3:#3a3a3c;--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.36);
+  --line:rgba(84,84,88,.55);--line2:rgba(120,120,128,.6);
+  --ink:#f5f5f7;--ink2:#d1d1d6;--mut:#9a9aa1;
+  --ac:#7c4dff;--ac-soft:rgba(124,77,255,.22);--ac-t:#b9a2ff;
+  --red:#ff6b62;--red-f:#ff453a;--red-soft:rgba(255,69,58,.2);
+  --amb:#ffb648;--amb-f:#ff9f0a;--amb-soft:rgba(255,159,10,.2);
+  --grn:#4cd97b;--grn-f:#30d158;
+  --mat:rgba(0,0,0,.72);--scrim:rgba(0,0,0,.6);--seg-on:#636366;
+  --sh:0 0 0 .5px rgba(255,255,255,.06);
+  --sh-hover:0 0 0 1px rgba(255,255,255,.14);
+  --sh-lg:0 -8px 40px -12px rgba(0,0,0,.8);
+  --ph:#2a2540;--badge:#2c2c2e;
+}
+
+/* ───────── Base ───────── */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 var(--font);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+html.tt,html.tt *{transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;margin:0;touch-action:manipulation}
+button:disabled{cursor:default}
+input,select{font:inherit;color:var(--ink);background:var(--fill);border:1.5px solid transparent;border-radius:12px;padding:11px 14px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s,background-color .15s}
+input::placeholder{color:var(--mut)}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--ac-soft)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input:focus-visible,select:focus-visible{outline:none}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sub{color:var(--mut);margin:2px 0 0;font-size:.875rem;line-height:1.35}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--pad) calc(48px + env(safe-area-inset-bottom))}
+@media(min-width:900px){:root{--pad:28px}}
+
+/* ───────── Botones ───────── */
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s);color:var(--ink);box-shadow:var(--sh);position:relative;flex:none;transition:transform .12s ease,background-color .15s}
+.ib:active{transform:scale(.9);background:var(--s3)}
+.ib.soft{background:var(--fill);box-shadow:none;border-radius:12px}
+.ib.dot::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--grn-f);border:2px solid var(--s)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 18px;border-radius:14px;background:var(--ac);color:#fff;font-weight:600;font-size:1.0625rem;letter-spacing:-.01em;transition:transform .12s ease,opacity .2s,filter .15s}
+.btn:active:not(:disabled){transform:scale(.98);filter:brightness(.9)}
+.btn:disabled{opacity:.38}
+.btn.dz{background:var(--red-soft);color:var(--red)}
+.b2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ac-soft);color:var(--ac-t);font-weight:600;font-size:.9375rem;transition:transform .12s,opacity .2s}
+.b2:active:not(:disabled){transform:scale(.97)}
+.b2:disabled{opacity:.4}
+.b2.full{width:100%}
+
+/* ───────── Login ───────── */
+.login{max-width:400px;margin:0 auto;padding:calc(10vh + env(safe-area-inset-top)) 0 40px}
+.lg-tema{position:fixed;top:calc(12px + env(safe-area-inset-top));right:16px}
+.mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#8b5cff,#6236ee);color:#fff;display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 30px -10px rgba(98,54,238,.7)}
+.mark svg.i{width:28px;height:28px}
+.login h1{margin:0;font-size:2rem;font-weight:700;line-height:1.1;letter-spacing:-.025em}
+.login .sub{font-size:1rem;margin-top:6px}
+.lnk{display:block;width:100%;background:none;color:var(--ac-t);font-weight:600;font-size:.9375rem;padding:12px 0 0;text-align:center}
+.lnk:active{opacity:.6}
+.mark.gz{width:64px;height:64px;border-radius:15px;overflow:hidden;background:none}
+.mark.gz img{width:100%;height:100%;object-fit:cover;display:block}
+.card{background:var(--s);border-radius:20px;padding:20px;box-shadow:var(--sh);margin-top:22px}
+.lb{display:block;font-size:.8125rem;font-weight:600;color:var(--ink2);margin:0 0 6px}
+.card .lb:not(:first-child){margin-top:14px}
+.card .btn{margin-top:20px}
+.msg{color:var(--red);font-size:.875rem;font-weight:500;min-height:20px;margin:12px 4px 0;text-align:center}
+
+/* ───────── Cabecera ───────── */
+.hd{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 6px}
+.logo{width:42px;height:42px;border-radius:12px;object-fit:cover;background:var(--fill);flex:none}
+.hd .tx{flex:1;min-width:0}
+.hd h1{margin:0;font-size:1.5rem;font-weight:700;line-height:1.1;letter-spacing:-.024em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){.hd h1{font-size:1.875rem}.hd{padding-top:22px}}
+.meta{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:.8125rem;color:var(--mut);min-width:0;white-space:nowrap}
+.meta .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.live{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--grn);flex:none}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--grn-f);animation:pulse 2.4s ease-out infinite}
+.live.off{color:var(--red)}.live.off i{background:var(--red-f);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.55)}70%,100%{box-shadow:0 0 0 7px rgba(48,209,88,0)}}
+.tag{flex:none;font-size:.6875rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--fill);color:var(--ink2)}
+.tag.rw{background:var(--ac-soft);color:var(--ac-t)}
+
+/* ───────── Controles fijos (material translúcido) ───────── */
+.ctl{position:sticky;top:0;z-index:20;margin:0 calc(-1 * var(--pad));padding:10px var(--pad) 10px;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:box-shadow .25s}
+.ctl.stuck{box-shadow:0 .5px 0 var(--line2)}
+.srow{display:flex;gap:8px;align-items:center}
+.sbox{position:relative;flex:1;min-width:0;display:block}
+.sbox>svg.i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut);width:18px;height:18px;pointer-events:none}
+.sbox input{padding:9px 38px 9px 36px;height:40px;border-radius:12px}
+.sx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--mut);color:var(--s);display:grid;place-items:center;opacity:.8}
+.sx svg.i{width:12px;height:12px;stroke-width:3}
+.sx[hidden]{display:none}
+.seg{display:flex;gap:6px;margin-top:10px}
+.seg .f{flex:1 1 auto}
+.f{background:var(--s);border-radius:14px;padding:8px 9px 9px;text-align:left;box-shadow:var(--sh);display:flex;flex-direction:column;gap:1px;border:1.5px solid transparent;transition:transform .14s var(--ease),background-color .2s,border-color .2s;min-width:0}
+.f:active{transform:scale(.95)}
+.f b{font-size:1.375rem;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.f span{font-size:.75rem;font-weight:600;color:var(--mut);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em}
+.f.r b{color:var(--red)}.f.a b{color:var(--amb)}.f.p b{color:var(--ac-t)}
+.f.z b{color:var(--mut)}
+.f.on{background:var(--ink);border-color:var(--ink)}
+.f.on b,.f.on span{color:var(--bg)}
+.f.on.r{background:var(--red-soft);border-color:var(--red-f)}.f.on.r b,.f.on.r span{color:var(--red)}
+.f.on.a{background:var(--amb-soft);border-color:var(--amb-f)}.f.on.a b,.f.on.a span{color:var(--amb)}
+.f.on.p{background:var(--ac-soft);border-color:var(--ac)}.f.on.p b,.f.on.p span{color:var(--ac-t)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px calc(-1 * var(--pad)) 0;padding:0 var(--pad);scroll-padding:0 var(--pad);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;padding:6px 14px;font-size:.875rem;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--ink2);transition:transform .12s,background-color .2s,color .2s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--ink);color:var(--bg)}
+@media(min-width:900px){
+  .ctl-in{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:14px;align-items:center}
+  .seg{margin-top:0}
+  .f{flex-direction:row;align-items:baseline;gap:8px;padding:9px 14px}
+  .f b{font-size:1.25rem}.f span{font-size:.8125rem}
+}
+
+/* ───────── Secciones ───────── */
+.cat{display:flex;align-items:baseline;gap:8px;margin:24px 0 10px;font-size:1.125rem;font-weight:700;letter-spacing:-.015em}
+.cat small{font-size:.8125rem;color:var(--mut);font-weight:500;letter-spacing:0}
+#lista>.grid:first-child,#lista>.list:first-child{margin-top:14px}
+.empty{text-align:center;color:var(--mut);padding:56px 20px;font-size:.9375rem}
+.empty b{display:block;color:var(--ink);font-size:1.0625rem;margin-bottom:4px}
+.ph{display:grid;place-items:center;width:100%;height:100%;font-weight:700;font-size:1.75rem;color:var(--ac-t);background:var(--ph)}
+
+/* Cuadrícula */
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+@media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
+.t{position:relative;background:var(--s);border-radius:16px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:var(--sh);transition:transform .16s var(--ease),box-shadow .2s;min-width:0}
+.t:active{transform:scale(.96)}
+@media(hover:hover){.t:hover{box-shadow:var(--sh-hover)}}
+.t .im{position:relative;aspect-ratio:1;background:var(--ph);overflow:hidden}
+.t img{width:100%;height:100%;object-fit:cover;display:block}
+.t .n{position:absolute;top:6px;right:6px;min-width:34px;height:30px;padding:0 9px;display:grid;place-items:center;font-weight:700;font-size:1.0625rem;letter-spacing:-.01em;border-radius:999px;background:var(--badge);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.t .pr{position:absolute;left:6px;bottom:6px;font-size:.6875rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ac);color:#fff}
+.t .bd{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.t .nm{font-size:.8125rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+@media(min-width:600px){.t .nm{font-size:.875rem}.t .n{height:34px;min-width:40px;font-size:1.25rem}}
+.cero .n,.cero .pill{background:var(--red-f);color:#fff}
+.bajo .n,.bajo .pill{background:var(--amb-f);color:#1d1200}
+.cero img{filter:grayscale(1);opacity:.5}
+.st{font-size:.75rem;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st.r{color:var(--red)}.st.a{color:var(--amb)}.st.p{color:var(--ac-t)}
+
+/* Lista (iOS agrupada en móvil, tarjetas en PC) */
+.list{display:grid;grid-template-columns:minmax(0,1fr);background:var(--s);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.r{position:relative;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;min-height:66px;background:var(--s)}
+.r+.r::before{content:"";position:absolute;top:0;left:68px;right:0;height:.5px;background:var(--line2)}
+.r .go{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;border-radius:10px;align-self:stretch;transition:opacity .12s}
+.r .go:active{opacity:.55}
+.r .th{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none}
+.r .th img{width:100%;height:100%;object-fit:cover;display:block}
+.r .ph{font-size:1.125rem}
+.r .tx{min-width:0;flex:1}
+.r .nm{font-size:.9375rem;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .sl{display:flex;gap:4px;min-width:0;margin-top:1px;overflow:hidden}
+.r .sl .st{min-width:0;flex:0 1 auto}
+.r .sl .st.p{flex:0 1000 auto}
+.qty{display:flex;align-items:center;gap:2px;flex:none}
+.qb{width:42px;height:42px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--ink);transition:transform .1s ease,background-color .12s,opacity .2s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.qb:active:not(:disabled){transform:scale(.86);background:var(--fill2)}
+.qb:disabled{opacity:.3}
+.qn{min-width:44px;text-align:center;font-size:1.3125rem;font-weight:700;letter-spacing:-.02em}
+.r.cero .qn{color:var(--red)}.r.bajo .qn{color:var(--amb)}
+.r.sv .qn{opacity:.55}
+.pill{flex:none;min-width:44px;height:34px;padding:0 10px;display:grid;place-items:center;border-radius:999px;background:var(--fill);font-weight:700;font-size:1.125rem}
+@media(min-width:900px){
+  .list{background:none;box-shadow:none;border-radius:0;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:10px}
+  .list .r{border-radius:14px;box-shadow:var(--sh)}
+  .list .r::before{display:none}
+}
+
+/* Marcas en vivo */
+.flash{animation:flash 1.6s ease-out both}
+.upd{animation:upd 1.6s ease-out both}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--red-f)}100%{box-shadow:0 0 0 3px transparent}}
+@keyframes upd{0%,30%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 3px transparent}}
+
+/* Esqueleto */
+.sk{border-radius:16px;background:var(--s);position:relative;overflow:hidden;box-shadow:var(--sh)}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--fill),transparent);transform:translateX(-100%);animation:sh 1.4s ease-in-out infinite}
+@keyframes sh{to{transform:translateX(100%)}}
+
+/* ───────── Hoja ───────── */
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:var(--scrim);opacity:0;transition:opacity .3s ease}
+.ov.on{opacity:1}
+.sheet{position:relative;background:var(--s);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:6px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .45s var(--ease);box-shadow:var(--sh-lg)}
+.ov.on .sheet{transform:none}
+.grab{height:22px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.grab::before{content:"";width:38px;height:5px;border-radius:3px;background:var(--line2)}
+.sh{display:flex;gap:14px;align-items:center;margin:0 0 18px;touch-action:none}
+.sh .th{width:60px;height:60px;border-radius:14px;overflow:hidden;flex:none}
+.sh .th img{width:100%;height:100%;object-fit:cover;display:block}
+.sh .tx{flex:1;min-width:0}
+.sh h2{margin:0;font-size:1.25rem;font-weight:700;line-height:1.2;letter-spacing:-.018em}
+.x{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--mut);display:grid;place-items:center;flex:none;align-self:flex-start;transition:transform .12s}
+.x:active{transform:scale(.88)}
+.x svg.i{width:15px;height:15px;stroke-width:2.6}
+@media(min-width:700px){
+  .ov{align-items:center;padding:24px}
+  .sheet{border-radius:22px;padding-top:22px;padding-bottom:22px;transform:scale(.95);opacity:0;transition:transform .35s var(--ease),opacity .2s ease;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+  .ov.on .sheet{transform:none;opacity:1}
+  .grab{display:none}
+}
+.box{background:var(--fill);border-radius:16px;padding:14px;margin-bottom:12px}
+[data-theme=dark] .box{background:rgba(118,118,128,.16)}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8125rem;font-weight:600;color:var(--mut);margin:0 0 10px}
+.dl{font-weight:700;color:var(--ac-t);white-space:nowrap}
+.dl.dn{color:var(--red)}
+.stp{display:flex;align-items:center;gap:10px}
+.stp .qb{width:58px;height:58px;background:var(--s);box-shadow:var(--sh)}
+.stp .qb svg.i{width:24px;height:24px;stroke-width:2.4}
+.stp input{flex:1;min-width:0;text-align:center;font-size:2.5rem;font-weight:700;letter-spacing:-.03em;background:transparent;padding:2px 4px;height:58px;border-radius:14px}
+.stp input:focus{background:var(--s)}
+.stp input:disabled{opacity:1;-webkit-text-fill-color:var(--ink)}
+.stp.sm .qb{width:46px;height:46px}
+.stp.sm input{font-size:1.75rem;height:46px}
+.mv{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:.5px solid var(--line2)}
+.mv[hidden]{display:none}
+.mv input{width:96px;flex:none;text-align:center;background:var(--s);height:44px;padding:8px}
+.mv .b2{flex:1}
+.ro{color:var(--mut);font-size:.875rem;text-align:center;margin:6px 0 0}
+.ult{color:var(--mut);font-size:.8125rem;text-align:center;margin:12px 0 0;min-height:1.2em}
+.ult.w{color:var(--amb);font-weight:600}
+.hint{color:var(--mut);font-size:.875rem;margin:-4px 0 12px;line-height:1.4}
+.sc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:11px;padding:2px;gap:2px}
+.sc button{padding:8px 6px;border-radius:9px;font-size:.875rem;font-weight:600;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px;transition:background-color .2s,box-shadow .2s}
+.sc button svg.i{width:16px;height:16px}
+.sc button.on{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.box select{background:var(--s);margin-bottom:12px}
+.am{color:var(--mut);font-size:.8125rem;text-align:center;margin:8px 0 0;min-height:1em}
+
+/* ───────── Toast ───────── */
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:transform .45s var(--ease),opacity .25s;z-index:60;box-shadow:0 12px 32px -10px rgba(0,0,0,.4);font-weight:600;font-size:.9375rem;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.al{background:var(--red-f);color:#fff}
+
+/* ───────── Animaciones (solo opacity/transform: fluidas en móvil) ───────── */
+[hidden]{display:none!important}
+@keyframes ent{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes cnspin{to{transform:rotate(360deg)}}
+#root{transition:opacity .24s ease,transform .32s cubic-bezier(.22,1,.36,1)}
+#root.cn{opacity:0;transform:translate3d(0,8px,0);pointer-events:none}
+.cnov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.cnov.on{opacity:1}
+.cnov div{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;transform:translateY(8px);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.cnov.on div{transform:none}
+.cnov i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line,rgba(128,128,128,.25));border-top-color:var(--ac,#7c5cff);animation:cnspin .8s linear infinite}
+.cnov b{font-size:15px;font-weight:700;letter-spacing:.2px;color:var(--tx,inherit)}
+.cnov small{display:block;font-size:12px;opacity:.6;font-weight:500;margin-top:2px}
+@media (prefers-reduced-motion:reduce){#root,.cnov,.cnov div{transition:none}.cnov i{animation-duration:2s}}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bump{40%{transform:scale(1.22)}100%{transform:none}}
+@keyframes shake{15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(3px)}100%{transform:none}}
+.ent .t:not(.flash):not(.upd):nth-child(-n+24),.ent .r:not(.flash):not(.upd):nth-child(-n+24){animation:ent .42s var(--ease) backwards;animation-delay:calc(var(--i,0) * 24ms)}
+.ent .cat{animation:fade .35s ease backwards}
+.empty{animation:up .42s var(--ease) both}
+.hd{animation:fade .45s ease backwards}
+.login .mark,.login h1,.login .sub,.login .card,.login .inst{animation:up .55s var(--ease) backwards}
+.login h1{animation-delay:.05s}.login .sub{animation-delay:.1s}.login .card{animation-delay:.16s}.login .inst{animation-delay:.24s}
+.card.shake{animation:shake .4s ease}
+.bump{animation:bump .32s var(--ease)}
+.f b,.f span{transition:color .2s}
+.f b{transform-origin:left center}
+.chip{scroll-snap-align:center}
+.inst{margin-top:14px}
+.sheet .box,.sheet .btn{animation:up .45s var(--ease) backwards}
+.sheet .box:nth-of-type(2){animation-delay:.05s}.sheet .box:nth-of-type(3){animation-delay:.1s}.sheet .btn{animation-delay:.12s}
+.msg:not(:empty){animation:fade .25s ease}
+
+/* Mis negocios */
+.nl{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.neg{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:var(--s);box-shadow:var(--sh);text-align:left;width:100%;border:1.5px solid transparent;transition:transform .14s var(--ease),background-color .2s,border-color .2s}
+.neg:active{transform:scale(.98)}
+.neg.on{border-color:var(--ac);background:var(--ac-soft)}
+.ng-l{width:40px;height:40px;border-radius:11px;overflow:hidden;flex:none;background:var(--ph);display:grid;place-items:center;font-weight:700;color:var(--ac-t)}
+.ng-l img{width:100%;height:100%;object-fit:cover;display:block}
+.ng-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.ng-t b{font-size:.9375rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ng-t small{color:var(--mut);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.neg svg.i{color:var(--ac-t);width:20px;height:20px}
+.sw{animation:fade .35s ease backwards}
+
+/* ───────── Accesibilidad ───────── */
+@media(prefers-reduced-motion:reduce){
+  .sk::after,.live i,.flash,.upd{animation:none}
+  .ent .t,.ent .r,.ent .cat,.empty,.hd,.login .mark,.login h1,.login .sub,.login .card,.login .inst,.card.shake,.bump,.sheet .box,.sheet .btn,.msg{animation:none!important}
+  .sheet,.ov.on .sheet{transform:none!important;transition:opacity .2s ease}
+  .ov .sheet{opacity:0}.ov.on .sheet{opacity:1}
+  .toast{transition:opacity .2s}.toast,.toast.on{transform:translate(-50%,0)}
+  .t:active,.f:active,.qb:active,.ib:active,.btn:active,.chip:active{transform:none}
+}
+@media(prefers-reduced-transparency:reduce){.ctl{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-contrast:more){
+  [data-theme]{--line:var(--ink);--line2:var(--ink);--mut:var(--ink2)}
+  .t,.f,.list,.r,.sk,.card{box-shadow:0 0 0 1px var(--ink)}
+  .ctl{background:var(--bg)}
+}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:.5px solid var(--line2);cursor:pointer;position:relative}
+.swr b{display:block;font-size:.9375rem;font-weight:600;color:var(--ink)}
+.swr small{display:block;color:var(--mut);font-size:.75rem;line-height:1.35;margin-top:2px}
+.swr input{position:absolute;opacity:0;pointer-events:none}
+.swr .sw{flex:none;position:relative;width:51px;height:31px;border-radius:999px;background:var(--fill2);transition:background .2s}
+.swr .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.swr input:checked+.sw{background:var(--ac)}
+.swr input:checked+.sw::after{transform:translateX(20px)}
+.swr input:focus-visible+.sw{outline:3px solid var(--ac);outline-offset:2px}
+.swr.aut{margin:12px 0 0;padding:12px 14px;border-top:0;border-radius:14px;background:var(--fill);border:.5px solid var(--line2)}
+.swr.aut[hidden]{display:none}
+.fh{margin:8px 0 0;font-size:.8125rem;color:var(--ac-t);font-weight:600;min-height:1em}
+.hx{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.hs div{background:var(--fill);border-radius:14px;padding:10px 12px}
+.hs small{display:block;color:var(--mut);font-size:.75rem;font-weight:600}
+.hs b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.hl{max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.hr{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--line2)}
+.hr .h{font-size:.75rem;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.25}
+.hr b{display:block;font-size:.9375rem}
+.hr small{display:block;color:var(--mut);font-size:.75rem;margin-top:1px}
+.hr .q{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.hr .q.e{color:var(--amb)}
+.hx2{display:flex;gap:8px;margin-top:12px}.hx2 .b2{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="sk" style="height:48px;margin-top:16px"></div>
+  <div class="sk" style="height:56px;margin-top:12px"></div>
+  <div class="sk" style="height:320px;margin-top:12px"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { getDoc, getDocs, doc, query, where, onSnapshot, setDoc, updateDoc, runTransaction, serverTimestamp, collection, deleteField, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+import { app, db } from "/js/db/db.js";
+import { tiendaDoc, tiendaSubCol, tiendaSubDoc, setUbicacion } from "/js/rutas/rutas.js";
+import { exigirSesion, usuarioGeinz, cerrarSesionGeinz, dialogoGeinz } from "/js/acceso/acceso_geinz.js";
+import { tomarCandado, vigilarCandado, liberarCandado, avisarCerrado } from "/js/sesion/un_dispositivo.js";
+import { verificarRecuperacion, crearRecuperacion, abrirWhatsAppRecuperacion, pedirSecreto, hashSecreto } from "/js/sesion/recuperacion.js";
+import { rolLogin, rolRenovar, rolSalir, rolSecretoTipo, rolEntrarConSecreto } from "/js/sesion/roles_api.js";
+
+const $ = id => document.getElementById(id), root = $("root");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash = async p => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const num = v => typeof v === "number" && isFinite(v);
+const VAPID = "BHZ1cDOCNN3vIm8tUtSrvCgn-e4jIgR8wl8XloY-pLClHf3JrJpm2J29MPAQscFIM4SHzQtg_lkfo_P1ALeEuWQ";
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ── Iconos (SVG, nítidos en cualquier pantalla y tema) ──
+const I = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/>',
+  auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/>',
+  gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8" fill="currentColor"/><circle cx="4.5" cy="12" r=".8" fill="currentColor"/><circle cx="4.5" cy="18" r=".8" fill="currentColor"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+  down: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  hoy: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+};
+const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24"${s ? ` style="width:${s}px;height:${s}px"` : ""} aria-hidden="true">${I[n]}</svg>`;
+
+// ── Tema claro / oscuro ──
+const temaActual = () => document.documentElement.dataset.theme;
+function pintarTemaBtn() {
+  const b = $("bTema"); if (!b) return;
+  const d = temaActual() === "dark";
+  b.innerHTML = ic(d ? "sun" : "moon");
+  b.setAttribute("aria-label", d ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+}
+function cambiarTema(v) {
+  const h = document.documentElement;
+  if (!reduceMotion()) { h.classList.add("tt"); setTimeout(() => h.classList.remove("tt"), 350); }
+  window.__tema.set(v); pintarTemaBtn();
+  document.querySelectorAll("#aT [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === v));
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(pintarTemaBtn));
+document.addEventListener("click", e => { if (e.target.closest("#bTema")) cambiarTema(temaActual() === "dark" ? "light" : "dark"); });
+
+// ── Permisos (los crea el administrador en Roles) ──
+// produccion_ver = solo lectura · produccion_editar = stock y producción · produccion_editar_stock = solo stock
+// produccion_editar_prod = solo producción · admin = todo
+const PERMS_PROD = ["produccion_ver", "produccion_editar", "produccion_editar_stock", "produccion_editar_prod"];
+const tienePerm = (d, ...ps) => d.activo !== false && (d.esAdmin === true || (d.permisos || []).some(p => ps.includes(p)));
+const puedeVer = d => tienePerm(d, ...PERMS_PROD);
+const puedeStock = d => tienePerm(d, "produccion_editar", "produccion_editar_stock");
+const puedeProd = d => tienePerm(d, "produccion_editar", "produccion_editar_prod");
+const acceso = d => { const eS = puedeStock(d), eP = puedeProd(d); return { eS, eP, edit: eS || eP }; };
+const etiquetaRol = () => S.eS && S.eP ? "Puede editar" : S.eS ? "Solo stock" : S.eP ? "Solo producción" : "Solo lectura";
+
+const NEGKEY = "prod_negocios", SKEY = "prod_sesion", LKEY = "prod_lock", UKEY = "prod_umbral", VKEY = "prod_vista", NKEY = "prod_notif_ok";
+let T = null;            // tienda {alias,id,localidad,departamento,provincia,pais}
+let S = null;            // sesión {roleId,nombre,usuario,hash,edit}
+let tiendaData = null;
+let cats = new Map();    // catId -> nombre
+let prods = new Map();   // "cat/id" -> producto
+let unsubs = [], unsubRol = null, primera = true;
+let filtro = "todos", catSel = "", busca = "", vista = null;
+let umbral = Number(localStorage.getItem(UKEY)) || 5;
+let editKey = null, fichaSync = null;
+const pend = new Map();    // ediciones rápidas sin confirmar: key -> {v, t}
+const marcas = new Map();  // key -> {c: "flash"|"upd", t}
+let ultSig = "", ultBusca = "", entT = 0;
+let congel = null, congelT = 0; // orden congelado mientras se edita (que nada salte bajo el dedo)
+
+let tt; const toast = (m, al) => { const t = $("toast"); t.textContent = m; t.classList.toggle("al", !!al); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), al ? 4200 : 2200); };
+const vib = p => { try { navigator.vibrate?.(p || 12); } catch {} };
+function pitido() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+  o.type = "sine"; o.frequency.value = 880; g.gain.setValueAtTime(.15, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .5);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .5); } catch {} }
+const fatal = t => { root.innerHTML = `<div class="login"><div class="mark gz"><img src="/img/icons/apple-touch-icon.png" alt="Geinz" width="64" height="64" decoding="async"></div><h1>Enlace no disponible</h1><p class="sub">${esc(t)}</p></div>`; };
+const rtf = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+const hace = d => { const s = (d - Date.now()) / 1000, a = Math.abs(s);
+  if (a < 60) return "hace un momento"; if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+  if (a < 86400) return rtf.format(Math.round(s / 3600), "hour"); return rtf.format(Math.round(s / 86400), "day"); };
+
+// ── Acceso directo (instalar como app) ──
+let promptInst = null;
+const esApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function pintarInstalar() {
+  const off = esApp();
+  document.querySelectorAll("[data-inst]").forEach(b => { b.hidden = off; });
+  document.querySelectorAll("[data-instbox]").forEach(b => { b.hidden = off; });
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInst = e; pintarInstalar(); });
+addEventListener("appinstalled", () => { promptInst = null; pintarInstalar(); toast("Acceso directo instalado ✓"); });
+async function instalar() {
+  if (!window.__pwa(T?.alias || $("la")?.value || localStorage.getItem("prod_alias") || urlAlias)) return toast("Escribe primero el alias del negocio.", true);
+  if (promptInst) { const p = promptInst; promptInst = null; p.prompt(); try { await p.userChoice; } catch {} return; }
+  const pasos = esIOS
+    ? ["Toca el botón <b>Compartir</b> (el cuadrado con la flecha) de Safari.", "Baja y elige <b>Añadir a pantalla de inicio</b>.", "Toca <b>Añadir</b>. Listo: entras con un toque."]
+    : ["Abre el menú <b>⋮</b> del navegador (arriba a la derecha).", "Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.", "Confirma. Listo: entras con un toque."];
+  const { cerrar } = hoja(`<div class="sh"><div class="tx"><h2>Acceso directo</h2><p class="sub">Instálalo para entrar sin escribir la dirección.</p></div><button class="x" data-x aria-label="Cerrar">${ic("x")}</button></div>
+    <div class="box">${pasos.map((t, i) => `<p class="hint" style="margin:${i ? 10 : 0}px 0 0"><b>${i + 1}.</b> ${t}</p>`).join("")}</div>
+    <button class="btn" data-x>Entendido</button>`);
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-inst]")) instalar(); });
+
+// ── Alias de la tienda (URL /perfil/{alias}/produccion o recordado) ──
+const urlAlias = (location.pathname.match(/^\/perfil\/([^/]+)\/produccion\/?$/) || [])[1];
+async function resolverAlias(alias) {
+  const s = await getDoc(doc(db, "alias_tiendas", alias));
+  if (!s.exists()) return null;
+  const d = s.data(), loc = String(d.localidad || d.distrito || "").trim().toLowerCase();
+  if (!d.id || !loc || !d.departamento || !d.provincia) return null;
+  return { alias, id: d.id, localidad: loc, departamento: d.departamento, provincia: d.provincia, pais: d.pais || "peru" };
+}
+function fijar(t) { T = t; setUbicacion({ pais: t.pais, departamento: t.departamento, provincia: t.provincia }); }
+// "roles" (con contraseñas) ya no se lee desde el navegador. Se usa la copia pública "perfiles_rol".
+const rolDoc = id => tiendaSubDoc(T.localidad, "tiendas", T.id, "perfiles_rol", id);
+const NEGT = (t = T) => ({ tid: t.id, dep: t.departamento, prov: t.provincia, dist: t.localidad });
+const catsCol = () => tiendaSubCol(T.localidad, "tiendas", T.id, "productos");
+const prodsCol = cat => collection(tiendaSubDoc(T.localidad, "tiendas", T.id, "productos", cat), cat);
+const prodDoc = (cat, id) => doc(prodsCol(cat), id);
+
+// ── 1. Inicio ──
+// ── Negocios vinculados en este dispositivo (se instala UNA vez y se administran varios) ──
+// Los negocios vinculados pertenecen a la cuenta Geinz que los agregó
+const negocios = () => { try { const u = usuarioGeinz()?.uid, l = JSON.parse(localStorage.getItem(NEGKEY) || "[]"); return Array.isArray(l) ? l.filter(x => u && x?.uid === u && x?.tienda?.alias && x.roleId && x.hash) : []; } catch { return []; } };
+const todosNegocios = () => { try { const l = JSON.parse(localStorage.getItem(NEGKEY) || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
+// Se guardan solo los de esta cuenta (otra cuenta en el mismo dispositivo no hereda nada)
+const guardarNegocios = l => { try { const u = usuarioGeinz()?.uid; localStorage.setItem(NEGKEY, JSON.stringify([...todosNegocios().filter(x => x?.uid !== u), ...l.slice(0, 12)])); } catch {} };
+function recordar(ses) {
+  const l = negocios(), i = l.findIndex(x => x.tienda.alias === ses.tienda.alias);
+  const it = { uid: usuarioGeinz()?.uid || "", roleId: ses.roleId, nombre: ses.nombre, usuario: ses.usuario, hash: ses.hash, tienda: ses.tienda, nom: ses.nom || l[i]?.nom || "", logo: ses.logo ?? l[i]?.logo ?? "" };
+  if (i >= 0) l[i] = it; else l.push(it);
+  guardarNegocios(l);
+}
+function olvidar(alias) { guardarNegocios(negocios().filter(x => x.tienda.alias !== alias)); }
+
+// Valida el rol guardado de un negocio y entra a él
+async function entrarA(ses) {
+  fijar(ses.tienda); window.__pwa(ses.tienda.alias);
+  // El servidor confirma que el rol sigue activo y renueva su acceso
+  let f; try { f = await rolRenovar(NEGT(ses.tienda), ses.roleId); } catch { return false; }
+  const r = await getDoc(rolDoc(ses.roleId));
+  if (!(r.exists() && puedeVer(r.data()))) return false;
+  ses = { ...ses, v: f.v };
+  // Un usuario = un dispositivo: si está abierto en otro, se pregunta antes de cerrarlo
+  if (!(await tomarCandado(rolDoc(ses.roleId), { quien: "Este usuario", olvide: { alias: ses.tienda.alias, usuario: ses.usuario } }))) return null;
+  S = { ...ses, uid: usuarioGeinz()?.uid || "", nombre: r.data().nombre, ...acceso(r.data()) };
+  try { localStorage.setItem(SKEY, JSON.stringify(S)); localStorage.setItem("prod_alias", S.tienda.alias); } catch {}
+  entrar(); return true;
+}
+async function init() {
+  // Primero la cuenta Geinz (Google, Facebook, GitHub o correo); recién después el negocio
+  await exigirSesion({ titulo: "Producción", subtitulo: "Primero inicia sesión con tu cuenta Geinz. Después elegirás el negocio." });
+  try {
+    const lista = negocios();
+    let s = JSON.parse(localStorage.getItem(SKEY) || "null");
+    if (s && s.uid !== usuarioGeinz()?.uid) s = null;
+    if (s?.tienda && s.roleId && !lista.some(x => x.tienda.alias === s.tienda.alias)) recordar(s);
+    // El acceso directo de un negocio abre ESE negocio (si está vinculado); sin URL, el último usado
+    const ua = urlAlias ? decodeURIComponent(urlAlias).toLowerCase() : "";
+    if (ua) s = negocios().find(x => x.tienda.alias === ua) || null;
+    const r = s?.tienda && s.roleId ? await entrarA(s) : false;
+    if (r === true) return;
+    if (r === null) { localStorage.removeItem(SKEY); return login("Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."); }
+    if (s?.tienda) olvidar(s.tienda.alias);
+  } catch {}
+  localStorage.removeItem(SKEY); login();
+}
+
+// ── 2. Login ──
+function login(msg = "") {
+  const a = urlAlias ? decodeURIComponent(urlAlias).toLowerCase() : (localStorage.getItem("prod_alias") || "");
+  root.innerHTML = `<button class="ib lg-tema" id="bTema"></button>
+  <div class="login"><div class="mark gz"><img src="/img/icons/apple-touch-icon.png" alt="Geinz" width="64" height="64" decoding="async"></div><h1>Producción</h1><p class="sub">Stock en tiempo real. Entra con el usuario que te dio tu administrador.</p>
+  <form id="lf" class="card" novalidate>
+    <label class="lb" for="la">Alias del negocio</label><input id="la" value="${esc(a)}" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="60" required>
+    <label class="lb" for="lu">Usuario</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+    <label class="lb" for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password" maxlength="100" required>
+    <button class="btn" id="lb">Ingresar</button>
+    <button type="button" class="b2 full" id="lRec" style="margin-top:10px">Entrar con PIN o patrón</button></form>
+  <p class="msg" id="lm" role="alert">${esc(msg)}</p>
+  <button type="button" class="lnk" id="lOlv">Olvidé mi cuenta</button>
+  <button type="button" class="b2 full inst" data-inst hidden>${ic("down", 18)}Instalar acceso directo</button></div>`;
+  pintarTemaBtn(); pintarInstalar();
+  $("la").addEventListener("change", () => window.__pwa($("la").value));
+  (a ? $("lu") : $("la")).focus({ preventScroll: true });
+  $("lOlv").onclick = () => abrirWhatsAppRecuperacion({ alias: $("la").value.trim().toLowerCase(), usuario: $("lu").value.trim().toLowerCase() });
+  $("lRec").onclick = async () => { const b = $("lRec"); b.disabled = true; $("lm").textContent = "";
+    const r = await intentarRecuperacion($("la").value, $("lu").value); b.disabled = false;
+    if (r === true) entrar(); else if (r) { $("lm").textContent = r; vib([30, 40, 30]); const c = $("lf"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } };
+  $("lf").onsubmit = async e => { e.preventDefault(); const b = $("lb"); b.disabled = true; b.textContent = "Verificando…"; $("lm").textContent = "";
+    const r = await intentar($("la").value, $("lu").value, $("lp").value); b.disabled = false; b.textContent = "Ingresar";
+    if (r === true) entrar(); else { $("lm").textContent = r; vib([30, 40, 30]); const c = $("lf"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } };
+}
+// Entra con alias + usuario + PIN/patrón (sin contraseña). El usuario siempre se escribe.
+async function intentarRecuperacion(alias, u) {
+  alias = alias.trim().toLowerCase(); u = u.trim().toLowerCase();
+  if (!/^[a-z0-9_.-]{2,60}$/.test(alias) || !/^[a-z0-9_.-]{3,40}$/.test(u)) return "Escribe el alias del negocio y tu usuario.";
+  try {
+    const t = await resolverAlias(alias); if (!t) return "No existe un negocio con ese alias.";
+    fijar(t);
+    let info; try { info = await rolSecretoTipo(NEGT(t), u); } catch (e) { return "Ese usuario no tiene PIN ni patrón. Usa «Olvidé mi cuenta»."; }
+    const secreto = await pedirSecreto({ tipo: info.tipo, titulo: "Entrar con PIN o patrón", olvide: { alias, usuario: u } });
+    if (secreto === null) return "";
+    let r; try { r = await rolEntrarConSecreto(NEGT(t), u, await hashSecreto(info.roleId, secreto)); } catch (e) { return e.message || "PIN o patrón incorrecto."; }
+    if (!puedeVer({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) { rolSalir(NEGT(t), r.roleId); return "Tu cuenta no tiene permiso de Producción."; }
+    if (!(await tomarCandado(rolDoc(r.roleId), { quien: "Este usuario", yaVerificado: true }))) { rolSalir(NEGT(t), r.roleId); return "Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."; }
+    try { localStorage.setItem("prod_alias", alias); } catch {}
+    window.__pwa(alias);
+    S = { uid: usuarioGeinz()?.uid || "", roleId: r.roleId, nombre: r.nombre, usuario: r.usuario, hash: "srv", v: r.v, tienda: t, ...acceso({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos }) };
+    localStorage.setItem(SKEY, JSON.stringify(S)); recordar(S); return true;
+  } catch (e) { console.error(e); return "No se pudo conectar. Intenta de nuevo."; }
+}
+async function intentar(alias, u, p) {
+  let lk = {}; try { lk = JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch {}
+  if (lk.until > Date.now()) return `Demasiados intentos. Espera ${Math.ceil((lk.until - Date.now()) / 1000)} s.`;
+  const falla = (t = "Usuario o contraseña incorrectos.") => { lk.n = (lk.n || 0) + 1; if (lk.n >= 5) lk.until = Date.now() + Math.min(9e5, 3e4 * 2 ** (lk.n - 5));
+    try { localStorage.setItem(LKEY, JSON.stringify(lk)); } catch {} return t; };
+  alias = alias.trim().toLowerCase(); u = u.trim().toLowerCase();
+  if (!/^[a-z0-9_.-]{2,60}$/.test(alias)) return falla("No existe un negocio con ese alias.");
+  if (!/^[a-z0-9_.-]{3,40}$/.test(u) || p.length < 4 || p.length > 100) return falla();
+  try {
+    const t = await resolverAlias(alias); if (!t) return falla("No existe un negocio con ese alias.");
+    fijar(t);
+    // El servidor verifica usuario y contraseña (el navegador ya no los compara)
+    let r; try { r = await rolLogin(NEGT(t), u, p); } catch (e) { return e.code === "resource-exhausted" ? e.message : falla(); }
+    const d = { activo: true, esAdmin: r.esAdmin, permisos: r.permisos };
+    if (!puedeVer(d)) { rolSalir(NEGT(t), r.roleId); return "Tu cuenta no tiene permiso de Producción."; }
+    if (!(await tomarCandado(rolDoc(r.roleId), { quien: "Este usuario", olvide: { alias, usuario: u } }))) { rolSalir(NEGT(t), r.roleId); return "Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."; }
+    try { localStorage.removeItem(LKEY); localStorage.setItem("prod_alias", alias); } catch {}
+    window.__pwa(alias);
+    S = { uid: usuarioGeinz()?.uid || "", roleId: r.roleId, nombre: r.nombre, usuario: r.usuario, hash: "srv", v: r.v, tienda: t, ...acceso(d) };
+    localStorage.setItem(SKEY, JSON.stringify(S)); recordar(S); return true;
+  } catch (e) { console.error(e); return "No se pudo conectar. Intenta de nuevo."; }
+}
+function limpiarEstado() {
+  unsubs.forEach(f => f()); unsubs = []; unsubRol?.(); unsubRol = null; S = null;
+  pend.forEach(e => clearTimeout(e.t)); pend.clear(); marcas.clear(); congel = null; autoLimpiar(); autoOn = false;
+  prods.clear(); cats.clear(); primera = true; ultSig = ""; ultBusca = ""; filtro = "todos"; catSel = ""; busca = "";
+  document.querySelectorAll(".ov").forEach(o => o.remove()); document.documentElement.style.overflow = "";
+}
+// Sale del negocio actual: si hay otros vinculados pasa al siguiente; si no, vuelve al login
+async function salir(msg = "") {
+  const actual = S?.tienda?.alias; if (actual) olvidar(actual);
+  if (S) { await liberarCandado(rolDoc(S.roleId)); rolSalir(NEGT(), S.roleId); }
+  limpiarEstado(); localStorage.removeItem(SKEY);
+  for (const x of negocios()) { try { const r = await entrarA(x); if (r === true) { if (msg) toast(msg, true); return; } if (r === null) return login(msg); } catch {} olvidar(x.tienda.alias); limpiarEstado(); }
+  login(msg);
+}
+async function cambiarNegocio(alias) {
+  const x = negocios().find(n => n.tienda.alias === alias); if (!x || S?.tienda.alias === alias) return;
+  const prev = S, refPrev = prev ? rolDoc(prev.roleId) : null;
+  // Transición suave: la pantalla se desvanece, aparece "Cambiando a…" y el negocio nuevo entra con fundido
+  const ov = document.createElement("div"); ov.className = "cnov"; ov.setAttribute("role", "status");
+  ov.innerHTML = `<div><i></i><b>Cambiando de negocio<small>${esc(x.nom || x.tienda.alias)}</small></b></div>`;
+  root.classList.add("cn"); document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
+  const fin = () => { root.classList.remove("cn"); ov.classList.remove("on"); setTimeout(() => ov.remove(), 320); };
+  try {
+    await new Promise(r => setTimeout(r, reduceMotion() ? 0 : 260));
+    limpiarEstado();
+    if (refPrev) await liberarCandado(refPrev);
+    let r = false; try { r = await entrarA(x); } catch {}
+    if (r === true) return;
+    if (r === false) { olvidar(alias); toast("Ese negocio ya no te da acceso.", true); }
+    if (prev && await entrarA(prev).catch(() => false)) return;
+    login();
+  } finally { requestAnimationFrame(() => requestAnimationFrame(fin)); }
+}
+async function agregarNegocio(alias, u, p) {
+  const prevT = T, prevS = S, refPrev = prevS ? rolDoc(prevS.roleId) : null, r = await intentar(alias, u, p);
+  if (r !== true) { if (prevT) fijar(prevT); S = prevS; if (prevS) localStorage.setItem(SKEY, JSON.stringify(prevS)); return r; }
+  const ns = S; recordar(ns); limpiarEstado(); S = ns; if (refPrev) liberarCandado(refPrev); entrar(); return true;
+}
+
+// ── 3. Pantalla ──
+const logoUrl = () => { const u = tiendaData?.img_tienda?.logo_tienda; return typeof u === "string" && /^https:\/\//.test(u) ? u : ""; };
+const notifOk = () => "Notification" in window && Notification.permission === "granted" && !!localStorage.getItem(NKEY);
+async function entrar() {
+  try { const t = await getDoc(tiendaDoc(T.localidad, "tiendas", T.id)); tiendaData = t.exists() ? t.data() : {}; } catch { tiendaData = {}; }
+  const nom = tiendaData.nombre_tienda || tiendaData.nombre || "Mi negocio";
+  document.title = "Producción · " + nom;
+  S.nom = nom; S.logo = logoUrl(); recordar(S);
+  const v = localStorage.getItem(VKEY);
+  vista = v === "lista" ? "lista" : v ? "grid" : (S.edit ? "lista" : "grid");
+  root.innerHTML = `<header class="hd">${logoUrl() ? `<img class="logo" src="${esc(logoUrl())}" alt="">` : ""}
+    <div class="tx"><h1>Producción</h1><div class="meta"><span class="live" id="live"><i></i><span id="liveT">En vivo</span></span><span aria-hidden="true">·</span><span class="nm">${esc(nom)}</span><span class="tag" id="tagRol"></span></div></div>
+    <button class="ib" id="bTema"></button><button class="ib${notifOk() ? " dot" : ""}" id="bAj" aria-label="Ajustes y avisos">${ic("gear")}</button></header>
+  <div class="ctl" id="ctl"><div class="ctl-in">
+    <div class="srow"><label class="sbox">${ic("search")}<input id="q" type="search" placeholder="Buscar producto" autocomplete="off" spellcheck="false" maxlength="60" aria-label="Buscar producto"><button type="button" class="sx" id="qx" hidden aria-label="Borrar búsqueda">${ic("x")}</button></label>
+      <button class="ib soft" id="bHoy" aria-label="Movimientos de producción">${ic("hoy")}</button><button class="ib soft" id="bVista"></button></div>
+    <div class="seg" id="fil" role="group" aria-label="Filtrar por estado"></div></div>
+    <div class="chips" id="cts" role="group" aria-label="Categorías"></div></div>
+  <label class="swr aut" for="fAutoG" id="autoRow" hidden><span><b>Pasar a stock automáticamente</b><small>Lo que pongas en producción pasa solo al stock a los pocos segundos.</small></span><input type="checkbox" id="fAutoG"><span class="sw" aria-hidden="true"></span></label>
+  <main id="lista"><div class="grid" style="margin-top:14px">${'<div class="sk" style="aspect-ratio:.78"></div>'.repeat(8)}</div></main>`;
+  pintarTemaBtn(); pintarRol(); pintarVistaBtn();
+  // Switch general: para quien puede editar producción
+  { const r = $("autoRow"), c = $("fAutoG"); r.hidden = !autoPosible(); c.checked = autoOn = autoPosible() && leerAuto(); c.onchange = () => { setAuto(c.checked); vib(8); toast(autoOn ? "Pasará a stock automáticamente" : "Ya no pasa solo a stock"); }; }
+  $("q").oninput = e => { busca = e.target.value.trim().toLowerCase(); $("qx").hidden = !busca; congel = null; pintar(); };
+  $("qx").onclick = e => { e.preventDefault(); $("q").value = ""; busca = ""; $("qx").hidden = true; congel = null; pintar(); $("q").focus(); };
+  $("bAj").onclick = abrirAjustes; $("bHoy").onclick = abrirMovimientos;
+  $("bVista").onclick = () => { vista = vista === "lista" ? "grid" : "lista"; localStorage.setItem(VKEY, vista); congel = null; pintarVistaBtn(); pintar(); };
+  $("fil").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; const f = b.dataset.f; filtro = filtro === f && f !== "todos" ? "todos" : f; congel = null; vib(6); pintar(); scrollArriba(); };
+  $("cts").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; catSel = b.dataset.c; congel = null; pintar(); scrollArriba(); $("cts").querySelector(".chip.on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" }); };
+  escucharRol(); cargarTodo();
+  unsubs.push(() => autoLimpiar());
+  unsubs.push(vigilarCandado(rolDoc(S.roleId), async otro => {
+    await avisarCerrado(otro); limpiarEstado(); localStorage.removeItem(SKEY); login("Tu sesión se abrió en otro dispositivo.");
+  }));
+  if (localStorage.getItem(NKEY)) registrarDispositivo(true);
+}
+function scrollArriba() { const c = $("ctl"); if (c && c.classList.contains("stuck")) window.scrollTo({ top: c.offsetTop, behavior: reduceMotion() ? "auto" : "smooth" }); }
+function pintarRol() { const t = $("tagRol"); if (!t) return; t.textContent = etiquetaRol(); t.classList.toggle("rw", !!S.edit); }
+function pintarVistaBtn() { const b = $("bVista"); if (!b) return; const l = vista === "lista";
+  b.innerHTML = ic(l ? "grid" : "list"); b.setAttribute("aria-label", l ? "Ver como cuadrícula" : "Ver como lista"); b.title = b.getAttribute("aria-label"); }
+function escucharRol() {
+  unsubRol = onSnapshot(rolDoc(S.roleId), async s => {
+    const d = s.data();
+    if (!s.exists() || !puedeVer(d)) return salir("Tu acceso fue cambiado o desactivado por el administrador.");
+    // Cambió el rol: se renueva el acceso con los permisos nuevos (si cambió la contraseña, el servidor lo rechaza y se sale)
+    if (d.v && S.v && d.v !== S.v) { try { const f = await rolRenovar(NEGT(), S.roleId); S.v = f.v; localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { if (["permission-denied", "unauthenticated", "not-found"].includes(e?.code)) return salir("Tu acceso fue cambiado o desactivado por el administrador."); /* error de red u otro: no se cierra la sesión */ } }
+    const a = acceso(d); if (a.eS !== S.eS || a.eP !== S.eP) { Object.assign(S, a); pintarRol(); pintar(); toast(a.edit ? "Tus permisos de edición cambiaron" : "Tu acceso cambió a solo lectura"); }
+  }, () => {});
+}
+const enLinea = on => { const l = $("live"); if (!l) return; l.classList.toggle("off", !on); $("liveT").textContent = on ? "En vivo" : "Sin conexión"; };
+addEventListener("online", () => enLinea(true)); addEventListener("offline", () => enLinea(false));
+addEventListener("scroll", () => { const c = $("ctl"); if (c) c.classList.toggle("stuck", c.getBoundingClientRect().top <= 0 && scrollY > 4); }, { passive: true });
+addEventListener("keydown", e => { if (e.key === "/" && S && !document.querySelector(".ov") && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); $("q")?.focus(); } });
+
+// ── 4. Datos en vivo ──
+async function cargarTodo() {
+  try {
+    const cs = await getDocs(catsCol());
+    cs.docs.forEach(d => cats.set(d.id, d.data().nombre || "Sin nombre"));
+    if (!cats.size) { $("lista").innerHTML = '<div class="empty"><b>Aún no hay productos</b>Este negocio todavía no tiene productos.</div>'; return; }
+    let pendientes = cats.size;
+    cats.forEach((_, cat) => {
+      unsubs.push(onSnapshot(prodsCol(cat), snap => {
+        enLinea(navigator.onLine !== false);
+        snap.docChanges().forEach(ch => {
+          const key = cat + "/" + ch.doc.id;
+          if (ch.type === "removed") { prods.delete(key); autoCancelar(key); return; }
+          const d = ch.doc.data({ serverTimestamps: "estimate" }), im = d.imagenes?.[0], u = d.ultimaEdicionProduccion;
+          const nuevo = { key, cat, id: ch.doc.id, nombre: d.nombre || "Sin nombre", stock: num(d.stock) ? d.stock : null, prod: num(d.produccion) ? d.produccion : 0,
+            tieneProd: num(d.produccion), img: im?.thumb?.url || im?.url || "", disponible: d.disponible !== false,
+            ult: typeof u?.por === "string" ? u.por : "", ultEn: u?.en?.toDate?.() || null,
+            mov: d.movProduccion && typeof d.movProduccion === "object" ? d.movProduccion : {} };
+          const antes = prods.get(key);
+          prods.set(key, nuevo);
+          autoProgramar(key);
+          if (primera || ch.type !== "modified" || !antes || ch.doc.metadata.hasPendingWrites) return;
+          if (num(antes.stock) && num(nuevo.stock) && antes.stock > umbral && nuevo.stock <= umbral) alerta(nuevo);
+          else if (antes.stock !== nuevo.stock || antes.prod !== nuevo.prod) marcar(key, "upd");
+        });
+        if (pendientes > 0 && --pendientes === 0) primera = false;
+        pintar();
+      }, err => { console.error(err); enLinea(false); }));
+    });
+  } catch (e) { console.error(e); $("lista").innerHTML = '<div class="empty"><b>No se pudo cargar el stock</b>Revisa tu conexión e inténtalo de nuevo.</div>'; }
+}
+function marcar(key, c) { marcas.set(key, { c, t: Date.now() }); }
+function alerta(p) {
+  const msg = p.stock === 0 ? `Se agotó: ${p.nombre}` : `Queda${p.stock === 1 ? "" : "n"} ${p.stock}: ${p.nombre}`;
+  toast(msg, true); pitido(); vib([120, 60, 120]); marcar(p.key, "flash");
+}
+
+// ── 5. Pintado ──
+const val = p => pend.has(p.key) ? pend.get(p.key).v : p.stock;
+const estado = p => { const v = val(p); return v === null ? "sin" : v <= 0 ? "cero" : v <= umbral ? "bajo" : "ok"; };
+const FIL = {
+  todos: { l: "Todos", c: "", f: () => true },
+  cero: { l: "Agotados", c: "r", f: p => { const v = val(p); return v !== null && v <= 0; } },
+  bajo: { l: "Por acabar", c: "a", f: p => { const v = val(p); return v !== null && v > 0 && v <= umbral; } },
+  prod: { l: "Producción", c: "p", f: p => p.prod > 0 },
+};
+const visibles = () => [...prods.values()].filter(p => p.stock !== null || p.tieneProd || pend.has(p.key));
+const inicial = n => esc((String(n).trim()[0] || "?").toUpperCase());
+const thumb = p => p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" decoding="async">` : `<div class="ph">${inicial(p.nombre)}</div>`;
+function stTxt(p) {
+  if (pend.has(p.key)) return ["", "Guardando…"];
+  const v = val(p), e = estado(p);
+  if (e === "cero") return ["r", "Agotado"];
+  if (e === "bajo") return ["a", v === 1 ? "Queda 1" : `Quedan ${v}`];
+  if (e === "sin") return ["", "Sin stock registrado"];
+  return ["", "En stock"];
+}
+function mk(k) {
+  const m = marcas.get(k); if (!m) return ["", ""];
+  const el = Date.now() - m.t; if (el > 1600) { marcas.delete(k); return ["", ""]; }
+  return [" " + m.c, ` style="animation-delay:-${el}ms"`];
+}
+const nTxt = v => v === null ? "—" : v;
+function tile(p) {
+  const e = estado(p), v = val(p), [c, t] = stTxt(p), [mc, ms] = mk(p.key);
+  return `<button class="t ${e}${mc}"${ms} data-k="${esc(p.key)}" aria-label="${esc(p.nombre)}, ${v === null ? "sin stock registrado" : v + " en stock"}${p.prod > 0 ? ", " + p.prod + " en producción" : ""}">
+    <div class="im">${thumb(p)}<span class="n num">${nTxt(v)}</span>${p.prod > 0 ? `<span class="pr">+${p.prod} prod.</span>` : ""}</div>
+    <div class="bd"><span class="nm">${esc(p.nombre)}</span><span class="st ${c}">${t}</span></div></button>`;
+}
+function fila(p) {
+  const e = estado(p), v = val(p), [c, t] = stTxt(p), [mc, ms] = mk(p.key), n = esc(p.nombre);
+  const pr = p.prod > 0 ? `<span class="st p">· +${p.prod} en prod.</span>` : "";
+  const der = S.eS
+    ? `<div class="qty"><button class="qb" data-q="-1" aria-label="Quitar uno a ${n}" ${v !== null && v <= 0 ? "disabled" : ""}>${ic("minus")}</button><span class="qn num" aria-live="polite">${nTxt(v)}</span><button class="qb" data-q="1" aria-label="Agregar uno a ${n}">${ic("plus")}</button></div>`
+    : `<span class="pill num">${nTxt(v)}</span>`;
+  return `<div class="r ${e}${pend.has(p.key) ? " sv" : ""}${mc}"${ms} data-k="${esc(p.key)}"><button class="go" data-open aria-label="Abrir ${n}"><div class="th">${thumb(p)}</div><div class="tx"><div class="nm">${n}</div><div class="sl"><span class="st ${c}">${t}</span>${pr}</div></div></button>${der}</div>`;
+}
+function pintarFiltros(todos) {
+  const el = $("fil"), ent = Object.entries(FIL);
+  if (el.children.length !== ent.length) el.innerHTML = ent.map(([k, o]) => `<button class="f ${o.c}" data-f="${k}"><b class="num"></b><span>${o.l}</span></button>`).join("");
+  ent.forEach(([k, o], i) => {
+    const b = el.children[i], n = todos.filter(o.f).length, nb = b.firstElementChild;
+    b.className = `f ${o.c}${filtro === k ? " on" : ""}${k !== "todos" && !n ? " z" : ""}`;
+    b.setAttribute("aria-pressed", filtro === k);
+    if (k === "bajo") b.title = `${umbral} o menos unidades`;
+    if (nb.textContent !== String(n)) { const nuevo = nb.textContent === ""; nb.textContent = n; if (!nuevo) { nb.classList.remove("bump"); void nb.offsetWidth; nb.classList.add("bump"); } }
+  });
+}
+function pintarChips(cs) {
+  const el = $("cts"), claves = [["", "Todas"], ...cs], act = [...el.children].map(b => b.dataset.c + "|" + b.textContent);
+  if (claves.length !== act.length || claves.some(([id, n], i) => id + "|" + n !== act[i]))
+    el.innerHTML = claves.map(([id, n]) => `<button class="chip" data-c="${esc(id)}">${esc(n)}</button>`).join("");
+  [...el.children].forEach(b => { const on = b.dataset.c === catSel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+function pintar() {
+  if (!S || !$("lista")) return;
+  const todos = visibles();
+  pintarFiltros(todos);
+  const cs = [...cats].filter(([id]) => todos.some(p => p.cat === id));
+  $("cts").style.display = cs.length > 1 ? "" : "none";
+  pintarChips(cs);
+  fichaSync?.();
+
+  if (!todos.length) { $("lista").innerHTML = '<div class="empty"><b>Ningún producto tiene control de stock</b>Actívalo en Productos escribiendo el stock de cada uno.</div>'; return; }
+  const pasa = p => (!catSel || p.cat === catSel) && (!busca || p.nombre.toLowerCase().includes(busca));
+  let lista;
+  if (congel) lista = congel.map(k => prods.get(k)).filter(p => p && pasa(p));
+  else {
+    const fn = FIL[filtro].f;
+    lista = todos.filter(p => fn(p) && pasa(p));
+    // Todos: orden alfabético estable (cada producto siempre en su sitio). Filtros: lo más urgente primero.
+    const az = (a, b) => a.nombre.localeCompare(b.nombre, "es");
+    lista.sort(filtro === "todos" ? az : filtro === "prod" ? (a, b) => b.prod - a.prod || az(a, b) : (a, b) => (val(a) ?? 1e9) - (val(b) ?? 1e9) || az(a, b));
+  }
+  if (!lista.length) {
+    $("lista").innerHTML = busca ? `<div class="empty"><b>Sin resultados</b>No hay productos que coincidan con “${esc(busca)}”.</div>`
+      : `<div class="empty"><b>${filtro === "cero" ? "Nada agotado" : filtro === "bajo" ? "Nada por acabarse" : filtro === "prod" ? "Nada en producción" : "Sin productos"}</b>${filtro === "todos" ? "No hay productos en esta categoría." : "Todo en orden por aquí."}</div>`;
+    return;
+  }
+  const L = vista === "lista", sig = filtro + "|" + catSel + "|" + vista, anim = sig !== ultSig || busca !== ultBusca || ultSig === "";
+  const soloBusca = sig === ultSig && ultSig !== ""; ultSig = sig; ultBusca = busca;
+  const wrap = g => L ? `<div class="list">${g.map(fila).join("")}</div>` : `<div class="grid">${g.map(tile).join("")}</div>`;
+  const plano = filtro !== "todos" || busca || cs.length <= 1;
+  $("lista").innerHTML = plano ? wrap(lista)
+    : cs.map(([id, n]) => { const g = lista.filter(p => p.cat === id); return g.length ? `<h2 class="cat">${esc(n)} <small>${g.length}</small></h2>${wrap(g)}` : ""; }).join("");
+  const L2 = $("lista"); clearTimeout(entT);
+  if (anim && !reduceMotion()) {
+    L2.querySelectorAll(".t,.r").forEach((e, i) => e.style.setProperty("--i", soloBusca ? 0 : Math.min(i, 14)));
+    L2.classList.remove("ent"); void L2.offsetWidth; L2.classList.add("ent");
+    entT = setTimeout(() => L2.classList.remove("ent"), 900);
+  } else L2.classList.remove("ent");
+}
+function refrescar(key) {
+  const el = document.querySelector(`#lista [data-k="${CSS.escape(key)}"]`), p = prods.get(key);
+  if (!el || !p) return;
+  const antes = el.querySelector(".qn,.n")?.textContent;
+  const tmp = document.createElement("div"); tmp.innerHTML = el.classList.contains("r") ? fila(p) : tile(p);
+  const nuevo = tmp.firstElementChild, n = nuevo.querySelector(".qn,.n");
+  if (n && antes !== undefined && antes !== n.textContent) n.classList.add("bump");
+  el.replaceWith(nuevo);
+}
+
+// ── 6. Edición rápida desde la lista (−/+ con guardado automático) ──
+function congelar() {
+  if (!congel) congel = [...document.querySelectorAll("#lista [data-k]")].map(e => e.dataset.k);
+  clearTimeout(congelT);
+  congelT = setTimeout(function fin() { if (pend.size) { congelT = setTimeout(fin, 800); return; } congel = null; pintar(); }, 2600);
+}
+function ajustar(k, d) {
+  const p = prods.get(k); if (!p || !S?.eS) return;
+  const cur = val(p) ?? 0, v = Math.max(0, cur + d);
+  if (v === cur && p.stock !== null) return;
+  congelar();
+  let e = pend.get(k); if (!e) { e = {}; pend.set(k, e); }
+  e.v = v; clearTimeout(e.t); e.t = setTimeout(() => guardarRapido(k), 650);
+  vib(6); refrescar(k); pintarFiltros(visibles());
+}
+async function guardarRapido(k) {
+  const e = pend.get(k), p = prods.get(k); if (!e) return;
+  if (!p || !S) { pend.delete(k); return; }
+  const v = e.v; e.t = null;
+  if (v === p.stock) { pend.delete(k); refrescar(k); return; }
+  try {
+    await updateDoc(prodDoc(p.cat, p.id), { stock: v, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(p, [{ k: "stock_edit", a: p.stock ?? 0, b: v }]) });
+  } catch (err) {
+    console.error(err);
+    if (pend.get(k) === e && e.v === v) pend.delete(k);
+    toast("No se pudo guardar. Revisa tu conexión.", true); refrescar(k); pintarFiltros(visibles()); return;
+  }
+  if (pend.get(k) === e && e.v === v && !e.t) pend.delete(k);
+  refrescar(k); pintarFiltros(visibles());
+}
+
+// Mantener pulsado − / + repite cada vez más rápido. El feedback visual es instantáneo (:active).
+let rep = null;
+function accion(b) {
+  if (b.dataset.q) { const r = b.closest("[data-k]"); if (r) ajustar(r.dataset.k, +b.dataset.q); return; }
+  const [id, n] = b.dataset.d.split(":"), i = $(id); if (!i) return;
+  const nv = Math.max(0, (parseInt(i.value, 10) || 0) + Number(n));
+  if (String(nv) !== i.value) { i.value = nv; i.dispatchEvent(new Event("input", { bubbles: true })); vib(6); }
+}
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("[data-q],[data-d]"); if (!b || b.disabled || e.button > 0) return;
+  clearTimeout(rep?.t);
+  const r = rep = { b, x: e.clientX, y: e.clientY, n: 0 };
+  r.t = setTimeout(function tick() { r.n++; accion(r.b); r.t = setTimeout(tick, Math.max(55, 190 - r.n * 14)); }, 420);
+});
+document.addEventListener("pointermove", e => { if (rep && !rep.n && Math.hypot(e.clientX - rep.x, e.clientY - rep.y) > 10) { clearTimeout(rep.t); rep.cancel = true; } }, { passive: true });
+const soltar = () => { if (!rep) return; clearTimeout(rep.t); const r = rep; setTimeout(() => { if (rep === r) rep = null; }, 50); };
+addEventListener("pointerup", soltar); addEventListener("pointercancel", () => { if (rep) { clearTimeout(rep.t); rep = null; } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-q],[data-d]");
+  if (b) { const r = rep; rep = null; if (r && (r.n > 0 || r.cancel)) return; if (!b.disabled) accion(b); return; }
+  if (!S || e.target.closest(".ov")) return;
+  const t = e.target.closest("#lista .t[data-k], #lista [data-open]");
+  if (t) abrirFicha(t.closest("[data-k]").dataset.k);
+});
+
+// ── 7. Hoja inferior (arrastrable, interrumpible, misma ruta de entrada y salida) ──
+const rubber = (o, dim, c = .55) => (o * dim * c) / (dim + c * Math.abs(o));
+function hoja(html, onClose) {
+  const ov = document.createElement("div"); ov.className = "ov";
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab" aria-hidden="true"></div>${html}</div>`;
+  document.body.appendChild(ov);
+  const sh = ov.firstElementChild, previo = document.activeElement;
+  document.documentElement.style.overflow = "hidden";
+  sh.getBoundingClientRect();
+  requestAnimationFrame(() => ov.classList.add("on"));
+  let cerrado = false;
+  const onKey = e => { if (e.key === "Escape") cerrar(); };
+  document.addEventListener("keydown", onKey);
+  function cerrar(dur) {
+    if (cerrado) return; cerrado = true;
+    sh.style.transition = dur ? `transform ${dur}s cubic-bezier(.2,.8,.3,1), opacity .2s` : "";
+    sh.style.transform = "";
+    ov.classList.remove("on");
+    document.removeEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "";
+    onClose?.();
+    let ok = false; const fin = () => { if (!ok) { ok = true; ov.remove(); } };
+    if (reduceMotion()) setTimeout(fin, 200); else { sh.addEventListener("transitionend", fin, { once: true }); setTimeout(fin, 520); }
+    previo?.isConnected && previo.focus?.({ preventScroll: true });
+  }
+  ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-x]")) cerrar(); });
+
+  // Arrastre 1:1 con proyección de inercia (solo móvil, desde el asa o la cabecera)
+  let dr = null;
+  sh.addEventListener("pointerdown", e => {
+    if (innerWidth >= 700 || !e.target.closest(".grab,.sh") || e.target.closest("button,input,select")) return;
+    dr = { y: e.clientY, id: e.pointerId, h: [{ y: e.clientY, t: e.timeStamp }], dy: 0, on: false };
+  });
+  sh.addEventListener("pointermove", e => {
+    if (!dr || e.pointerId !== dr.id) return;
+    const dy = e.clientY - dr.y;
+    if (!dr.on) { if (Math.abs(dy) < 6) return; dr.on = true; sh.setPointerCapture(e.pointerId); sh.style.transition = "none"; }
+    dr.dy = dy; sh.style.transform = `translateY(${dy >= 0 ? dy : -rubber(-dy, sh.offsetHeight)}px)`;
+    dr.h.push({ y: e.clientY, t: e.timeStamp }); if (dr.h.length > 6) dr.h.shift();
+  });
+  const suelta = () => {
+    const d = dr; dr = null; if (!d || !d.on) return;
+    const a = d.h[0], b = d.h[d.h.length - 1], dt = b.t - a.t;
+    const v = dt > 0 ? (b.y - a.y) / dt * 1000 : 0;                // px/s
+    const proy = d.dy + (v / 1000) * .998 / (1 - .998);             // dónde terminaría el gesto
+    if (proy > sh.offsetHeight * .45) {
+      const resta = sh.offsetHeight - Math.max(0, d.dy);
+      cerrar(Math.min(.42, Math.max(.16, resta / Math.max(Math.abs(v), 1))));
+    } else { sh.style.transition = ""; sh.style.transform = ""; }
+  };
+  sh.addEventListener("pointerup", suelta); sh.addEventListener("pointercancel", suelta);
+  return { ov, sh, cerrar };
+}
+
+// ── 8. Ficha: ver o editar stock / producción (según el permiso del rol) ──
+// Cada cambio queda en el historial del producto (campo movProduccion, por día) con quién y cuándo.
+const AUTOKEY = "prod_auto_stock";
+const leerAuto = () => { try { return localStorage.getItem(AUTOKEY) === "1"; } catch { return false; } };
+
+// ── Pasar a stock automáticamente ──
+// Con el switch activo, lo que queda "en producción" pasa solo al stock tras AUTO_MS sin cambios.
+// Es UNA sola escritura por producto (el temporizador se reinicia si se sigue sumando), así se ahorran escrituras.
+// Se hace en una transacción: si dos dispositivos lo intentan a la vez, no se duplica el stock.
+const AUTO_MS = 2500;
+let autoOn = false;
+const autoT = new Map(); // key -> { t, n }
+const autoPosible = () => !!S?.eP; // quien puede cargar producción (incluido "Solo producción")
+function autoCancelar(key) { const e = autoT.get(key); if (e) { clearTimeout(e.t); autoT.delete(key); } }
+function autoLimpiar() { autoT.forEach(e => clearTimeout(e.t)); autoT.clear(); }
+function autoProgramar(key) {
+  if (!autoOn || !autoPosible()) return;
+  const p = prods.get(key); if (!p || p.prod <= 0) return autoCancelar(key);
+  const e = autoT.get(key); if (e && e.n === p.prod) return; // ya está programado con esa cantidad
+  autoCancelar(key);
+  autoT.set(key, { n: p.prod, t: setTimeout(() => autoPasar(key), AUTO_MS) });
+}
+async function autoPasar(key) {
+  autoT.delete(key);
+  const p = prods.get(key); if (!autoOn || !autoPosible() || !p || p.prod <= 0) return;
+  if (editKey === key) return autoProgramar(key); // ficha abierta: se espera
+  try {
+    let n = 0;
+    await runTransaction(db, async tx => {
+      n = 0;
+      const ref = prodDoc(p.cat, p.id), s = await tx.get(ref); if (!s.exists()) return;
+      const d = s.data(), pr = num(d.produccion) ? d.produccion : 0; if (pr <= 0) return;
+      n = pr;
+      const act = prods.get(key) || p;
+      tx.update(ref, { stock: (num(d.stock) ? d.stock : 0) + pr, produccion: 0, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(act, [{ k: "pase", n: pr }]) });
+    });
+    if (n > 0) { vib(8); toast(`${n} ${n === 1 ? "unidad pasó" : "unidades pasaron"} a stock · ${p.nombre}`); }
+  } catch (err) { console.error(err); toast("No se pudo pasar a stock. Revisa tu conexión.", true); }
+}
+function setAuto(v) {
+  autoOn = !!v && autoPosible();
+  try { localStorage.setItem(AUTOKEY, autoOn ? "1" : "0"); } catch {}
+  const c = $("fAutoG"); if (c) c.checked = autoOn;
+  if (autoOn) prods.forEach((_, k) => autoProgramar(k)); else autoLimpiar();
+}
+function abrirFicha(key) {
+  const p0 = prods.get(key); if (!p0) return; editKey = key;
+  const eS = !!S.eS, eP = !!S.eP, ed = eS || eP, pase = eS && eP;
+  // Si había un ajuste rápido pendiente, la ficha manda: lo cancelamos y partimos de ese valor.
+  const pq = pend.get(key); if (pq) { clearTimeout(pq.t); pend.delete(key); }
+  let base = { s: p0.stock, r: p0.prod }, tocado = false, pasado = 0, auto = pase && leerAuto();
+  const iniS = pq ? pq.v : (p0.stock ?? 0);
+  const stp = (id, v, sm, lab, can) => `<div class="stp${sm ? " sm" : ""}">${can ? `<button class="qb" data-d="${id}:-1" aria-label="Restar uno">${ic("minus")}</button>` : ""}<input id="${id}" class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="0" step="1" value="${v}" ${can ? "" : "disabled"} aria-label="${lab}">${can ? `<button class="qb" data-d="${id}:1" aria-label="Sumar uno">${ic("plus")}</button>` : ""}</div>`;
+  const aviso = !ed ? `<p class="ro">Solo lectura. Pide al administrador permiso de escritura para editar.</p>`
+    : !pase ? `<p class="ro">Tu permiso solo te deja modificar ${eS ? "el <b>stock</b>" : "la <b>producción</b>"}.</p>` : "";
+  const { sh, cerrar } = hoja(`
+    <div class="sh"><div class="th">${thumb(p0)}</div><div class="tx"><h2>${esc(p0.nombre)}</h2><p class="sub">${esc(cats.get(p0.cat) || "")}</p></div><button class="x" data-x aria-label="Cerrar">${ic("x")}</button></div>
+    <div class="box"><div class="lbl"><span>En stock · listo para vender</span><span class="dl" id="dS"></span></div>${stp("fs", iniS, false, "Unidades en stock", eS)}</div>
+    <div class="box"><div class="lbl"><span>En producción · preparándose</span><span class="dl" id="dP"></span></div>${stp("fp", p0.prod, true, "Unidades en producción", eP)}
+      ${pase ? `<div class="mv"><input id="fm" class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="1" placeholder="Todo" aria-label="Unidades a pasar a stock"><button class="b2" id="fmv">Pasar a stock ${ic("arrow", 18)}</button></div>
+      <label class="swr" for="fa"><span><b>Pasar a stock automáticamente</b><small>Lo que sumes en producción pasa directo al stock al guardar.</small></span><input type="checkbox" id="fa" ${auto ? "checked" : ""}><span class="sw" aria-hidden="true"></span></label>
+      <p class="fh" id="fh"></p>` : ""}</div>
+    ${ed ? `<button class="btn" id="fg" disabled>Sin cambios</button>` : ""}${aviso}
+    <p class="ult" id="fu"></p>`, () => { fichaSync = null; editKey = null; });
+  const leer = id => Math.max(0, parseInt($(id).value, 10) || 0);
+  const delta = (el, a, b) => { const d = b - (a ?? 0); el.textContent = a === null && b === 0 ? "" : d ? `${a ?? 0} → ${b}  (${d > 0 ? "+" : ""}${d})` : ""; el.classList.toggle("dn", d < 0); };
+  const ultTxt = p => p.ult ? `Última edición: ${p.ult}${p.ultEn ? " · " + hace(p.ultEn) : ""}` : "";
+  // Lo que se va a guardar: con el automático, lo que se suma en producción pasa directo al stock
+  const plan = () => {
+    const s = leer("fs"), r = leer("fp"), mas = auto ? Math.max(0, r - base.r) : 0;
+    return { s: s + mas, r: r - mas, mas };
+  };
+  function act() {
+    if (!ed) return;
+    const pl = plan();
+    delta($("dS"), base.s, pl.s); delta($("dP"), base.r, pl.r);
+    if ($("fh")) $("fh").textContent = pl.mas ? `${pl.mas} ${pl.mas === 1 ? "unidad pasa" : "unidades pasan"} directo a stock al guardar` : "";
+    const cambios = pl.s !== base.s || pl.r !== base.r;
+    $("fg").disabled = !cambios;
+    $("fg").textContent = cambios ? "Guardar cambios" : "Sin cambios";
+    if ($("fmv")) $("fmv").closest(".mv").hidden = auto || leer("fp") <= 0;
+  }
+  $("fu").textContent = ultTxt(p0);
+  // Si otro usuario cambia este producto mientras la ficha está abierta
+  fichaSync = () => {
+    const p = prods.get(key); if (!p) return cerrar();
+    if (p.stock === base.s && p.prod === base.r) return;
+    if (!tocado) { base = { s: p.stock, r: p.prod }; $("fs").value = p.stock ?? 0; $("fp").value = p.prod; $("fu").textContent = ultTxt(p); $("fu").classList.remove("w"); act(); }
+    else { $("fu").textContent = `${p.ult || "Otro usuario"} lo cambió: ${nTxt(p.stock)} en stock · ${p.prod} en producción`; $("fu").classList.add("w"); }
+  };
+  if (!ed) return;
+  sh.addEventListener("input", e => { if (e.target.id === "fs" || e.target.id === "fp") { tocado = true; act(); } });
+  sh.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("#fs,#fp")) { e.preventDefault(); if (!$("fg").disabled) $("fg").click(); } });
+  if ($("fa")) $("fa").onchange = () => {
+    auto = $("fa").checked; setAuto(auto);
+    tocado = true; act(); vib(8);
+  };
+  act();
+  if ($("fmv")) $("fmv").onclick = () => {
+    const cur = leer("fp"); if (cur <= 0) return toast("No hay unidades en producción.");
+    const c = parseInt($("fm").value, 10) || cur;
+    if (c <= 0) return toast("Escribe cuántas unidades salieron.");
+    if (c > cur) return toast(`Solo hay ${cur} en producción.`);
+    $("fp").value = cur - c; $("fs").value = leer("fs") + c; $("fm").value = ""; pasado += c; tocado = true; act(); vib();
+    toast(`${c} pasaron a stock · pulsa Guardar`);
+  };
+  $("fg").onclick = async () => {
+    const p = prods.get(key) || p0, b = $("fg"), pl = plan(), fsV = leer("fs"), fpV = leer("fp");
+    const cambios = {};
+    if (eS && pl.s !== p.stock) cambios.stock = pl.s;
+    if (eP && pl.r !== p.prod) cambios.produccion = pl.r;
+    if (!Object.keys(cambios).length) return cerrar();
+    // Historial: qué hizo exactamente (sumó, pasó a stock, editó…)
+    const movs = [];
+    const sIni = p.stock ?? 0, pPas = Math.min(pasado, p.prod);
+    if (pl.mas > 0) movs.push({ k: "auto", n: pl.mas });
+    if (pPas > 0) movs.push({ k: "pase", n: pPas });
+    if (eS && fsV !== sIni + pPas) movs.push({ k: "stock_edit", a: sIni + pPas, b: fsV });
+    const pEsp = p.prod - pPas, dP = fpV - pEsp;
+    if (eP && dP > 0 && !auto) movs.push({ k: "prod", n: dP });
+    if (eP && dP < 0) movs.push({ k: "prod_edit", a: pEsp, b: fpV });
+    b.disabled = true; b.textContent = "Guardando…";
+    try {
+      await updateDoc(prodDoc(p.cat, p.id), { ...cambios, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(p, movs) });
+      toast("Guardado"); vib(); cerrar();
+    } catch (e) { console.error(e); b.disabled = false; b.textContent = "Guardar cambios"; toast("No se pudo guardar. Revisa tu conexión.", true); }
+  };
+}
+
+// ── Historial de movimientos (se guarda dentro del producto: movProduccion.{día}[]) ──
+const DIAS_HIST = 60; // los días más viejos se limpian solos al guardar
+const hoyLima = (t = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
+const horaLima = t => new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit", hour12: true }).format(t);
+const sumarDias = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const fmtDia = iso => { const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
+// Campos a sumar a un updateDoc para registrar movimientos (y limpiar los días muy viejos)
+function campoMov(p, movs) {
+  const out = {};
+  if (movs.length) {
+    const t = Date.now(), id = t.toString(36) + Math.random().toString(36).slice(2, 5);
+    out["movProduccion." + hoyLima(t)] = arrayUnion(...movs.map((m, i) => ({ id: id + i, t, u: S.nombre, ui: S.roleId, ...m })));
+  }
+  const limite = sumarDias(hoyLima(), -DIAS_HIST);
+  Object.keys(p.mov || {}).forEach(d => { if (d < limite) out["movProduccion." + d] = deleteField(); });
+  return out;
+}
+const TXT_MOV = {
+  prod: m => ["Sumó a producción", `+${m.n}`],
+  auto: m => ["Producido y pasado a stock", `+${m.n}`],
+  pase: m => ["Pasó de producción a stock", `${m.n}`],
+  stock_edit: m => ["Editó el stock", `${m.a} → ${m.b}`],
+  prod_edit: m => ["Editó la producción", `${m.a} → ${m.b}`],
+};
+// Frases completas, para que cualquiera entienda el reporte sin explicaciones
+const uni = n => `${n} ${Number(n) === 1 ? "unidad" : "unidades"}`;
+const dif = m => { const d = (Number(m.b) || 0) - (Number(m.a) || 0); return d > 0 ? `se sumaron ${uni(d)}` : `se restaron ${uni(-d)}`; };
+const LARGA = {
+  prod: m => `Se agregaron ${uni(m.n)} a "En producción" (todavía se están preparando, aún NO están en stock).`,
+  auto: m => `Se produjeron ${uni(m.n)} y pasaron directo al stock (ya están listas para vender).`,
+  pase: m => `Se pasaron ${uni(m.n)} de "En producción" al stock (ya están listas para vender).`,
+  stock_edit: m => `Se corrigió el STOCK: estaba en ${m.a} y ahora quedó en ${m.b} (${dif(m)}).`,
+  prod_edit: m => `Se corrigió lo que está EN PRODUCCIÓN: estaba en ${m.a} y ahora quedó en ${m.b} (${dif(m)}).`,
+};
+const deltaMov = m => m.k === "stock_edit" || m.k === "prod_edit" ? (Number(m.b) || 0) - (Number(m.a) || 0) : Number(m.n) || 0;
+const esEdicion = k => k === "stock_edit" || k === "prod_edit";
+function movimientosDe(desde, hasta) {
+  const filas = [];
+  prods.forEach(p => Object.entries(p.mov || {}).forEach(([dia, arr]) => {
+    if (dia < desde || dia > hasta || !Array.isArray(arr)) return;
+    arr.forEach(m => { const f = TXT_MOV[m?.k]; if (!f) return; const [accion, cambio] = f(m);
+      filas.push({ dia, t: Number(m.t) || 0, producto: p.nombre, categoria: cats.get(p.cat) || "", k: m.k, accion, cambio, larga: LARGA[m.k](m), delta: deltaMov(m), antes: m.a ?? "", despues: m.b ?? "", n: m.n ?? "", usuario: m.u || "" }); });
+  }));
+  return filas.sort((a, b) => b.t - a.t);
+}
+
+// Panel «Hoy»: todo lo que se hizo en producción, con Excel y PDF
+function abrirMovimientos() {
+  let rango = "hoy";
+  const { sh } = hoja(`
+    <div class="sh"><div class="tx"><h2>Movimientos de producción</h2><p class="sub" id="hSub"></p></div><button class="x" data-x aria-label="Cerrar">${ic("x")}</button></div>
+    <div class="hx" id="hR">${[["hoy", "Hoy"], ["ayer", "Ayer"], ["7", "7 días"]].map(([v, l]) => `<button class="chip${v === rango ? " on" : ""}" data-r="${v}">${l}</button>`).join("")}</div>
+    <div class="hs" id="hS"></div>
+    <div class="hl" id="hL"></div>
+    <div class="hx2"><button class="b2" id="hX">Excel</button><button class="b2" id="hP">PDF</button></div>`);
+  const lims = () => { const h = hoyLima(); return rango === "hoy" ? [h, h] : rango === "ayer" ? [sumarDias(h, -1), sumarDias(h, -1)] : [sumarDias(h, -6), h]; };
+  const titulo = () => { const [d, h] = lims(); return d === h ? fmtDia(d) : `${fmtDia(d)} al ${fmtDia(h)}`; };
+  let filas = [];
+  function pintarH() {
+    const [d, h] = lims(); filas = movimientosDe(d, h);
+    $("hSub").textContent = `${S.nom || ""} · ${titulo()}`;
+    const prodU = filas.filter(f => f.k === "prod" || f.k === "auto").reduce((s, f) => s + f.n, 0);
+    const aSt = filas.filter(f => f.k === "pase" || f.k === "auto").reduce((s, f) => s + f.n, 0);
+    const eds = filas.filter(f => esEdicion(f.k)).length;
+    $("hS").innerHTML = `<div><small>Producido</small><b>${prodU}</b></div><div><small>Pasó a stock</small><b>${aSt}</b></div><div><small>Correcciones</small><b>${eds}</b></div>`;
+    $("hL").innerHTML = filas.length ? filas.map(f => `<div class="hr"><span class="h">${rango === "7" ? fmtDia(f.dia).slice(0, 5) + "<br>" : ""}${horaLima(f.t)}</span><span><b>${esc(f.producto)}</b><small>${esc(f.accion)}${f.usuario ? " · " + esc(f.usuario) : ""}</small></span><span class="q${esEdicion(f.k) ? " e" : ""}">${esc(f.cambio)}</span></div>`).join("")
+      : `<div class="empty"><b>Sin movimientos</b>Aquí aparecerá lo que se produzca, pase a stock o se edite.</div>`;
+    $("hX").disabled = $("hP").disabled = !filas.length;
+  }
+  $("hR").onclick = e => { const b = e.target.closest("[data-r]"); if (!b) return; rango = b.dataset.r; $("hR").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); pintarH(); };
+  const COLS = ["Fecha", "Hora", "Producto", "Categoría", "Qué pasó", "Cantidad (+ sube / - baja)", "Antes", "Ahora", "Quién lo hizo"];
+  const filaX = f => [fmtDia(f.dia), horaLima(f.t), f.producto, f.categoria, f.larga, f.delta, f.antes, f.despues, f.usuario];
+  // Resumen por producto (producido, pasó a stock, correcciones)
+  const porProducto = () => { const m = new Map(); filas.forEach(f => { const r = m.get(f.producto) || { p: f.producto, c: f.categoria, prod: 0, st: 0, ed: 0 };
+    if (f.k === "prod" || f.k === "auto") r.prod += f.n; if (f.k === "pase" || f.k === "auto") r.st += f.n; if (esEdicion(f.k)) r.ed++; m.set(f.producto, r); }); return [...m.values()].sort((a, b) => a.p.localeCompare(b.p, "es")); };
+  const nombre = () => { const [d, h] = lims(); return `produccion_${S.tienda.alias}_${d}${d === h ? "" : "_a_" + h}`; };
+  const cargar = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)?.dataset.ok) return ok(); const s = document.createElement("script"); s.src = src; s.onload = () => { s.dataset.ok = "1"; ok(); }; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+  async function exportar(fmt, btn) {
+    if (!filas.length) return;
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…";
+    try {
+      if (fmt === "xlsx") {
+        if (!window.XLSX) await cargar("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+        const X = window.XLSX, wb = X.utils.book_new();
+        const prodU = filas.filter(f => f.k === "prod" || f.k === "auto").reduce((s, f) => s + f.n, 0), aSt = filas.filter(f => f.k === "pase" || f.k === "auto").reduce((s, f) => s + f.n, 0);
+        const w0 = X.utils.aoa_to_sheet([["Geinz · Movimientos de producción", ""], ["Negocio", S.nom || ""], ["Período", titulo()], ["Generado", fmtDia(hoyLima()) + " " + horaLima(Date.now())], ["", ""],
+          ["Producido (unidades)", prodU], ["Pasó al stock, listo para vender (unidades)", aSt], ["Correcciones hechas a mano", filas.filter(f => esEdicion(f.k)).length], ["", ""],
+          ["CÓMO LEER ESTE REPORTE", ""], ["Stock", "Unidades listas para vender."], ["En producción", "Unidades que se están preparando; todavía no se pueden vender."], ["Pasó al stock", "Unidades que terminaron de prepararse y ya se pueden vender."],
+          ["Corrección", "Alguien cambió un número a mano. Se muestra cuánto había antes y cuánto quedó ahora."], ["", ""], ["RESUMEN POR PRODUCTO", ""], ["Producto", "Producido | Pasó al stock | Correcciones"],
+          ...porProducto().map(r => [r.p, `${r.prod} | ${r.st} | ${r.ed}`])]);
+        w0["!cols"] = [{ wch: 44 }, { wch: 70 }]; X.utils.book_append_sheet(wb, w0, "Resumen");
+        const w1 = X.utils.aoa_to_sheet([COLS, ...filas.map(filaX)]);
+        w1["!cols"] = [{ wch: 12 }, { wch: 10 }, { wch: 28 }, { wch: 18 }, { wch: 78 }, { wch: 16 }, { wch: 8 }, { wch: 8 }, { wch: 20 }];
+        X.utils.book_append_sheet(wb, w1, "Movimientos"); X.writeFile(wb, nombre() + ".xlsx");
+      } else {
+        if (!window.jspdf) await cargar("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        if (!window.jspdf.jsPDF.API.autoTable) await cargar("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+        const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "pt" });
+        const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 36;
+        const prodU = filas.filter(f => f.k === "prod" || f.k === "auto").reduce((s, f) => s + f.n, 0), aSt = filas.filter(f => f.k === "pase" || f.k === "auto").reduce((s, f) => s + f.n, 0), eds = filas.filter(f => esEdicion(f.k)).length;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(109, 76, 240); doc.text("Geinz", M, 42);
+        doc.setTextColor(20, 20, 20); doc.text("Reporte de producción", M + 56, 42);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(90, 90, 90);
+        doc.text(`Negocio: ${S.nom || ""}      Período: ${titulo()}      Generado el ${fmtDia(hoyLima())} a las ${horaLima(Date.now())}`, M, 60);
+        // Tres cuadros con los totales
+        const cajas = [["Producido", `${prodU}`, "unidades que se prepararon"], ["Pasó al stock", `${aSt}`, "unidades listas para vender"], ["Correcciones", `${eds}`, "veces que alguien cambió un número a mano"]];
+        const cw = (W - 2 * M - 24) / 3;
+        cajas.forEach(([t, v, d], k) => { const x = M + k * (cw + 12); doc.setFillColor(245, 242, 255); doc.roundedRect(x, 72, cw, 54, 6, 6, "F");
+          doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(90, 90, 90); doc.text(t, x + 10, 87);
+          doc.setFontSize(18); doc.setTextColor(109, 76, 240); doc.text(v, x + 10, 106);
+          doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(110, 110, 110); doc.text(d, x + 10, 120); });
+        // Cómo leerlo
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(40, 40, 40); doc.text("Cómo leer este reporte", M, 144);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(70, 70, 70);
+        const ayuda = ["STOCK = unidades listas para vender.   EN PRODUCCIÓN = unidades que se están preparando; todavía no se pueden vender.",
+          "PASÓ AL STOCK = terminó de prepararse y ya se puede vender.   CORRECCIÓN (fila amarilla) = alguien cambió un número a mano: se indica cuánto había antes y cuánto quedó ahora.",
+          "La columna Cantidad muestra cuántas unidades cambiaron: un número con + significa que subió, con - que bajó."];
+        ayuda.forEach((t, k) => doc.text(doc.splitTextToSize(t, W - 2 * M), M, 158 + k * 12));
+        doc.autoTable({ head: [["Fecha", "Hora", "Producto", "Qué pasó", "Cantidad", "Antes", "Ahora", "Quién lo hizo"]],
+          body: filas.map(f => [fmtDia(f.dia), horaLima(f.t), f.producto, f.larga, (f.delta > 0 ? "+" : "") + f.delta, f.antes === "" ? "-" : f.antes, f.despues === "" ? "-" : f.despues, f.usuario || "-"]), startY: 200,
+          styles: { font: "helvetica", fontSize: 9, cellPadding: 5, textColor: [30, 30, 30], overflow: "linebreak", valign: "middle" },
+          headStyles: { fillColor: [109, 76, 240], textColor: [255, 255, 255], fontStyle: "bold" }, alternateRowStyles: { fillColor: [250, 248, 255] },
+          columnStyles: { 0: { cellWidth: 56 }, 1: { cellWidth: 66 }, 2: { cellWidth: 110 }, 4: { halign: "center", cellWidth: 52, fontStyle: "bold" }, 5: { halign: "center", cellWidth: 38 }, 6: { halign: "center", cellWidth: 38 }, 7: { cellWidth: 92 } }, margin: { left: M, right: M, bottom: 34 },
+          didParseCell: d => { if (d.section === "body" && esEdicion(filas[d.row.index]?.k)) { d.cell.styles.fillColor = [255, 243, 205]; } } });
+        // Resumen por producto
+        let y = doc.lastAutoTable.finalY + 26; if (y > H - 120) { doc.addPage(); y = 50; }
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(40, 40, 40); doc.text("Resumen por producto", M, y);
+        doc.autoTable({ head: [["Producto", "Categoría", "Producido", "Pasó al stock", "Correcciones a mano"]], body: porProducto().map(r => [r.p, r.c || "-", r.prod, r.st, r.ed]), startY: y + 8,
+          styles: { font: "helvetica", fontSize: 9, cellPadding: 5, textColor: [30, 30, 30] }, headStyles: { fillColor: [109, 76, 240], textColor: [255, 255, 255], fontStyle: "bold" }, alternateRowStyles: { fillColor: [250, 248, 255] },
+          columnStyles: { 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "center" } }, margin: { left: M, right: M, bottom: 34 } });
+        // Pie en todas las páginas
+        const n = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(140, 140, 140); doc.text("Generado con Geinz", M, H - 16); doc.text(`Página ${p} de ${n}`, W - M, H - 16, { align: "right" }); }
+        doc.save(nombre() + ".pdf");
+      }
+      toast("Reporte descargado");
+    } catch (e) { console.error(e); toast("No se pudo generar el archivo. Revisa tu conexión.", true); }
+    btn.textContent = txt; btn.disabled = !filas.length;
+  }
+  $("hX").onclick = () => exportar("xlsx", $("hX")); $("hP").onclick = () => exportar("pdf", $("hP"));
+  pintarH();
+}
+
+// ── 9. Ajustes: tema, avisos (FCM) y salir ──
+function abrirAjustes() {
+  const tema = window.__tema.get();
+  const salirTxt = negocios().length > 1 ? "Quitar este negocio" : "Salir de Producción";
+  const { cerrar } = hoja(`
+    <div class="sh"><div class="tx"><h2>Ajustes</h2><p class="sub">${esc(S.nombre)} · ${etiquetaRol()}</p></div><button class="x" data-x aria-label="Cerrar">${ic("x")}</button></div>
+    <div class="box"><div class="lbl"><span>Mis negocios</span></div>
+      <div class="nl" id="nL">${negocios().map(n => `<button class="neg${n.tienda.alias === S.tienda.alias ? " on" : ""}" data-n="${esc(n.tienda.alias)}" aria-pressed="${n.tienda.alias === S.tienda.alias}"><span class="ng-l">${/^https:\/\//.test(n.logo || "") ? `<img src="${esc(n.logo)}" alt="" loading="lazy">` : inicial(n.nom || n.tienda.alias)}</span><span class="ng-t"><b>${esc(n.nom || n.tienda.alias)}</b><small>${esc(n.usuario || "")} · ${esc(n.tienda.alias)}</small></span>${n.tienda.alias === S.tienda.alias ? ic("check") : ""}</button>`).join("")}</div>
+      <button class="b2 full" id="nAdd" type="button">${ic("plus", 18)}Agregar otro negocio</button></div>
+    <div class="box"><div class="lbl"><span>Apariencia</span></div>
+      <div class="sc" id="aT" role="group" aria-label="Apariencia">${[["auto", "Auto", "auto"], ["light", "Claro", "sun"], ["dark", "Oscuro", "moon"]].map(([v, l, i]) => `<button data-t="${v}" class="${tema === v ? "on" : ""}">${ic(i)}${l}</button>`).join("")}</div></div>
+    <div class="box"><div class="lbl"><span>Avisos de stock bajo</span></div>
+      <p class="hint">Te llega una notificación a este dispositivo cuando un producto está por acabarse, aunque tengas la pantalla apagada.</p>
+      <label class="lb" for="au">Avisarme cuando queden</label>
+      <select id="au">${[1, 2, 3, 5, 8, 10, 15, 20].map(n => `<option value="${n}" ${n === umbral ? "selected" : ""}>${n} ${n === 1 ? "unidad o menos" : "unidades o menos"}</option>`).join("")}</select>
+      <button class="b2 full" id="aa">${notifOk() ? "Avisos activados ✓" : "Activar avisos en este dispositivo"}</button>
+      <p class="am" id="am"></p></div>
+    <div class="box" data-instbox hidden><div class="lbl"><span>Acceso directo</span></div>
+      <p class="hint">Ponlo en tu pantalla de inicio para entrar con un toque, como una app.</p>
+      <button class="b2 full" data-inst type="button">${ic("down", 18)}Instalar acceso directo</button></div>
+    <div class="box"><div class="lbl"><span>Recuperación</span></div>
+      <p class="hint" id="rcT" style="margin:0 0 12px">Revisando…</p>
+      <button class="b2 full" id="rcB" type="button" disabled>…</button>
+      <button class="b2 full" id="rcQ" type="button" hidden style="margin-top:8px">Quitar PIN o patrón</button></div>
+    <div class="box"><div class="lbl"><span>Cuenta Geinz</span></div>
+      <p class="hint" style="margin:0 0 12px">${esc(usuarioGeinz()?.email || "")}</p>
+      <button class="b2 full" id="aCta" type="button">Cambiar de cuenta</button></div>
+    <button class="btn dz" id="aOut">${ic("out")}${salirTxt}</button>`);
+  pintarInstalar();
+  const pintarRec = async () => {
+    try {
+      const rd = (await getDoc(rolDoc(S.roleId))).data() || {}, rec = rd.recuperacion;
+      $("rcT").textContent = rec?.hash ? `Activa: ${rec.tipo === "pin" ? "PIN" : "patrón"}. Te lo pedimos para entrar en otro celular o si olvidas tu contraseña.` : "Crea un PIN o un patrón para poder entrar en otro celular si pierdes el tuyo, o si olvidas tu contraseña.";
+      $("rcB").textContent = rec?.hash ? "Cambiar PIN o patrón" : "Crear PIN o patrón"; $("rcB").disabled = false; $("rcQ").hidden = !rec?.hash;
+      return rd;
+    } catch { $("rcT").textContent = "No se pudo revisar. Intenta de nuevo."; return {}; }
+  };
+  pintarRec();
+  $("rcB").onclick = async () => {
+    const rd = (await getDoc(rolDoc(S.roleId))).data() || {};
+    if (rd.recuperacion?.hash && (await verificarRecuperacion(rd, S.roleId, { titulo: "Confirma el actual", olvide: { alias: S.tienda.alias, usuario: S.usuario } })) !== true) return;
+    const rec = await crearRecuperacion(S.roleId); if (!rec) return;
+    try { await updateDoc(rolDoc(S.roleId), { recuperacion: rec }); toast("Listo. Guardamos tu " + (rec.tipo === "pin" ? "PIN" : "patrón")); vib(); } catch (e) { console.error(e); toast("No se pudo guardar. Revisa tu conexión.", true); }
+    pintarRec();
+  };
+  $("rcQ").onclick = async () => {
+    const rd = (await getDoc(rolDoc(S.roleId))).data() || {};
+    if (rd.recuperacion?.hash && (await verificarRecuperacion(rd, S.roleId, { titulo: "Confirma para quitarlo", olvide: { alias: S.tienda.alias, usuario: S.usuario } })) !== true) return;
+    try { await updateDoc(rolDoc(S.roleId), { recuperacion: deleteField() }); toast("Recuperación quitada"); } catch (e) { console.error(e); toast("No se pudo quitar.", true); }
+    pintarRec();
+  };
+  $("aCta").onclick = async () => {
+    const r = await dialogoGeinz({ titulo: "¿Cambiar de cuenta Geinz?", texto: `Se cerrará la sesión de <b>${esc(usuarioGeinz()?.email || "tu cuenta")}</b> en este dispositivo y podrás entrar con otra. Tus negocios quedan guardados en esa cuenta.`,
+      botones: [{ t: "Cancelar", valor: null, tipo: "soft" }, { t: "Cerrar sesión y cambiar", valor: "ok", tipo: "danger" }] });
+    if (r !== "ok") return;
+    try { localStorage.removeItem(SKEY); } catch {} await cerrarSesionGeinz(); };
+  $("nL").onclick = e => { const b = e.target.closest("[data-n]"); if (!b || b.classList.contains("on")) return; cerrar(); setTimeout(() => cambiarNegocio(b.dataset.n), 180); };
+  $("nAdd").onclick = () => { cerrar(); setTimeout(abrirAgregar, 260); };
+  $("aT").onclick = e => { const b = e.target.closest("[data-t]"); if (b) cambiarTema(b.dataset.t); };
+  $("au").onchange = () => { umbral = Number($("au").value); localStorage.setItem(UKEY, umbral); pintar(); if (localStorage.getItem(NKEY)) registrarDispositivo(true); };
+  $("aa").onclick = async () => { $("aa").disabled = true; $("am").textContent = "Activando…";
+    const r = await registrarDispositivo(false); $("aa").disabled = false;
+    $("am").textContent = r === true ? "Listo. Este dispositivo recibirá los avisos." : r;
+    if (r === true) $("aa").textContent = "Avisos activados ✓"; };
+  $("aOut").onclick = async () => {
+    const nom = S?.nom || S?.tienda?.alias || "este negocio", varios = negocios().length > 1;
+    const r = await dialogoGeinz({ titulo: varios ? "¿Quitar este negocio?" : "¿Salir de Producción?",
+      texto: `${varios ? `Quitarás <b>${esc(nom)}</b> de este dispositivo.` : `Saldrás de <b>${esc(nom)}</b>.`} Tu cuenta Geinz (<b>${esc(usuarioGeinz()?.email || "")}</b>) <b>seguirá iniciada</b>.`,
+      botones: [{ t: "Cancelar", valor: null, tipo: "soft" }, { t: varios ? "Quitar negocio" : "Salir del negocio", valor: "neg", tipo: "danger" }, { t: "Salir y cerrar sesión Geinz", valor: "todo", tipo: "soft" }] });
+    if (r === "neg") { cerrar(); salir(); }
+    else if (r === "todo") { cerrar(); if (S) await liberarCandado(rolDoc(S.roleId)); try { localStorage.removeItem(SKEY); } catch {} await cerrarSesionGeinz(); }
+  };
+}
+function abrirAgregar() {
+  const { cerrar } = hoja(`
+    <div class="sh"><div class="tx"><h2>Agregar negocio</h2><p class="sub">Alias, usuario y contraseña que te dio el administrador de ese negocio.</p></div><button class="x" data-x aria-label="Cerrar">${ic("x")}</button></div>
+    <form id="nf" class="box" novalidate>
+      <label class="lb" for="na">Alias del negocio</label><input id="na" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="60" required>
+      <label class="lb" for="nu" style="margin-top:12px">Usuario</label><input id="nu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+      <label class="lb" for="np" style="margin-top:12px">Contraseña</label><input id="np" type="password" autocomplete="current-password" maxlength="100" required>
+      <button class="btn" id="nb" style="margin-top:16px">Agregar y entrar</button></form>
+    <p class="msg" id="nm" role="alert"></p>`);
+  setTimeout(() => $("na")?.focus({ preventScroll: true }), 350);
+  $("nf").onsubmit = async e => {
+    e.preventDefault(); const b = $("nb"); b.disabled = true; b.textContent = "Verificando…"; $("nm").textContent = "";
+    const r = await agregarNegocio($("na").value, $("nu").value, $("np").value);
+    if (r === true) return;
+    b.disabled = false; b.textContent = "Agregar y entrar"; $("nm").textContent = r; vib([30, 40, 30]);
+  };
+}
+async function registrarDispositivo(silencioso) {
+  try {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) return "Este navegador no permite notificaciones.";
+    let p = Notification.permission; if (p === "default" && !silencioso) p = await Notification.requestPermission();
+    if (p !== "granted") return silencioso ? false : "Permiso denegado. Actívalo en los ajustes del navegador.";
+    const reg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+    if (!token) return "No se pudo obtener el permiso de notificaciones.";
+    const id = S.roleId + "_" + (await hash(token)).slice(0, 24);
+    await setDoc(tiendaSubDoc(T.localidad, "tiendas", T.id, "produccion_dispositivos", id), {
+      rolId: S.roleId, nombre: S.nombre, token, umbral, activo: true, actualizadoEn: serverTimestamp() }, { merge: true });
+    localStorage.setItem(NKEY, "1"); $("bAj")?.classList.add("dot"); return true;
+  } catch (e) { console.error(e); return silencioso ? false : "No se pudieron activar los avisos."; }
+}
+
+init();
+</script>
+</body>
+</html>

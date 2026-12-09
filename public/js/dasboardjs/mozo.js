@@ -1,4 +1,8 @@
-import { db } from "../db/db.js";
+import { app, db } from "../db/db.js";
+import { exigirSesion, usuarioGeinz, cerrarSesionGeinz, dialogoGeinz } from "/js/acceso/acceso_geinz.js";
+import { tomarCandado, vigilarCandado, liberarCandado, avisarCerrado } from "/js/sesion/un_dispositivo.js";
+import { verificarRecuperacion, crearRecuperacion, abrirWhatsAppRecuperacion, pedirSecreto, hashSecreto } from "/js/sesion/recuperacion.js";
+import { negocio as negocioRol, rolLogin, rolRenovar, rolSalir, rolSecretoTipo, rolEntrarConSecreto } from "/js/sesion/roles_api.js";
 import { tiendaDoc, tiendaSubDoc, tiendaSubCol, setUbicacion } from "../rutas/rutas.js";
 import {
   abrirModalComprobante,
@@ -17,7 +21,13 @@ import {
   writeBatch,
   arrayUnion,
   serverTimestamp,
+  setDoc,
+  deleteField,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getMessaging,
+  getToken,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
 /* ══════════════ Helpers de DOM (nunca revientan si falta un id) ══════════════ */
 const $ = (id) => document.getElementById(id);
@@ -225,7 +235,12 @@ paintTema();
 on("btnTema", "click", () => {
   const actual = document.documentElement.getAttribute("data-theme");
   const nuevo = actual === "light" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", nuevo);
+  const h = document.documentElement;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    h.classList.add("tt");
+    setTimeout(() => h.classList.remove("tt"), 350);
+  }
+  h.setAttribute("data-theme", nuevo);
   try {
     localStorage.setItem("mozo_tema", nuevo);
   } catch {}
@@ -273,7 +288,7 @@ const soundPedidoNuevo = () => playTone([660, 880], "square");
 const soundLlamado = () => playTone([740, 622, 740], "triangle");
 const soundListo = () => playTone([880, 1108, 1318], "sine");
 function paintSonido() {
-  setText("btnSonido", soundEnabled ? "🔔" : "🔕");
+  setText("sonidoEstado", soundEnabled ? "Activado" : "Desactivado");
 }
 paintSonido();
 on("btnSonido", "click", () => {
@@ -287,7 +302,7 @@ on("btnSonido", "click", () => {
   toast(soundEnabled ? "🔔 Sonido activado" : "🔕 Sonido desactivado");
 });
 function bellRing() {
-  const b = $("btnSonido");
+  const b = $("btnAjustes");
   if (!b) return;
   b.classList.remove("ring-anim");
   void b.offsetWidth;
@@ -295,10 +310,6 @@ function bellRing() {
 }
 
 /* ══════════════ Recarga forzada (limpia caché) ══════════════ */
-$("btnSonido")?.insertAdjacentHTML(
-  "beforebegin",
-  `<button id="btnRecargar" type="button" class="${$("btnSonido").className}" title="Actualizar app">🔄</button>`,
-);
 
 async function recargaForzada() {
   if (!navigator.onLine) return toast("Sin internet, no se puede actualizar", "error");
@@ -306,7 +317,7 @@ async function recargaForzada() {
 
   const btn = $("btnRecargar");
   btn.disabled = true;
-  btn.textContent = "⏳";
+  btn.textContent = "⏳ Actualizando…";
   try {
     // 1) Borra Cache Storage
     if ("caches" in window) {
@@ -331,6 +342,171 @@ async function recargaForzada() {
   location.reload();
 }
 on("btnRecargar", "click", recargaForzada);
+/* ══════════════ Ajustes (tema, sonido, avisos, instalación) ══════════════ */
+const VAPID =
+  "BHZ1cDOCNN3vIm8tUtSrvCgn-e4jIgR8wl8XloY-pLClHf3JrJpm2J29MPAQscFIM4SHzQtg_lkfo_P1ALeEuWQ";
+const NKEY = "mozo_notif_ok";
+const notifOk = () =>
+  "Notification" in window &&
+  Notification.permission === "granted" &&
+  !!localStorage.getItem(NKEY);
+
+function temaGuardado() {
+  try {
+    return localStorage.getItem("mozo_tema") || "auto";
+  } catch {
+    return "auto";
+  }
+}
+function pintarTemaSeg() {
+  const t = temaGuardado();
+  document
+    .querySelectorAll("#ajTema [data-t]")
+    .forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+}
+function aplicarTema(v) {
+  const h = document.documentElement;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    h.classList.add("tt");
+    setTimeout(() => h.classList.remove("tt"), 350);
+  }
+  try {
+    if (v === "auto") localStorage.removeItem("mozo_tema");
+    else localStorage.setItem("mozo_tema", v);
+  } catch {}
+  const real =
+    v === "auto"
+      ? matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark"
+      : v;
+  h.setAttribute("data-theme", real);
+  paintTema();
+  pintarBarra();
+  pintarTemaSeg();
+}
+$("ajTema")?.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-t]");
+  if (b) aplicarTema(b.dataset.t);
+});
+
+function pintarAvisos() {
+  const ok = notifOk();
+  setText("btnAvisos", ok ? "Avisos activados ✓" : "Activar avisos en este dispositivo");
+  $("btnAjustes")?.classList.toggle("dot", ok);
+}
+async function registrarDispositivo(silencioso) {
+  try {
+    if (!("Notification" in window) || !("serviceWorker" in navigator))
+      return "Este navegador no permite notificaciones.";
+    if (!mozoActivo?.id || !tiendaId) return "Entra con tu usuario primero.";
+    let p = Notification.permission;
+    if (p === "default" && !silencioso) p = await Notification.requestPermission();
+    if (p !== "granted")
+      return silencioso ? false : "Permiso denegado. Actívalo en los ajustes del navegador.";
+    const reg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    const token = await getToken(getMessaging(app), {
+      vapidKey: VAPID,
+      serviceWorkerRegistration: reg,
+    });
+    if (!token) return "No se pudo obtener el permiso de notificaciones.";
+    const id = mozoActivo.id + "_" + (await hashPass(token)).slice(0, 24);
+    await setDoc(
+      tiendaSubDoc(localidad, "tiendas", tiendaId, "mozo_dispositivos", id),
+      {
+        rolId: mozoActivo.id,
+        nombre: mozoActivo.nombre || "",
+        token,
+        activo: true,
+        actualizadoEn: serverTimestamp(),
+      },
+      { merge: true },
+    );
+    localStorage.setItem(NKEY, "1");
+    localStorage.setItem("mozo_disp_id", id);
+    pintarAvisos();
+    return true;
+  } catch (e) {
+    console.error(e);
+    return silencioso ? false : "No se pudieron activar los avisos.";
+  }
+}
+async function pintarRecMozo() {
+  try {
+    const rd = (await getDoc(doc(rolesColRef(), mozoActivo.id))).data() || {};
+    const rec = rd.recuperacion;
+    setText("rcT", rec?.hash
+      ? `Activa: ${rec.tipo === "pin" ? "PIN" : "patrón"}. Te lo pedimos para entrar en otro celular o si olvidas tu contraseña.`
+      : "Crea un PIN o un patrón para poder entrar en otro celular si pierdes el tuyo, o si olvidas tu contraseña.");
+    setText("rcB", rec?.hash ? "Cambiar PIN o patrón" : "Crear PIN o patrón");
+    if ($("rcB")) $("rcB").disabled = false;
+    $("rcQ")?.classList.toggle("hidden", !rec?.hash);
+    return rd;
+  } catch {
+    setText("rcT", "No se pudo revisar. Intenta de nuevo.");
+    return {};
+  }
+}
+const datosOlvide = () => ({ alias: localStorage.getItem("mozo_alias") || "", usuario: "" });
+on("rcB", "click", async () => {
+  const ref = doc(rolesColRef(), mozoActivo.id);
+  const rd = (await getDoc(ref)).data() || {};
+  if (rd.recuperacion?.hash && (await verificarRecuperacion(rd, mozoActivo.id, { titulo: "Confirma el actual", olvide: { ...datosOlvide(), usuario: rd.usuario || "" } })) !== true) return;
+  const rec = await crearRecuperacion(mozoActivo.id);
+  if (!rec) return;
+  try {
+    await updateDoc(ref, { recuperacion: rec });
+    toast("Listo. Guardamos tu " + (rec.tipo === "pin" ? "PIN" : "patrón"));
+  } catch (e) {
+    console.error(e);
+    toast("No se pudo guardar. Revisa tu conexión.", "error");
+  }
+  pintarRecMozo();
+});
+on("rcQ", "click", async () => {
+  const ref = doc(rolesColRef(), mozoActivo.id);
+  const rd = (await getDoc(ref)).data() || {};
+  if (rd.recuperacion?.hash && (await verificarRecuperacion(rd, mozoActivo.id, { titulo: "Confirma para quitarlo", olvide: { ...datosOlvide(), usuario: rd.usuario || "" } })) !== true) return;
+  try {
+    await updateDoc(ref, { recuperacion: deleteField() });
+    toast("Recuperación quitada");
+  } catch (e) {
+    console.error(e);
+    toast("No se pudo quitar.", "error");
+  }
+  pintarRecMozo();
+});
+on("btnAvisos", "click", async () => {
+  const b = $("btnAvisos");
+  b.disabled = true;
+  setText("avisoMsg", "Activando…");
+  const r = await registrarDispositivo(false);
+  b.disabled = false;
+  setText("avisoMsg", r === true ? "Listo. Este dispositivo recibirá los avisos." : r);
+  pintarAvisos();
+});
+on("btnAjustes", "click", () => {
+  setText("ajCuenta", usuarioGeinz()?.email || "");
+  if (!esAdmin && mozoActivo?.id) pintarRecMozo();
+  setText(
+    "ajSub",
+    esAdmin
+      ? "Modo Mozo"
+      : `${mozoActivo?.nombre || "Mozo"} · ${localStorage.getItem("mozo_alias") || ""}`.replace(/ · $/, ""),
+  );
+  pintarTemaSeg();
+  pintarAvisos();
+  setText("avisoMsg", "");
+  openOverlay("overlay-ajustes");
+});
+if (esAdmin) {
+  $("ajRecBox")?.classList.add("hidden");
+  $("ajAvisos")?.classList.add("hidden");
+  $("ajApp")?.classList.add("hidden");
+}
+pintarTemaSeg();
+pintarAvisos();
+
 /* ══════════════ Instalar como app (sin barra del navegador) ══════════════ */
 let promptInstalar = null;
 const esApp = () =>
@@ -338,8 +514,12 @@ const esApp = () =>
   matchMedia("(display-mode: standalone)").matches;
 
 // Usa la misma Cloud Function del perfil: logo del negocio + insignia Geinz
-function ponerManifest() {
+function ponerManifest(aliasManual) {
+  const manual = /^[a-z0-9_.-]{2,60}$/i.test(String(aliasManual || "").trim())
+    ? String(aliasManual).trim().toLowerCase()
+    : null;
   const alias =
+    manual ||
     location.pathname.match(/^\/perfil\/([^/]+)\/trabajadores/)?.[1] ||
     aliasSesion;
   // sin alias ni tienda conocida no hay manifest válido que generar
@@ -360,7 +540,13 @@ function ponerManifest() {
   }
   q.set("panel", "1");
   q.set("app", "mozo");
-  q.set("s", location.pathname);
+  // Igual que Producción: el acceso directo abre /perfil/{alias}/trabajadores
+  q.set(
+    "s",
+    alias
+      ? `/perfil/${encodeURIComponent(decodeURIComponent(alias))}/trabajadores`
+      : location.pathname,
+  );
 
   const poner = (rel, href) => {
     let link = document.querySelector(`link[rel="${rel}"]`);
@@ -397,17 +583,13 @@ function pintarBarra() {
   }
   meta.content =
     document.documentElement.getAttribute("data-theme") === "light"
-      ? "#ffffff"
-      : "#12161f";
+      ? "#f2f2f7"
+      : "#000000";
 }
 
 pintarBarra();
 on("btnTema", "click", pintarBarra);
 
-$("btnSonido")?.insertAdjacentHTML(
-  "beforebegin",
-  `<button id="btnInstalar" type="button" class="${$("btnSonido").className}" title="Instalar app">📲</button>`,
-);
 if (esApp() || esAdmin) $("btnInstalar")?.classList.add("hidden");
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -418,9 +600,19 @@ window.addEventListener("appinstalled", () =>
   $("btnInstalar")?.classList.add("hidden"),
 );
 
+on("mzInstalar", "click", () => $("btnInstalar")?.click?.() ?? 0);
+if (esApp()) $("mzInstalar")?.classList.add("hidden");
+window.addEventListener("appinstalled", () => $("mzInstalar")?.classList.add("hidden"));
+
 on("btnInstalar", "click", async () => {
   if (!promptInstalar)
-    return toast("En el menú del navegador elige «Instalar app» o «Agregar a inicio»");
+    return toast(
+      /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? "Toca Compartir y luego «Añadir a pantalla de inicio»"
+        : "En el menú ⋮ del navegador elige «Instalar app» o «Añadir a pantalla de inicio»",
+      "",
+      { duracion: 6000 },
+    );
   promptInstalar.prompt();
   await promptInstalar.userChoice;
   promptInstalar = null;
@@ -450,9 +642,34 @@ const metodosActivos = () =>
 let edicionSucia = false; // evita que un snapshot borre lo que el mozo está armando
 let hayPendienteCliente = false;
 const puedeGestionar = () => esAdmin || mesasCfg.mozoPermisos === true;
+// Logo y nombre del negocio en la cabecera (igual que Producción)
+function pintarMarca(data) {
+  const nom = data.nombre_tienda || data.nombre || "";
+  if ($("mzNegocio")) $("mzNegocio").textContent = nom || "Mi negocio";
+  if (nom) document.title = "Modo Mozo · " + nom;
+  const u = data.img_tienda?.logo_tienda;
+  const cont = $("mzLogo");
+  if (cont && typeof u === "string" && /^https:\/\//.test(u) && cont.dataset.src !== u) {
+    cont.dataset.src = u;
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => {
+      cont.replaceChildren(img);
+      cont.classList.add("logo");
+    };
+    img.src = u;
+  }
+}
+const enLinea = (on) => {
+  $("mzLive")?.classList.toggle("off", !on);
+  setText("mzLiveT", on ? "En vivo" : "Sin conexión");
+};
+addEventListener("online", () => enLinea(true));
+addEventListener("offline", () => enLinea(false));
 function iniciarListenerConfig() {
   onSnapshot(tiendaDoc(localidad, "tiendas", tiendaId), (s) => {
     const data = s.data() || {};
+    pintarMarca(data);
     mesasCfg = data.mesas_config || {};
     metodosPago = data.metodos_pago || {};
     if (typeof pintarUnirBar === "function") pintarUnirBar();
@@ -505,7 +722,10 @@ function visibleParaMozo(m) {
 const SES_KEY = "mozo_sess";
 let aliasSesion = null;
 
-const rolesColRef = () => tiendaSubCol(localidad, "tiendas", tiendaId, "roles");
+// "roles" (con contraseñas) ya no se lee desde el navegador. Se usa la copia pública "perfiles_rol"
+// (candado de 1 dispositivo y PIN/patrón); el login lo verifica el servidor.
+const rolesColRef = () => tiendaSubCol(localidad, "tiendas", tiendaId, "perfiles_rol");
+const NEGM = () => negocioRol(tiendaId, localidad);
 const hashPass = async (p) =>
   [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p)))]
     .map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -546,11 +766,22 @@ function fijarTienda(t) {
   } catch {}
 }
 
+let desvigilarRol = null;
 function seleccionarMozo(id, nombre) {
   mozoActivo = { id, nombre };
+  // Si otro dispositivo abre este mismo usuario, este se cierra solo
+  desvigilarRol?.();
+  desvigilarRol = vigilarCandado(doc(rolesColRef(), id), async (otro) => {
+    await avisarCerrado(otro);
+    localStorage.removeItem(SES_KEY);
+    localStorage.removeItem("mozo_notif_ok");
+    localStorage.removeItem("mozo_disp_id");
+    location.reload();
+  });
   setText("mozoActivoNombre", nombre);
   closeOverlay("mozoSelectOverlay");
   $("app")?.classList.remove("hidden");
+  if (localStorage.getItem("mozo_notif_ok")) registrarDispositivo(true);
   iniciarApp();
   renderMesaGrid();
 }
@@ -564,6 +795,13 @@ async function loginMozo() {
   const fallo = (t) => {
     err.textContent = t;
     err.classList.remove("hidden");
+    const c = document.querySelector(".mz-login");
+    if (c) {
+      c.classList.remove("shake");
+      void c.offsetWidth;
+      c.classList.add("shake");
+    }
+    try { navigator.vibrate?.([30, 40, 30]); } catch {}
   };
   if (!alias || !usuario || !pass)
     return fallo("Completa alias, usuario y contraseña");
@@ -575,20 +813,27 @@ async function loginMozo() {
     if (!t) return fallo("No existe un negocio con ese alias");
     fijarTienda(t);
 
-    const h = await hashPass(pass);
-    const snap = await getDocs(
-      query(rolesColRef(), where("usuario", "==", usuario)),
-    );
-    const d = snap.docs.find((x) => x.data().passwordHash === h);
-    if (!d) return fallo("Usuario o contraseña incorrectos");
-    if (!permisoMozo(d.data()))
+    // El servidor verifica usuario y contraseña (el navegador ya no los compara)
+    let r;
+    try { r = await rolLogin(NEGM(), usuario, pass); }
+    catch (e) { return fallo(e.code === "resource-exhausted" ? e.message : "Usuario o contraseña incorrectos"); }
+    if (!permisoMozo({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) {
+      rolSalir(NEGM(), r.roleId);
       return fallo("Tu cuenta no tiene permiso de Mozo");
+    }
+    // Un usuario = un dispositivo: si está abierto en otro, se pregunta antes de cerrarlo
+    if (!(await tomarCandado(doc(rolesColRef(), r.roleId), { quien: "Este usuario", olvide: { alias, usuario } }))) {
+      rolSalir(NEGM(), r.roleId);
+      return fallo("Sesión no iniciada: ese usuario sigue abierto en otro dispositivo.");
+    }
 
     localStorage.setItem(
       SES_KEY,
-      JSON.stringify({ id: d.id, hash: h, tienda: t }),
+      JSON.stringify({ id: r.roleId, hash: "srv", tienda: t, uid: usuarioGeinz()?.uid || "" }),
     );
-    seleccionarMozo(d.id, d.data().nombre);
+    try { localStorage.setItem("mozo_alias", alias); } catch {}
+    ponerManifest(alias);
+    seleccionarMozo(r.roleId, r.nombre);
   } catch (e) {
     console.error(e);
     fallo("No se pudo iniciar sesión");
@@ -600,28 +845,120 @@ async function loginMozo() {
 async function restaurarSesion() {
   try {
     const s = JSON.parse(localStorage.getItem(SES_KEY) || "null");
-    if (!s?.tienda) return false;
-    fijarTienda(s.tienda);
-    const d = await getDoc(doc(rolesColRef(), s.id));
-    if (
-      !d.exists() ||
-      !permisoMozo(d.data()) ||
-      d.data().passwordHash !== s.hash
-    ) {
+    // La sesión del negocio pertenece a la cuenta Geinz que la abrió
+    if (!s?.tienda || !s.uid || s.uid !== usuarioGeinz()?.uid) {
       localStorage.removeItem(SES_KEY);
       return false;
     }
+    fijarTienda(s.tienda);
+    // El servidor confirma que el rol sigue activo y renueva su acceso
+    try { await rolRenovar(NEGM(), s.id); } catch { localStorage.removeItem(SES_KEY); return false; }
+    const d = await getDoc(doc(rolesColRef(), s.id));
+    if (!d.exists() || !permisoMozo(d.data())) {
+      localStorage.removeItem(SES_KEY);
+      return false;
+    }
+    if (!(await tomarCandado(doc(rolesColRef(), d.id), { quien: "Este usuario", olvide: { alias: s.tienda.alias, usuario: d.data().usuario } }))) return false;
     seleccionarMozo(d.id, d.data().nombre);
     return true;
   } catch {
     return false;
   }
 }
+// Entrar con alias + usuario + PIN/patrón (sin contraseña). El usuario siempre se escribe.
+async function loginMozoRec() {
+  const err = $("mzError");
+  err.classList.add("hidden");
+  const alias = $("mzAlias").value.trim().toLowerCase();
+  const usuario = $("mzUser").value.trim().toLowerCase();
+  const fallo = (t) => {
+    err.textContent = t;
+    err.classList.remove("hidden");
+    const c = document.querySelector(".mz-login");
+    if (c) { c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+    try { navigator.vibrate?.([30, 40, 30]); } catch {}
+  };
+  if (!alias || !usuario) return fallo("Escribe el alias del negocio y tu usuario");
+  const btn = $("mzRec");
+  btn.disabled = true;
+  try {
+    const t = await resolverAlias(alias);
+    if (!t) return fallo("No existe un negocio con ese alias");
+    fijarTienda(t);
+    let info;
+    try { info = await rolSecretoTipo(NEGM(), usuario); } catch { return fallo("Ese usuario no tiene PIN ni patrón. Usa «Olvidé mi cuenta»."); }
+    const secreto = await pedirSecreto({ tipo: info.tipo, titulo: "Entrar con PIN o patrón", olvide: { alias, usuario } });
+    if (secreto === null) return;
+    let r;
+    try { r = await rolEntrarConSecreto(NEGM(), usuario, await hashSecreto(info.roleId, secreto)); }
+    catch (e) { return fallo(e.message || "PIN o patrón incorrecto"); }
+    if (!permisoMozo({ activo: true, esAdmin: r.esAdmin, permisos: r.permisos })) { rolSalir(NEGM(), r.roleId); return fallo("Tu cuenta no tiene permiso de Mozo"); }
+    if (!(await tomarCandado(doc(rolesColRef(), r.roleId), { quien: "Este usuario", yaVerificado: true }))) { rolSalir(NEGM(), r.roleId); return fallo("Sesión no iniciada: ese usuario sigue abierto en otro dispositivo."); }
+    localStorage.setItem(SES_KEY, JSON.stringify({ id: r.roleId, hash: "srv", tienda: t, uid: usuarioGeinz()?.uid || "" }));
+    try { localStorage.setItem("mozo_alias", alias); } catch {}
+    ponerManifest(alias);
+    seleccionarMozo(r.roleId, r.nombre);
+  } catch (e) {
+    console.error(e);
+    fallo("No se pudo iniciar sesión");
+  } finally {
+    btn.disabled = false;
+  }
+}
+on("mzRec", "click", loginMozoRec);
+on("mzOlv", "click", () =>
+  abrirWhatsAppRecuperacion({ alias: $("mzAlias").value.trim().toLowerCase(), usuario: $("mzUser").value.trim().toLowerCase() }),
+);
 on("mzLoginBtn", "click", loginMozo);
 on("mzPin", "keydown", (e) => e.key === "Enter" && loginMozo());
 
-on("btnCambiarMozo", "click", () => {
+on("btnCuentaGeinz", "click", async () => {
+  const r = await dialogoGeinz({
+    titulo: "¿Cambiar de cuenta Geinz?",
+    texto: `Se cerrará la sesión de <b>${escapeHtml(usuarioGeinz()?.email || "tu cuenta")}</b> en este dispositivo y podrás entrar con otra.`,
+    botones: [
+      { t: "Cancelar", valor: null, tipo: "soft" },
+      { t: "Cerrar sesión y cambiar", valor: "ok", tipo: "danger" },
+    ],
+  });
+  if (r !== "ok") return;
+  desactivarDispositivo();
   localStorage.removeItem(SES_KEY);
+  localStorage.removeItem("mozo_notif_ok");
+  localStorage.removeItem("mozo_disp_id");
+  await cerrarSesionGeinz();
+});
+// Este dispositivo deja de recibir avisos de la cuenta que sale
+async function desactivarDispositivo() {
+  try {
+    const id = localStorage.getItem("mozo_disp_id");
+    if (id && tiendaId)
+      await Promise.race([
+        setDoc(tiendaSubDoc(localidad, "tiendas", tiendaId, "mozo_dispositivos", id), { activo: false }, { merge: true }),
+        new Promise((r) => setTimeout(r, 1500)),
+      ]);
+  } catch {}
+  localStorage.removeItem("mozo_notif_ok");
+  localStorage.removeItem("mozo_disp_id");
+}
+on("btnCambiarMozo", "click", async () => {
+  const nom = $("mzNegocio")?.textContent || "este negocio";
+  const r = await dialogoGeinz({
+    titulo: "¿Salir del Modo Mozo?",
+    texto: `Saldrás de <b>${escapeHtml(nom)}</b>. Tu cuenta Geinz (<b>${escapeHtml(usuarioGeinz()?.email || "")}</b>) <b>seguirá iniciada</b> en este dispositivo.`,
+    botones: [
+      { t: "Cancelar", valor: null, tipo: "soft" },
+      { t: "Salir del negocio", valor: "neg", tipo: "danger" },
+      { t: "Salir y cerrar sesión Geinz", valor: "todo", tipo: "soft" },
+    ],
+  });
+  if (!r) return;
+  await desactivarDispositivo();
+  desvigilarRol?.();
+  if (mozoActivo?.id && mozoActivo.id !== "admin") await liberarCandado(doc(rolesColRef(), mozoActivo.id));
+  rolSalir(NEGM(), mozoActivo?.id && mozoActivo.id !== "admin" ? mozoActivo.id : undefined);
+  localStorage.removeItem(SES_KEY);
+  if (r === "todo") return cerrarSesionGeinz();
   location.reload();
 });
 
@@ -811,6 +1148,7 @@ $("mzFiltros")
   .forEach((b) =>
     b.addEventListener("click", () => {
       filtroActual = b.dataset.f;
+      animarGrid = true;
       $("mzFiltros")
         .querySelectorAll("[data-f]")
         .forEach((x) => x.classList.toggle("active", x === b));
@@ -820,6 +1158,7 @@ $("mzFiltros")
 
 /* ══════════════ Tablero de mesas ══════════════ */
 let cuadroPendiente = 0;
+let animarGrid = true; // anima la entrada de las mesas al filtrar y en la primera carga
 let firmaGrid = "";
 let firmaDetalle = "";
 // Varios listeners pueden pedir repintar a la vez: se hace una sola vez
@@ -959,6 +1298,17 @@ function pintarMesaGrid() {
     grid.innerHTML = "";
     grid.appendChild(frag);
   }
+  if (animarGrid) {
+    animarGrid = false;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      [...grid.children].forEach((c, i) => c.style.setProperty("--i", Math.min(i, 14)));
+      grid.classList.remove("ent");
+      void grid.offsetWidth;
+      grid.classList.add("ent");
+      clearTimeout(grid._entT);
+      grid._entT = setTimeout(() => grid.classList.remove("ent"), 900);
+    }
+  }
 
   actualizarIndicadores();
   refrescarDetalle();
@@ -995,11 +1345,23 @@ function actualizarIndicadores() {
     (l) => l.motivo === "ayuda",
   ).length;
 
-  setText("ind-ocupadas", ocupadas);
-  setText("ind-pendientes", pendientes);
-  setText("ind-llamados", ayudaPendientes);
-  setText("ind-listos", listos);
-  setText("ind-cuenta", cuentaPendientes);
+  const setNum = (id, v) => {
+    const el = $(id);
+    if (!el || el.textContent === String(v)) return;
+    const primero = el.dataset.v === undefined;
+    el.dataset.v = v;
+    el.textContent = v;
+    if (!primero) {
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
+    }
+  };
+  setNum("ind-ocupadas", ocupadas);
+  setNum("ind-pendientes", pendientes);
+  setNum("ind-llamados", ayudaPendientes);
+  setNum("ind-listos", listos);
+  setNum("ind-cuenta", cuentaPendientes);
 }
 
 /* ══════════════ Borrador temporal (si el mozo baja el diálogo sin querer) ══════════════ */
@@ -3092,15 +3454,25 @@ async function arrancar() {
     return;
   }
 
+  // Primero la cuenta Geinz (Google, Facebook, GitHub o correo); recién después el alias del negocio
+  await exigirSesion({
+    titulo: "Modo Mozo",
+    subtitulo: "Primero inicia sesión con tu cuenta Geinz. Después elegirás el negocio.",
+  });
+
   // Trabajador: sesión guardada, o pantalla de login (alias + usuario + contraseña)
   if (await restaurarSesion()) return;
 
   // Si entra por /perfil/{alias}/trabajadores, el alias ya viene rellenado
   const a = location.pathname.match(/^\/perfil\/([^/]+)\/trabajadores/)?.[1];
   if (a && $("mzAlias")) $("mzAlias").value = decodeURIComponent(a);
+  else if ($("mzAlias") && !$("mzAlias").value)
+    $("mzAlias").value = localStorage.getItem("mozo_alias") || localStorage.getItem("prod_alias") || "";
+  // Al escribir el alias, el acceso directo ya apunta a ese negocio
+  on("mzAlias", "change", () => ponerManifest($("mzAlias").value));
 
   // El manifest debe existir YA (antes del login) para que el navegador permita instalar
-  ponerManifest();
+  ponerManifest($("mzAlias")?.value);
 
   hideLoader();
   openOverlay("mozoSelectOverlay");

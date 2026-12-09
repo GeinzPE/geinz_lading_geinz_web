@@ -168,18 +168,23 @@ export const NP_COBRO = {
     if (!items.length) return false;
     const nombre =
       document.getElementById("npClienteNombre").value.trim() ||
-      "Cliente en mostrador";
-    const total = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+      (this.esDueno() ? "Dueño" : "Cliente en mostrador");
+    const dueno = this.esDueno();
+    const delivery = dueno ? 0 : this.getDelivery();
+    const valorItems = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    const total = dueno ? 0 : valorItems + delivery;
     const now = fechaVenta || new Date();
     const btn = document.getElementById("npConfirmarBtn");
     btn.disabled = true;
+    btn.dataset.busy = "1";
     btn.textContent = "Verificando stock…";
 
     // Valida y descuenta stock ANTES de registrar el pedido
     const stockCheck = await this.verificarYDescontarStock(items);
     if (!stockCheck.ok) {
       btn.disabled = false;
-      btn.textContent = "Registrar pedido";
+      delete btn.dataset.busy;
+      btn.textContent = this.textoBoton();
       showToast(
         stockCheck.motivo === "sin_stock"
           ? `⚠️ "${stockCheck.nombre}" no tiene stock suficiente (quedan ${stockCheck.disponible}${stockCheck.detalle ? " de " + stockCheck.detalle : ""})`
@@ -213,8 +218,13 @@ export const NP_COBRO = {
           registro_atrasado: true,
           registrado_en: serverTimestamp(),
         }),
-        cliente: { nombre, tipo_entrega: "Venta directa", direccion: "" },
-        pago: { metodo: this.metodoPago, vuelto: "" },
+        cliente: {
+          nombre,
+          tipo_entrega: dueno ? "Consumo del dueño" : "Venta directa",
+          direccion: "",
+        },
+        pago: { metodo: dueno ? "Venta al dueño" : this.metodoPago, vuelto: "" },
+        ...(dueno && { venta_dueno: true, valor_referencial: +valorItems.toFixed(2) }),
         nota: "",
         productos: items.map((it) => ({
           id: it.id,
@@ -229,6 +239,7 @@ export const NP_COBRO = {
           descuentoPorcentaje: it.descuentoPorcentaje || null,
         })),
         total_items: items.reduce((s, i) => s + i.cantidad, 0),
+        ...(delivery > 0 && { delivery: { costo: delivery, gratis: false } }),
         total: +total.toFixed(2),
         negocio: {
           id: APP.tiendaId,
@@ -239,7 +250,7 @@ export const NP_COBRO = {
       const ref = await addDoc(pedidosRef, payload);
 
       // Comprobante automático (sin await: no bloquea el registro)
-      if (imprimir)
+      if (imprimir && !dueno)
         imprimirComprobantePedido({
           ...payload,
           id: ref.id,
@@ -253,11 +264,26 @@ export const NP_COBRO = {
         showToast(`📦 Sin stock: ${nombres}`, true);
         notificarStockAgotado(nombres);
       } else {
-        showToast("✅ Pedido registrado");
+        showToast(dueno ? "👑 Retiro del dueño registrado" : "✅ Pedido registrado");
       }
 
       this.carrito.clear();
       document.getElementById("npClienteNombre").value = "";
+      // El comprobante se pide venta por venta: vuelve a quedar sin marcar
+      const chkComp = document.getElementById("npEmitirComprobante");
+      if (chkComp) chkComp.checked = false;
+      const chkDueno = document.getElementById("npDuenoChk");
+      if (chkDueno) {
+        chkDueno.checked = false;
+        this.aplicarModoDueno?.();
+      }
+      const chkDlv = document.getElementById("npDeliveryChk");
+      const montoDlv = document.getElementById("npDeliveryMonto");
+      if (chkDlv) chkDlv.checked = false;
+      if (montoDlv) {
+        montoDlv.value = "";
+        document.getElementById("npDeliveryField").style.display = "none";
+      }
       this.renderMetodosPago();
       this.renderGrid();
       this.renderCarrito();
@@ -274,7 +300,8 @@ export const NP_COBRO = {
       return false;
     } finally {
       btn.disabled = !this.carrito.size;
-      btn.textContent = "Registrar pedido";
+      delete btn.dataset.busy;
+      btn.textContent = this.textoBoton();
     }
   },
 };

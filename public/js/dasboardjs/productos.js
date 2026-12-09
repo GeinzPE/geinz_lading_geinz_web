@@ -29,3 +29,5 @@ import "./productos-modulos/19-ingresos-inventario.js";
 import "./productos-modulos/20-menu-por-fecha.js";
 import "./productos-modulos/21-produccion-historial.js";
 import "./productos-modulos/22-ventas-trabajador-y-stock-final.js";
+import "./productos-modulos/22-danados-inventario.js";
+import "./productos-modulos/23-historial-inventario.js";

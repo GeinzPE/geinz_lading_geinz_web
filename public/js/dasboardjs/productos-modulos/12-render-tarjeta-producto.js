@@ -10,6 +10,7 @@ import { carritoPerfilActual, parchePerfil, toggleProductoEnCarritoPerfil } from
 import { abrirModalEditarProducto, eliminarProducto, textoVigenciaDescuento } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
 import { ico } from "./00-iconos.js";
 import { ultimoIngreso, fmtCorta } from "./19-ingresos-inventario.js";
+import { resumenDanados } from "./22-danados-inventario.js";
 import { marcarCardMenu } from "./20-menu-por-fecha.js";
 /* ---------------- Render Tarjeta Producto ---------------- */
 function renderProductoCard(categoriaId, productoId, data) {
@@ -265,6 +266,24 @@ function renderProductoCard(categoriaId, productoId, data) {
     });
   }
 
+  // Dañados acumulados (mismo doc: 0 lecturas extra)
+  let danadoEl = null;
+  const resDan = resumenDanados(data);
+  if (resDan) {
+    danadoEl = document.createElement("div");
+    danadoEl.className =
+      "pc-ingreso font-mono text-[10.5px] text-red-300/80 truncate cursor-pointer";
+    danadoEl.textContent = `⚠ Dañados: ${resDan.total} · último ${fmtCorta(resDan.ultimo.fecha)} (−${resDan.ultimo.cantidad})`;
+    danadoEl.title = "Ver historial de dañados";
+    danadoEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      abrirModalEditarProducto(categoriaId, productoId, data, {
+        sec: "sec-inventario",
+        input: "input-dan-cantidad",
+      });
+    });
+  }
+
   const codeEl = document.createElement("div");
   codeEl.className =
     "pc-code font-mono text-[10px] text-purple-400/40 truncate";
@@ -366,6 +385,7 @@ function renderProductoCard(categoriaId, productoId, data) {
   bottomSection.append(priceRow);
   if (margenEl) bottomSection.append(margenEl);
   if (ingresoEl) bottomSection.append(ingresoEl);
+  if (danadoEl) bottomSection.append(danadoEl);
   bottomSection.append(codeEl, actionRow);
   body.append(infoSection, bottomSection);
   card.append(imgWrap, body);

@@ -1181,7 +1181,10 @@ const redirectPromise = getRedirectResult(auth).catch((err) => {
 });
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) {
+  // Mozo/Producción abren una cuenta anónima técnica cuando no hay sesión: no es una sesión de usuario,
+  // así que aquí se trata como "sin sesión" (si no, se intentaría completar un perfil con ella).
+  if (!user || user.isAnonymous) {
+    authProcesado = false; // si la sesión se cerró en otra pestaña, permite volver a procesar al iniciar de nuevo
     $("mainUI").style.display = "flex";
     $("authChecking")?.classList.add("hidden");
     return;

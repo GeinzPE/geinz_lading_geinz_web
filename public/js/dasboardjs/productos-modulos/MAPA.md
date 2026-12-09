@@ -127,3 +127,8 @@ Elementos de pantalla: .btn-menu-fecha | .menu-dias-bar | .menu-dia-chip | #wrap
 Sección: Historial de producción. Campo `producciones` en el mismo doc del producto (0 lecturas extra). Cada lote guarda fecha, cantidad, nota y `aStock` (qué día pasó a stock, por FIFO desde «Pasar a stock»). Registrar, editar, quitar y descargar CSV. El botón de moldes suma y registra.
 Funciones/variables: cargarProduccionesEnModal, produccionesParaGuardar, registrarProduccion, marcarProduccionAStock
 Elementos de pantalla: #input-prh-cantidad | #input-prh-fecha | #input-prh-nota | #btn-prh-agregar | #btn-prh-cancelar | #produccion-historial
+
+## productos-modulos/23-historial-inventario.js
+Sección: Historial de inventario global. Botón «Historial de inventario» en el menú Agregar (arriba de Importar). Lee `ingresos`, `danados` y `producciones` de todos los productos, filtra por tipo/fechas/búsqueda y exporta Excel o PDF.
+Funciones/variables: leerTodo, filtrados, exportar, abrirHistorialInventario
+Elementos de pantalla: #btn-historial-inv | #hi-overlay

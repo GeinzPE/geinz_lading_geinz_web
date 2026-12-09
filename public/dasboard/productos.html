@@ -1743,14 +1743,28 @@
     margin-left: auto;
   }
 
+  /* Escritorio: título arriba, botones debajo (antes se montaban encima del contador) */
   @media (min-width: 1024px) {
+    .categoria-head {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+    }
+
+    .categoria-head>div:first-child {
+      flex-wrap: wrap;
+      row-gap: 6px;
+    }
+
     .categoria-actions {
       overflow: visible;
-      justify-content: flex-end;
+      flex-wrap: wrap !important;
+      justify-content: flex-start;
+      row-gap: 8px !important;
     }
 
     .categoria-actions .btn-del-categoria {
-      margin-left: 0;
+      margin-left: auto;
     }
   }
 
@@ -2386,15 +2400,22 @@
   #overlay-producto .pm-row .pm-input { flex: 1; min-width: 0; }
   #overlay-producto .pm-camera {
     flex: none;
-    width: 52px;
-    border: 0;
+    width: 54px;
+    height: 54px;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(124, 77, 255, .35);
     border-radius: 16px;
-    font-size: 20px;
     cursor: pointer;
-    background: var(--acc-soft);
-    transition: transform .1s, background .15s;
+    background: linear-gradient(145deg, rgba(124, 77, 255, .28), rgba(124, 77, 255, .10));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 4px 14px rgba(124, 77, 255, .18);
+    transition: transform .12s, background .15s, box-shadow .15s, border-color .15s;
   }
-  #overlay-producto .pm-camera:hover { background: rgba(124, 77, 255, .26); }
+  #overlay-producto .pm-camera img { width: 26px; height: 26px; object-fit: contain; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+  #overlay-producto .pm-camera:hover { border-color: rgba(124, 77, 255, .65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 6px 18px rgba(124, 77, 255, .32); }
   #overlay-producto .pm-camera:active { transform: scale(.93); }
 
   #overlay-producto .pm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -2704,7 +2725,7 @@
               <div class="pm-row">
                 <input type="text" id="input-prod-codigo" class="pm-input mono" inputmode="numeric" maxlength="30"
                   placeholder="Escanea o escribe el código">
-                <button type="button" id="btn-prod-scan-cam" class="pm-camera" title="Escanear con cámara"><img src="../img/iconos_dasboard/camara_icon.png" width="22" height="22" alt=""></button>
+                <button type="button" id="btn-prod-scan-cam" class="pm-camera" title="Escanear con cámara"><img src="../img/iconos_dasboard/camara_icon.png" width="26" height="26" alt=""></button>
               </div>
               <p id="prod-codigo-hint" class="pm-help"></p>
             </div>
@@ -2765,7 +2786,7 @@
               nada y pulsa «Crear producto». Toca cada título para abrir o cerrar su sección.</p>
 
             <!-- 1. Inventario -->
-            <details id="sec-inventario" class="pm-sec">
+            <details id="sec-inventario" class="pm-sec" data-campo="inventario">
               <summary>
                 <span class="pm-ico"><img src="../img/iconos_productos/stok.png" width="22" height="22" alt=""></span>
                 <span><b>Inventario</b><small>Cuántas unidades tienes</small></span>
@@ -2783,7 +2804,7 @@
                     abajo pones stock por cada opción (sabor, talla…), esos números deben sumar este total.</p>
                 </div>
                 <!-- Ingresos de mercadería (fecha de cada cantidad que entra) -->
-                <div class="pm-field" id="ingresos-wrap">
+                <div class="pm-field" id="ingresos-wrap" data-campo="inventario.registro_ingresos">
                   <span class="pm-label">Registrar ingreso <em>(queda la fecha)</em></span>
                   <div class="pm-grid2">
                     <div>
@@ -2795,11 +2816,11 @@
                       <span class="pm-sub">Fecha de ingreso</span>
                       <input type="date" id="input-ing-fecha" class="pm-input mono">
                     </div>
-                    <div>
+                    <div data-campo="inventario.ingreso_vence">
                       <span class="pm-sub">Vence <em>(opcional)</em></span>
                       <input type="date" id="input-ing-vence" class="pm-input mono">
                     </div>
-                    <div>
+                    <div data-campo="inventario.ingreso_nota">
                       <span class="pm-sub">Nota <em>(opcional)</em></span>
                       <input type="text" id="input-ing-nota" class="pm-input" maxlength="40"
                         placeholder="Proveedor, lote…">
@@ -2841,12 +2862,43 @@
                   <div id="ventas-trab-resultado"></div>
                 </div>
 
+                <!-- Dañados / mermas (descuentan stock y quedan con fecha) -->
+                <div class="pm-field" id="danados-wrap" data-campo="inventario.registro_danados">
+                  <span class="pm-label">Registrar dañados <em>(baja el stock)</em></span>
+                  <div class="pm-grid2">
+                    <div>
+                      <span class="pm-sub">Cantidad dañada</span>
+                      <input type="number" id="input-dan-cantidad" class="pm-input mono" inputmode="numeric" min="1"
+                        step="1" placeholder="Ej. 2">
+                    </div>
+                    <div>
+                      <span class="pm-sub">Fecha</span>
+                      <input type="date" id="input-dan-fecha" class="pm-input mono">
+                    </div>
+                  </div>
+                  <div style="margin-top:10px">
+                    <span class="pm-sub">Motivo <em>(opcional)</em></span>
+                    <input type="text" id="input-dan-motivo" class="pm-input" maxlength="60"
+                      placeholder="Se cayó, venció, llegó roto…">
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <button type="button" id="btn-dan-agregar" class="pm-addbtn"
+                      style="background:rgba(239,68,68,.16);color:#fca5a5">− Descontar del stock y registrar</button>
+                    <button type="button" id="btn-dan-cancelar" class="pm-addbtn hidden"
+                      style="background:rgba(255,255,255,.06);color:#a1a1aa">Cancelar edición</button>
+                  </div>
+                  <p class="pm-help">Resta del stock y queda guardado con fecha y motivo para que el dueño lo vea.
+                    Pulsa «Guardar cambios» para confirmar. Si usas stock por opción (sabor, talla…), ajusta también
+                    esas cantidades.</p>
+                  <div id="danados-historial" class="ing-hist hidden"></div>
+                </div>
+
                 <label class="pm-opt">
                   <span><b>Desactivar al llegar a 0</b><small>Cuando se agote, el producto se apaga solo.</small></span>
                   <span class="pm-sw"><input type="checkbox" id="input-prod-auto-desactivar"><i></i></span>
                 </label>
 
-                <div class="pm-field" style="margin:14px 0 0">
+                <div class="pm-field" style="margin:14px 0 0" data-campo="inventario.se_vende_por">
                   <label class="pm-label" for="input-prod-unidad">Se vende por <em>(opcional)</em></label>
                   <select id="input-prod-unidad" class="pm-input">
                     <option value="">Sin especificar</option>
@@ -2862,7 +2914,7 @@
             </details>
 
             <!-- 1.5 Producción -->
-            <details id="sec-produccion" class="pm-sec">
+            <details id="sec-produccion" class="pm-sec" data-campo="produccion">
               <summary>
                 <span class="pm-ico"><img src="../img/iconos_productos/produccion.png" width="22" height="22" alt=""></span>
                 <span><b>Producción</b><small>Unidades que se están preparando</small></span>
@@ -2872,6 +2924,11 @@
                 </svg>
               </summary>
               <div class="pm-sec-body">
+                <label class="pm-opt">
+                  <span><b>Pasar a stock automáticamente</b><small>Lo que escribas en «En producción» pasa solo al
+                      stock a los 3 segundos. Apágalo para pasar a stock a mano.</small></span>
+                  <span class="pm-sw"><input type="checkbox" id="input-prod-auto-stock"><i></i></span>
+                </label>
                 <p class="pm-ejemplo">Ejemplo: tienes <strong>20 mini tortas en producción</strong> y
                   <strong>5 en stock</strong>. El total del producto será <strong>25</strong>.
                   Cuando las tortas salgan, usa «Pasar a stock».
@@ -2882,9 +2939,10 @@
                   <input type="number" id="input-prod-produccion" class="pm-input mono" inputmode="numeric" step="1"
                     min="0" placeholder="Vacío = nada en producción">
                   <p class="pm-help">Son las unidades que se están preparando y todavía no están en el stock.</p>
+                  <p class="pm-help hidden" id="auto-stock-aviso">Pasará a stock en unos segundos…</p>
                 </div>
                 <!-- Registro de producción (fecha de lo que se produce cada día) -->
-                <div class="pm-field">
+                <div class="pm-field" data-campo="produccion.registro_produccion">
                   <span class="pm-label">Registrar producción <em>(queda la fecha)</em></span>
                   <div class="pm-grid2">
                     <div>
@@ -2912,7 +2970,7 @@
                   <div id="produccion-historial" class="ing-hist hidden"></div>
                 </div>
 
-                <div class="pm-field">
+                <div class="pm-field" data-campo="produccion.calcular_moldes">
                   <span class="pm-label">Calcular por moldes <em>(opcional)</em></span>
                   <div class="pm-grid2">
                     <div>
@@ -2930,7 +2988,7 @@
 
                 <div id="produccion-resumen" class="pm-tip hidden"></div>
 
-                <div class="pm-field">
+                <div class="pm-field" id="pm-manual-stock">
                   <span class="pm-label">Ya salieron de producción <em>(opcional)</em></span>
                   <div class="pm-row">
                     <input type="number" id="input-prod-mover" class="pm-input mono" inputmode="numeric" step="1"
@@ -2943,7 +3001,7 @@
             </details>
 
             <!-- 2. Disponibilidad -->
-            <details id="sec-disponibilidad" class="pm-sec">
+            <details id="sec-disponibilidad" class="pm-sec" data-campo="disponibilidad">
               <summary>
                 <span class="pm-ico"><img src="../img/reloj_icon_hora_3d.webp" width="22" height="22" alt=""></span>
                 <span><b>Disponibilidad</b><small>Agotado hoy y horario</small></span>
@@ -2975,7 +3033,7 @@
             </details>
 
             <!-- 3. Descuento -->
-            <details class="pm-sec">
+            <details class="pm-sec" data-campo="descuento">
               <summary>
                 <span class="pm-ico"><img src="../img/iconos_productos/descuento.png" width="22" height="22" alt=""></span>
                 <span><b>Descuento</b><small>Oferta temporal para este producto</small></span>
@@ -3052,7 +3110,7 @@
             </details>
 
             <!-- 4. Opciones -->
-            <details id="sec-opciones" class="pm-sec pm-sec-opciones">
+            <details id="sec-opciones" class="pm-sec pm-sec-opciones" data-campo="opciones">
               <summary>
                 <span class="pm-ico"><img src="../img/iconos_productos/variantes.png" width="22" height="22" alt=""></span>
                 <span><b>Opciones del producto</b><small>Tamaños, sabores, cremas, extras</small></span>

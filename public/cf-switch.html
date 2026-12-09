@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="manifest" href="/cf-switch.webmanifest" />
+  <title>Modo desarrollo · Cloudflare</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0f1115; color: #e9ecf1; font: 16px/1.4 system-ui, sans-serif; }
+    main { width: min(92vw, 380px); text-align: center; padding: 24px 0; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #8b93a3; font-size: 14px; margin: 0 0 32px; }
+    .sw { position: relative; width: 168px; height: 88px; margin: 0 auto 20px; border-radius: 44px; background: #2a2f3a; border: 0; cursor: pointer; transition: background .25s; }
+    .sw::after { content: ""; position: absolute; top: 8px; left: 8px; width: 72px; height: 72px; border-radius: 50%; background: #fff; transition: transform .25s; }
+    .sw.on { background: #f6821f; }
+    .sw.on::after { transform: translateX(80px); }
+    .sw:disabled { opacity: .55; cursor: wait; }
+    #estado { font-size: 18px; font-weight: 600; min-height: 26px; }
+    #tiempo { font-size: 34px; font-variant-numeric: tabular-nums; margin: 6px 0 18px; min-height: 42px; }
+    #detalle { color: #8b93a3; font-size: 13px; white-space: pre-line; min-height: 40px; }
+    button.sec { background: #1c2029; color: #e9ecf1; border: 1px solid #2f3542; border-radius: 12px; padding: 12px 16px; font-size: 15px; width: 100%; margin-top: 10px; }
+    .oculto { display: none; }
+    .err { color: #ff6b6b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Modo desarrollo</h1>
+    <p class="sub">geinztech.com · Cloudflare</p>
+
+    <div id="vistaLogin" class="oculto">
+      <button class="sec" id="btnLogin">Entrar con Google</button>
+    </div>
+
+    <div id="vistaApp" class="oculto">
+      <button class="sw" id="sw" aria-label="Activar modo desarrollo y purgar caché" disabled></button>
+      <div id="estado">Cargando…</div>
+      <div id="tiempo"></div>
+      <div id="detalle"></div>
+      <button class="sec oculto" id="btnAvisos">Activar avisos en este celular</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyBFV4SF7hMFifKz45GaBiu2xwTq7T_gxBQ",
+      authDomain: "geinztech.com",
+      projectId: "geinzworkapp",
+      storageBucket: "geinzworkapp.appspot.com",
+      messagingSenderId: "921389328767",
+      appId: "1:921389328767:web:dc6fffc43a51444f5b524a",
+    });
+    const auth = getAuth(app);
+    const fns = getFunctions(app, "us-central1");
+    const call = (n) => httpsCallable(fns, n);
+    const VAPID = "BHZ1cDOCNN3vIm8tUtSrvCgn-e4jIgR8wl8XloY-pLClHf3JrJpm2J29MPAQscFIM4SHzQtg_lkfo_P1ALeEuWQ";
+
+    const $ = (id) => document.getElementById(id);
+    const sw = $("sw"), estado = $("estado"), tiempo = $("tiempo"), detalle = $("detalle");
+    let activo = false, restante = 0, timer = null;
+
+    function pintarTiempo() {
+      if (!activo) { tiempo.textContent = ""; return; }
+      const m = Math.floor(restante / 60), s = restante % 60;
+      tiempo.textContent = `${String(Math.floor(m / 60)).padStart(1, "0")}:${String(m % 60).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+    function pintar() {
+      sw.classList.toggle("on", activo);
+      estado.textContent = activo ? "Activado" : "Apagado";
+      pintarTiempo();
+      clearInterval(timer);
+      if (activo) timer = setInterval(() => {
+        restante = Math.max(0, restante - 1);
+        pintarTiempo();
+        if (restante === 0) { clearInterval(timer); cargarEstado(); }
+      }, 1000);
+    }
+    async function cargarEstado() {
+      try {
+        const { data } = await call("cfDevModeEstado")();
+        activo = data.activo; restante = data.segundosRestantes || 0;
+        pintar(); sw.disabled = false;
+      } catch (e) {
+        estado.textContent = "Sin acceso"; estado.className = "err";
+        detalle.textContent = e.message;
+      }
+    }
+
+    sw.addEventListener("click", async () => {
+      sw.disabled = true; detalle.className = ""; detalle.textContent = "";
+      try {
+        if (!activo) {
+          estado.textContent = "Purgando caché…";
+          const { data } = await call("cfDevModeActivar")();
+          detalle.textContent = `Caché: ${data.purgeOk ? "purgado ✔" : "falló ✖"}\nModo desarrollo: ${data.devModeOk ? "activado ✔" : "falló ✖"}` +
+            (data.errores?.length ? "\n" + data.errores.join("\n") : "");
+          if (data.errores?.length) detalle.className = "err";
+        } else {
+          await call("cfDevModeDesactivar")();
+          detalle.textContent = "Modo desarrollo apagado";
+        }
+      } catch (e) {
+        detalle.className = "err"; detalle.textContent = e.message;
+      }
+      await cargarEstado();
+    });
+
+    async function registrarAvisos() {
+      const reg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+      const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+      await call("cfDevModeRegistrarToken")({ token });
+    }
+    $("btnAvisos").addEventListener("click", async () => {
+      try {
+        if ((await Notification.requestPermission()) !== "granted") throw new Error("Permiso de notificaciones denegado");
+        await registrarAvisos();
+        $("btnAvisos").classList.add("oculto");
+        detalle.textContent = "Avisos activados en este celular ✔";
+      } catch (e) { detalle.className = "err"; detalle.textContent = e.message; }
+    });
+
+    $("btnLogin").addEventListener("click", () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => alert(e.message)));
+
+    onAuthStateChanged(auth, async (u) => {
+      $("vistaLogin").classList.toggle("oculto", !!u);
+      $("vistaApp").classList.toggle("oculto", !u);
+      if (!u) return;
+      await cargarEstado();
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") registrarAvisos().catch(() => {});
+        else if (Notification.permission === "default") $("btnAvisos").classList.remove("oculto");
+      }
+    });
+  </script>
+</body>
+</html>

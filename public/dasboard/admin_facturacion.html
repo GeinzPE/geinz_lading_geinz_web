@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin · Activar facturación electrónica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#000;--surface:#0a0a0a;--surface2:#111;--border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+      --accent:#7C3AED;--accent2:#9F67F5;--text:#F5F5F7;--text2:#A1A1AA;--text3:#71717A;--ok:#34D399;--bad:#F87171;--warn:#FBBF24}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);padding:24px 16px 80px}
+    .wrap{max-width:760px;margin:0 auto;display:grid;gap:16px}
+    h1{font:800 24px 'Sora',sans-serif}
+    .sub{color:var(--text2);font-size:14px;margin-top:4px;line-height:1.5}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+    h2{font:700 16px 'Sora',sans-serif;margin-bottom:12px}
+    label.f{display:block;font-size:12px;font-weight:600;color:var(--text2);margin:10px 0 4px}
+    input,select{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:11px 12px;font:inherit;font-size:14px}
+    input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    @media(max-width:600px){.row,.row3{grid-template-columns:1fr}}
+    button{font:600 14px 'DM Sans',sans-serif;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--accent);color:#fff}
+    button:hover{background:var(--accent2)}button.sec{background:var(--surface2);border:1px solid var(--border2);color:var(--text)}
+    button:disabled{opacity:.5;cursor:wait}
+    .hint{color:var(--text3);font-size:12px;margin-top:6px;line-height:1.5}
+    .msg{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;display:none;white-space:pre-wrap}
+    .msg.ok{display:block;background:rgba(52,211,153,.12);color:var(--ok)}.msg.bad{display:block;background:rgba(248,113,113,.12);color:var(--bad)}
+    .aviso{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--warn);border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
+    #bloqueo{display:none}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Activar facturación electrónica</h1>
+    <p class="sub">Solo administradores. Registra el negocio de un cliente en el servicio de facturación y deja su dashboard con la facturación activa.</p>
+  </div>
+
+  <div class="card" id="bloqueo"><div class="aviso" id="bloqueoTxt"></div></div>
+
+  <div id="app" style="display:none;gap:16px;display:none">
+    <div class="card">
+      <h2>1 · Negocio y dueño</h2>
+      <div class="row">
+        <div><label class="f">Código del negocio (tiendaId)</label><input id="tiendaId" placeholder="El mismo que usa el dashboard" autocomplete="off"></div>
+        <div><label class="f">Correo del dueño (su cuenta en tu app)</label><input id="emailDueno" type="email" placeholder="cliente@correo.com" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Datos de la empresa (como en SUNAT)</h2>
+      <div class="row">
+        <div><label class="f">RUC</label><input id="ruc" inputmode="numeric" maxlength="11"></div>
+        <div><label class="f">Razón social</label><input id="razon_social"></div>
+      </div>
+      <label class="f">Nombre comercial (opcional)</label><input id="nombre_comercial">
+      <label class="f">Dirección fiscal exacta</label><input id="direccion">
+      <div class="row3">
+        <div><label class="f">Ubigeo (6 dígitos)</label><input id="ubigeo" inputmode="numeric" maxlength="6"></div>
+        <div><label class="f">Departamento</label><input id="departamento"></div>
+        <div><label class="f">Provincia</label><input id="provincia"></div>
+      </div>
+      <label class="f">Distrito</label><input id="distrito">
+      <p class="hint">El ubigeo está en la Ficha RUC del cliente.</p>
+    </div>
+
+    <div class="card">
+      <h2>3 · Certificado y usuario SOL</h2>
+      <label class="f">Certificado digital (.pfx / .p12)</label><input id="pfx" type="file" accept=".pfx,.p12">
+      <label class="f">Contraseña del certificado</label><input id="certPass" type="password" autocomplete="new-password">
+      <div class="row">
+        <div><label class="f">Usuario SOL secundario</label><input id="sol_user" autocomplete="off"></div>
+        <div><label class="f">Clave de ese usuario SOL</label><input id="sol_pass" type="password" autocomplete="new-password"></div>
+      </div>
+      <label class="f">Entorno</label>
+      <select id="environment"><option value="produccion">Producción (comprobantes reales)</option><option value="beta">Beta (pruebas, sin valor tributario)</option></select>
+      <p class="hint">Estos datos viajan una sola vez al servicio de facturación, que los guarda <b>cifrados</b>. No se guardan en Firestore. Usa el usuario SOL <b>secundario</b>, nunca la clave principal del cliente.</p>
+    </div>
+
+    <div class="card">
+      <h2>4 · Series de comprobantes</h2>
+      <div class="row3">
+        <div><label class="f">Facturas (F…)</label><input id="s_fac" value="FA01" maxlength="4"></div>
+        <div><label class="f">Boletas (B…)</label><input id="s_bol" value="BA01" maxlength="4"></div>
+        <div></div>
+        <div><label class="f">N. crédito de facturas</label><input id="s_ncf" value="FAC1" maxlength="4"></div>
+        <div><label class="f">N. débito de facturas</label><input id="s_ndf" value="FAD1" maxlength="4"></div>
+        <div></div>
+        <div><label class="f">N. crédito de boletas</label><input id="s_ncb" value="BAC1" maxlength="4"></div>
+        <div><label class="f">N. débito de boletas</label><input id="s_ndb" value="BAD1" maxlength="4"></div>
+      </div>
+      <p class="hint">Si el cliente ya usa otro facturador, pon series distintas a las suyas.</p>
+    </div>
+
+    <div class="card">
+      <h2>5 · Activar</h2>
+      <label class="f">Estado final</label>
+      <select id="estado"><option value="activa">Activa (el cliente ya puede emitir)</option><option value="en_proceso">En configuración (aún no puede emitir)</option></select>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button id="btnActivar" type="button">Registrar y activar</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Cambiar el estado de un negocio ya registrado</h2>
+      <div class="row">
+        <div><label class="f">Código del negocio</label><input id="cambiarId" autocomplete="off"></div>
+        <div><label class="f">Nuevo estado</label>
+          <select id="cambiarEstado"><option value="activa">Activa</option><option value="en_proceso">En configuración</option><option value="bloqueado">Bloqueada (suspender)</option></select></div>
+      </div>
+      <div style="margin-top:12px"><button class="sec" id="btnCambiar" type="button">Cambiar estado</button></div>
+      <div class="msg" id="msg2"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { app, auth } from "../js/db/db.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+
+  const $ = (id) => document.getElementById(id);
+  const fn = (n) => httpsCallable(getFunctions(app, "southamerica-east1"), n);
+  const msg = (el, ok, t) => { el.className = "msg " + (ok ? "ok" : "bad"); el.textContent = t; };
+
+  /* La pantalla solo se muestra con sesión iniciada; el permiso REAL lo exige el servidor (Cloud Function). */
+  onAuthStateChanged(auth, (u) => {
+    if (!u) {
+      $("bloqueo").style.display = "block";
+      $("bloqueoTxt").textContent = "Inicia sesión con tu cuenta de administrador en tu dashboard y vuelve a abrir esta página.";
+      $("app").style.display = "none";
+    } else {
+      $("bloqueo").style.display = "none";
+      $("app").style.display = "grid";
+    }
+  });
+
+  const leerBase64 = (file) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1] || "");
+    r.onerror = () => rej(new Error("No se pudo leer el archivo"));
+    r.readAsDataURL(file);
+  });
+
+  $("btnActivar").onclick = async () => {
+    const out = $("msg"), btn = $("btnActivar");
+    try {
+      const file = $("pfx").files[0];
+      if (!file) throw new Error("Elige el certificado .pfx del cliente.");
+      if (!$("tiendaId").value.trim()) throw new Error("Falta el código del negocio.");
+      if (!$("emailDueno").value.trim()) throw new Error("Falta el correo del dueño.");
+      btn.disabled = true; msg(out, true, "Registrando en el servicio de facturación…");
+      const v = (id) => $(id).value.trim();
+      const res = (await fn("activarFacturacion")({
+        tiendaId: v("tiendaId"), emailDueno: v("emailDueno"), estado: $("estado").value,
+        series: { fac: v("s_fac"), bol: v("s_bol"), ncf: v("s_ncf"), ndf: v("s_ndf"), ncb: v("s_ncb"), ndb: v("s_ndb") },
+        datos: {
+          ruc: v("ruc"), razon_social: v("razon_social"), nombre_comercial: v("nombre_comercial"), direccion: v("direccion"),
+          ubigeo: v("ubigeo"), departamento: v("departamento"), provincia: v("provincia"), distrito: v("distrito"),
+          sol_user: v("sol_user"), sol_pass: $("sol_pass").value, environment: $("environment").value,
+          certificado_pfx_base64: await leerBase64(file), certificado_password: $("certPass").value,
+        },
+      })).data;
+      msg(out, true, `✅ Listo. Estado: ${res.estado} · entorno: ${res.ambiente}\nTienda #${res.tenantId} · el certificado vence el ${String(res.cert_vence).slice(0, 10)}\nSeries: ${Object.values(res.series).join(", ")}`);
+      $("sol_pass").value = ""; $("certPass").value = ""; $("pfx").value = ""; // limpia los secretos de la pantalla
+    } catch (e) {
+      msg(out, false, "❌ " + (e.message || e));
+    } finally { btn.disabled = false; }
+  };
+
+  $("btnCambiar").onclick = async () => {
+    const out = $("msg2");
+    try {
+      const id = $("cambiarId").value.trim();
+      if (!id) throw new Error("Falta el código del negocio.");
+      const r = (await fn("cambiarEstadoFacturacion")({ tiendaId: id, estado: $("cambiarEstado").value })).data;
+      msg(out, true, "✅ Estado actualizado: " + r.estado);
+    } catch (e) { msg(out, false, "❌ " + (e.message || e)); }
+  };
+</script>
+</body>
+</html>

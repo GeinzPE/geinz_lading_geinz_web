@@ -22,11 +22,11 @@
   <script type="module" src="../js/dasboardjs/boletas_facturas.js"></script>
   <style>
     :root {
-      --bg: #050505;
-      --surface: #0B0B0F;
-      --surface2: #111114;
-      --border: #1C1C22;
-      --border2: #23232B;
+      --bg: #000;
+      --surface: #0a0a0a;
+      --surface2: #111;
+      --border: rgba(255, 255, 255, .08);
+      --border2: rgba(255, 255, 255, .11);
       --accent: #7C3AED;
       --accent2: #9F67F5;
       --text: #F5F5F7;
@@ -205,7 +205,7 @@
       width: 40px;
       height: 23px;
       border-radius: 20px;
-      background: #2a2a33;
+      background: #2a2a2a;
       flex: none;
       transition: .2s
     }
@@ -324,7 +324,7 @@
     }
 
     .paper {
-      background: #1a1a20;
+      background: #1a1a1a;
       border: 1px solid var(--border2);
       border-radius: 16px;
       padding: 20px 0;
@@ -343,7 +343,7 @@
       right: 0;
       bottom: 0;
       z-index: 20;
-      background: rgba(5, 5, 5, .94);
+      background: rgba(0, 0, 0, .94);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border2);
       padding: 12px 18px;
@@ -505,7 +505,7 @@
     #skel .sk-b {
       display: block;
       border-radius: 8px;
-      background: linear-gradient(90deg, #14141a 25%, #1f1f28 37%, #14141a 63%);
+      background: linear-gradient(90deg, #111111 25%, #1c1c1c 37%, #111111 63%);
       background-size: 800px 100%;
       animation: skShimmer 1.5s ease-in-out infinite
     }
@@ -528,7 +528,7 @@
     }
 
     #skel .sk-paper {
-      background: #1a1a20;
+      background: #1a1a1a;
       border: 1px solid var(--border2);
       border-radius: 16px;
       padding: 20px;
@@ -548,7 +548,7 @@
       gap: 10px;
       justify-content: flex-end;
       border-top: 1px solid var(--border2);
-      background: rgba(5, 5, 5, .94)
+      background: rgba(0, 0, 0, .94)
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -641,6 +641,10 @@
         <h1>Mi comprobante</h1>
         <p class="sub">Configúralo una vez. Se usará en cada venta que imprimas desde el historial.</p>
       </div>
+
+      <!-- Facturación electrónica SUNAT (bloqueada hasta que la active el administrador) -->
+      <div class="card fact off" id="facturacionCard"></div>
+      <script type="module" src="../js/dasboardjs/facturacion_card.js"></script>
 
       <div class="card">
         <h2>Logo</h2>

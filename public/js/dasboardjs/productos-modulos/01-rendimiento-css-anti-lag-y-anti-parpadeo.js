@@ -73,6 +73,15 @@ compartido._hayCardsNuevas = false;
 // ══════════════════════════════════════════
 const RAIZ_PRODUCTOS = "operacion_ventas.produtos";
 
+// Grupos del formulario de producto. "activo" = la sección entera; el resto = campos sueltos dentro.
+const CAMPOS_PRODUCTO = {
+  inventario: ["activo", "registro_ingresos", "registro_danados", "ingreso_vence", "ingreso_nota", "se_vende_por"],
+  produccion: ["activo", "registro_produccion", "calcular_moldes"],
+  disponibilidad: ["activo"],
+  descuento: ["activo"],
+  opciones: ["activo"],
+};
+
 const PLAN_PRODUCTOS = {
   camara: true,
   celular: true,
@@ -164,6 +173,18 @@ function aplicarPlanProductos(s) {
   _ocultar(document.getElementById("btn-celular-scanner"), !P.celular);
   _ocultar(document.getElementById("btn-prod-scan-cam"), !P.camara);
   _ocultar(document.getElementById("scan-btn-cam"), !P.camara);
+
+  // Campos del formulario de producto que el dueño de Geinz puede ocultar.
+  // Ruta: operacion_ventas.produtos.campos_producto.<campo>  (si no existe = visible)
+  Object.entries(CAMPOS_PRODUCTO).forEach(([grupo, claves]) =>
+    claves.forEach((k) => {
+      const visible = _flag(s, `${RAIZ_PRODUCTOS}.campos_producto.${grupo}.${k}`, true);
+      const id = k === "activo" ? grupo : `${grupo}.${k}`;
+      document
+        .querySelectorAll(`#overlay-producto [data-campo="${id}"]`)
+        .forEach((el) => _ocultar(el, !visible));
+    }),
+  );
 
   // Pestañas Básico / Avanzado / Súper avanzado
   const verBasico = P.modoBasico || (!P.modoAvanzado && !P.superAvanzado);

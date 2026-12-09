@@ -24,6 +24,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db, app } from "../db/db.js";
 import { tiendaDoc } from "../rutas/rutas.js";
+import { avisarCerrado } from "../sesion/un_dispositivo.js";
 
 const auth = getAuth(app);
 
@@ -67,12 +68,41 @@ window.addEventListener("message", (e) => {
     if (!esAdminActivo()) return;
     cambiarDeNegocio(e.data.negocio, negocioActual());
   }
+  // Otro dispositivo abrió este usuario: se bloquea TODO el panel de ESTE negocio
+  if (e.data.tipo === "SESION_CERRADA_OTRO") {
+    kickAdmin = !!e.data.esAdmin;
+    bloquearSeccionesPanel();
+    repintarMisNegocios();
+    avisarCerrado(e.data.otro);
+  }
   // Cambió el rol (entró, salió o cambió de usuario): el menú se repinta
   if (e.data.type === "ROL_ACTIVO_UPDATE") {
     rolPanel = e.data.rol || null;
+    if (rolPanel) {
+      window.__panelBloqueado = false; // entró otra vez: las secciones se vuelven a cargar al abrirlas
+      kickAdmin = false;
+    }
     repintarMisNegocios();
   }
 });
+
+// Sesión cerrada por otro dispositivo: descarga todas las secciones (menos Inicio) para que
+// dejen de leer datos, y vuelve a Inicio, que pide usuario y contraseña de nuevo.
+// Solo afecta a este negocio: los demás negocios vinculados siguen disponibles.
+let kickAdmin = false;
+function bloquearSeccionesPanel() {
+  window.__panelBloqueado = true;
+  document.querySelectorAll("iframe").forEach((f) => {
+    if (f.id === "iframeInicio") return;
+    const src = f.getAttribute("src");
+    if (src && src !== "about:blank") {
+      f.setAttribute("data-src", src); // al volver a entrar, se cargan de nuevo al abrirlas
+      f.removeAttribute("data-pf");
+      f.setAttribute("src", "about:blank");
+    }
+  });
+  try { window.PanelPerfil?.showSection?.("inicio"); } catch (e) {}
+}
 
 // ===== MIS NEGOCIOS: cambiar de negocio sin cerrar sesión =====
 // REGLA FIJA: solo un rol ADMINISTRADOR ve "Cambiar de negocio" y
@@ -84,7 +114,7 @@ let rolPanel = (() => {
     return null;
   }
 })();
-const esAdminActivo = () => !!rolPanel?.esAdmin;
+const esAdminActivo = () => !!rolPanel?.esAdmin || kickAdmin;
 const negocioActual = () =>
   new URLSearchParams(location.search).get("id") ||
   sessionStorage.getItem("tiendaId");
@@ -624,15 +654,36 @@ async function completarNombres(uid, lista) {
 
 // Abre otro negocio en esta misma ventana (navegador o PWA).
 // La sesión de Firebase NO se toca; solo cambia el negocio activo.
+let cambiandoNegocio = false;
+window.addEventListener("pageshow", () => {
+  cambiandoNegocio = false; // volvió con "atrás": permite cambiar otra vez
+  document.getElementById("cambioNegocioOverlay")?.remove();
+});
 function cambiarDeNegocio(n, actual) {
+  // Evita doble toque: el segundo guardaría el rol del negocio nuevo como si fuera del actual
+  if (cambiandoNegocio || !n?.id_negocio || n.id_negocio === actual) return;
+  cambiandoNegocio = true;
+  if (!document.getElementById("cambioNegocioOverlay")) {
+    const ov = document.createElement("div");
+    ov.id = "cambioNegocioOverlay";
+    ov.setAttribute("role", "status");
+    ov.style.cssText =
+      "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(8,8,12,.88);color:#fff;font:600 15px system-ui,sans-serif";
+    ov.textContent = `Cambiando a ${n.nombre || "otro negocio"}…`;
+    document.body.appendChild(ov);
+  }
   const dep = n.departamento || "";
   const prov = n.provincia || "";
   const dist = n.distrito || "";
   // El rol (usuario del dashboard) es de cada negocio: se guarda el de este
   // negocio y se recupera el del otro si ya entraste antes; si no, lo pide.
   const rolActual = sessionStorage.getItem("rolActivo");
-  if (actual && rolActual) sessionStorage.setItem(`rolActivo:${actual}`, rolActual);
+  if (actual) {
+    if (rolActual) sessionStorage.setItem(`rolActivo:${actual}`, rolActual);
+    else sessionStorage.removeItem(`rolActivo:${actual}`);
+  }
   const rolOtro = sessionStorage.getItem(`rolActivo:${n.id_negocio}`);
+  sessionStorage.removeItem(`rolActivo:${n.id_negocio}`); // se consume: ya es el activo
   if (rolOtro) sessionStorage.setItem("rolActivo", rolOtro);
   else sessionStorage.removeItem("rolActivo");
   sessionStorage.removeItem("serviciosActivos");

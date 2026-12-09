@@ -77,6 +77,7 @@ import { cargarIngresosEnModal, ingresosParaGuardar } from "./19-ingresos-invent
 import { menuParaGuardar, prepararModalMenu } from "./20-menu-por-fecha.js";
 import { cargarCierresEnModal, cierresParaGuardar, prepararVentas } from "./22-ventas-trabajador-y-stock-final.js";
 import { cargarProduccionesEnModal, produccionesParaGuardar } from "./21-produccion-historial.js";
+import { cargarDanadosEnModal, danadosParaGuardar } from "./22-danados-inventario.js";
 /* ============ C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA ============ */
 let casoMasivoCatId = null;
 
@@ -248,6 +249,7 @@ function abrirModalNuevoProducto(
   cargarProduccionesEnModal([]);
   cargarCierresEnModal([], null);
   prepararVentas();
+  cargarDanadosEnModal([]);
   document.getElementById("input-prod-auto-desactivar").checked = false;
   prepararModalMenu(categoriaId, null);
   document.getElementById("input-prod-agotado-hoy").checked = false;
@@ -365,6 +367,7 @@ function abrirModalEditarProducto(
   cargarProduccionesEnModal(data.producciones);
   cargarCierresEnModal(data.cierresStock, data.stock);
   prepararVentas();
+  cargarDanadosEnModal(data.danados);
   document.getElementById("input-prod-auto-desactivar").checked =
     !!data.autoDesactivar;
   prepararModalMenu(categoriaId, data);
@@ -630,6 +633,8 @@ document
       extraIngresos.producciones = produccionesGuardar; // historial de producción
     const cierresGuardar = cierresParaGuardar();
     if (cierresGuardar !== undefined) extraIngresos.cierresStock = cierresGuardar; // historial de stock
+    const danadosGuardar = danadosParaGuardar();
+    if (danadosGuardar !== undefined) extraIngresos.danados = danadosGuardar; // historial de dañados
     const btn = document.getElementById("btn-guardar-producto");
     const label = document.getElementById("btn-guardar-producto-label");
     const originalText = label.textContent;
