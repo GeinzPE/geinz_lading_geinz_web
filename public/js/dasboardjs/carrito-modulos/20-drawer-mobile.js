@@ -1,5 +1,6 @@
 // Drawer (mobile)  (líneas 5883-6119 del original)
 import { estadoGlobal } from "./00-variables-compartidas.js";
+import { totalLinea } from "./00b-pack-precio.js";
 import { carrito, productosPorId } from "./01-config-de-enlaces.js";
 import { descuentoVigente } from "./02-ubicacion-gps-del-cliente-opcional-para.js";
 import { calcularDescuentoCupon } from "./05-cupones-fidelizacion.js";
@@ -54,7 +55,7 @@ function updateCartUI() {
   const items = [...carrito.values()];
   persistirCarrito();
   const count = items.reduce((s, i) => s + i.cantidad, 0);
-  const subtotal = items.reduce((s, i) => s + i.cantidad * (i.precio || 0), 0);
+  const subtotal = items.reduce((s, i) => s + totalLinea(i), 0);
   const descuentoCupon = calcularDescuentoCupon(subtotal);
   const total = +(subtotal - descuentoCupon).toFixed(2);
 
@@ -139,9 +140,9 @@ function lineaPrecioCarritoHTML(it, precioNum) {
   if (it.precioOriginal && it.precioOriginal > precioNum) {
     return `<span style="color:#d1d5db;font-weight:600;text-decoration:line-through;text-decoration-color:#fb7185;text-decoration-thickness:2px;">S/ ${it.precioOriginal.toFixed(2)}</span>
       <span style="color:#fb7185;font-weight:800;"> -${Math.round(it.descuentoPorcentaje)}%</span>
-      → <span style="color:#fff;font-weight:800;">S/ ${precioNum.toFixed(2)}</span> c/u = <span class="font-bold text-gray-300">S/ ${(it.cantidad * precioNum).toFixed(2)}</span>`;
+      → <span style="color:#fff;font-weight:800;">S/ ${precioNum.toFixed(2)}</span> c/u = <span class="font-bold text-gray-300">S/ ${totalLinea(it, precioNum).toFixed(2)}</span>`;
   }
-  return `S/ ${precioNum.toFixed(2)} c/u = <span class="font-bold text-gray-300">S/ ${(it.cantidad * precioNum).toFixed(2)}</span>`;
+  return `S/ ${precioNum.toFixed(2)} c/u = <span class="font-bold text-gray-300">S/ ${totalLinea(it, precioNum).toFixed(2)}</span>`;
 }
 
 function renderCartList(wrap, items) {
@@ -180,7 +181,7 @@ function renderCartList(wrap, items) {
           <p class="cart-adic-precio cart-row-precio">S/ ${precioNum.toFixed(2)} c/u</p>
         </div>
         <div class="cart-adic-qty" data-qty-key="${key}"></div>
-        <span class="cart-adic-total">S/ ${(it.cantidad * precioNum).toFixed(2)}</span>
+        <span class="cart-adic-total">S/ ${totalLinea(it, precioNum).toFixed(2)}</span>
         <button type="button" class="cart-remove-btn cart-adic-del" title="Quitar" data-key="${key}" data-id="${it.id}">✕</button>
       `;
       wrap.appendChild(row);
@@ -189,7 +190,7 @@ function renderCartList(wrap, items) {
       row.querySelector(".cart-adic-precio").textContent =
         `S/ ${precioNum.toFixed(2)} c/u`;
       row.querySelector(".cart-adic-total").textContent =
-        `S/ ${(it.cantidad * precioNum).toFixed(2)}`;
+        `S/ ${totalLinea(it, precioNum).toFixed(2)}`;
     } else if (!row) {
       // Fila nueva: se crea UNA sola vez (con su <img>). De aquí en adelante solo se actualiza texto.
       row = document.createElement("div");

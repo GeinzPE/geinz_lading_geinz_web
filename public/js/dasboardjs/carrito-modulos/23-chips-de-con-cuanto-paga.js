@@ -5,6 +5,7 @@ import { abrirJuegoDialogo } from "../../../carrito/js/juego_dialogo.js";
 import { decidirCalle, pintarCandidatas, normalizarCalle } from "../calles_cercanas.js";
 import { signInWithCustomToken, getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { estadoGlobal } from "./00-variables-compartidas.js";
+import { totalLinea } from "./00b-pack-precio.js";
 import { AUTH_ORIGIN, LANDING_BASE_URL, actualizarCatalogoGlobal, aliasNegocio, carrito, catalogoGlobal, db, localidad, mesaId, productosGlobal, productosPorId, tiendaId } from "./01-config-de-enlaces.js";
 import { descuentoVigente, normalizeText, obtenerDiaSemanaLima, parseFechaISOaMsLima, renderFiltrosPromos } from "./02-ubicacion-gps-del-cliente-opcional-para.js";
 import { abrirPromoDetailModal } from "./03-modal-de-detalle-de-oferta-momentaneas-i.js";
@@ -596,7 +597,7 @@ const envioGratisOtro = () =>
 
 function subtotalCarritoBruto() {
   return [...carrito.values()].reduce(
-    (s, i) => s + i.cantidad * (i.precio || 0),
+    (s, i) => s + totalLinea(i),
     0,
   );
 }
@@ -963,7 +964,7 @@ function abrirJuegoModal() {
           precio: it.precio,
         })),
       total: [...carrito.values()].reduce(
-        (s, i) => s + i.cantidad * (i.precio || 0),
+        (s, i) => s + totalLinea(i),
         0,
       ),
     },

@@ -1,5 +1,13 @@
-import { escapeHtml, fmtMoney, showToast } from "../nucleo/utilidades.js";
+import { escapeHtml, fmtMoney, showToast, totalLinea } from "../nucleo/utilidades.js";
 import { descuentoVigente, seleccionATexto } from "./ofertas.js";
+
+function textoLinea(it) {
+  const base = `${it.cantidad} × ${fmtMoney(it.precio)}`;
+  const t = totalLinea(it);
+  return +(t).toFixed(2) !== +(it.cantidad * it.precio).toFixed(2) && it.pack
+    ? `${base} · pack ${it.pack.cantidad} por ${fmtMoney(it.pack.precio)}`
+    : base;
+}
 
 export const NP_CARRITO = {
   add(id, seleccion = null) {
@@ -104,7 +112,7 @@ export const NP_CARRITO = {
   renderCarrito() {
     const wrap = document.getElementById("npCartItems");
     const items = [...this.carrito.values()];
-    const subtotal = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    const subtotal = items.reduce((s, i) => s + totalLinea(i), 0);
     const dueno = this.esDueno();
     const delivery = dueno ? 0 : this.getDelivery();
     const total = dueno ? 0 : subtotal + delivery;
@@ -158,7 +166,7 @@ export const NP_CARRITO = {
             <span class="n npc-nombre">${escapeHtml(it.nombre)}</span>
             ${it.categoria ? `<span class="p npc-cat">${escapeHtml(it.categoria)}</span>` : ""}
             <span class="p npc-opciones"${opcTxt ? "" : ' style="display:none"'}>${escapeHtml(opcTxt)}</span>
-            <span class="p npc-linea">${it.cantidad} × ${fmtMoney(it.precio)}</span>
+            <span class="p npc-linea">${textoLinea(it)}</span>
         </div>
         <div class="npc-right">
             <div class="npc-icons">
@@ -166,7 +174,7 @@ export const NP_CARRITO = {
                 <button type="button" class="npc-ico" data-cart-minus="${key}" title="Restar 1">−</button>
                 <button type="button" class="npc-ico danger" data-cart-trash="${key}" title="Quitar del carrito">🗑</button>
             </div>
-            <span class="npc-subtotal">${fmtMoney(it.cantidad * it.precio)}</span>
+            <span class="npc-subtotal">${fmtMoney(totalLinea(it))}</span>
           ${it.condiciones?.length ? `<button type="button" class="npc-edit" data-cart-edit="${key}" data-cart-edit-id="${it.id}" title="Cambiar opciones">✎ Editar</button>` : ""}
         </div>
       `;
@@ -175,9 +183,9 @@ export const NP_CARRITO = {
       } else {
         // Fila ya existía: solo se actualiza texto/cantidad/subtotal, el <img> NUNCA se toca (evita el parpadeo)
         row.querySelector(".npc-linea").textContent =
-          `${it.cantidad} × ${fmtMoney(it.precio)}`;
+          textoLinea(it);
         row.querySelector(".npc-subtotal").textContent = fmtMoney(
-          it.cantidad * it.precio,
+          totalLinea(it),
         );
       }
 

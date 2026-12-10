@@ -2,6 +2,7 @@
 import { tiendaSubDoc, tiendaSubCol } from "../../rutas/rutas.js";
 import { getDoc, serverTimestamp, doc, writeBatch, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { estadoGlobal } from "./00-variables-compartidas.js";
+import { totalLinea, packDeItem } from "./00b-pack-precio.js";
 import { db, localidad, mesaId, mesaNombre, mesaNumero, tiendaId } from "./01-config-de-enlaces.js";
 import { descuentoDeCupon } from "./05-cupones-fidelizacion.js";
 
@@ -101,9 +102,11 @@ async function llamarMozo({ nombre, nota, items, total }) {
         : base;
     if (existente) {
       existente.cantidad += it.cantidad;
-      existente.subtotal = +(
-        existente.cantidad * existente.precio_unitario
-      ).toFixed(2);
+      existente.subtotal = totalLinea(
+        { cantidad: existente.cantidad },
+        existente.precio_unitario,
+        existente.pack || null,
+      );
     } else {
       mapaProductos.set(key, {
         id: it.id,
@@ -113,7 +116,8 @@ async function llamarMozo({ nombre, nota, items, total }) {
         categoria: it.categoria,
         precio_unitario: it.precio,
         cantidad: it.cantidad,
-        subtotal: +(it.precio * it.cantidad).toFixed(2),
+        subtotal: totalLinea(it),
+        pack: packDeItem(it),
         imagen: it.imagen || "",
         opciones: it.seleccion || null,
         esPromo: it.esPromo || false,
@@ -138,13 +142,14 @@ async function llamarMozo({ nombre, nota, items, total }) {
       categoria: it.categoria,
       precio_unitario: it.precio,
       cantidad: it.cantidad,
-      subtotal: +(it.precio * it.cantidad).toFixed(2),
+      subtotal: totalLinea(it),
+        pack: packDeItem(it),
       imagen: it.imagen || "",
       opciones: it.seleccion || null,
       esPromo: it.esPromo || false,
     })),
     total_bloque: +items
-      .reduce((s, i) => s + i.cantidad * i.precio, 0)
+      .reduce((s, i) => s + totalLinea(i), 0)
       .toFixed(2),
   };
   let bloquesFinal = [...bloquesPrevios, nuevoBloque];

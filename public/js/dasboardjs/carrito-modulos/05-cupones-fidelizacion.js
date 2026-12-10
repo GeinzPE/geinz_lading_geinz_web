@@ -3,6 +3,7 @@ import { abrirModalComprobante, armarSolicitud, htmlEstadoCliente } from "../../
 import { addDoc, serverTimestamp, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { tiendaSubCol, tiendaSubDoc } from "../../rutas/rutas.js";
 import { estadoGlobal } from "./00-variables-compartidas.js";
+import { totalLinea } from "./00b-pack-precio.js";
 import { carrito, elegirMozo, localidad, mesaId, mesaNombre, mesaNumero, statsCuponUpdate, tiendaId } from "./01-config-de-enlaces.js";
 import { cancelarPedidoMesa, guardarComprobanteMesa, llamarMozo } from "./04-pedido-activo-de-mesa-presencial.js";
 import { METODOS_PAGO_CONFIG, METODOS_PAGO_ORDEN } from "./10-render-tienda-logo-color.js";
@@ -366,7 +367,7 @@ async function confirmarPedidoMesaDirecto() {
   if (estadoGlobal.cuponAplicado?.tipo === "manual") {
     const min = Number(estadoGlobal.cuponAplicado.compraMinima || 0);
     const nuevo = [...carrito.values()].reduce(
-      (s, i) => s + i.cantidad * i.precio,
+      (s, i) => s + totalLinea(i),
       0,
     );
     const acumulado = nuevo + Number(estadoGlobal.pedidoActivoMesa?.subtotal || 0);
@@ -382,7 +383,7 @@ async function confirmarPedidoMesaDirecto() {
     ? crypto.randomUUID().replace(/-/g, "")
     : null;
   const items = [...carrito.values()];
-  const total = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+  const total = items.reduce((s, i) => s + totalLinea(i), 0);
 
   const btnMobile = document.getElementById("checkoutBtnMobile");
   const btnDesktop = document.getElementById("checkoutBtnDesktop");

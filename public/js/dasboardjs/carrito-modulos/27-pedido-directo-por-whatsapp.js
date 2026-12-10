@@ -3,6 +3,7 @@
 import { addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { tiendaSubCol } from "../../rutas/rutas.js";
 import { estadoGlobal } from "./00-variables-compartidas.js";
+import { totalLinea } from "./00b-pack-precio.js";
 import { localidad, tiendaId } from "./01-config-de-enlaces.js";
 import { getBizWhatsapp } from "./12-modal-inicia-sesion-registrate.js";
 import { calleRef, calleSel } from "./23-chips-de-con-cuanto-paga.js";
@@ -117,7 +118,7 @@ export function construirLinkWhatsapp({
   L.push("");
   L.push("*Pedido:*");
   items.forEach((it) => {
-    const linea = it.cantidad * it.precio;
+    const linea = totalLinea(it);
     L.push(`• ${it.cantidad} x ${it.nombre}${it.esCanje ? " (canje)" : ""} - ${soles(linea)}`);
     const op = textoOpciones(it.seleccion);
     if (op) L.push(`   ${op}`);

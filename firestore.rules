@@ -50,6 +50,23 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ── CARTAS DIGITALES (servicio aparte) ──
+    // La carta la edita SOLO su dueño y la crea únicamente el administrador (Cloud Function).
+    match /cartas_wa/{slug} {
+      allow read: if true;
+      allow create: if false;
+      allow update: if logueado()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.slug == slug;
+      allow delete: if false;
+    }
+    // Licencia (prueba / plan / suspensión): todos la leen, NADIE la escribe desde el navegador.
+    match /cartas_licencias/{slug} { allow read: if true; allow write: if false; }
+    match /cartas_planes/{doc}     { allow read: if true; allow write: if false; }
+    // Datos internos del negocio (correo, localidad, notas): solo las funciones del administrador.
+    match /cartas_negocios/{slug}  { allow read, write: if false; }
+
     // ── Todo lo demás (regla general de la fase 1) ──
     match /{document=**} {
       allow read: if true;

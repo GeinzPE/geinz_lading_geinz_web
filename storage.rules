@@ -21,6 +21,16 @@ service firebase.storage {
         && (request.resource == null || request.resource.size < 500 * 1024 * 1024);
     }
 
+    // Cartas digitales: cada dueño solo escribe en su carpeta, solo imágenes, máx. 3 MB
+    match /cartas_wa/{uid}/{archivo} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource != null
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /{allPaths=**} {
       allow read: if true;
       allow write: if request.auth != null

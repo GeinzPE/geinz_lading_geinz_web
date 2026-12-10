@@ -2743,6 +2743,21 @@
             </div>
 
             <div class="pm-field">
+              <label class="pm-label">Precio por cantidad <em>(opcional)</em></label>
+              <div class="pm-grid2">
+                <div>
+                  <label class="pm-sub" for="input-prod-pack-cant">Cantidad</label>
+                  <input type="number" id="input-prod-pack-cant" class="pm-input mono" inputmode="numeric" min="2" step="1" placeholder="Ej. 2">
+                </div>
+                <div>
+                  <label class="pm-sub" for="input-prod-pack-precio">Por S/</label>
+                  <input type="number" id="input-prod-pack-precio" class="pm-input mono" inputmode="decimal" min="0" step="0.10" placeholder="Ej. 1.50">
+                </div>
+              </div>
+              <p class="pm-help" id="pack-ayuda">Ej. 2 por S/ 1.50. Al vender, se descuentan del stock las unidades reales (2 por pack) y el pedido cobra el precio del pack automáticamente.</p>
+            </div>
+
+            <div class="pm-field">
               <label class="pm-label" for="input-prod-precio">Precio (S/)</label>
               <input type="number" id="input-prod-precio" class="pm-input mono" inputmode="decimal" placeholder="0.00"
                 step="0.10" min="0" required>

@@ -242,6 +242,8 @@ function abrirModalNuevoProducto(
     "Déjalo vacío y se genera un número automático.";
   document.getElementById("input-prod-disponible").checked = true;
   document.getElementById("input-prod-stock").value = "";
+  document.getElementById("input-prod-pack-cant").value = "";
+  document.getElementById("input-prod-pack-precio").value = "";
   document.getElementById("input-prod-produccion").value = "";
   document.getElementById("input-prod-mover").value = "";
   pintarResumenProduccion();
@@ -356,6 +358,8 @@ function abrirModalEditarProducto(
   document.getElementById("input-prod-descripcion").value =
     data.descripcion || "";
   document.getElementById("input-prod-precio").value = data.precio ?? "";
+  document.getElementById("input-prod-pack-cant").value = data.pack?.cantidad ?? "";
+  document.getElementById("input-prod-pack-precio").value = data.pack?.precio ?? "";
   document.getElementById("input-prod-disponible").checked = !!data.disponible;
   document.getElementById("input-prod-stock").value =
     typeof data.stock === "number" ? data.stock : "";
@@ -434,6 +438,14 @@ document
       document.getElementById("input-prod-precio").value,
     );
     let disponible = document.getElementById("input-prod-disponible").checked;
+    const packCant = parseInt(document.getElementById("input-prod-pack-cant").value, 10);
+    const packPrecio = parseFloat(document.getElementById("input-prod-pack-precio").value);
+    const hayPack = packCant >= 2 && packPrecio >= 0;
+    if ((packCant || packPrecio) && !hayPack) {
+      toast("Precio por cantidad: pon una cantidad (2 o más) y su precio, o déjalos vacíos.", "error");
+      return;
+    }
+    const pack = hayPack ? { cantidad: packCant, precio: +packPrecio.toFixed(2) } : null;
 
     const stockRaw = document.getElementById("input-prod-stock").value;
     const stock =
@@ -688,6 +700,7 @@ document
           nombre,
           descripcion,
           precio,
+          pack,
           disponible,
           condiciones,
           caso: compartido.casoProducto,
@@ -753,6 +766,7 @@ document
           nombre,
           descripcion,
           precio,
+          pack,
           disponible,
           condiciones,
           caso: compartido.casoProducto,

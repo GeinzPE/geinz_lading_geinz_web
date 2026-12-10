@@ -1,5 +1,6 @@
 // Modal de checkout (datos del cliente)  (líneas 6213-6473 del original)
 import { estadoGlobal } from "./00-variables-compartidas.js";
+import { totalLinea } from "./00b-pack-precio.js";
 import { carrito, mesaId } from "./01-config-de-enlaces.js";
 import { calcularDescuentoCupon } from "./05-cupones-fidelizacion.js";
 import { renderCuponBar } from "./07-dialogo-cupon-de-otra-cuenta-sin-sesion.js";
@@ -158,7 +159,7 @@ const optionsModalEl = document.getElementById("optionsModal");
 
 function renderCheckoutSummary() {
   const items = [...carrito.values()];
-  const subtotal = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+  const subtotal = items.reduce((s, i) => s + totalLinea(i), 0);
   const descuentoCupon = calcularDescuentoCupon(subtotal);
   const deliv = infoDeliveryPedido();
   const total = +(subtotal - descuentoCupon + (deliv?.costo || 0)).toFixed(2);
@@ -180,7 +181,7 @@ function renderCheckoutSummary() {
       <span>${it.cantidad}× ${it.nombre}${etiquetasTxt ? ` <span class="text-gray-500 text-[11px]">(${etiquetasTxt})</span>` : ""}
         ${detalle ? `<span class="block text-gray-500 text-[11px] mt-0.5">${detalle}</span>` : ""}
       </span>
-<span>${it.precioOriginal && it.precioOriginal > it.precio ? `<s style="color:#d1d5db;font-size:11px;margin-right:6px;text-decoration-color:#fb7185;">S/ ${(it.cantidad * it.precioOriginal).toFixed(2)}</s>` : ""}S/ ${(it.cantidad * it.precio).toFixed(2)}</span>
+<span>${it.precioOriginal && it.precioOriginal > it.precio ? `<s style="color:#d1d5db;font-size:11px;margin-right:6px;text-decoration-color:#fb7185;">S/ ${(it.cantidad * it.precioOriginal).toFixed(2)}</s>` : ""}S/ ${totalLinea(it).toFixed(2)}</span>
     </div>`;
       })
       .join("") +

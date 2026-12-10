@@ -213,3 +213,22 @@ exports.pdfComprobante = onCall(opts, async (req) => {
   const pdf = await api(`/api/invoices/${Number(req.data.id)}/pdf?formato=${formato}&tenant_id=${tenantId}`, { raw: true });
   return { base64: pdf.toString("base64") };
 });
+
+/**
+ * { tiendaId, config } → copia el diseño de "Mi comprobante" (nombre, eslogan, logo, redes, fuente, pie...) al servicio,
+ * para que las boletas y facturas SUNAT salgan con el mismo diseño. Solo el dueño y solo si la facturación está activa.
+ */
+exports.guardarDisenoFacturacion = onCall(opts, async (req) => {
+  const { tenantId } = await tiendaActiva(req);
+  const c = req.data.config || {};
+  const n = c.negocio || {};
+  const body = {
+    nombre: n.nombre, lema: n.lema, telefono: n.telefono, direccion: n.direccion, redes: n.redes,
+    pie: c.pie, fuente: c.estilo?.fuente, qr: c.mostrar?.qr,
+  };
+  if (typeof n.logo === "string" && n.logo.startsWith("data:image/")) body.logo_base64 = n.logo;
+  else if (!n.logo) body.quitar_logo = true;
+  Object.keys(body).forEach((k) => body[k] === undefined && delete body[k]);
+  await api(`/api/tenants/${tenantId}/branding`, { method: "POST", body });
+  return { ok: true };
+});

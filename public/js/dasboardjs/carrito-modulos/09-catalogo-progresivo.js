@@ -128,6 +128,7 @@ function mapearProducto(pDoc, categoria, horarioCat, biz) {
         ? { cantidad: d.puntos.cantidad, descripcion: d.puntos.descripcion || "" }
         : null,
     descuento: d.descuento || null,
+    pack: d.pack && Number(d.pack.cantidad) >= 2 && Number(d.pack.precio) >= 0 ? { cantidad: Math.floor(Number(d.pack.cantidad)), precio: Number(d.pack.precio) } : null,
     horarioCat,
     horarioProd:
       d.disponibleDesde && d.disponibleHasta

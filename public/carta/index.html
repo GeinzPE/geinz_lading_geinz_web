@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <title>Carta digital · Geinz</title>
+  <meta name="description" content="Mira la carta y haz tu pedido por WhatsApp." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="preconnect" href="https://firestore.googleapis.com" />
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="stylesheet" href="/carta/css/base.css" />
+  <link rel="stylesheet" href="/carta/css/carta.css" />
+</head>
+<body>
+  <!-- Barra superior translúcida: aparece al bajar -->
+  <header class="barra-top" id="barra-top">
+    <div class="barra-top-fila">
+      <img class="barra-logo" id="barra-logo" alt="" />
+      <strong class="barra-nombre" id="barra-nombre"></strong>
+      <button class="boton-icono" id="btn-buscar-top" aria-label="Buscar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="boton-icono" id="btn-compartir-top" aria-label="Compartir carta">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      </button>
+    </div>
+    <nav class="pestanas" id="pestanas" aria-label="Categorías"></nav>
+  </header>
+
+  <main id="app" aria-busy="true">
+    <!-- Esqueleto de carga -->
+    <div class="esqueleto">
+      <div class="esq esq-portada"></div>
+      <div class="esq-pad">
+        <div class="esq esq-logo"></div>
+        <div class="esq esq-linea" style="width:60%"></div>
+        <div class="esq esq-linea" style="width:85%"></div>
+        <div class="esq esq-fila"></div><div class="esq esq-fila"></div><div class="esq esq-fila"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Barra flotante del pedido -->
+  <button class="barra-pedido" id="barra-pedido" hidden>
+    <span class="bp-cantidad" id="bp-cantidad">0</span>
+    <span class="bp-texto">Ver pedido</span>
+    <span class="bp-total" id="bp-total"></span>
+  </button>
+
+  <!-- Hoja: producto -->
+  <div class="velo" hidden></div>
+  <section class="hoja hoja-producto" id="hoja-producto" role="dialog" aria-modal="true" aria-labelledby="hp-nombre" hidden>
+    <div class="hoja-asa" aria-hidden="true"></div>
+    <div class="hoja-cuerpo" id="hp-cuerpo"></div>
+    <footer class="hoja-pie" id="hp-pie"></footer>
+  </section>
+
+  <!-- Hoja: pedido -->
+  <div class="velo" hidden></div>
+  <section class="hoja hoja-pedido" id="hoja-pedido" role="dialog" aria-modal="true" aria-labelledby="hpe-titulo" hidden>
+    <div class="hoja-asa" aria-hidden="true"></div>
+    <div class="hoja-cuerpo" id="hpe-cuerpo"></div>
+    <footer class="hoja-pie" id="hpe-pie"></footer>
+  </section>
+
+  <script type="module" src="/carta/js/carta.js"></script>
+</body>
+</html>

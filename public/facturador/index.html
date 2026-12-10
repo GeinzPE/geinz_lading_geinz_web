@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b0614">
+  <title>GNZ Facturador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/facturador/facturador.css">
+</head>
+<body>
+  <header id="top" hidden>
+    <div class="marca"><span class="logo">GNZ</span><b>Facturador</b></div>
+    <select id="selTienda" hidden></select>
+    <button id="btnSalir" class="ghost sm" type="button">Salir</button>
+  </header>
+  <main id="vista"><p class="cargando">Cargando…</p></main>
+  <nav id="tabs" hidden>
+    <a href="#/inicio" data-r="inicio"><i>🏠</i>Inicio</a>
+    <a href="#/emitir" data-r="emitir"><i>🧾</i>Emitir</a>
+    <a href="#/comprobantes" data-r="comprobantes"><i>📚</i>Mis comp.</a>
+    <a href="#/diseno" data-r="diseno"><i>🎨</i>Diseño</a>
+    <a href="#/admin" data-r="admin" id="tabAdmin" hidden><i>🛠</i>Admin</a>
+  </nav>
+  <div id="toast"></div>
+  <script type="module" src="/facturador/js/app.js"></script>
+</body>
+</html>

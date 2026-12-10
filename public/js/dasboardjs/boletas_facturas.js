@@ -252,6 +252,8 @@ $("btnSave").onclick = async () => {
       guardarConfigComprobante(TIENDA_ID, LOCALIDAD, cfg),
       new Promise((r) => setTimeout(r, 600)),
     ]);
+    // Si la facturación SUNAT está activa, copia el diseño al servicio (si no está activa, no pasa nada)
+    if (ok) enviarDisenoSunat();
   } catch (e) {
     console.error(e);
     ok = false;
@@ -467,3 +469,16 @@ window.addEventListener("message", (e) => {
     aplicarNegocio(false);
   }
 });
+
+/* Copia el diseño guardado al servicio de facturación SUNAT (silencioso: falla sin molestar si no está activa) */
+async function enviarDisenoSunat() {
+  try {
+    const [{ app }, { getFunctions, httpsCallable }] = await Promise.all([
+      import("../db/db.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js"),
+    ]);
+    await httpsCallable(getFunctions(app, "southamerica-east1"), "guardarDisenoFacturacion")({ tiendaId: TIENDA_ID, config: cfg });
+  } catch (e) {
+    console.info("Diseño SUNAT no enviado (facturación no activa):", e?.code || e);
+  }
+}

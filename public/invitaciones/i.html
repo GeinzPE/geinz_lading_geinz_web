@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Estás invitado ✨</title>
+  <meta name="description" content="Abre tu invitación digital: fecha, lugar, programa y confirmación por WhatsApp.">
+  <meta name="theme-color" content="#f7f1e6">
+  <!-- Open Graph genérico: WhatsApp no ejecuta JS, así que la vista previa es la misma para todas.
+       Para una vista previa por invitación hace falta una Cloud Function (ver README). -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tienes una invitación ✨">
+  <meta property="og:description" content="Toca para abrirla: fecha, lugar, programa y confirma tu asistencia por WhatsApp.">
+  <meta property="og:image" content="https://geinztech.com/invitaciones/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_PE">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/invitaciones/css/invitacion.css">
+</head>
+<body class="cargando">
+  <div id="cover" class="cover" aria-live="polite"></div>
+  <main id="inv" class="inv" hidden></main>
+  <nav id="dock" class="dock" hidden></nav>
+  <div id="sheet-root"></div>
+  <div id="estado" class="estado"><span class="spinner" aria-label="Cargando"></span></div>
+  <script type="module" src="/invitaciones/js/invitacion.js"></script>
+</body>
+</html>

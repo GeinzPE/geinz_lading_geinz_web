@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitaciones digitales · Geinz</title>
+<meta property="og:title" content="Invitaciones digitales animadas · desde S/ 14.90">
+<meta property="og:description" content="Con música, cuenta regresiva, mapa y confirmación por WhatsApp. Lista en el día.">
+<meta property="og:image" content="https://geinztech.com/invitaciones/img/og.png">
+<style>
+:root{--bg:#0d0b14;--card:#17141f;--ink:#f4f1fa;--mut:#a39db3;--ac:#9b6bff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#3a1f6e,transparent),var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:auto;padding:48px 20px 64px}
+.top{text-align:center;margin-bottom:36px}.top img{width:64px;border-radius:16px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.02em;margin:14px 0 8px}
+.top p{color:var(--mut);margin:0 auto;max-width:560px}
+.demos{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.demos a{color:var(--ink);text-decoration:none;border:1px solid #ffffff22;padding:8px 14px;border-radius:999px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.plan{background:var(--card);border:1px solid #ffffff14;border-radius:24px;padding:26px;display:flex;flex-direction:column}
+.plan.top-v{border-color:var(--ac);box-shadow:0 20px 60px -20px #9b6bff88;position:relative}
+.tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px}
+h2{margin:0;font-size:20px}.precio{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}.precio small{font-size:16px;color:var(--mut);font-weight:500}
+ul{list-style:none;padding:0;margin:16px 0 22px;flex:1}li{padding:6px 0 6px 26px;position:relative;color:#ddd8e8}li::before{content:"✓";position:absolute;left:0;color:var(--ac);font-weight:800}
+.btn{display:block;text-align:center;background:var(--ac);color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:14px}
+.plan:not(.top-v) .btn{background:#ffffff14}
+.nota{text-align:center;color:var(--mut);font-size:14px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img src="/img/logo%20geinz.png" alt="Geinz">
+    <h1>Invitaciones digitales animadas</h1>
+    <p>Para cumpleaños, bodas, quinceañeros, baby showers y más. Con música, cuenta regresiva, mapa y confirmación por WhatsApp. Solo compartes el enlace.</p>
+    <div class="demos">
+      <a href="/invitacion/demo-infantil?g=Invitado">🎈 Ver ejemplo infantil</a>
+      <a href="/invitacion/demo-boda?g=Invitado">💍 Ver ejemplo boda</a>
+      <a href="/invitacion/demo-quince?g=Invitado">👑 Ver ejemplo quince</a>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="plan"><h2>Básica</h2><div class="precio">S/ 14.90</div>
+      <ul><li>Diseño a elegir entre 6 plantillas</li><li>Música incluida al abrir</li><li>Cuenta regresiva</li><li>Cómo llegar (Google Maps y Waze)</li><li>Añadir al calendario</li><li>Confirmación por WhatsApp</li></ul>
+      <a class="btn" data-plan="Básica (S/ 14.90)">Quiero la Básica</a></div>
+    <div class="plan top-v"><span class="tag">MÁS PEDIDA</span><h2>Premium</h2><div class="precio">S/ 24.90</div>
+      <ul><li>Todo lo de la Básica</li><li>Tu foto de portada</li><li>Galería de fotos</li><li>Stickers animados que se asoman</li><li>Tu canción favorita</li><li>Programa del evento</li></ul>
+      <a class="btn" data-plan="Premium (S/ 24.90)">Quiero la Premium</a></div>
+    <div class="plan"><h2>Full</h2><div class="precio">S/ 39.90</div>
+      <ul><li>Todo lo de la Premium</li><li>Enlace con el nombre de cada invitado</li><li>Cargamos tu lista de invitados</li><li>Te pasamos el conteo de confirmados</li><li>Cambios ilimitados hasta el evento</li></ul>
+      <a class="btn" data-plan="Full (S/ 39.90)">Quiero la Full</a></div>
+  </div>
+  <p class="nota">Lista el mismo día · Entrega express en 1 hora: +S/ 5 · Pago por Yape o Plin</p>
+</main>
+<script>
+// ⚠️ Cambia este número por tu WhatsApp (con 51 adelante)
+const WHATSAPP = "51900000000";
+document.querySelectorAll("[data-plan]").forEach(a => {
+  a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`¡Hola! Quiero una invitación digital, plan ${a.dataset.plan}. 🎉`)}`;
+  a.target = "_blank"; a.rel = "noopener";
+});
+</script>
+</body>
+</html>

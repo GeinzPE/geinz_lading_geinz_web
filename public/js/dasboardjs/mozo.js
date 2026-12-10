@@ -1023,6 +1023,7 @@ async function cargarCatalogo() {
             variantesConCantidad:
               d.variantesMultiples === true && d.variantesConCantidad === true,
             descuento: d.descuento || null,
+            pack: d.pack && Number(d.pack.cantidad) >= 2 && Number(d.pack.precio) >= 0 ? { cantidad: Math.floor(Number(d.pack.cantidad)), precio: Number(d.pack.precio) } : null,
           });
         });
         return arr;
@@ -1578,7 +1579,7 @@ function pintarDetalleMesa(mesaDocId) {
         );
         if (ex) {
           ex.cantidad += it.cantidad;
-          ex.subtotal = +(ex.cantidad * ex.precio_unitario).toFixed(2);
+          ex.subtotal = subtotalItem(ex);
         } else
           pedidoEnEdicion.productos.push({
             ...it,
@@ -1931,7 +1932,7 @@ function cambiarCantidad(idx, delta) {
     );
     if (nuevo) {
       nuevo.cantidad += 1;
-      nuevo.subtotal = +(nuevo.cantidad * nuevo.precio_unitario).toFixed(2);
+      nuevo.subtotal = subtotalItem(nuevo);
     } else
       pedidoEnEdicion.productos.push({
         ...it,
@@ -1950,7 +1951,7 @@ function cambiarCantidad(idx, delta) {
   }
   edicionSucia = true;
   it.cantidad = Math.max(1, (it.cantidad || 1) + delta);
-  it.subtotal = +(it.cantidad * it.precio_unitario).toFixed(2);
+  it.subtotal = subtotalItem(it);
   recalcularTotales();
   pintarProductosEdicion();
   refrescarBotonConfirmar();
@@ -2346,6 +2347,16 @@ function descuentoVigente(d, ahora = new Date()) {
   return null;
 }
 
+/* Subtotal de una línea con precio por pack ("2 por S/ 1.50") */
+function subtotalItem(it) {
+  const cant = Number(it.cantidad) || 0;
+  const unit = Number(it.precio_unitario) || 0;
+  const pk = it.pack;
+  if (!pk || it.opciones || !(pk.cantidad >= 2) || cant < pk.cantidad)
+    return +(cant * unit).toFixed(2);
+  return +(Math.floor(cant / pk.cantidad) * pk.precio + (cant % pk.cantidad) * unit).toFixed(2);
+}
+
 function calcPrecioFinal(p, sel) {
   const d = descuentoVigente(p.descuento);
   let precio = Number(p.precio) || 0;
@@ -2513,7 +2524,8 @@ function reemplazarLinea(idx, p, seleccion) {
   const precio = calcPrecioFinal(p, seleccion);
   it.opciones = seleccion;
   it.precio_unitario = precio;
-  it.subtotal = +(precio * it.cantidad).toFixed(2);
+  it.pack = null;
+  it.subtotal = subtotalItem(it);
   recalcularTotales();
   pintarProductosEdicion();
   refrescarBotonConfirmar();
@@ -2546,9 +2558,7 @@ function agregarProductoAlPedido(p, seleccion = null) {
 
   if (existente) {
     existente.cantidad += 1;
-    existente.subtotal = +(
-      existente.cantidad * existente.precio_unitario
-    ).toFixed(2);
+    existente.subtotal = subtotalItem(existente);
   } else {
     const precio = calcPrecioFinal(p, seleccion);
     items.push({
@@ -2559,6 +2569,7 @@ function agregarProductoAlPedido(p, seleccion = null) {
       precio_unitario: precio,
       cantidad: 1,
       subtotal: precio,
+      pack: !seleccion && !p.condiciones?.length && !descuentoVigente(p.descuento) ? p.pack || null : null,
       imagen: p.imagen || "",
       opciones: seleccion,
       porEnviar: pedidoEnEdicion.estadoMozo === "confirmado",

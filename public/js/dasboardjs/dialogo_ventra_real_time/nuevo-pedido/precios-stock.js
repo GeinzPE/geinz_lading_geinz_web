@@ -140,6 +140,7 @@ export const NP_PRECIOS = {
       agotado: grupoAgotado,
       condiciones,
       descuento: d.descuento || null,
+      pack: d.pack && Number(d.pack.cantidad) >= 2 && Number(d.pack.precio) >= 0 ? { cantidad: Math.floor(Number(d.pack.cantidad)), precio: Number(d.pack.precio) } : null,
       codigoBarras: String(d.codigo_barras ?? d.codigoBarras ?? "").trim(),
       descripcion: String(d.descripcion || "").trim(),
       menuFecha: d.menuFecha || null, // menú por fecha (se muestra el día en la tarjeta)

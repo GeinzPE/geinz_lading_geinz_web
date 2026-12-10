@@ -3,6 +3,7 @@ import {
   escapeHtml,
   fmtMoney,
   showToast,
+  totalLinea,
 } from "../nucleo/utilidades.js";
 import {
   descuentoVigente,
@@ -19,7 +20,9 @@ export const NP_DETALLE = {
       return;
     }
     const tieneVar = p.condiciones?.length > 0;
-    this._det = { id, qty: 1, sel: {}, editKey: null };
+    const packIni = p.pack && !tieneVar ? p.pack.cantidad : 1;
+    const libreIni = typeof p.stock === "number" ? Math.max(0, p.stock - this.cantEnCarrito(p.id)) : Infinity;
+    this._det = { id, qty: Math.max(1, Math.min(packIni, libreIni)), sel: {}, editKey: null };
     (p.condiciones || []).forEach((c) => {
       if (c.multiple || !c.obligatoria) return;
       const libres = c.opciones.filter((o) => !o.agotado);
@@ -31,6 +34,7 @@ export const NP_DETALLE = {
       <div class="np-det-cat">${escapeHtml(p.categoria || "")}</div>
       <h3 class="np-det-name">${escapeHtml(p.nombre)}</h3>
       <div class="np-det-price">${precioCardHtml(p)}</div>
+      ${p.pack ? `<span class="np-det-chip">🏷️ ${p.pack.cantidad} por ${fmtMoney(p.pack.precio)}</span>` : ""}
       ${p.descripcion ? `<p class="np-det-desc">${escapeHtml(p.descripcion)}</p>` : ""}
       <div class="np-det-meta">
         ${typeof p.stock === "number" && !tieneVar ? `<span id="npDetStockChip" class="np-det-chip"></span>` : ""}
@@ -67,7 +71,7 @@ export const NP_DETALLE = {
         <div class="np-line${editando ? " editing" : ""}">
           <div class="np-line-info">
             <b>${escapeHtml(opc || it.nombre)}</b>
-            <small>${fmtMoney(it.precio)} c/u · ${fmtMoney(it.precio * it.cantidad)}</small>
+            <small>${fmtMoney(it.precio)} c/u · ${fmtMoney(totalLinea(it))}</small>
           </div>
           <div class="np-line-ctrl">
             <button type="button" data-lm="${i}">−</button>
@@ -180,7 +184,7 @@ export const NP_DETALLE = {
     chip.textContent =
       libre <= 0
         ? "📦 Sin stock"
-        : `📦 Quedan ${libre} · quedarán ${quedaran} al agregar`;
+        : `📦 Quedan ${libre} · se descontarán ${d.qty || 0}${p.pack ? ` (pack ${p.pack.cantidad} por ${fmtMoney(p.pack.precio)})` : ""} · quedarán ${quedaran}`;
   },
 
   refrescarDetalle() {
@@ -420,7 +424,7 @@ export const NP_DETALLE = {
       const precio = this.calcPrecioFinal(p, hayOps ? sel : null);
       box.innerHTML = `
         <button class="np-confirmar-btn np-det-big" id="npDetGuardar" ${faltan ? "disabled" : ""}>
-          ${faltan ? "Elige una opción" : `Guardar cambios · ${fmtMoney(precio * entry.cantidad)}`}
+          ${faltan ? "Elige una opción" : `Guardar cambios · ${fmtMoney(totalLinea({ ...entry, precio }))}`}
         </button>
         <button class="oc-btn ghost np-det-big" id="npDetCancelEdit" style="flex:0 0 auto;padding:0 16px;">Cancelar</button>`;
       box.querySelector("#npDetGuardar").onclick = () => {
@@ -464,7 +468,7 @@ export const NP_DETALLE = {
       <button id="npDetMas" ${qty >= max ? "disabled" : ""}>+</button>
     </div>
     <button class="np-confirmar-btn np-det-big" id="npDetAdd" ${faltan ? "disabled" : ""}>
-      ${faltan ? "Elige una opción" : `Agregar · ${fmtMoney(precio * qty)}`}
+      ${faltan ? "Elige una opción" : `Agregar ${qty} · ${fmtMoney(totalLinea({ ...p, precio, cantidad: qty + this.cantEnCarrito(p.id) }) - totalLinea({ ...p, precio, cantidad: this.cantEnCarrito(p.id) }))}`}
     </button>`;
 
     box.querySelector("#npDetMenos").onclick = () => {

@@ -43,6 +43,8 @@
       }
     ],
     "rewrites": [
+      { "source": "/invitacion/**", "destination": "/invitaciones/i.html" },
+      { "source": "/c/**", "destination": "/carta/index.html" },
       {
         "source": "/dasboard/p/**",
         "destination": "/dasboard/panel_perfil.html"

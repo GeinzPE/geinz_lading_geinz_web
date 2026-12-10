@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="robots" content="noindex" />
+  <!-- Instalable como app: sin barra del navegador, con su ícono en la pantalla de inicio -->
+  <link rel="manifest" href="/carta/admin.webmanifest" />
+  <link rel="icon" href="/carta/img/icono-192.png" />
+  <link rel="apple-touch-icon" href="/carta/img/icono-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mi carta" />
+  <title>Panel · Carta digital Geinz</title>
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="stylesheet" href="/carta/css/base.css" />
+  <link rel="stylesheet" href="/carta/css/admin.css" />
+</head>
+<body>
+  <div id="raiz" aria-busy="true">
+    <div class="cargando"><div class="giro"></div></div>
+  </div>
+
+  <!-- Hoja de edición (producto / grupo) -->
+  <div class="velo" hidden></div>
+  <section class="hoja hoja-editor" id="hoja-editor" role="dialog" aria-modal="true" aria-labelledby="he-titulo" hidden>
+    <div class="hoja-asa" aria-hidden="true"></div>
+    <div class="hoja-cuerpo" id="he-cuerpo"></div>
+    <footer class="hoja-pie" id="he-pie"></footer>
+  </section>
+
+  <!-- Alerta de confirmación -->
+  <div class="alerta-velo" id="alerta" hidden>
+    <div class="alerta" role="alertdialog" aria-modal="true" aria-labelledby="alerta-titulo">
+      <h2 id="alerta-titulo"></h2>
+      <p id="alerta-texto"></p>
+      <div class="alerta-botones">
+        <button id="alerta-no">Cancelar</button>
+        <button id="alerta-si" class="peligro">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/carta/js/admin.js"></script>
+</body>
+</html>

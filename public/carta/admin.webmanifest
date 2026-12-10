@@ -1,0 +1,17 @@
+{
+  "name": "Geinz · Mi carta digital",
+  "short_name": "Mi carta",
+  "description": "Edita tu carta digital y recibe pedidos por WhatsApp.",
+  "id": "/carta/admin",
+  "start_url": "/carta/admin",
+  "scope": "/carta/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "es",
+  "icons": [
+    { "src": "/carta/img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/carta/img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

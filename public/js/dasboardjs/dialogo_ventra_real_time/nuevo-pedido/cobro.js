@@ -3,7 +3,7 @@ import { tiendaSubCol, tiendaSubDoc } from "../../../rutas/rutas.js";
 import { APP } from "../nucleo/estado.js";
 import { imprimirComprobantePedido } from "../nucleo/negocio.js";
 import { datosVendedor } from "../nucleo/sesion.js";
-import { entradasDeOpcion, showToast } from "../nucleo/utilidades.js";
+import { entradasDeOpcion, showToast, totalLinea } from "../nucleo/utilidades.js";
 import {
   notificarStockAgotado,
   playStockAgotadoAlarm,
@@ -171,7 +171,7 @@ export const NP_COBRO = {
       (this.esDueno() ? "Dueño" : "Cliente en mostrador");
     const dueno = this.esDueno();
     const delivery = dueno ? 0 : this.getDelivery();
-    const valorItems = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    const valorItems = items.reduce((s, i) => s + totalLinea(i), 0);
     const total = dueno ? 0 : valorItems + delivery;
     const now = fechaVenta || new Date();
     const btn = document.getElementById("npConfirmarBtn");
@@ -232,7 +232,7 @@ export const NP_COBRO = {
           categoria: it.categoria,
           precio_unitario: it.precio,
           cantidad: it.cantidad,
-          subtotal: +(it.precio * it.cantidad).toFixed(2),
+          subtotal: totalLinea(it),
           imagen: it.imagen || "",
           opciones: it.seleccion || null,
           esPromo: it.esPromo || false,

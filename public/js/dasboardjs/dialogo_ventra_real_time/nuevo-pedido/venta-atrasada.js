@@ -1,5 +1,5 @@
 /* ══════ Registrar una venta de un día anterior (⋮ en "Pedido actual") ══════ */
-import { escapeHtml, fmtMoney } from "../nucleo/utilidades.js";
+import { escapeHtml, fmtMoney, totalLinea } from "../nucleo/utilidades.js";
 import { registrarHoja } from "../ui/hojas-movil.js";
 
 const CSS = `
@@ -59,7 +59,7 @@ export function iniciarVentaAtrasada(pos) {
 
   mas.addEventListener("click", () => {
     const items = [...pos.carrito.values()];
-    const total = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    const total = items.reduce((s, i) => s + totalLinea(i), 0);
     $("npAtrasFecha").max = ayerLima();
     $("npAtrasFecha").value = ayerLima();
     $("npAtrasImprimir").checked = false;

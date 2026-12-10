@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Invitaciones · Panel Geinz</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Acceso -->
+  <section id="login" class="login" hidden>
+    <form class="login-card" id="login-form" novalidate>
+      <img class="logo-img" src="/img/logo%20geinz.png" alt="Geinz">
+      <h1>Invitaciones</h1>
+      <p class="muted">Entra con tu cuenta de Geinz para crear y enviar invitaciones.</p>
+      <label class="f"><span>Correo</span><input type="email" id="l-correo" autocomplete="email" required></label>
+      <label class="f"><span>Contraseña</span><input type="password" id="l-clave" autocomplete="current-password" required></label>
+      <p class="error" id="l-error" role="alert"></p>
+      <button class="b pri ancho" type="submit" id="l-btn">Entrar</button>
+      <a class="link" href="?demo">Probar sin cuenta (modo demo)</a>
+    </form>
+  </section>
+
+  <!-- Aplicación -->
+  <div id="app" class="app" hidden>
+    <aside class="lado" id="lado">
+      <header class="lado-head">
+        <h1><img class="logo-mini" src="/img/logo%20geinz.png" alt="">Invitaciones</h1>
+        <button class="b pri chico" id="nueva" title="Nueva invitación">+ Nueva</button>
+      </header>
+      <div class="buscar"><input type="search" id="buscar" placeholder="Buscar por título o cliente" aria-label="Buscar"></div>
+      <nav class="lista" id="lista" aria-label="Tus invitaciones"></nav>
+      <footer class="lado-pie">
+        <div class="quien"><span id="quien"></span><span class="tag" id="modo-tag" hidden>DEMO</span></div>
+        <div class="fila-b">
+          <button class="b sec chico" id="ejemplos">Ejemplos</button>
+          <a class="b sec chico" href="/invitaciones/planes.html" target="_blank" rel="noopener" title="Página de planes para enviar a clientes">💳 Planes</a>
+          <button class="b sec chico" id="dominio" title="Dominio de los enlaces">🌐 Dominio</button>
+          <button class="b sec chico" id="salir">Salir</button>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="editor" id="editor">
+      <div class="vacio-ed" id="vacio-ed">
+        <div class="logo">💌</div>
+        <h2>Crea tu primera invitación</h2>
+        <p class="muted">O carga los tres ejemplos para ver de qué es capaz.</p>
+        <div class="fila-b"><button class="b pri" data-accion="nueva">+ Nueva invitación</button><button class="b sec" data-accion="ejemplos">Cargar ejemplos</button></div>
+      </div>
+      <div id="ed" hidden>
+        <header class="ed-barra">
+          <button class="b ic solo-tel" id="atras" aria-label="Volver a la lista">‹</button>
+          <div class="ed-tit"><h2 id="ed-titulo"></h2><span class="estado" id="estado-guardado"></span></div>
+          <div class="ed-acc">
+            <button class="b sec chico" id="copiar-enlace" title="Copiar enlace general">Copiar enlace</button>
+            <a class="b sec chico" id="abrir-enlace" target="_blank" rel="noopener">Abrir</a>
+            <button class="b sec chico" id="duplicar">Duplicar</button>
+            <button class="b peligro chico" id="eliminar">Eliminar</button>
+          </div>
+        </header>
+        <div class="pestanas" role="tablist" id="pestanas">
+          <span class="pill"></span>
+          <button role="tab" data-tab="contenido" aria-selected="true">Contenido</button>
+          <button role="tab" data-tab="diseno" aria-selected="false">Diseño</button>
+          <button role="tab" data-tab="programa" aria-selected="false">Programa</button>
+          <button role="tab" data-tab="invitados" aria-selected="false">Invitados <span class="badge" id="badge-conf"></span></button>
+        </div>
+        <div class="paneles" id="paneles"></div>
+      </div>
+    </main>
+
+    <section class="previa" id="previa" aria-label="Vista previa">
+      <div class="previa-barra">
+        <span class="muted chico-t">Vista previa en vivo</span>
+        <div class="fila-b">
+          <div class="seg-dev" id="modo-previa" role="group" aria-label="Dispositivo"><button data-dev="movil" aria-pressed="true" title="Celular">📱</button><button data-dev="pc" aria-pressed="false" title="Computadora">🖥️</button></div>
+          <input class="mini" id="prev-nombre" value="María" aria-label="Nombre de invitado para la vista previa" title="Nombre de ejemplo">
+          <button class="b sec chico" id="reproducir">↻ Entrada</button>
+          <button class="b sec chico solo-movil" id="cerrar-previa">Listo</button>
+        </div>
+      </div>
+      <div class="telefono-zona" id="tel-zona">
+        <div class="telefono" id="telefono">
+          <div class="isla"></div>
+          <iframe id="frame" title="Vista previa de la invitación" src="i.html?preview=1"></iframe>
+        </div>
+      </div>
+    </section>
+    <button class="fab solo-movil" id="ver-previa" hidden>Vista previa</button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

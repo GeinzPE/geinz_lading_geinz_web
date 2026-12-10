@@ -103,3 +103,17 @@ export function animateMoney(el, end) {
   }
   requestAnimationFrame(step);
 }
+
+/* Total de una línea con precio por pack ("2 por S/ 1.50").
+   Packs completos al precio del pack + sobrantes al precio unitario.
+   El pack solo aplica a productos sin variantes con costo extra. */
+export function totalLinea(it) {
+  const cant = Number(it.cantidad) || 0;
+  const unit = Number(it.precio) || 0;
+  const pk = it.pack;
+  const base = pk && !it.condiciones?.length && !it.precioOriginal;
+  if (!base || !(pk.cantidad >= 2) || !(pk.precio >= 0) || cant < pk.cantidad)
+    return +(cant * unit).toFixed(2);
+  const packs = Math.floor(cant / pk.cantidad);
+  return +(packs * pk.precio + (cant % pk.cantidad) * unit).toFixed(2);
+}

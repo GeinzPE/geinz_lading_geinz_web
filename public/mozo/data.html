@@ -57,6 +57,15 @@ fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0 0;padding
 .pl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--bg)}
 .pl label{display:inline-flex;align-items:center;gap:4px;margin:2px 10px 2px 0;font-size:12px}.pl input{width:auto}
 .dirty{color:var(--warn);font-size:12px}
+.cd-res{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.cd-res button{border-radius:999px;padding:5px 12px;font-size:13px}.cd-res button.on{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:700}
+.est{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;display:inline-block}
+.est.prueba{background:var(--warn);color:#000}.est.activa{background:var(--ac);color:var(--acink)}.est.vencida,.est.suspendida{background:var(--bad);color:#fff}
+.cd-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cd-acc button,.cd-acc select{padding:4px 10px;font-size:13px;width:auto}
+.cd-hist{font-size:11px;color:var(--mut);margin:0;padding-left:16px}
+.cd-pl{display:grid;grid-template-columns:110px minmax(120px,1.2fr) 90px 70px 60px minmax(120px,1.6fr) auto;gap:6px;align-items:center;margin-bottom:6px}
+.cd-pl input{padding:6px 8px}
+@media(max-width:760px){.cd-pl{grid-template-columns:1fr 1fr}}
 
 .dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;position:sticky;top:0;background:var(--panel);z-index:7;padding:6px 0}
 .dtab{border-radius:999px;color:var(--mut);padding:6px 14px}.dtab.on{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:700}
@@ -296,6 +305,8 @@ body{letter-spacing:-.003em}h1,h2,h3,h4,.pc b{letter-spacing:-.02em}
   <button class="tab" data-tab="crear">➕ Crear tienda</button>
   <button class="tab" data-tab="dominios">🌐 Dominios</button>
   <button class="tab" data-tab="planes">💳 Planes</button>
+  <button class="tab" data-tab="cartas">🍽 Cartas</button>
+  <button class="tab" data-tab="invitaciones">💌 Invitaciones</button>
   <button class="tab" data-tab="conexion" style="margin-left:auto">🔑 Conexión</button>
 </header>
 <main>
@@ -369,6 +380,61 @@ body{letter-spacing:-.003em}h1,h2,h3,h4,.pc b{letter-spacing:-.02em}
   <div id="plPegar" style="display:none;margin-bottom:10px"><textarea id="plTxt" rows="9" style="font-family:monospace;font-size:12px" placeholder='{ "planes": { "basico": { ... } } }'></textarea><button class="p" id="plUsar" style="margin-top:6px">Usar este JSON</button></div>
   <div id="planesBody"></div>
 </div></section>
+
+<!-- ═════════ INVITACIONES DIGITALES (panel aparte en /invitaciones/admin) ═════════ -->
+<section class="pane" id="p-invitaciones"><div class="box" style="padding:0;overflow:hidden">
+  <iframe src="/invitaciones/admin.html" title="Invitaciones" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:0;display:block" loading="lazy"></iframe>
+</div></section>
+
+<!-- ═════════ CARTAS DIGITALES (servicio aparte, no toca tiendas) ═════════ -->
+<section class="pane" id="p-cartas">
+  <div class="box">
+    <h2>🍽 Cartas digitales <span id="cdCount" class="mut"></span></h2>
+    <div id="cdResumen" class="cd-res"></div>
+    <div class="row">
+      <input type="search" id="cdQ" placeholder="🔎 Buscar por nombre, enlace, correo o lugar">
+      <select id="cdF"><option value="all">Todas</option><option value="prueba">En prueba</option><option value="porvencer">Por vencer (≤3 días)</option><option value="activa">Con plan</option><option value="vencida">Vencidas</option><option value="suspendida">Suspendidas</option></select>
+      <button id="cdReload">↻ Actualizar</button>
+    </div>
+    <div id="cdList" class="cards"><p class="mut">Ve a 🔑 Conexión, pega tu clave y vuelve aquí.</p></div>
+    <p class="mut" style="font-size:12px;margin:10px 0 0">Si una carta vence o la suspendes, deja de verse al instante para los clientes. Sus productos NO se borran: al reactivarla vuelve igual.</p>
+  </div>
+
+  <div class="box">
+    <h2>➕ Nueva carta <small>(con prueba gratis)</small></h2>
+    <div class="grid">
+      <div><label for="cdNombre">Nombre del negocio</label><input id="cdNombre" maxlength="80"></div>
+      <div><label for="cdWa">WhatsApp de pedidos (9 dígitos)</label><input id="cdWa" inputmode="tel" placeholder="999 888 777"></div>
+      <div><label for="cdEmail">Correo del dueño (su usuario)</label><input id="cdEmail" type="email" autocomplete="off"></div>
+      <div><label for="cdSlug">Enlace (se llena solo)</label><input id="cdSlug" autocapitalize="off" spellcheck="false"></div>
+      <div><label for="cdDias">Días de prueba</label><input id="cdDias" type="number" value="15" min="1" max="365"></div>
+    </div>
+    <div class="grid">
+      <div><label for="cdPais">País</label><input id="cdPais" list="dl-pais" value="peru"></div>
+      <div><label for="cdDep">Departamento</label><input id="cdDep" list="dl-dep"></div>
+      <div><label for="cdProv">Provincia</label><input id="cdProv" list="cdl-prov"></div>
+      <div><label for="cdDist">Distrito</label><input id="cdDist" list="cdl-dist"></div>
+      <div><label for="cdLoc">Localidad (si es distinta)</label><input id="cdLoc"></div>
+    </div>
+    <label for="cdNotas">Notas internas (solo tú las ves)</label><input id="cdNotas" maxlength="500" placeholder="Ej.: pollería frente al mercado, pagó adelanto por Yape">
+    <datalist id="cdl-prov"></datalist><datalist id="cdl-dist"></datalist>
+    <p><button class="p" id="cdCrear">Crear carta y cuenta del dueño</button></p>
+    <div class="made" id="cdMade" hidden></div>
+  </div>
+
+  <div class="box">
+    <h2>💳 Planes de cartas <small>(cartas_planes/config)</small></h2>
+    <p class="mut" style="margin:0 0 8px;font-size:13px">Aquí defines lo que vendes. Al activar un plan en una carta, su vigencia se suma por los meses del plan.</p>
+    <div id="cdPlanes"></div>
+    <div class="row"><button id="cdPlAdd">➕ Agregar plan</button><button id="cdPlSug" hidden>✨ Cargar planes sugeridos</button><button class="p" id="cdPlSave">💾 Guardar planes</button><span id="cdPlMsg" class="mut"></span></div>
+  </div>
+
+  <div class="box">
+    <h2>🌐 Dirección pública de las cartas</h2>
+    <p class="mut" style="margin:0 0 8px;font-size:13px">Es el dominio o subdominio que verán tus clientes en los enlaces (ej.: <b>https://cartas.geinztech.com</b>). Solo cambia cómo se arman los enlaces de arriba; el subdominio hay que conectarlo en Firebase Hosting.</p>
+    <div class="row"><input id="cdBase" style="flex:1 1 260px;width:auto" placeholder="https://cartas.geinztech.com"><button id="cdBaseSave">Guardar</button></div>
+  </div>
+</section>
 </main>
 
 <dialog id="dlg">
@@ -474,6 +540,7 @@ document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () 
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
   document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === "p-" + b.dataset.tab));
   if (b.dataset.tab === "planes" && !planesCargado) cargarPlanes();
+  if (b.dataset.tab === "cartas" && !CD.cargado && $("key").value.trim()) cdCargar();
 }));
 const goTab = (t) => document.querySelector(`.tab[data-tab="${t}"]`).click();
 
@@ -1596,6 +1663,162 @@ document.addEventListener("keydown", (e) => {
 pintarPlanes();
 renderTree();
 if ($("key").value) loadStores(); else goTab("conexion");
+
+// ═════════ CARTAS DIGITALES ═════════
+// Servicio aparte de tiendas. Todo pasa por las funciones "cartas-*" (clave de administrador):
+// la licencia (prueba/plan/suspensión) NO la puede tocar el dueño del negocio.
+const CD = { lista: [], planes: {}, pl: [], cargado: false, filtro: "all" };
+const cdLocal = /^(localhost|127\.)/.test(location.hostname);
+const cdBase = () => (localStorage.getItem("geinz_carta_base") || location.origin).replace(/\/+$/, "");
+const cdLink = (s) => (cdLocal ? `${location.origin}/carta/?r=${s}` : `${cdBase()}/c/${s}`);
+const cdPanel = () => (cdLocal ? `${location.origin}/carta/admin.html` : `${cdBase()}/carta/admin`);
+const cdSlug = (s) => n(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const cdFecha = (ms) => new Date(ms).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+const cdWaOk = (v) => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 9 && d[0] === "9") d = "51" + d; return /^519\d{8}$/.test(d) ? d : ""; };
+const cdPlanes = () => Object.entries(CD.planes).filter(([, p]) => p.activo !== false);
+
+$("cdBase").value = localStorage.getItem("geinz_carta_base") || "";
+$("cdBaseSave").addEventListener("click", () => {
+  const v = $("cdBase").value.trim().replace(/\/+$/, "");
+  if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(v)) return toast("Escribe la dirección completa, ej.: https://cartas.geinztech.com", false);
+  v ? localStorage.setItem("geinz_carta_base", v) : localStorage.removeItem("geinz_carta_base");
+  toast("Guardado"); cdPintar();
+});
+
+// Ubicación: mismos datos de Perú que usa "Crear tienda"
+$("cdPais").addEventListener("change", () => n($("cdPais").value) === "peru" && loadUb().catch(() => {}));
+$("cdDep").addEventListener("input", async () => { try { await loadUb(); } catch (e) { return; } const d = ub.d.find((x) => n(x.nombre_ubigeo) === n($("cdDep").value)); fill("cdl-prov", d ? names(ub.p.filter((x) => x.id_padre_ubigeo == d.id_ubigeo)) : []); });
+$("cdProv").addEventListener("input", () => { if (!ub) return; const d = ub.d.find((x) => n(x.nombre_ubigeo) === n($("cdDep").value)); const p = d && ub.p.find((x) => x.id_padre_ubigeo == d.id_ubigeo && n(x.nombre_ubigeo) === n($("cdProv").value)); fill("cdl-dist", p ? names(ub.s.filter((x) => x.id_padre_ubigeo == p.id_ubigeo)) : []); });
+let cdSlugTocado = false;
+$("cdNombre").addEventListener("input", () => { if (!cdSlugTocado) $("cdSlug").value = cdSlug($("cdNombre").value); });
+$("cdSlug").addEventListener("input", () => { cdSlugTocado = true; $("cdSlug").value = cdSlug($("cdSlug").value); });
+
+async function cdCargar() {
+  try {
+    const [l, p] = await Promise.all([api("cartas-listar"), api("cartas-planesGet")]);
+    CD.lista = l.cartas; CD.planes = p.planes || {}; CD.pl = Object.entries(CD.planes).map(([id, x]) => ({ id, ...x })); CD.cargado = true;
+    cdPintar(); cdPintarPlanes();
+  } catch (e) { toast(e.message, false); }
+}
+$("cdReload").addEventListener("click", cdCargar);
+
+// ---- lista ----
+const ESTADOS = { prueba: "En prueba", activa: "Con plan", vencida: "Vencida", suspendida: "Suspendida" };
+const porVencer = (c) => (c.estado === "prueba" || c.estado === "activa") && c.dias <= 3;
+function cdPintar() {
+  const L = CD.lista, q = n($("cdQ").value), f = CD.filtro;
+  const cuenta = (fn) => L.filter(fn).length;
+  const chips = [["all", `Todas ${L.length}`], ["prueba", `En prueba ${cuenta((c) => c.estado === "prueba")}`], ["porvencer", `Por vencer ${cuenta(porVencer)}`],
+    ["activa", `Con plan ${cuenta((c) => c.estado === "activa")}`], ["vencida", `Vencidas ${cuenta((c) => c.estado === "vencida")}`], ["suspendida", `Suspendidas ${cuenta((c) => c.estado === "suspendida")}`]];
+  $("cdResumen").innerHTML = chips.map(([k, t]) => `<button class="${f === k ? "on" : ""}" data-f="${k}">${t}</button>`).join("");
+  $("cdF").value = f;
+  const vis = L.filter((c) => (f === "all" || (f === "porvencer" ? porVencer(c) : c.estado === f)) &&
+    (!q || n([c.nombre, c.slug, c.email, c.distrito, c.provincia, c.departamento, c.notas].join(" ")).includes(q)));
+  $("cdCount").textContent = `(${vis.length} de ${L.length})`;
+  const opts = cdPlanes().map(([id, p]) => `<option value="${esc(id)}">${esc(p.nombre)} · S/${p.precio} · ${p.meses}m</option>`).join("");
+  $("cdList").innerHTML = vis.length ? vis.map((c) => {
+    const resta = c.estado === "vencida" ? `venció ${cdFecha(c.venceEn)}` : c.estado === "suspendida" ? (c.motivo ? esc(c.motivo) : "suspendida a mano") : `vence ${cdFecha(c.venceEn)} · ${c.dias} día${c.dias === 1 ? "" : "s"}`;
+    const plan = c.plan === "prueba" ? "Prueba" : esc(CD.planes[c.plan]?.nombre || c.plan);
+    return `<div class="card" data-s="${esc(c.slug)}">
+      <div class="who"><div class="ph">🍽</div><div style="min-width:0"><b>${esc(c.nombre)}</b><br><small>${esc(c.distrito || "")}, ${esc(c.provincia || "")} · ${esc(c.departamento || "")}</small></div></div>
+      <div><span class="est ${c.estado}">${ESTADOS[c.estado]}</span> <span class="tag">${plan}</span> <small>${resta}</small></div>
+      <small class="mut">✉ ${esc(c.email)} · 📱 ${esc(String(c.whatsapp).replace(/^51/, ""))}<br>🔗 ${esc(cdLink(c.slug))}${c.notas ? `<br>📝 ${esc(c.notas)}` : ""}</small>
+      <div class="cd-acc">
+        <button data-a="ext" data-d="7">+7 d</button><button data-a="ext" data-d="15">+15 d</button><button data-a="ext" data-d="30">+30 d</button>
+        <select data-a-plan>${opts || '<option value="">(sin planes)</option>'}</select><button class="p" data-a="plan">Activar plan</button>
+      </div>
+      <div class="cd-acc">
+        ${c.suspendida ? '<button class="p" data-a="reac">▶ Reactivar</button>' : '<button class="d" data-a="susp">⏸ Suspender</button>'}
+        <button data-a="abrir">Ver carta</button><button data-a="panel">Panel</button><button data-a="link">Copiar enlace</button><button data-a="clave">🔑 Nueva clave</button><button data-a="nota">📝</button><button class="d" data-a="del">🗑</button>
+      </div>
+      ${(c.historial || []).length ? `<ul class="cd-hist">${c.historial.slice().reverse().slice(0, 3).map((h) => `<li>${cdFecha(h.t)} · ${esc(h.e)}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  }).join("") : `<p class="mut">${L.length ? "Nada coincide con el filtro." : "Aún no hay cartas. Crea la primera abajo."}</p>`;
+}
+$("cdQ").addEventListener("input", cdPintar);
+$("cdF").addEventListener("change", () => { CD.filtro = $("cdF").value; cdPintar(); });
+$("cdResumen").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { CD.filtro = b.dataset.f; cdPintar(); } });
+
+function cdMostrarClave(r, titulo) {
+  const m = $("cdMade"); m.hidden = false;
+  m.innerHTML = `<div style="flex:1 1 100%"><b>${esc(titulo)}</b><br>Panel: <a href="${esc(cdPanel())}" target="_blank" rel="noopener">${esc(cdPanel())}</a><br>Usuario: <b>${esc(r.email)}</b><br>${r.claveTemporal ? `Clave temporal: <b>${esc(r.claveTemporal)}</b> <small class="mut">(se muestra una sola vez; el dueño puede cambiarla con «Olvidé mi contraseña»)</small>` : "<small class=\"mut\">Ese correo ya tenía cuenta: entra con su clave de siempre.</small>"}<br>Carta: <a href="${esc(cdLink(r.slug))}" target="_blank" rel="noopener">${esc(cdLink(r.slug))}</a></div>
+    <button id="cdCopiarTodo">📋 Copiar datos para enviar</button>`;
+  $("cdCopiarTodo").onclick = (e) => copyText(`Tu carta digital ya está lista 🍽️\nPanel: ${cdPanel()}\nUsuario: ${r.email}\n${r.claveTemporal ? `Clave: ${r.claveTemporal}\n` : ""}Tu carta: ${cdLink(r.slug)}\nTienes 15 días de prueba gratis.`, e.target, "📋 Copiar datos para enviar");
+  m.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+$("cdList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const card = b.closest("[data-s]"), slug = card.dataset.s, c = CD.lista.find((x) => x.slug === slug), a = b.dataset.a;
+  const run = async (body, ok) => { try { b.disabled = true; const r = await api("cartas-actualizar", { slug, ...body }); toast(ok); await cdCargar(); return r; } catch (x) { toast(x.message, false); } finally { b.disabled = false; } };
+  if (a === "ext") return run({ accion: "extender", dias: +b.dataset.d }, `+${b.dataset.d} días a ${c.nombre}`);
+  if (a === "plan") {
+    const id = card.querySelector("[data-a-plan]").value; if (!id) return toast("Primero crea un plan abajo", false);
+    const p = CD.planes[id];
+    if (!confirm(`Activar «${p.nombre}» (S/${p.precio}, ${p.meses} mes/es) para ${c.nombre}?\nSe suma a lo que le quede de vigencia.`)) return;
+    return run({ accion: "plan", plan: id }, `Plan ${p.nombre} activado`);
+  }
+  if (a === "susp") { const mo = prompt(`Suspender «${c.nombre}». Su carta dejará de verse ahora.\nMotivo (opcional, solo para ti):`, ""); if (mo === null) return; return run({ accion: "suspender", motivo: mo }, "Suspendida"); }
+  if (a === "reac") return run({ accion: "reactivar" }, "Reactivada");
+  if (a === "clave") { if (!confirm(`Generar una clave NUEVA para ${c.email}? La anterior deja de servir.`)) return; const r = await run({ accion: "clave" }, "Clave nueva generada"); if (r) cdMostrarClave({ ...r, slug }, `Nueva clave para ${c.nombre}`); return; }
+  if (a === "nota") { const t = prompt("Nota interna:", c.notas || ""); if (t === null) return; return run({ accion: "datos", notas: t }, "Nota guardada"); }
+  if (a === "del") { const t = prompt(`⚠ Borra la carta, sus productos y su licencia para SIEMPRE.\n(La cuenta de correo del dueño no se borra.)\nPara confirmar escribe el enlace exacto: ${slug}`); if (t === null) return; return run({ accion: "eliminar", confirmar: t.trim() }, "Carta eliminada"); }
+  if (a === "abrir") return void window.open(cdLink(slug), "_blank", "noopener");
+  if (a === "panel") return void window.open(cdPanel(), "_blank", "noopener");
+  if (a === "link") return copyText(cdLink(slug), b, "Copiar enlace");
+});
+
+// ---- crear ----
+$("cdCrear").addEventListener("click", async () => {
+  const v = (id) => $(id).value.trim();
+  const wa = cdWaOk(v("cdWa"));
+  if (v("cdNombre").length < 2) return toast("Falta el nombre del negocio", false);
+  if (!wa) return toast("WhatsApp inválido: celular de 9 dígitos que empiece con 9", false);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("cdEmail"))) return toast("Correo del dueño inválido", false);
+  if (!v("cdSlug")) return toast("Falta el enlace", false);
+  for (const [id, t] of [["cdPais", "país"], ["cdDep", "departamento"], ["cdProv", "provincia"], ["cdDist", "distrito"]]) if (!v(id)) return toast(`Falta el ${t}`, false);
+  const b = $("cdCrear"); b.disabled = true;
+  try {
+    const r = await api("cartas-crear", { nombre: v("cdNombre"), whatsapp: wa, email: v("cdEmail"), slug: v("cdSlug"), dias: +v("cdDias") || 15,
+      pais: v("cdPais"), departamento: v("cdDep"), provincia: v("cdProv"), distrito: v("cdDist"), localidad: v("cdLoc"), notas: v("cdNotas") });
+    toast("Carta creada ✔"); cdMostrarClave(r, `✔ ${v("cdNombre")} creada con ${+v("cdDias") || 15} días de prueba`);
+    ["cdNombre", "cdWa", "cdEmail", "cdSlug", "cdLoc", "cdNotas"].forEach((id) => ($(id).value = "")); cdSlugTocado = false;
+    await cdCargar();
+  } catch (x) { toast(x.message, false); } finally { b.disabled = false; }
+});
+
+// ---- planes ----
+const PLANES_SUG = [
+  { id: "basico", nombre: "Básico", precio: 19.9, meses: 1, activo: true, detalle: "Carta + pedidos por WhatsApp, hasta 60 productos" },
+  { id: "pro", nombre: "Pro", precio: 34.9, meses: 1, activo: true, detalle: "Todo ilimitado + QR para mesas" },
+  { id: "anual", nombre: "Anual Pro", precio: 349, meses: 12, activo: true, detalle: "Pro con 2 meses gratis" },
+];
+function cdLeerPlanes() {
+  CD.pl = [...document.querySelectorAll("#cdPlanes .cd-pl[data-i]")].map((r) => { const g = (k) => r.querySelector(`[data-k=${k}]`); return { id: g("id").value.trim(), nombre: g("nombre").value.trim(), precio: g("precio").value, meses: g("meses").value, activo: g("activo").checked, detalle: g("detalle").value.trim() }; });
+}
+function cdPintarPlanes() {
+  $("cdPlSug").hidden = CD.pl.length > 0;
+  $("cdPlanes").innerHTML = CD.pl.length ? `<div class="cd-pl mut" style="font-size:12px"><span>Id</span><span>Nombre</span><span>Precio S/</span><span>Meses</span><span>Activo</span><span>Detalle</span><span></span></div>` +
+    CD.pl.map((p, i) => `<div class="cd-pl" data-i="${i}"><input data-k="id" value="${esc(p.id)}" placeholder="basico" ${CD.planes[p.id] ? "readonly" : ""}><input data-k="nombre" value="${esc(p.nombre)}"><input data-k="precio" type="number" step="0.01" min="0" value="${esc(p.precio)}"><input data-k="meses" type="number" min="1" max="60" value="${esc(p.meses)}"><label class="chk"><input data-k="activo" type="checkbox" ${p.activo !== false ? "checked" : ""}></label><input data-k="detalle" value="${esc(p.detalle || "")}"><button class="d" data-quitar="${i}">✕</button></div>`).join("")
+    : '<p class="mut">Aún no hay planes. Agrega uno o carga los sugeridos.</p>';
+}
+$("cdPlAdd").addEventListener("click", () => { cdLeerPlanes(); CD.pl.push({ id: "", nombre: "", precio: "", meses: 1, activo: true, detalle: "" }); cdPintarPlanes(); });
+$("cdPlSug").addEventListener("click", () => { CD.pl = PLANES_SUG.map((p) => ({ ...p })); cdPintarPlanes(); $("cdPlMsg").textContent = "Revisa y pulsa Guardar."; });
+$("cdPlanes").addEventListener("click", (e) => { const q = e.target.closest("[data-quitar]"); if (!q) return; cdLeerPlanes(); CD.pl.splice(+q.dataset.quitar, 1); cdPintarPlanes(); });
+$("cdPlSave").addEventListener("click", async () => {
+  cdLeerPlanes(); const planes = {};
+  for (const p of CD.pl) {
+    if (!/^[a-z0-9_-]{2,30}$/.test(p.id) || p.id === "prueba") return toast(`Id inválido «${p.id}»: 2 a 30 letras minúsculas, números o guiones (y distinto de «prueba»)`, false);
+    if (planes[p.id]) return toast(`El id «${p.id}» está repetido`, false);
+    if (!p.nombre) return toast(`El plan ${p.id} necesita nombre`, false);
+    if (!(+p.precio >= 0) || p.precio === "") return toast(`Precio inválido en ${p.nombre}`, false);
+    if (!(+p.meses >= 1 && +p.meses <= 60)) return toast(`Meses inválidos en ${p.nombre}`, false);
+    planes[p.id] = { nombre: p.nombre, precio: +p.precio, meses: +p.meses, activo: p.activo, detalle: p.detalle };
+  }
+  try { const r = await api("cartas-planesSet", { planes }); CD.planes = r.planes; CD.pl = Object.entries(r.planes).map(([id, x]) => ({ id, ...x })); cdPintarPlanes(); cdPintar(); $("cdPlMsg").textContent = "✔ Guardado"; toast("Planes guardados"); }
+  catch (x) { toast(x.message, false); }
+});
+cdPintarPlanes();
 </script>
 </body>
 </html>

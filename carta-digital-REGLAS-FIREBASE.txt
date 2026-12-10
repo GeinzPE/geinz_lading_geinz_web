@@ -1,0 +1,36 @@
+CARTA DIGITAL GEINZ · REGLAS DE FIREBASE (copiar a mano, no se publican solas)
+==========================================================================
+
+Datos:
+  Firestore  cartas_wa/{slug}            un documento por restaurante (carta completa)
+  Storage    cartas_wa/{uid}/{archivo}   fotos comprimidas a WebP
+
+IMPORTANTE: en Firestore, si dos reglas coinciden, gana la que PERMITE.
+La regla general actual (match /{document=**} con "allow update: if logueado()")
+dejaría que cualquier usuario con sesión edite la carta de otro. Para que estas
+reglas protejan de verdad, la regla general no debe aplicar a cartas_wa.
+
+---------------- firestore.rules (dentro de match /databases/{database}/documents) ----------------
+
+    match /cartas_wa/{slug} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.slug == slug;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
+---------------- storage.rules (dentro de match /b/{bucket}/o) ----------------
+
+    match /cartas_wa/{uid}/{archivo} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && (request.resource == null
+            || (request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/.*')));
+    }
+
+Índice: la consulta del panel es where("ownerUid", "==", uid) limit 1 → no necesita índice compuesto.
+Auth: activar el proveedor "Correo y contraseña" en Firebase Authentication.
