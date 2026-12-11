@@ -9,6 +9,7 @@ const DANADOS_MAX = 150;
 const VISIBLES = 8;
 
 let registros = [];
+let registrosInicial = []; // cómo estaba al abrir (para el libro de movimientos)
 let cambiados = false;
 let verTodos = false;
 let editandoId = null;
@@ -39,6 +40,7 @@ function cargarDanadosEnModal(lista) {
   registros = Array.isArray(lista)
     ? lista.filter((r) => r && r.fecha && r.cantidad > 0).map((r) => ({ ...r }))
     : [];
+  registrosInicial = registros.map((r) => ({ ...r }));
   cambiados = false;
   verTodos = false;
   salirDeEdicion();
@@ -52,6 +54,19 @@ function danadosParaGuardar() {
   return ordenar(registros)
     .slice(0, DANADOS_MAX)
     .map(({ nuevo, ...r }) => r);
+}
+
+/** Qué cambió desde que se abrió el producto (para el libro de movimientos). */
+function danadosCambios() {
+  const ini = new Map(registrosInicial.map((r) => [r.id, r]));
+  const fin = new Map(registros.map((r) => [r.id, r]));
+  return {
+    nuevos: registros.filter((r) => !ini.has(r.id)),
+    quitados: registrosInicial.filter((r) => !fin.has(r.id)),
+    editados: registros
+      .filter((r) => ini.has(r.id) && r.editado !== ini.get(r.id).editado)
+      .map((r) => ({ antes: ini.get(r.id), despues: r })),
+  };
 }
 
 /** Para la tarjeta: último registro y total de dañados de un producto. */
@@ -211,4 +226,4 @@ $("danados-historial").addEventListener("click", (e) => {
   toast("Registro quitado. Pulsa «Guardar cambios» para confirmar.");
 });
 
-export { cargarDanadosEnModal, danadosParaGuardar, resumenDanados, fmtCorta };
+export { cargarDanadosEnModal, danadosCambios, danadosParaGuardar, resumenDanados, fmtCorta };

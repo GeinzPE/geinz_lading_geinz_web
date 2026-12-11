@@ -9,6 +9,7 @@ const VISIBLES = 8; // filas que se ven antes de «Ver todos»
 const VENCE_PRONTO_DIAS = 2;
 
 let ingresos = []; // lista del producto abierto en el modal
+let ingresosInicial = []; // cómo estaba la lista al abrir (para el libro de movimientos)
 let cambiados = false; // solo se escribe en Firebase si hubo cambios
 let verTodos = false;
 let editandoId = null; // id del ingreso que se está editando
@@ -47,6 +48,7 @@ function ordenar(lista) {
 /* ---------- API para los otros módulos ---------- */
 function cargarIngresosEnModal(lista) {
   ingresos = Array.isArray(lista) ? lista.filter((i) => i && i.fecha && i.cantidad > 0).map((i) => ({ ...i })) : [];
+  ingresosInicial = ingresos.map((i) => ({ ...i }));
   cambiados = false;
   verTodos = false;
   salirDeEdicion();
@@ -63,6 +65,19 @@ function ingresosParaGuardar() {
   return ordenar(ingresos)
     .slice(0, INGRESOS_MAX)
     .map(({ nuevo, ...i }) => i);
+}
+
+/** Qué cambió desde que se abrió el producto: ingresos nuevos, quitados y corregidos (para el libro de movimientos). */
+function ingresosCambios() {
+  const ini = new Map(ingresosInicial.map((i) => [i.id, i]));
+  const fin = new Map(ingresos.map((i) => [i.id, i]));
+  return {
+    nuevos: ingresos.filter((i) => !ini.has(i.id)),
+    quitados: ingresosInicial.filter((i) => !fin.has(i.id)),
+    editados: ingresos
+      .filter((i) => ini.has(i.id) && i.editado !== ini.get(i.id).editado)
+      .map((i) => ({ antes: ini.get(i.id), despues: i })),
+  };
 }
 
 /** Registra un ingreso (lo usa también «Pasar a stock» de Producción). No toca el stock. */
@@ -244,4 +259,4 @@ $("ingresos-historial").addEventListener("click", (e) => {
 
 compartido.registrarIngreso = registrarIngreso;
 
-export { cargarIngresosEnModal, ingresosParaGuardar, registrarIngreso, ultimoIngreso, fmtCorta, hoyLima };
+export { cargarIngresosEnModal, ingresosCambios, ingresosParaGuardar, registrarIngreso, ultimoIngreso, fmtCorta, hoyLima };

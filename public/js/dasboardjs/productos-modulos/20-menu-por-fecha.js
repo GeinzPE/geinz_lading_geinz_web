@@ -3,8 +3,10 @@
 // porciones son su `stock`, así que las ventas (pedidos, mesas, tienda) las
 // descuentan solas como cualquier stock. Los platos sin fecha se ven todos los días.
 // No hace lecturas extra: trabaja con los productos que la categoría ya cargó.
-import { updateDoc, doc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { categoriasRef, productosRef } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
+import { updateDoc, doc, increment, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { db } from "../../db/db.js";
+import { escribirEnTx, filasPorDiferencia } from "../../sesion/libro_stock.js";
+import { categoriasRef, localidad, productosRef, tiendaId } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { askConfirm } from "./05-codigo-numerico-escaner.js";
 import { eliminarProducto } from "./11-c-mayusculas-minusculas-a-toda-la-catego.js";
@@ -250,10 +252,29 @@ function marcarCardMenu(card, categoriaId, productoId, data) {
     e.stopPropagation();
     if (b.disabled) return;
     b.disabled = true;
-    const cambios = { stock: increment(-1) };
-    if (data.stock - 1 <= 0 && data.autoDesactivar) cambios.disponible = false;
     try {
-      await updateDoc(doc(productosRef(categoriaId), productoId), cambios);
+      const ref = doc(productosRef(categoriaId), productoId);
+      const ctx = { localidad, tiendaId };
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (typeof d.stock !== "number" || d.stock <= 0) return;
+        const cambios = { stock: d.stock - 1 };
+        if (cambios.stock <= 0 && d.autoDesactivar) cambios.disponible = false;
+        tx.update(ref, cambios);
+        escribirEnTx(
+          tx,
+          ctx,
+          filasPorDiferencia(ctx, d, { ...d, ...cambios }, {
+            tipo: "porcion_menu",
+            productoId,
+            categoriaId,
+            producto: d.nombre,
+            motivo: "Vendida fuera del sistema (−1 porción)",
+          }),
+        );
+      });
     } catch (err) {
       console.error(err);
       b.disabled = false;

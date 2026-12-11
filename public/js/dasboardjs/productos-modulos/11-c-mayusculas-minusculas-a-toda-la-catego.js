@@ -7,7 +7,10 @@ import {
   setDoc,
   serverTimestamp,
   deleteDoc,
+  getDoc,
+  runTransaction,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { agregarABatch, armarFila, escribirEnTx, registrarFilas } from "../../sesion/libro_stock.js";
 import { db, storage } from "../../db/db.js";
 import {
   deleteObject,
@@ -19,11 +22,13 @@ import {
   OPC_PRODUCTO,
   PLAN_PRODUCTOS,
   aplicarTextosPorCategoria,
+  localidad,
   productosRef,
   storagePathProducto,
   subirImagenComprimida,
   subirImagenConThumb,
   tabInicialProducto,
+  tiendaId,
 } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { calcReceta, numR } from "./02-super-avanzado-receta-con-insumos.js";
 import {
@@ -73,12 +78,26 @@ import {
   subirImagenesOpciones,
 } from "./15-carta-digital-solo-comida-y-restaurantes.js";
 import { ico } from "./00-iconos.js";
-import { cargarIngresosEnModal, ingresosParaGuardar } from "./19-ingresos-inventario.js";
+import { cargarIngresosEnModal, ingresosCambios, ingresosParaGuardar } from "./19-ingresos-inventario.js";
 import { menuParaGuardar, prepararModalMenu } from "./20-menu-por-fecha.js";
 import { cargarCierresEnModal, cierresParaGuardar, prepararVentas } from "./22-ventas-trabajador-y-stock-final.js";
 import { cargarProduccionesEnModal, produccionesParaGuardar } from "./21-produccion-historial.js";
-import { cargarDanadosEnModal, danadosParaGuardar } from "./22-danados-inventario.js";
+import { cargarDanadosEnModal, danadosCambios, danadosParaGuardar } from "./22-danados-inventario.js";
 /* ============ C) MAYÚSCULAS / minúsculas A TODA LA CATEGORÍA ============ */
+// Clave «Grupo · Opción» con los nombres tal como estaban en el formulario (antes de aplicar mayúsculas),
+// para comparar el stock de cada variante con lo que había al abrir y con lo que hay ahora en la base.
+const claveOpcion = new WeakMap();
+
+function avisarConflicto(lista) {
+  const v = (n) => (n === null || n === undefined ? "sin control" : n);
+  toast(
+    `Mientras editabas, cambió en la base: ${lista
+      .map((c) => `${c.etiqueta} (de ${v(c.abierto)} a ${v(c.actual)})`)
+      .join("; ")}. No se guardó para no pisar ese cambio. Cierra el producto, ábrelo de nuevo y repite lo que cambiaste.`,
+    "error",
+  );
+}
+
 let casoMasivoCatId = null;
 
 const casoMasivoAplicar = { nombre: true, descripcion: true, variantes: true };
@@ -372,6 +391,16 @@ function abrirModalEditarProducto(
   cargarCierresEnModal(data.cierresStock, data.stock);
   prepararVentas();
   cargarDanadosEnModal(data.danados);
+  // Foto de cómo estaba el stock al abrir: al guardar solo se escribe lo que el usuario cambió de verdad
+  compartido.abierto = {
+    stock: typeof data.stock === "number" ? data.stock : null,
+    produccion: typeof data.produccion === "number" ? data.produccion : null,
+    opciones: new Map(
+      (data.condiciones || []).flatMap((c) =>
+        (c.opciones || []).map((o) => [`${c.nombre} · ${o.nombre}`, typeof o.stock === "number" ? o.stock : null]),
+      ),
+    ),
+  };
   document.getElementById("input-prod-auto-desactivar").checked =
     !!data.autoDesactivar;
   prepararModalMenu(categoriaId, data);
@@ -471,6 +500,7 @@ document
     const disponibleHasta =
       document.getElementById("input-prod-horario-hasta").value || null;
 
+    const disponibleForm = disponible;
     // Solo se apaga si no queda nada ni en stock ni en producción
     if (autoDesactivar && stock === 0 && !produccion) disponible = false;
     if (!nombre || isNaN(precio))
@@ -516,6 +546,7 @@ document
                     : o.receta
                   : null,
               };
+              claveOpcion.set(obj, `${c.nombre} · ${o.nombre}`);
               if (o.archivo) pendientesImg.push({ ref: obj, file: o.archivo });
               return obj;
             }),
@@ -671,6 +702,96 @@ document
           compartido.productoEditandoId,
         );
 
+        /* ── Protección contra datos viejos + libro de movimientos ──
+           Solo se escribe lo que el usuario cambió de verdad. Si no tocó el stock, se conserva el real
+           (las ventas hechas mientras tenía el producto abierto no se pierden). Si lo tocó y además el stock
+           cambió en la base mientras editaba, NO se pisa: se avisa. */
+        const ab = compartido.abierto || null;
+        const ctxLibro = { localidad, tiendaId };
+        const resolverStock = (actual) => {
+          const conflictos = [];
+          const num = (v) => (typeof v === "number" ? v : null);
+          const resolver = (form, abierto, act, etiqueta) => {
+            if (!ab) return form;
+            if (form === abierto) return act;
+            if (act !== abierto) {
+              conflictos.push({ etiqueta, abierto, actual: act });
+              return act;
+            }
+            return form;
+          };
+          const stockActual = num(actual.stock);
+          const prodActual = num(actual.produccion);
+          const stockFinal = resolver(stock, ab ? ab.stock : null, stockActual, "Stock");
+          const produccionFinal = resolver(produccion, ab ? ab.produccion : null, prodActual, "En producción");
+          const actualOps = new Map();
+          (actual.condiciones || []).forEach((c) =>
+            (c.opciones || []).forEach((o) => actualOps.set(`${c.nombre} · ${o.nombre}`, num(o.stock))),
+          );
+          const cambiosOps = [];
+          const condFinal = condiciones.map((c) => ({
+            ...c,
+            opciones: c.opciones.map((o) => {
+              const k = claveOpcion.get(o);
+              if (!ab || !k || !ab.opciones.has(k) || !actualOps.has(k)) return o;
+              const fin = resolver(o.stock, ab.opciones.get(k), actualOps.get(k), `Stock de «${k}»`);
+              if (fin !== actualOps.get(k)) cambiosOps.push({ k, antes: actualOps.get(k), despues: fin });
+              return fin === o.stock ? o : { ...o, stock: fin };
+            }),
+          }));
+          const disponibleFinal =
+            autoDesactivar && stockFinal === 0 && !produccionFinal ? false : disponibleForm;
+
+          // Filas del libro: cada ingreso / dañado / corrección, encadenando stock antes → después
+          const meta = {
+            productoId: compartido.productoEditandoId,
+            categoriaId: compartido.productoEditandoCategoriaId,
+            producto: nombre,
+            categoria: categoriasLista.get(compartido.productoEditandoCategoriaId) || null,
+          };
+          const filas = [];
+          let corriente = stockActual;
+          const evento = (tipo, delta, cantidad, motivo) => {
+            if (corriente !== null && stockFinal !== null) {
+              filas.push(armarFila(ctxLibro, { ...meta, tipo, antes: corriente, despues: corriente + delta, cantidad, motivo }));
+              corriente += delta;
+            } else {
+              filas.push(armarFila(ctxLibro, { ...meta, tipo, cantidad, motivo }));
+            }
+          };
+          const ic = ingresosCambios();
+          const dc = danadosCambios();
+          ic.nuevos.forEach((i) =>
+            evento("ingreso", +i.cantidad, i.cantidad, [i.nota, i.vence ? `vence ${i.vence}` : ""].filter(Boolean).join(" · ") || "Ingreso registrado"),
+          );
+          ic.quitados.forEach((i) => evento("ingreso_quitado", -i.cantidad, i.cantidad, `Se quitó el ingreso de ${i.cantidad} del ${i.fecha}`));
+          ic.editados.forEach(({ antes, despues }) =>
+            evento("ingreso_editado", despues.cantidad - antes.cantidad, despues.cantidad, `Ingreso del ${antes.fecha}: de ${antes.cantidad} a ${despues.cantidad}`),
+          );
+          dc.nuevos.forEach((r) => evento("danado", -r.cantidad, r.cantidad, r.motivo || "Producto dañado"));
+          dc.quitados.forEach((r) => evento("danado_quitado", +r.cantidad, r.cantidad, `Se quitó el registro de ${r.cantidad} dañados del ${r.fecha}`));
+          dc.editados.forEach(({ antes, despues }) =>
+            evento("danado_editado", -(despues.cantidad - antes.cantidad), despues.cantidad, `Dañados del ${antes.fecha}: de ${antes.cantidad} a ${despues.cantidad}`),
+          );
+          if (stockFinal !== corriente)
+            filas.push(armarFila(ctxLibro, { ...meta, tipo: "ajuste_manual", antes: corriente, despues: stockFinal, motivo: "Cambio hecho al guardar el producto" }));
+          if (produccionFinal !== prodActual)
+            filas.push(armarFila(ctxLibro, { ...meta, tipo: "produccion", opcion: "En producción", antes: prodActual, despues: produccionFinal, motivo: "Cambio hecho al guardar el producto" }));
+          cambiosOps.forEach(({ k, antes, despues }) =>
+            filas.push(armarFila(ctxLibro, { ...meta, tipo: "ajuste_manual", opcion: k, antes, despues, motivo: "Cambio hecho al guardar el producto" })),
+          );
+          return { conflictos, stockFinal, produccionFinal, disponibleFinal, condFinal, filas };
+        };
+        // Revisión previa (antes de tocar fotos en Storage): si hay conflicto, no se hace nada
+        const previo = await getDoc(docRef);
+        if (previo.exists()) {
+          const r0 = resolverStock(previo.data());
+          if (r0.conflictos.length) {
+            avisarConflicto(r0.conflictos);
+            return;
+          }
+        }
+
         const conservadas = compartido.imagenesSeleccionadas.filter(
           (item) => item && !(item instanceof File),
         );
@@ -696,16 +817,21 @@ document
           subidas.push({ url, thumb, path });
         }
         enlazarImagenesNuevasAOpciones(pendientesImg, nuevas, subidas);
-        await updateDoc(docRef, {
+        const res = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(docRef);
+          if (!snap.exists()) throw new Error("El producto ya no existe.");
+          const r = resolverStock(snap.data());
+          if (r.conflictos.length) throw { conflicto: r.conflictos };
+          tx.update(docRef, {
           nombre,
           descripcion,
           precio,
           pack,
-          disponible,
-          condiciones,
+          disponible: r.disponibleFinal,
+          condiciones: r.condFinal,
           caso: compartido.casoProducto,
-          stock,
-          produccion,
+          stock: r.stockFinal,
+          produccion: r.produccionFinal,
           autoDesactivar,
           agotadoHoy,
           unidadMedida,
@@ -721,6 +847,9 @@ document
           receta: recetaGuardar,
           costo_unitario: costoUnitarioGuardar,
           ...extraIngresos,
+          });
+          escribirEnTx(tx, ctxLibro, r.filas);
+          return r;
         });
         await sincronizarProductoEnCarritoPerfil(
           compartido.productoEditandoId,
@@ -729,11 +858,11 @@ document
             nombre,
             descripcion,
             precio,
-            disponible,
-            condiciones,
+            disponible: res.disponibleFinal,
+            condiciones: res.condFinal,
             caso: compartido.casoProducto,
-            stock,
-            produccion,
+            stock: res.stockFinal,
+            produccion: res.produccionFinal,
             descuento,
             sugerencias,
             imagenes: [...conservadas, ...subidas],
@@ -789,6 +918,21 @@ document
           costo_unitario: costoUnitarioGuardar,
           ...extraIngresos,
         });
+        if (typeof stock === "number") {
+          const ctxN = { localidad, tiendaId };
+          await registrarFilas(ctxN, [
+            armarFila(ctxN, {
+              tipo: "producto_creado",
+              productoId: codigoFinal,
+              categoriaId: compartido.categoriaActivaParaProducto,
+              categoria: categoriasLista.get(compartido.categoriaActivaParaProducto) || null,
+              producto: nombre,
+              antes: 0,
+              despues: stock,
+              motivo: "Stock inicial al crear el producto",
+            }),
+          ]);
+        }
         const archivos = compartido.imagenesSeleccionadas.filter(Boolean);
         const imagenes = [];
         for (const file of archivos) {
@@ -811,6 +955,10 @@ document
 
       closeOverlay("overlay-producto");
     } catch (err) {
+      if (err?.conflicto) {
+        avisarConflicto(err.conflicto);
+        return;
+      }
       console.error(err);
       toast("No se pudo guardar el producto.", "error");
     } finally {
@@ -827,7 +975,32 @@ async function eliminarProducto(categoriaId, productoId, nombre, imagenes) {
       deleteObject(storageRef(storage, img.path)).catch(() => {}),
     ),
   );
-  await deleteDoc(doc(productosRef(categoriaId), productoId));
+  // El libro guarda cuánto stock tenía al borrarlo (el borrado y la fila van juntos)
+  const refProd = doc(productosRef(categoriaId), productoId);
+  const batch = writeBatch(db);
+  try {
+    const previo = await getDoc(refProd);
+    const d = previo.exists() ? previo.data() : null;
+    if (d && (typeof d.stock === "number" || d.condiciones?.length)) {
+      const ctxE = { localidad, tiendaId };
+      agregarABatch(batch, ctxE, [
+        armarFila(ctxE, {
+          tipo: "producto_eliminado",
+          productoId,
+          categoriaId,
+          categoria: categoriasLista.get(categoriaId) || null,
+          producto: d.nombre || nombre,
+          antes: typeof d.stock === "number" ? d.stock : null,
+          despues: typeof d.stock === "number" ? 0 : null,
+          motivo: "Se eliminó el producto",
+        }),
+      ]);
+    }
+  } catch (e) {
+    console.error("[libro_stock] no se pudo leer el stock antes de borrar:", e);
+  }
+  batch.delete(refProd);
+  await batch.commit();
   await quitarProductoDeCarritoPerfilSiExiste(productoId);
   toast(`"${nombre}" eliminado.`);
 }

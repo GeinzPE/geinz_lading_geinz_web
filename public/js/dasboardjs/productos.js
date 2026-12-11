@@ -31,3 +31,5 @@ import "./productos-modulos/21-produccion-historial.js";
 import "./productos-modulos/22-ventas-trabajador-y-stock-final.js";
 import "./productos-modulos/22-danados-inventario.js";
 import "./productos-modulos/23-historial-inventario.js";
+import "./productos-modulos/24-cambios-sin-guardar.js";
+import "./productos-modulos/25-libro-stock-producto.js";

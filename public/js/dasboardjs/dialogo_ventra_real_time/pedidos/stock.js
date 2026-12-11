@@ -3,97 +3,160 @@ import { tiendaSubDoc } from "../../../rutas/rutas.js";
 import { APP } from "../nucleo/estado.js";
 import { entradasDeOpcion } from "../nucleo/utilidades.js";
 import { runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { escribirEnTx, filasPorDiferencia } from "../../../sesion/libro_stock.js";
 
-/* ══════════════ Descuento de stock al entregar un pedido ══════════════
-   Se descuenta SOLO la primera vez que el pedido llega a "entregado".
-   - Si el producto tiene stock = null (sin control de stock), no se toca.
-   - Si el pedido se rechaza, se reabre o se reactiva, NO se restaura el stock:
-     el descuento es definitivo.
-   - Usa runTransaction para que sea seguro aunque lleguen varios pedidos a la vez. */
-export async function descontarStockPedido(pedido) {
+/* ══════════════ Descuento y devolución de stock de un pedido ══════════════
+   TODO el pedido se mueve en UNA sola transacción, junto con la marca del pedido
+   (stock_descontado / stock_devuelto) y las filas del libro de stock. Por eso:
+   - Si dos dispositivos intentan descontar el mismo pedido, solo el primero lo hace.
+   - Si algo falla a la mitad, no queda nada a medias ni el pedido marcado sin haber descontado.
+   - Cada movimiento queda en el libro de stock (quién, cuándo, de cuánto a cuánto).
+   - Si el producto tiene stock = null (sin control), no se toca.
+   Si el pedido pasa a rechazado/cancelado DESPUÉS de haber descontado, el stock se devuelve
+   (una sola vez). Si se reactiva, se vuelve a descontar. */
+
+/**
+ * opts.pedidoRef : documento del pedido (activa la marca atómica y evita dobles movimientos).
+ * opts.lanzar    : si es true, un error se propaga (para que el llamador no marque nada).
+ *                  Por defecto se registra en consola y se devuelve [] (como antes).
+ * opts.motivo    : texto para el libro cuando se devuelve.
+ */
+async function moverStockPedido(pedido, signo, opts = {}) {
   const productos = Array.isArray(pedido.productos) ? pedido.productos : [];
   const agotados = [];
+  const ctx = { localidad: APP.localidad, tiendaId: APP.tiendaId };
+  const pedidoId = opts.pedidoRef?.id || pedido.id || pedido.pedidoId || pedido.codigo || null;
 
-  for (const it of productos) {
-    if (!it.id || !it.categoria) continue;
-    const cantidad = Number(it.cantidad) || 0;
-    if (cantidad <= 0) continue;
-    if (it.esPromo) continue; // las promos no tienen doc de stock
-    const prodRef = tiendaSubDoc(
-      APP.localidad,
-      "tiendas",
-      APP.tiendaId,
-      "productos",
-      it.categoria,
-      it.categoria,
-      it.id,
-    );
+  const lineas = productos.filter(
+    (it) => it.id && it.categoria && !it.esPromo && (Number(it.cantidad) || 0) > 0,
+  );
+  const refs = new Map();
+  lineas.forEach((it) => {
+    const k = `${it.categoria}/${it.id}`;
+    if (!refs.has(k))
+      refs.set(
+        k,
+        tiendaSubDoc(APP.localidad, "tiendas", APP.tiendaId, "productos", it.categoria, it.categoria, it.id),
+      );
+  });
 
-    try {
-      await runTransaction(db, async (tx) => {
-        const snap = await tx.get(prodRef);
-        if (!snap.exists()) return;
-        const data = snap.data();
-        const updates = {};
-        let agotadoDeEsteItem = null; // ← solo UNA notificación por línea de pedido
+  try {
+    await runTransaction(db, async (tx) => {
+      agotados.length = 0; // por si la transacción se reintenta
 
-        // 1) Variante específica (si el pedido trae opciones elegidas)
-        // 1) Variantes (soporta texto, varias opciones y opciones con cantidad)
+      // 1) Lecturas (todas antes de escribir)
+      if (opts.pedidoRef) {
+        const sp = await tx.get(opts.pedidoRef);
+        const pd = sp.exists() ? sp.data() : {};
+        if (signo < 0 && pd.stock_descontado === true && pd.stock_devuelto !== true) return; // ya se descontó
+        if (signo > 0 && (pd.stock_descontado !== true || pd.stock_devuelto === true)) return; // nada que devolver
+      }
+      const docs = new Map();
+      for (const [k, ref] of refs) {
+        const s = await tx.get(ref);
+        if (!s.exists()) continue;
+        const antes = s.data();
+        const ahora = {
+          ...antes,
+          condiciones: Array.isArray(antes.condiciones)
+            ? antes.condiciones.map((c) => ({ ...c, opciones: (c.opciones || []).map((o) => ({ ...o })) }))
+            : antes.condiciones,
+        };
+        docs.set(k, { ref, antes, ahora, tocoCond: false });
+      }
+
+      // 2) Cálculo (en memoria; varias líneas del mismo producto se acumulan)
+      for (const it of lineas) {
+        const d = docs.get(`${it.categoria}/${it.id}`);
+        if (!d) continue;
+        const cantidad = Number(it.cantidad) || 0;
+        let agotadoItem = null;
+
         const seleccion = it.opciones || null;
         if (
           seleccion &&
           typeof seleccion === "object" &&
-          Array.isArray(data.condiciones) &&
-          data.condiciones.length
+          Array.isArray(d.ahora.condiciones) &&
+          d.ahora.condiciones.length
         ) {
-          updates.condiciones = data.condiciones.map((cond) => {
+          d.ahora.condiciones.forEach((cond) => {
             const elegidas = entradasDeOpcion(seleccion[cond.nombre]);
-            if (!elegidas.length) return cond;
-            return {
-              ...cond,
-              opciones: (cond.opciones || []).map((op) => {
-                const hit = elegidas.find(([n]) => n === op.nombre);
-                if (!hit || typeof op.stock !== "number") return op;
-                const nuevoStockOp = Math.max(0, op.stock - hit[1] * cantidad);
-                if (nuevoStockOp <= 0 && op.stock > 0 && !agotadoDeEsteItem) {
-                  agotadoDeEsteItem = {
-                    nombre: `${data.nombre || it.nombre} (${op.nombre})`,
-                    tipo: "variante",
-                  };
-                }
-                return {
-                  ...op,
-                  stock: nuevoStockOp,
-                  activo: nuevoStockOp > 0 ? op.activo : false,
-                };
-              }),
-            };
+            if (!elegidas.length) return;
+            (cond.opciones || []).forEach((op) => {
+              const hit = elegidas.find(([n]) => n === op.nombre);
+              if (!hit || typeof op.stock !== "number") return;
+              const mov = hit[1] * cantidad;
+              d.tocoCond = true;
+              if (signo < 0) {
+                const nuevo = Math.max(0, op.stock - mov);
+                if (nuevo <= 0 && op.stock > 0 && !agotadoItem)
+                  agotadoItem = { nombre: `${d.ahora.nombre || it.nombre} (${op.nombre})`, tipo: "variante" };
+                op.stock = nuevo;
+                if (nuevo <= 0) op.activo = false;
+              } else {
+                const nuevo = op.stock + mov;
+                if (op.stock <= 0 && nuevo > 0) op.activo = true;
+                op.stock = nuevo;
+              }
+            });
           });
         }
 
-        // 2) Stock general del producto (solo notifica si la variante no lo hizo ya)
-        if (typeof data.stock === "number") {
-          const nuevoStock = Math.max(0, data.stock - cantidad);
-          updates.stock = nuevoStock;
-          if (data.autoDesactivar && nuevoStock <= 0)
-            updates.disponible = false;
-          if (nuevoStock <= 0 && data.stock > 0 && !agotadoDeEsteItem) {
-            agotadoDeEsteItem = {
-              nombre: data.nombre || it.nombre,
-              tipo: "producto",
-            };
+        if (typeof d.ahora.stock === "number") {
+          if (signo < 0) {
+            const nuevo = Math.max(0, d.ahora.stock - cantidad);
+            if (d.ahora.autoDesactivar && nuevo <= 0) d.ahora.disponible = false;
+            if (nuevo <= 0 && d.ahora.stock > 0 && !agotadoItem)
+              agotadoItem = { nombre: d.ahora.nombre || it.nombre, tipo: "producto" };
+            d.ahora.stock = nuevo;
+          } else {
+            const nuevo = d.ahora.stock + cantidad;
+            if (d.ahora.stock <= 0 && d.ahora.autoDesactivar && nuevo > 0) d.ahora.disponible = true;
+            d.ahora.stock = nuevo;
           }
         }
+        if (agotadoItem) agotados.push(agotadoItem);
+      }
 
-        if (agotadoDeEsteItem) agotados.push(agotadoDeEsteItem);
-        if (Object.keys(updates).length) tx.update(prodRef, updates);
-      });
-    } catch (err) {
-      console.error(
-        `No se pudo descontar stock de "${it.nombre || it.id}":`,
-        err,
-      );
-    }
+      // 3) Escrituras: productos, marca del pedido y libro de stock
+      for (const [k, d] of docs) {
+        const cambios = {};
+        if (typeof d.antes.stock === "number") cambios.stock = d.ahora.stock;
+        if (d.tocoCond) cambios.condiciones = d.ahora.condiciones;
+        if (d.ahora.disponible !== d.antes.disponible) cambios.disponible = d.ahora.disponible;
+        if (!Object.keys(cambios).length) continue;
+        tx.update(d.ref, cambios);
+        const categoriaId = k.split("/")[0];
+        const productoId = k.split("/").slice(1).join("/");
+        escribirEnTx(
+          tx,
+          ctx,
+          filasPorDiferencia(ctx, d.antes, d.ahora, {
+            tipo: signo < 0 ? "venta" : "anulacion",
+            productoId,
+            categoriaId,
+            producto: d.ahora.nombre,
+            ref: pedidoId,
+            motivo:
+              signo < 0
+                ? "Pedido (se descuenta al aceptar o entregar)"
+                : opts.motivo || "Pedido rechazado o anulado: vuelve al stock",
+          }),
+        );
+      }
+      if (opts.pedidoRef)
+        tx.update(
+          opts.pedidoRef,
+          signo < 0 ? { stock_descontado: true, stock_devuelto: false } : { stock_devuelto: true },
+        );
+    });
+  } catch (err) {
+    console.error(`No se pudo ${signo < 0 ? "descontar" : "devolver"} el stock del pedido:`, err);
+    if (opts.lanzar) throw err;
+    return [];
   }
-  return agotados;
+  return signo < 0 ? agotados : [];
 }
+
+export const descontarStockPedido = (pedido, opts) => moverStockPedido(pedido, -1, opts);
+export const devolverStockPedido = (pedido, opts) => moverStockPedido(pedido, 1, opts);

@@ -36,6 +36,7 @@ import {
   updateDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { armarFila, registrarFilas } from "../sesion/libro_stock.js";
 import {
   ref as storageRef,
   uploadBytes,
@@ -437,6 +438,22 @@ async function ejecutarImportacion(
         createdAt: serverTimestamp(),
       });
 
+      if (typeof stock === "number") {
+        const ctxI = { localidad: sessionStorage.getItem("localidad"), tiendaId: sessionStorage.getItem("tiendaId") };
+        if (ctxI.localidad && ctxI.tiendaId)
+          await registrarFilas(ctxI, [
+            armarFila(ctxI, {
+              tipo: "importacion",
+              productoId: nuevoRef.id,
+              categoriaId: nombreCategoria,
+              categoria: nombreCategoria,
+              producto: reg.nombre.trim(),
+              antes: 0,
+              despues: stock,
+              motivo: "Stock inicial al importar productos",
+            }),
+          ]);
+      }
       const imgs = (reg.imagenes || []).filter(Boolean).slice(0, 3);
       if (imgs.length) {
         const subidas = [];

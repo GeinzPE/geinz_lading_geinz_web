@@ -1,3 +1,4 @@
+import { escribirEnTx, filasPorDiferencia } from "../sesion/libro_stock.js";
 import {
   query,
   where,
@@ -67,6 +68,16 @@ const puedeTocar = (p, permiso) =>
   (p.estado || "").toLowerCase() === "entregado" &&
   esMia(p) &&
   tienePermiso(permiso);
+
+// Anular: además de la venta directa, vale para el retiro del dueño y para delivery / recojo ya entregados.
+// (Editar productos sigue solo en venta directa: en delivery un cambio movería el cobro del envío.)
+const TIPOS_ANULABLES = ["Venta directa", "Consumo del dueño", "Delivery", "Recojo en punto", "Recojo en local"];
+const puedeAnular = (p) =>
+  !p.esMesa &&
+  TIPOS_ANULABLES.includes(p.cliente?.tipo_entrega) &&
+  (p.estado || "").toLowerCase() === "entregado" &&
+  esMia(p) &&
+  tienePermiso("ventas_anular");
 
 // Si NO es admin, deja solo lo necesario para cuadrar la caja
 function vistaCajero() {
@@ -1893,7 +1904,7 @@ const quien = () => ({
 
 function botonesEdicion(p) {
   const ed = puedeTocar(p, "ventas_editar");
-  const an = puedeTocar(p, "ventas_anular");
+  const an = puedeAnular(p);
   const hist = cambiosHtml(p);
   if (!ed && !an) return hist;
   return `${hist}
@@ -1988,7 +1999,7 @@ $id("modalContent")?.addEventListener("click", (e) => {
 });
 
 // delta > 0 devuelve stock; delta < 0 lo descuenta
-async function ajustarStock(lineas) {
+async function ajustarStock(lineas, meta = {}) {
   for (const { it, delta } of lineas) {
     if (!delta || !it.id || !it.categoria || it.esPromo || it.esAdicional)
       continue;
@@ -2024,7 +2035,23 @@ async function ajustarStock(lineas) {
             }),
           }));
         }
-        if (Object.keys(up).length) tx.update(ref, up);
+        if (Object.keys(up).length) {
+          tx.update(ref, up);
+          // Libro de movimientos (misma transacción)
+          const ctxLibro = { localidad, tiendaId };
+          escribirEnTx(
+            tx,
+            ctxLibro,
+            filasPorDiferencia(ctxLibro, d, { ...d, ...up }, {
+              tipo: meta.tipo || "edicion_venta",
+              productoId: it.id,
+              categoriaId: it.categoria,
+              producto: it.nombre,
+              ref: meta.ref || null,
+              motivo: meta.motivo || null,
+            }),
+          );
+        }
       });
     } catch (err) {
       console.warn("No se pudo ajustar el stock de", it.nombre, err);
@@ -2082,6 +2109,7 @@ async function guardarEdicion() {
             (Number(originales[i]?.cantidad) || 0) -
             (Math.round(Number(it.cantidad)) || 0),
         })),
+        { tipo: "edicion_venta", ref: id, motivo },
       );
     }
     Object.assign(p, {
@@ -2103,7 +2131,7 @@ async function guardarEdicion() {
 
 async function anularVenta(id) {
   const p = pedidosRaw.find((x) => x.id === id);
-  if (!p || !puedeTocar(p, "ventas_anular"))
+  if (!p || !puedeAnular(p))
     return showToast("No tienes permiso para anular esta venta");
   const motivo = (
     window.prompt(
@@ -2122,15 +2150,23 @@ async function anularVenta(id) {
     productos_antes: p.productos || [],
   };
   try {
-    await updateDoc(refPedido(id), {
-      estado: "anulado",
-      anulada: true,
-      anulada_motivo: motivo,
-      anulada_por: quien(),
-      anulada_en: Date.now(),
-      anulada_stock_devuelto: devolver, // para el mini historial del producto
-      historial_cambios: arrayUnion(registro),
-      actualizado: serverTimestamp(),
+    // La anulación se "reclama" en una transacción: si otra persona ya la anuló, esta no hace nada
+    // (así el stock no se devuelve dos veces).
+    const refAnular = refPedido(id);
+    await runTransaction(refAnular.firestore, async (tx) => {
+      const s = await tx.get(refAnular);
+      const d = s.exists() ? s.data() : {};
+      if (d.anulada === true || (d.estado || "").toLowerCase() === "anulado") throw new Error("YA_ANULADA");
+      tx.update(refAnular, {
+        estado: "anulado",
+        anulada: true,
+        anulada_motivo: motivo,
+        anulada_por: quien(),
+        anulada_en: Date.now(),
+        anulada_stock_devuelto: devolver, // para el mini historial del producto
+        historial_cambios: arrayUnion(registro),
+        actualizado: serverTimestamp(),
+      });
     });
     if (devolver)
       await ajustarStock(
@@ -2138,6 +2174,7 @@ async function anularVenta(id) {
           it,
           delta: Number(it.cantidad) || 0,
         })),
+        { tipo: "anulacion", ref: id, motivo },
       );
     Object.assign(p, {
       estado: "anulado",
@@ -2149,6 +2186,7 @@ async function anularVenta(id) {
     openModal(id);
     showToast("Venta anulada");
   } catch (e) {
+    if (e?.message === "YA_ANULADA") return showToast("Esta venta ya fue anulada por otra persona");
     console.error(e);
     showToast("No se pudo anular la venta");
   }

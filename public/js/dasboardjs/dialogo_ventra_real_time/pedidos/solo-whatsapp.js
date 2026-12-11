@@ -329,17 +329,20 @@ async function resolverPedido(id, entregar) {
     // Descuenta el stock (la transacción de arriba garantiza que esto corre una sola vez por pedido)
     if (entregar) {
       try {
-        await descontarStockPedido({
-          productos: (p.items || []).map((it) => ({
-            id: it.id || null,
-            categoria: it.categoria || null,
-            nombre: it.nombre || "",
-            cantidad: Number(it.cantidad) || 0,
-            opciones: it.seleccion || null,
-            esPromo: it.esPromo === true,
-          })),
-        });
-        await updateDoc(pedRef, { stock_descontado: true });
+        await descontarStockPedido(
+          {
+            id: pedRef.id,
+            productos: (p.items || []).map((it) => ({
+              id: it.id || null,
+              categoria: it.categoria || null,
+              nombre: it.nombre || "",
+              cantidad: Number(it.cantidad) || 0,
+              opciones: it.seleccion || null,
+              esPromo: it.esPromo === true,
+            })),
+          },
+          { pedidoRef: pedRef, lanzar: true },
+        );
       } catch (err) {
         console.warn("No se pudo descontar el stock del pedido WhatsApp:", err);
       }

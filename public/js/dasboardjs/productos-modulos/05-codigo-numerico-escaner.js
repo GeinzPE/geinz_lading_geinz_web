@@ -350,6 +350,17 @@ function closeOverlay(id) {
   cerrarAnimado(ov, hoja);
 }
 
+/* ---- Cierres que hace el USUARIO (botón ✕, tocar afuera, arrastrar hacia abajo) ----
+   Un módulo puede registrar un «guardia» por diálogo: si hay cambios sin guardar, muestra un aviso y
+   devuelve true (el diálogo NO se cierra). Los cierres por código (después de guardar) no pasan por aquí. */
+const guardiasCierre = {};
+function cierreDelUsuario(id) {
+  const g = guardiasCierre[id];
+  if (g && g()) return false;
+  closeOverlay(id);
+  return true;
+}
+
 /* ---- Arrastrar la hoja hacia abajo para cerrar (móvil) ---- */
 function activarArrastreHoja(ov) {
   const hoja = hojaDe(ov);
@@ -419,7 +430,8 @@ function activarArrastreHoja(ov) {
     huboArrastre = true;
     setTimeout(() => (huboArrastre = false), 60);
     const d = Math.max(0, dy);
-    if (d > hoja.offsetHeight * 0.28 || (vy > 0.5 && d > 24)) {
+    const quiereCerrar = d > hoja.offsetHeight * 0.28 || (vy > 0.5 && d > 24);
+    if (quiereCerrar && !guardiasCierre[ov.id]?.()) {
       cerrarAnimado(ov, hoja);
     } else {
       // vuelve a su lugar con un rebote suave
@@ -536,12 +548,12 @@ document.addEventListener("click", (e) => {
   animarSeccion(d, !(d.open && !d.classList.contains("pm-cerrando")));
 });
 document.querySelectorAll("[data-close]").forEach((btn) => {
-  btn.addEventListener("click", () => closeOverlay(btn.dataset.close));
+  btn.addEventListener("click", () => cierreDelUsuario(btn.dataset.close));
 });
 
 document.querySelectorAll(".overlay").forEach((ov) => {
   ov.addEventListener("click", (e) => {
-    if (e.target === ov) closeOverlay(ov.id);
+    if (e.target === ov) cierreDelUsuario(ov.id);
   });
 });
 
@@ -858,4 +870,4 @@ menuAcciones.addEventListener("click", (e) => {
   if (e.target.closest(".panel-actions-item")) cerrarMenuAcciones();
 });
 
-export { STOCK_BAJO_UMBRAL, activarTabProducto, askConfirm, buscarProductoPorCodigo, categoriasLista, closeOverlay, filtroEstadoActual, generarCodigoNumerico, inputCodigo, llenarSelectCategorias, loadedImageUrls, manejarCodigoEscaneado, openOverlay, quitarSkeletonInicial, soloDigitos, updateSplashAndCheckDismiss };
+export { STOCK_BAJO_UMBRAL, guardiasCierre, activarTabProducto, askConfirm, buscarProductoPorCodigo, categoriasLista, closeOverlay, filtroEstadoActual, generarCodigoNumerico, inputCodigo, llenarSelectCategorias, loadedImageUrls, manejarCodigoEscaneado, openOverlay, quitarSkeletonInicial, soloDigitos, updateSplashAndCheckDismiss };

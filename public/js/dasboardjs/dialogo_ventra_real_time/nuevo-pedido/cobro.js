@@ -14,6 +14,7 @@ import {
   runTransaction,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { escribirEnTx, filasPorDiferencia } from "../../../sesion/libro_stock.js";
 
 export const NP_COBRO = {
   async verificarYDescontarStock(items, factor = 1) {
@@ -111,7 +112,23 @@ export const NP_COBRO = {
           }
           act.set(it.id, dn);
         }
-        for (const [id, dn] of act) tx.set(refs.get(id), dn, { merge: true });
+        const ctxLibro = { localidad: APP.localidad, tiendaId: APP.tiendaId };
+        for (const [id, dn] of act) {
+          tx.set(refs.get(id), dn, { merge: true });
+          // Libro de movimientos (misma transacción que cambia el stock)
+          const it0 = reales.find((x) => x.id === id);
+          escribirEnTx(
+            tx,
+            ctxLibro,
+            filasPorDiferencia(ctxLibro, snaps.get(id).data(), dn, {
+              tipo: factor === 1 ? "venta_mostrador" : "anulacion",
+              productoId: id,
+              categoriaId: it0?.categoria,
+              producto: it0?.nombre,
+              motivo: factor === 1 ? (this.esDueno() ? "Retiro del dueño" : "Venta en mostrador") : "Se devolvió el stock",
+            }),
+          );
+        }
       });
       return { ok: true, agotados };
     } catch (err) {

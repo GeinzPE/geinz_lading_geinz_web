@@ -2,8 +2,10 @@
 // Botón en el menú «Agregar» (arriba de «Importar productos»). Filtra por fechas y tipo,
 // y descarga Excel o PDF con el sello de Geinz.
 // Lee los campos `ingresos`, `danados` y `producciones` que cada producto ya guarda en su documento.
-import { getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { categoriasRef, productosRef } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
+import { getDocs, limit, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { tiendaSubCol } from "../../rutas/rutas.js";
+import { COLECCION_LIBRO, TIPOS_LIBRO } from "../../sesion/libro_stock.js";
+import { categoriasRef, localidad, productosRef, tiendaId } from "./01-rendimiento-css-anti-lag-y-anti-parpadeo.js";
 import { categoriasLista } from "./05-codigo-numerico-escaner.js";
 import { toast } from "./04-super-avanzado-costo-por-variante.js";
 import { hoyLima } from "./19-ingresos-inventario.js";
@@ -17,6 +19,7 @@ const TIPOS = {
   danado: { nombre: "Dañados", signo: "−", color: "#fca5a5" },
   produccion: { nombre: "Producción", signo: "+", color: "#a995ff" },
   panel: { nombre: "Panel de producción", signo: "", color: "#f0abfc" }, // lo que hace el personal desde la pantalla de Producción
+  libro: { nombre: "Libro de stock", signo: "", color: "#7dd3fc" }, // cada cambio de stock (no se puede borrar)
 };
 const uniP = (n) => `${n} ${Number(n) === 1 ? "unidad" : "unidades"}`;
 const difP = (m) => { const d = (Number(m.b) || 0) - (Number(m.a) || 0); return d > 0 ? `se sumaron ${uniP(d)}` : `se restaron ${uniP(-d)}`; };
@@ -110,6 +113,29 @@ async function leerTodo() {
       });
     }),
   );
+  // Libro de stock: ventas, ingresos, dañados, ajustes… con quién y de cuánto a cuánto (solo lectura)
+  try {
+    const sn = await getDocs(
+      query(tiendaSubCol(localidad, "tiendas", tiendaId, COLECCION_LIBRO), orderBy("fecha", "desc"), limit(1500)),
+    );
+    sn.forEach((d) => {
+      const r = d.data();
+      if (!r?.fecha) return;
+      const hayRango = r.antes !== null && r.antes !== undefined || r.despues !== null && r.despues !== undefined;
+      filas.push({
+        producto: r.producto || "Sin nombre",
+        categoria: r.categoria || "",
+        tipo: "libro",
+        fecha: r.fecha,
+        cantidad: typeof r.delta === "number" ? r.delta : Number(r.cantidad) || 0,
+        cambio: hayRango ? `${r.antes ?? "—"} → ${r.despues ?? "—"}` : "",
+        detalle: [TIPOS_LIBRO[r.tipo] || r.tipo, r.opcion, r.por?.nombre, r.hora, r.motivo].filter(Boolean).join(" · "),
+        creado: Number(r.creadoMs) || 0,
+      });
+    });
+  } catch (e) {
+    console.error("[libro_stock] no se pudo leer el libro:", e);
+  }
   return filas;
 }
 
@@ -161,7 +187,7 @@ function estilos() {
   .hi-in{background:#05040a;border:1px solid rgba(124,92,255,.25);color:#e9e3ff;border-radius:12px;padding:8px 11px;font-size:13px;outline:0;color-scheme:dark}
   .hi-in:focus{border-color:#7c5cff}
   .hi-lbl{font-size:11px;color:rgba(196,181,253,.55)}
-  .hi-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 22px 6px}
+  .hi-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:14px 22px 6px}
   .hi-card{border:1px solid rgba(124,92,255,.15);background:rgba(255,255,255,.03);border-radius:14px;padding:10px 12px}
   .hi-card small{display:block;font-size:11px;color:rgba(196,181,253,.6)}
   .hi-card b{font-size:20px;font-weight:800;font-family:ui-monospace,monospace}
@@ -193,7 +219,7 @@ function crearModal() {
   overlay.innerHTML = `
   <div class="hi-box" role="dialog" aria-modal="true" aria-labelledby="hi-tit">
     <div class="hi-head"><h3 id="hi-tit">Historial de inventario</h3><button type="button" class="hi-x" data-hi-x aria-label="Cerrar">✕</button></div>
-    <p class="hi-sub">Ingresos, dañados y producción de todos tus productos, y lo que hace el personal desde la pantalla de Producción. Filtra por fechas y descarga el reporte.</p>
+    <p class="hi-sub">Ingresos, dañados y producción de todos tus productos, lo que hace el personal desde la pantalla de Producción y el libro de stock (cada venta, ajuste y cambio, que nadie puede borrar). Filtra por fechas y descarga el reporte.</p>
     <div class="hi-ctl">
       <div class="hi-row" id="hi-tipos">
         <button type="button" class="hi-chip on" data-tipo="todos">Todo</button>
@@ -201,6 +227,7 @@ function crearModal() {
         <button type="button" class="hi-chip" data-tipo="danado">Dañados</button>
         <button type="button" class="hi-chip" data-tipo="produccion">Producción</button>
         <button type="button" class="hi-chip" data-tipo="panel">Panel de producción</button>
+        <button type="button" class="hi-chip" data-tipo="libro">Libro de stock</button>
       </div>
       <div class="hi-row" id="hi-rangos">
         <button type="button" class="hi-chip on" data-r="todo">Todo el tiempo</button>
@@ -270,7 +297,8 @@ function pintar() {
   $("hi-sum").innerHTML = ["ingreso", "danado", "produccion"]
     .map((t) => `<div class="hi-card"><small>${TIPOS[t].nombre}</small><b style="color:${TIPOS[t].color}">${TIPOS[t].signo}${suma(l, t)}</b></div>`)
     .join("") +
-    `<div class="hi-card"><small>Panel de producción</small><b style="color:${TIPOS.panel.color}">${l.filter((r) => r.tipo === "panel").length}<span style="font-size:11px;font-weight:600;color:rgba(196,181,253,.6)"> mov.</span></b></div>`;
+    `<div class="hi-card"><small>Panel de producción</small><b style="color:${TIPOS.panel.color}">${l.filter((r) => r.tipo === "panel").length}<span style="font-size:11px;font-weight:600;color:rgba(196,181,253,.6)"> mov.</span></b></div>` +
+    `<div class="hi-card"><small>Libro de stock</small><b style="color:${TIPOS.libro.color}">${l.filter((r) => r.tipo === "libro").length}<span style="font-size:11px;font-weight:600;color:rgba(196,181,253,.6)"> mov.</span></b></div>`;
   $("hi-n").textContent = cargando ? "Cargando…" : `${l.length} movimiento${l.length === 1 ? "" : "s"}`;
   const VIS = 80;
   $("hi-list").innerHTML = cargando
@@ -278,7 +306,7 @@ function pintar() {
     : l.length
       ? l.slice(0, VIS).map((r) => `<div class="hi-tr"><span class="f">${fmtFecha(r.fecha)}</span>
           <span class="p"><b>${esc(r.producto)}</b><small>${TIPOS[r.tipo].nombre} · ${esc(r.categoria)}${r.detalle ? " · " + esc(r.detalle) : ""}</small></span>
-          <span class="q" style="color:${r.edicion ? "#fbbf24" : TIPOS[r.tipo].color}">${r.tipo === "panel" ? esc(r.cambio) : TIPOS[r.tipo].signo + r.cantidad}</span></div>`).join("") +
+          <span class="q" style="color:${r.edicion ? "#fbbf24" : TIPOS[r.tipo].color}">${r.cambio ? esc(r.cambio) : TIPOS[r.tipo].signo + r.cantidad}</span></div>`).join("") +
         (l.length > VIS ? `<div class="hi-vacio">Se muestran los ${VIS} más recientes. El reporte descargado incluye los ${l.length}.</div>` : "")
       : '<div class="hi-vacio">No hay movimientos con estos filtros.</div>';
   overlay.querySelectorAll("[data-hi-exp]").forEach((b) => (b.disabled = cargando || !l.length));
@@ -340,6 +368,7 @@ async function exportar(formato, btn) {
         ["Dañados (unidades)", suma(l, "danado")],
         ["Producción (unidades)", suma(l, "produccion")],
         ["Movimientos del panel de producción", l.filter((r) => r.tipo === "panel").length],
+        ["Movimientos del libro de stock", l.filter((r) => r.tipo === "libro").length],
       ];
       const w0 = X.utils.aoa_to_sheet(resumen);
       w0["!cols"] = [{ wch: 34 }, { wch: 30 }];
@@ -347,7 +376,7 @@ async function exportar(formato, btn) {
       const w1 = X.utils.aoa_to_sheet([COLS, ...l.map(fila)]);
       w1["!cols"] = [{ wch: 12 }, { wch: 12 }, { wch: 32 }, { wch: 22 }, { wch: 10 }, { wch: 46 }];
       X.utils.book_append_sheet(wb, w1, "Movimientos");
-      ["ingreso", "danado", "produccion", "panel"].forEach((t) => {
+      ["ingreso", "danado", "produccion", "panel", "libro"].forEach((t) => {
         const sub = l.filter((r) => r.tipo === t);
         if (!sub.length) return;
         const w = X.utils.aoa_to_sheet([COLS, ...sub.map(fila)]);

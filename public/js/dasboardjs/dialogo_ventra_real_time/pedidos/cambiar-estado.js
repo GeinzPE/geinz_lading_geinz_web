@@ -16,7 +16,7 @@ import {
   devolverPuntosCuponSiAplica,
 } from "./puntos-cliente.js";
 import { puntosPedidoCache } from "./puntos.js";
-import { descontarStockPedido } from "./stock.js";
+import { descontarStockPedido, devolverStockPedido } from "./stock.js";
 import { renderBoard } from "./tablero.js";
 import {
   getDoc,
@@ -127,10 +127,11 @@ export async function cambiarEstado(pedidoId, nuevoEstado, btnEl, opts = {}) {
     //        primero. El flag stock_descontado evita que se descuente 2 veces. ═══
     if (nuevoEstado === "en_proceso" || nuevoEstado === "entregado") {
       const pedidoActual = pedidosMap.get(pedidoId);
-      if (pedidoActual && !pedidoActual.stock_descontado) {
-        descontarStockPedido(pedidoActual)
+      // Se descuenta si aún no se descontó, o si se había devuelto (pedido reactivado).
+      // La marca se escribe DENTRO de la misma transacción: no hay doble descuento ni marca sin descuento.
+      if (pedidoActual && (!pedidoActual.stock_descontado || pedidoActual.stock_devuelto)) {
+        descontarStockPedido({ ...pedidoActual, id: pedidoActual.id ?? pedidoId }, { pedidoRef: ref, lanzar: true })
           .then((agotados) => {
-            updateDoc(ref, { stock_descontado: true });
             if (agotados && agotados.length) {
               playStockAgotadoAlarm();
               bellRingFeedback();
@@ -172,6 +173,16 @@ export async function cambiarEstado(pedidoId, nuevoEstado, btnEl, opts = {}) {
             }
           })();
         }
+      }
+    }
+    if (nuevoEstado === "rechazado" || nuevoEstado === "cancelado") {
+      const pedidoActual = pedidosMap.get(pedidoId);
+      // Si ya se había descontado stock, vuelve al almacén (una sola vez) y queda en el libro de stock
+      if (pedidoActual && pedidoActual.stock_descontado && !pedidoActual.stock_devuelto) {
+        devolverStockPedido(
+          { ...pedidoActual, id: pedidoActual.id ?? pedidoId },
+          { pedidoRef: ref, lanzar: true, motivo: `Pedido ${nuevoEstado}: vuelve al stock` },
+        ).catch((err) => console.error("Error devolviendo stock:", err));
       }
     }
     if (nuevoEstado === "rechazado") {

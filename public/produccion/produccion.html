@@ -411,6 +411,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 import { getDoc, getDocs, doc, query, where, onSnapshot, setDoc, updateDoc, runTransaction, serverTimestamp, collection, deleteField, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 import { app, db } from "/js/db/db.js";
+import { armarFila, escribirEnTx } from "/js/sesion/libro_stock.js";
 import { tiendaDoc, tiendaSubCol, tiendaSubDoc, setUbicacion } from "/js/rutas/rutas.js";
 import { exigirSesion, usuarioGeinz, cerrarSesionGeinz, dialogoGeinz } from "/js/acceso/acceso_geinz.js";
 import { tomarCandado, vigilarCandado, liberarCandado, avisarCerrado } from "/js/sesion/un_dispositivo.js";
@@ -1032,7 +1033,11 @@ async function autoPasar(key) {
       const d = s.data(), pr = num(d.produccion) ? d.produccion : 0; if (pr <= 0) return;
       n = pr;
       const act = prods.get(key) || p;
-      tx.update(ref, { stock: (num(d.stock) ? d.stock : 0) + pr, produccion: 0, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(act, [{ k: "pase", n: pr }]) });
+      const stAntes = num(d.stock) ? d.stock : 0;
+      tx.update(ref, { stock: stAntes + pr, produccion: 0, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(act, [{ k: "pase", n: pr }]) });
+      // Libro de stock (no se puede borrar): quién lo pasó y de cuánto a cuánto
+      const ctxL = { localidad: T.localidad, tiendaId: T.id };
+      escribirEnTx(tx, ctxL, [armarFila(ctxL, { tipo: "produccion", productoId: p.id, categoriaId: p.cat, categoria: cats.get(p.cat) || null, producto: d.nombre || p.nombre, antes: stAntes, despues: stAntes + pr, motivo: `Pasaron ${pr} de producción a stock (automático)` })]);
     });
     if (n > 0) { vib(8); toast(`${n} ${n === 1 ? "unidad pasó" : "unidades pasaron"} a stock · ${p.nombre}`); }
   } catch (err) { console.error(err); toast("No se pudo pasar a stock. Revisa tu conexión.", true); }
@@ -1121,7 +1126,22 @@ function abrirFicha(key) {
     if (eP && dP < 0) movs.push({ k: "prod_edit", a: pEsp, b: fpV });
     b.disabled = true; b.textContent = "Guardando…";
     try {
-      await updateDoc(prodDoc(p.cat, p.id), { ...cambios, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(p, movs) });
+      const refP = prodDoc(p.cat, p.id), ctxL = { localidad: T.localidad, tiendaId: T.id };
+      await runTransaction(db, async tx => {
+        const sn = await tx.get(refP);
+        const act = sn.exists() ? sn.data() : {};
+        tx.update(refP, { ...cambios, ultimaEdicionProduccion: { por: S.nombre, porId: S.roleId, en: serverTimestamp() }, ...campoMov(p, movs) });
+        // Libro de stock: el «antes» es el valor REAL de la base en este momento (así se ve si se pisó algo)
+        const base = { productoId: p.id, categoriaId: p.cat, categoria: cats.get(p.cat) || null, producto: act.nombre || p.nombre };
+        const filas = [];
+        if ("stock" in cambios) {
+          const hecho = movs.map(m => TXT_MOV[m.k] ? TXT_MOV[m.k](m)[0] : "").filter(Boolean).join(" · ");
+          filas.push(armarFila(ctxL, { ...base, tipo: "produccion", antes: num(act.stock) ? act.stock : null, despues: cambios.stock, motivo: hecho || "Cambio desde la pantalla de Producción" }));
+        }
+        if ("produccion" in cambios)
+          filas.push(armarFila(ctxL, { ...base, tipo: "produccion", opcion: "En producción", antes: num(act.produccion) ? act.produccion : null, despues: cambios.produccion, motivo: "Cambio desde la pantalla de Producción" }));
+        escribirEnTx(tx, ctxL, filas);
+      });
       toast("Guardado"); vib(); cerrar();
     } catch (e) { console.error(e); b.disabled = false; b.textContent = "Guardar cambios"; toast("No se pudo guardar. Revisa tu conexión.", true); }
   };
