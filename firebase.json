@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "geinzworkapp",
     "public": "public",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "cleanUrls": true,
@@ -44,7 +45,7 @@
     ],
     "rewrites": [
       { "source": "/invitacion/**", "destination": "/invitaciones/i.html" },
-      { "source": "/c/**", "destination": "/carta/index.html" },
+      { "source": "/c/**", "destination": "/carta/ver.html" },
       {
         "source": "/dasboard/p/**",
         "destination": "/dasboard/panel_perfil.html"

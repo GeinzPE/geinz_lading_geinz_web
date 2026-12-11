@@ -33,6 +33,7 @@ export function slugify(t) {
 export const RESERVADOS = ["admin", "demo", "api", "carta", "c", "login", "www", "geinz", "app", "static", "img", "css", "js",
   "test", "null", "undefined", "perfil", "dashboard", "dasboard", "pedidos", "legal", "soporte", "ayuda", "index"];
 export const MAX_PRODUCTOS = 300;
+export const MAX_BANNERS = 10;
 export const MAX_BYTES_DOC = 900 * 1024; // Firestore admite 1 MiB por documento
 
 // Perú: si escriben 9 dígitos que empiezan en 9 (celular), se le agrega el 51.
@@ -103,6 +104,12 @@ export function limpiarCarta(c) {
         max: multiple ? Math.min(Math.max(parseInt(g.max) || opciones.length, 1), Math.max(opciones.length, 1)) : 1, opciones };
     }).filter((g) => g.nombre && g.opciones.length),
   })).filter((p) => p.nombre);
+  // Banners de promociones: imagen obligatoria, poco texto y, si se quiere, un producto al que lleva.
+  const idsProd = new Set(c.productos.map((p) => p.id));
+  c.banners = (c.banners || []).slice(0, MAX_BANNERS).map((b) => ({
+    id: b.id, imagen: url(b.imagen), titulo: t(b.titulo, 40), texto: t(b.texto, 90),
+    productoId: idsProd.has(b.productoId) ? b.productoId : "", activo: b.activo !== false,
+  })).filter((b) => b.imagen);
   return c;
 }
 
@@ -137,7 +144,7 @@ async function firebase() {
     import(`${SDK}/firebase-storage.js`),
   ]);
   const app = initializeApp(FIREBASE_CONFIG, "geinz-carta");
-  fb = { fs: fsMod, au: authMod, st: stMod,
+  fb = { app, fs: fsMod, au: authMod, st: stMod,
     db: fsMod.getFirestore(app), auth: authMod.getAuth(app), storage: stMod.getStorage(app) };
   return fb;
 }
@@ -184,6 +191,17 @@ export async function alCambiarSesion(cb) {
 export async function iniciarSesion(email, pass) {
   const { au, auth } = await firebase();
   return au.signInWithEmailAndPassword(auth, email, pass);
+}
+// Google: ventana emergente; si el celular la bloquea, se va a Google y vuelve.
+export async function entrarConGoogle() {
+  const { au, auth } = await firebase();
+  const prov = new au.GoogleAuthProvider();
+  prov.setCustomParameters({ prompt: "select_account" });
+  try { return await au.signInWithPopup(auth, prov); }
+  catch (e) {
+    if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(String(e?.code))) return au.signInWithRedirect(auth, prov);
+    throw e;
+  }
 }
 export async function registrar(email, pass) {
   const { au, auth } = await firebase();
@@ -246,7 +264,69 @@ export async function subirImagen(file, uid) {
 export function reiniciarDemo() { localStorage.removeItem(LS_DEMO); }
 
 // Enlace público de una carta.
-export function enlaceCarta(slug) {
-  const local = /^(localhost|127\.|\[::1\])/.test(location.host);
-  return local ? `${location.origin}/carta/?r=${slug}` : `${location.origin}/c/${slug}`;
+export const ES_LOCAL = /^(localhost|127\.|\[::1\])/.test(location.host);
+export function enlaceCarta(slug, dominio = "") {
+  if (dominio) return `https://${dominio}`;
+  return ES_LOCAL ? `${location.origin}/carta/ver.html?r=${slug}` : `https://geinztech.com/c/${slug}`;
+}
+// En un dominio propio, ¿qué carta es? (cartas_dominios/{host} lo escribe solo el administrador)
+const HOSTS_GEINZ = /(^|\.)geinztech\.com$|\.web\.app$|\.firebaseapp\.com$|^localhost$|^127\./;
+export async function slugPorDominio(host) {
+  host = String(host || "").toLowerCase();
+  if (!host || HOSTS_GEINZ.test(host)) return "";
+  const { fs, db } = await firebase();
+  const s = await fs.getDoc(fs.doc(db, "cartas_dominios", host));
+  if (!s.exists()) return "";
+  const slug = s.data().slug || "";
+  // Doble verificación: la carta también tiene que decir que ese es su dominio.
+  const c = slug ? await fs.getDoc(fs.doc(db, COLECCION, slug)) : null;
+  const dom = c?.exists() ? c.data().dominio || "" : "";
+  return dom && (host === dom || host === `www.${dom}`) ? slug : "";
+}
+// Rutas de la carta: /carta (inicio con planes), /carta/login, /carta/admin (panel), /carta/control (solo Geinz).
+// En local no hay URLs limpias, por eso se agrega .html.
+export const ruta = (p = "") => (!p ? "/carta/" : ES_LOCAL ? `/carta/${p}.html` : `/carta/${p}`);
+
+// ---------- Planes (los guarda el administrador de Geinz; lectura pública) ----------
+export async function obtenerPlanesGuardados() {
+  const { fs, db } = await firebase();
+  const s = await fs.getDoc(fs.doc(db, "cartas_planes", "config"));
+  return s.exists() ? s.data().planes || {} : {};
+}
+
+// ---------- Facturador (GNZ Facturador, mismo proyecto y mismas cuentas) ----------
+// Devuelve los negocios con facturación activa de esta cuenta. Los activa solo el administrador de Geinz.
+export async function misFacturadores() {
+  if (MODO_DEMO) return [];
+  const { app } = await firebase();
+  const { getFunctions, httpsCallable } = await import(`${SDK}/firebase-functions.js`);
+  const r = await httpsCallable(getFunctions(app, "southamerica-east1"), "misTiendasFacturacion")({});
+  return r.data?.tiendas || [];
+}
+
+// ¿Esta cuenta es administradora de Geinz? (lo responde el servidor con la lista FACTURACION_ADMIN_UIDS)
+export async function soyAdminGeinz() {
+  if (MODO_DEMO) return false;
+  const { app } = await firebase();
+  const { getFunctions, httpsCallable } = await import(`${SDK}/firebase-functions.js`);
+  const r = await httpsCallable(getFunctions(app, "southamerica-east1"), "soyAdminFacturacion")({});
+  return !!r.data?.esAdmin;
+}
+
+// ---------- Dashboard de Geinz (/carta/control) ----------
+// Las funciones cartas-* revisan en el servidor que el token sea de un administrador.
+const FUNCIONES = "https://us-central1-geinzworkapp.cloudfunctions.net";
+export async function llamarAdmin(nombre, body = {}) {
+  const { auth } = await firebase();
+  const u = auth.currentUser;
+  if (!u) throw Object.assign(new Error("Inicia sesión"), { status: 401 });
+  const token = await u.getIdToken();
+  const res = await fetch(`${FUNCIONES}/${nombre}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.ok === false) throw Object.assign(new Error(j.error || `Error ${res.status}`), { status: res.status });
+  return j;
 }

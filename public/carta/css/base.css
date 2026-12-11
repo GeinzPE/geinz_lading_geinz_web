@@ -80,10 +80,10 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   min-height: 52px; padding: 0 22px; border-radius: 999px;
   background: var(--marca); color: var(--sobre-marca);
   font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em;
-  transition: transform 160ms cubic-bezier(.2,.8,.2,1), opacity 160ms, filter 160ms;
+  transition: transform 160ms cubic-bezier(.2,.8,.2,1), opacity 160ms;
   user-select: none;
 }
-.boton:active { transform: scale(0.97); transition-duration: 60ms; filter: brightness(0.94); }
+.boton:active { transform: scale(0.97); transition-duration: 60ms; opacity: 0.88; }
 .boton:disabled { opacity: 0.38; cursor: default; transform: none; }
 .boton-sec { background: var(--superficie-2); color: var(--texto); }
 .boton-wa { background: var(--wa); color: #fff; }
@@ -100,7 +100,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 /* ---------- Hoja inferior ---------- */
 .velo {
   position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.42);
-  opacity: 0; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  opacity: 0; will-change: opacity;
 }
 .hoja {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
@@ -108,7 +108,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   display: flex; flex-direction: column;
   background: var(--superficie); border-radius: var(--r-l) var(--r-l) 0 0;
   box-shadow: var(--sombra-2); transform: translate3d(0, 100%, 0);
-  touch-action: pan-y; overscroll-behavior: contain;
+  touch-action: pan-y; overscroll-behavior: contain; contain: layout paint style;
 }
 .hoja-asa {
   position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 3; cursor: grab;
@@ -200,3 +200,23 @@ textarea.entrada { min-height: 84px; resize: vertical; line-height: 1.4; }
   .aviso { background: var(--superficie); }
 }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Logo oficial de WhatsApp (img/whatsapp.webp) */
+.logo-wa { width: 24px; height: 24px; flex: none; border-radius: 50%; display: inline-block; vertical-align: middle; }
+.boton-wa .logo-wa, .boton .logo-wa { width: 22px; height: 22px; box-shadow: 0 0 0 2px #fff; }
+
+/* ---------- Rendimiento en celulares ----------
+   El desenfoque (backdrop-filter) se recalcula en cada cuadro de una animación: en un celular de gama baja
+   es lo que más traba. En táctil se cambia por un fondo casi opaco que se ve igual y cuesta casi nada. */
+:root { --barra-solida: rgba(250, 250, 252, 0.97); }
+@media (prefers-color-scheme: dark) { :root { --barra-solida: rgba(22, 22, 24, 0.97); } }
+@media (max-width: 860px), (pointer: coarse) {
+  .aviso, .alerta, .tabbar, .barra-top, .hp-cerrar, .subir-quitar, .portada-acciones .boton-icono {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .aviso, .alerta { background: var(--superficie) !important; }
+  .tabbar, .barra-top { background: var(--barra-solida) !important; }
+}
+/* Gama baja (poca memoria o pocos núcleos): sin sombras grandes ni animaciones de entrada. */
+html.gama-baja .tarjeta, html.gama-baja .hoja, html.gama-baja .plan, html.gama-baja .producto, html.gama-baja .destacado { box-shadow: none !important; }
+html.gama-baja .entra-vista { animation: none !important; }

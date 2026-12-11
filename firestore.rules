@@ -66,6 +66,8 @@ service cloud.firestore {
     match /cartas_planes/{doc}     { allow read: if true; allow write: if false; }
     // Datos internos del negocio (correo, localidad, notas): solo las funciones del administrador.
     match /cartas_negocios/{slug}  { allow read, write: if false; }
+    // Dominio propio de una carta (host -> slug): todos lo leen, solo las funciones del administrador lo escriben.
+    match /cartas_dominios/{host}  { allow read: if true; allow write: if false; }
 
     // ── Todo lo demás (regla general de la fase 1) ──
     match /{document=**} {

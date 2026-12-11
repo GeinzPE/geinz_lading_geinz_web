@@ -14,6 +14,10 @@ export function dinero(n, moneda = "S/") {
 
 export const reducirMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Celulares de gama baja: se marcan para quitar sombras y efectos caros (ver base.css).
+export const GAMA_BAJA = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+if (GAMA_BAJA) document.documentElement.classList.add("gama-baja");
+
 export function vibrar(ms = 8) { try { navigator.vibrate?.(ms); } catch {} }
 
 // ---------- Resorte con los parámetros de Apple: amortiguación (damping) y respuesta (response) ----------

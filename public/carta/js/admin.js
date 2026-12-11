@@ -1,7 +1,9 @@
 // Panel del administrador: productos, variantes, categorías, datos del negocio y compartir.
 import * as D from "./datos.js";
+import { planesVigentes, limiteProductos, waGeinz, soles } from "./planes.js";
 import { $, $$, esc, dinero, abrirHoja, aviso, vibrar, aplicarColor,
-  alVolver, empujarEstado, reemplazarEstado, volverPropio, apilarCapa, desapilarCapa } from "./nucleo.js";
+  alVolver, empujarEstado, reemplazarEstado, volverPropio, apilarCapa, desapilarCapa,
+  resorte, proyectar, reducirMovimiento } from "./nucleo.js";
 
 const I = {
   productos: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
@@ -19,10 +21,11 @@ const I = {
   copiar: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',
   bajar: '<svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',
   salir: '<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>',
-  wa: '<svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm4.5 11.96c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.64.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.33.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.7 2.7 0 0 0-.86 2.02c0 1.19.87 2.34.99 2.5.12.16 1.7 2.6 4.13 3.65 1.54.66 2.14.72 2.91.6.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.17-.47-.29Z"/></svg>',
+  facturacion: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  wa: '<img class="logo-wa" src="/carta/img/whatsapp.webp" alt="" width="24" height="24" decoding="async" />',
 };
 const VISTAS = [
-  ["productos", "Productos"], ["categorias", "Categorías"], ["negocio", "Negocio"], ["compartir", "Compartir"],
+  ["productos", "Productos"], ["categorias", "Categorías"], ["negocio", "Negocio"], ["facturacion", "Facturación"], ["compartir", "Compartir"],
 ];
 const COLORES = ["#ff6a2b", "#ff3b30", "#e8a100", "#00c389", "#0a84ff", "#5e5ce6", "#bf5af2", "#ff2d92", "#1d1d1f"];
 const PAGOS_SUGERIDOS = ["Yape", "Plin", "Efectivo", "Tarjeta", "Transferencia"];
@@ -35,6 +38,7 @@ const PLANTILLAS = {
 };
 
 let usuario = null, carta = null, slugGuardado = "", vista = "productos", filtro = "", licencia = null;
+let planes = planesVigentes(null), limite = D.MAX_PRODUCTOS, esAdminGeinz = false;
 const raiz = $("#raiz");
 const m = (n) => dinero(n, carta?.moneda || "S/");
 aplicarColor("#00c389");
@@ -42,19 +46,30 @@ aplicarColor("#00c389");
 // ---------- Sesión ----------
 D.alCambiarSesion(async (u) => {
   usuario = u;
-  if (!u) return pintarAcceso();
+  if (!u) return location.replace(D.ruta("login"));
   raiz.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
   try { carta = await D.obtenerMiCarta(u.uid); }
   catch (e) { console.error(e); raiz.innerHTML = `<div class="vacio"><div class="estado-emoji">📶</div><strong>No se pudo cargar tu carta</strong>Revisa tu conexión.<br><button class="boton" onclick="location.reload()">Reintentar</button></div>`; return; }
+  D.soyAdminGeinz().then((a) => { esAdminGeinz = a; pintarAccesoControl(); }).catch(() => {});
   // Las cartas las crea Geinz (con su prueba de 15 días). Solo el demo permite crearla desde aquí.
   if (!carta && !D.MODO_DEMO) return pintarSinCarta();
   if (!carta) return pintarBienvenida();
   slugGuardado = carta.slug;
   try { licencia = await D.obtenerLicencia(carta.slug); } catch (e) { console.error(e); licencia = undefined; }
+  try { if (!D.MODO_DEMO) planes = planesVigentes(await D.obtenerPlanesGuardados()); } catch (e) { console.error(e); }
+  limite = limiteProductos(licencia, planes, D.MAX_PRODUCTOS);
   pintarPanel();
-}).catch((e) => { console.error(e); pintarAcceso(); });
+}).catch((e) => { console.error(e); location.replace(D.ruta("login")); });
 
-const MARCA = `<div class="geinz"><span class="geinz-icono"><i></i></span><span>Geinz<small>Carta digital</small></span></div>`;
+// Enlace a tu dashboard de Geinz: solo aparece si el servidor dice que esta cuenta es administradora.
+function pintarAccesoControl() {
+  if (!esAdminGeinz) return;
+  for (const caja of document.querySelectorAll("[data-control]")) {
+    caja.innerHTML = `<a class="boton boton-sec boton-peq" href="${D.ruta("control")}" style="text-decoration:none">🛡️ Dashboard Geinz</a>`;
+  }
+}
+
+const MARCA = `<div class="geinz"><img class="geinz-icono" src="/carta/img/geinz-96.webp" alt="" width="34" height="34" /><span>Geinz<small>Carta digital</small></span></div>`;
 
 function errorAuth(e) {
   const c = e?.code || "";
@@ -67,45 +82,12 @@ function errorAuth(e) {
   return "Algo salió mal. Inténtalo de nuevo.";
 }
 
-function pintarAcceso(modo = "entrar") {
-  raiz.removeAttribute("aria-busy");
-  const registro = modo === "registro";
-  raiz.innerHTML = `
-    <main class="acceso"><form class="acceso-tarjeta entra-vista" id="form-acceso" novalidate>
-      ${MARCA}
-      <h1 class="titulo-xl">${registro ? "Crea tu carta digital" : "Hola de nuevo"}</h1>
-      <p class="acceso-sub">${registro ? "Sube tus platos, comparte el enlace y recibe los pedidos en tu WhatsApp." : "Entra para editar tu carta."}</p>
-      <label class="campo"><span>Correo</span><input class="entrada" type="email" name="email" autocomplete="email" required /></label>
-      <label class="campo"><span>Contraseña</span><input class="entrada" type="password" name="pass" autocomplete="${registro ? "new-password" : "current-password"}" minlength="6" required /></label>
-      <p class="error-form" id="error-acceso" role="alert"></p>
-      <button class="boton boton-ancho" type="submit">${registro ? "Crear cuenta" : "Entrar"}</button>
-      <div class="acceso-pie">
-        <span class="ayuda" style="margin:0">¿Aún no tienes cuenta? Pídela a Geinz.</span>
-        ${registro ? "" : '<button type="button" class="enlace" id="olvide">Olvidé mi contraseña</button>'}
-      </div>
-      <div class="separador">o</div>
-      <a class="boton boton-sec boton-ancho" href="?demo" style="text-decoration:none">Probar el demo sin cuenta</a>
-    </form></main>`;
-  const f = $("#form-acceso"), err = $("#error-acceso");
-  $("#olvide")?.addEventListener("click", async () => {
-    const email = f.email.value.trim();
-    if (!email) { err.textContent = "Escribe tu correo y vuelve a tocar «Olvidé mi contraseña»."; f.email.focus(); return; }
-    try { await D.recuperarClave(email); aviso("Te enviamos un correo para cambiarla"); } catch (e) { err.textContent = errorAuth(e); }
-  });
-  f.onsubmit = async (e) => {
-    e.preventDefault(); err.textContent = "";
-    const b = f.querySelector("[type=submit]"); b.disabled = true;
-    try { registro ? await D.registrar(f.email.value.trim(), f.pass.value) : await D.iniciarSesion(f.email.value.trim(), f.pass.value); }
-    catch (x) { err.textContent = errorAuth(x); b.disabled = false; vibrar([10, 40, 10]); }
-  };
-}
-
 // ---------- Licencia: aviso de prueba / vencimiento ----------
 function bannerLicencia() {
   if (D.MODO_DEMO || licencia === undefined) return "";
   const { estado, dias } = D.estadoLicencia(licencia);
-  const wa = "Hola Geinz, quiero activar mi carta digital";
-  const boton = `<a class="boton boton-peq" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener" style="text-decoration:none">Contactar a Geinz</a>`;
+  const wa = `Hola Geinz, quiero activar mi carta digital (${carta?.slug || ""})`;
+  const boton = `<a class="boton boton-peq" href="${waGeinz(wa)}" target="_blank" rel="noopener" style="text-decoration:none">Contactar a Geinz</a>`;
   if (estado === "suspendida") return `<div class="aviso-lic mal" role="status"><div><strong>Tu carta está suspendida</strong><span>Tus clientes no pueden verla por ahora.</span></div>${boton}</div>`;
   if (estado === "vencida") return `<div class="aviso-lic mal" role="status"><div><strong>Tu plan venció</strong><span>Tu carta está en pausa. Tus productos siguen guardados: actívala y vuelve al aire.</span></div>${boton}</div>`;
   if (estado === "sin-licencia") return `<div class="aviso-lic mal" role="status"><div><strong>Tu carta aún no está activada</strong><span>Escríbenos para activarla.</span></div>${boton}</div>`;
@@ -120,8 +102,11 @@ function pintarSinCarta() {
     <div class="estado-emoji" style="font-size:44px;margin:18px 0 6px">🍽️</div>
     <h1 class="titulo-xl">Aún no tienes una carta</h1>
     <p class="acceso-sub">Esta cuenta (${esc(usuario.email || "")}) no tiene una carta asignada. Escríbenos y te la activamos con 15 días de prueba gratis.</p>
+    <a class="boton boton-ancho" href="${waGeinz("Hola Geinz, quiero activar mi carta digital")}" target="_blank" rel="noopener" style="text-decoration:none">Escribir a Geinz</a>
+    <div data-control></div>
     <button class="enlace" type="button" id="salir">Cerrar sesión</button></main>`;
   $("#salir").onclick = () => D.cerrarSesion();
+  pintarAccesoControl();
 }
 
 // ---------- Primera vez: crear la carta (solo demo) ----------
@@ -242,7 +227,8 @@ function pintarPanel() {
         ${MARCA}
         <nav class="nav" aria-label="Secciones">${nav()}</nav>
         <div class="lateral-pie">
-          <a class="boton boton-sec boton-peq" href="${D.enlaceCarta(carta.slug)}" target="_blank" rel="noopener" style="text-decoration:none">${I.ojo} Ver mi carta</a>
+          <a class="boton boton-sec boton-peq ver-carta" href="${D.enlaceCarta(carta.slug, carta.dominio)}" target="_blank" rel="noopener" style="text-decoration:none">${I.ojo} Ver mi carta</a>
+          <div data-control></div>
           <div class="cuenta">${esc(usuario.email || "")}</div>
           <button class="nav-salir enlace" id="salir" style="padding-left:12px;text-align:left">Cerrar sesión</button>
         </div>
@@ -251,22 +237,25 @@ function pintarPanel() {
         <header class="cabecera">
           <h1 class="titulo-l" id="titulo-vista"></h1>
           <span class="guardado" id="guardado" aria-live="polite"><span class="punto"></span><span>Guardado</span></span>
-          <a class="boton-icono" href="${D.enlaceCarta(carta.slug)}" target="_blank" rel="noopener" aria-label="Ver mi carta" id="ver-carta-movil">${I.ojo}</a>
+          <a class="boton-icono" href="${D.enlaceCarta(carta.slug, carta.dominio)}" target="_blank" rel="noopener" aria-label="Ver mi carta" id="ver-carta-movil">${I.ojo}</a>
         </header>
         ${bannerLicencia()}
         <div id="vista"></div>
       </main>
-      <nav class="tabbar" aria-label="Secciones">${nav()}</nav>
+      <nav class="tabbar" aria-label="Secciones"><span class="tabbar-indicador" aria-hidden="true"></span>${nav()}</nav>
     </div>`;
   $$("[data-vista]").forEach((b) => (b.onclick = () => irA(b.dataset.vista)));
   $("#salir").onclick = () => D.cerrarSesion();
+  pintarAccesoControl();
   pintarVista();
+  moverIndicador();
+  activarDeslizar();
 }
 
 // Pestañas como en una app nativa: «Productos» es la raíz. Desde otra pestaña, el atrás del celular
 // vuelve a Productos; desde Productos, sale. Cambiar entre pestañas no apila historial.
 const posScroll = {};
-function irA(v, desdeSistema = false) {
+function irA(v, desdeSistema = false, desde = null) {
   if (v === vista) { if (!desdeSistema) scrollTo({ top: 0, behavior: "smooth" }); return; } // tocar la pestaña activa sube al inicio
   const antes = vista;
   posScroll[antes] = scrollY;
@@ -275,19 +264,106 @@ function irA(v, desdeSistema = false) {
     else if (antes === "productos") empujarEstado({ vista: v });
     else reemplazarEstado({ vista: v });
   }
+  const dir = Math.sign(indiceVista(v) - indiceVista(antes));
   vista = v; vibrar(4);
   $$("[data-vista]").forEach((b) => (b.dataset.vista === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
-  pintarVista();
+  const movil = esMovil() && !reducirMovimiento();
+  pintarVista(movil);
   scrollTo({ top: posScroll[v] || 0 });
+  moverIndicador();
+  // En el celular la sección nueva entra desde el lado hacia donde vas, como en WhatsApp.
+  if (movil) entrarVista(desde ?? dir * Math.min(innerWidth * 0.3, 140), desde != null ? velDeslizar : 0);
 }
+
+// ---------- Deslizar entre pestañas (celular) ----------
+const indiceVista = (k) => VISTAS.findIndex(([x]) => x === k);
+const esMovil = () => innerWidth <= 860;
+let animVista = null, velDeslizar = 0;
+function pintarDesliz(x, ancho) {
+  const el = $("#vista"); if (!el) return;
+  $(".panel")?.classList.toggle("moviendo", !!x);
+  el.style.transform = x ? `translate3d(${x}px,0,0)` : "";
+  el.style.opacity = x ? String(1 - Math.min(0.55, (Math.abs(x) / ancho) * 0.7)) : "";
+}
+function entrarVista(desde, velocidad = 0) {
+  const ancho = $(".principal")?.clientWidth || innerWidth;
+  animVista?.parar();
+  if (!desde) return pintarDesliz(0, ancho);
+  pintarDesliz(desde, ancho);
+  animVista = resorte({ desde, hasta: 0, velocidad, amortiguacion: 1, respuesta: 0.3,
+    alCambiar: (x) => pintarDesliz(Math.abs(x) < 0.5 ? 0 : x, ancho), alTerminar: () => pintarDesliz(0, ancho) });
+}
+// La pastilla de la barra inferior sigue al dedo: posición = pestaña actual + avance del gesto.
+function moverIndicador(avance = 0) {
+  const ind = $(".tabbar-indicador"); if (!ind) return;
+  ind.style.transform = `translate3d(${(indiceVista(vista) + avance) * 100}%,0,0)`;
+}
+function activarDeslizar() {
+  const zona = $(".principal"), panel = $(".panel");
+  if (!zona) return;
+  let x0 = 0, y0 = 0, modo = "no", dx = 0, ancho = 1, hist = [];
+  zona.addEventListener("touchstart", (e) => {
+    modo = "no";
+    if (!esMovil() || e.touches.length !== 1 || document.documentElement.classList.contains("sin-scroll")) return;
+    // No se roba el gesto a lo que ya se arrastra de lado: campos, interruptores, carruseles y la vista previa.
+    if (e.target.closest("input, textarea, select, iframe, .interruptor, .banners-fila, [data-sin-deslizar]")) return;
+    const t = e.touches[0];
+    x0 = t.clientX; y0 = t.clientY; dx = 0; modo = "?"; ancho = zona.clientWidth || innerWidth;
+    hist = [{ x: x0, t: e.timeStamp }];
+  }, { passive: true });
+  zona.addEventListener("touchmove", (e) => {
+    if (modo === "no") return;
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (modo === "?") {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(mx) < Math.abs(my) * 1.2) { modo = "no"; return; } // es scroll vertical
+      modo = "h"; animVista?.parar(); panel.classList.add("deslizando");
+    }
+    e.preventDefault();
+    const i = indiceVista(vista);
+    const borde = (i === 0 && mx > 0) || (i === VISTAS.length - 1 && mx < 0);
+    dx = borde ? mx * 0.25 : mx; // en los extremos se siente como goma
+    pintarDesliz(dx, ancho);
+    moverIndicador(Math.max(-1, Math.min(1, -dx / ancho)));
+    hist.push({ x: t.clientX, t: e.timeStamp }); if (hist.length > 5) hist.shift();
+  }, { passive: false });
+  const soltar = () => {
+    if (modo !== "h") { modo = "no"; return; }
+    modo = "no"; panel.classList.remove("deslizando");
+    const a = hist[0], b = hist[hist.length - 1];
+    const v = b && a && b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0;
+    const destino = dx + proyectar(v, 0.99);
+    const i = indiceVista(vista);
+    const dir = destino < -ancho * 0.35 && i < VISTAS.length - 1 ? 1 : destino > ancho * 0.35 && i > 0 ? -1 : 0;
+    if (!dir) { // vuelve a su sitio
+      moverIndicador(0);
+      animVista = resorte({ desde: dx, hasta: 0, velocidad: v, amortiguacion: 0.9, respuesta: 0.3,
+        alCambiar: (x) => pintarDesliz(x, ancho), alTerminar: () => pintarDesliz(0, ancho) });
+      return;
+    }
+    // Sale hacia el lado del gesto y la sección nueva entra desde el lado contrario, con la misma velocidad.
+    vibrar(6);
+    animVista = resorte({ desde: dx, hasta: -dir * ancho, velocidad: v, amortiguacion: 1, respuesta: 0.22,
+      alCambiar: (x) => { pintarDesliz(x, ancho); if (Math.abs(x) >= ancho * 0.92) cambio(); }, alTerminar: () => cambio() });
+    let hecho = false;
+    function cambio() {
+      if (hecho) return; hecho = true; animVista?.parar();
+      velDeslizar = v;
+      irA(VISTAS[i + dir][0], false, dir * ancho * 0.55);
+    }
+  };
+  zona.addEventListener("touchend", soltar);
+  zona.addEventListener("touchcancel", soltar);
+}
+
 alVolver((e) => { if (carta && $("#vista")) irA(e.state?.vista || "productos", true); });
 
-function pintarVista() {
-  $("#titulo-vista").textContent = { productos: carta.nombre || "Productos", categorias: "Categorías", negocio: "Tu negocio", compartir: "Compartir" }[vista];
-  $$(".lateral a[href], #ver-carta-movil").forEach((a) => (a.href = D.enlaceCarta(carta.slug)));
+function pintarVista(sinAnimacion = false) {
+  $("#titulo-vista").textContent = { productos: carta.nombre || "Productos", categorias: "Categorías", negocio: "Tu negocio", facturacion: "Facturación", compartir: "Compartir" }[vista];
+  $$(".ver-carta, #ver-carta-movil").forEach((a) => (a.href = D.enlaceCarta(carta.slug, carta.dominio)));
   const v = $("#vista");
-  v.className = "entra-vista"; void v.offsetWidth;
-  ({ productos: vistaProductos, categorias: vistaCategorias, negocio: vistaNegocio, compartir: vistaCompartir })[vista](v);
+  if (sinAnimacion) v.className = ""; else { v.className = "entra-vista"; void v.offsetWidth; }
+  ({ productos: vistaProductos, categorias: vistaCategorias, negocio: vistaNegocio, facturacion: vistaFacturacion, compartir: vistaCompartir })[vista](v);
 }
 
 // Qué falta para poder compartir la carta. Cada línea lleva al lugar donde se arregla.
@@ -310,6 +386,8 @@ function vistaProductos(v) {
 
   v.innerHTML = `
     ${avisoPendientes()}
+    ${limite < D.MAX_PRODUCTOS ? `<p class="ayuda" style="margin:0 4px 10px">${carta.productos.length} de ${limite} productos de tu plan</p>` : ""}
+    ${bloqueBanners()}
     ${carta.productos.length ? `
     <div class="herramientas">
       <label class="buscar">${I.buscar}<span class="solo-lector">Buscar producto</span><input class="entrada" id="filtro" type="search" placeholder="Buscar producto" value="${esc(filtro)}" /></label>
@@ -328,6 +406,7 @@ function vistaProductos(v) {
   v.onclick = (e) => {
     if (e.target.closest(".interruptor")) return;
     if (e.target.closest("[data-nuevo]")) return editarProducto(null);
+    const bn = e.target.closest("[data-banner]"); if (bn) return editarBanner(bn.dataset.banner || null);
     const ir = e.target.closest("[data-ir]"); if (ir) return irA(ir.dataset.ir);
     const f = e.target.closest("[data-editar]"); if (f) editarProducto(f.dataset.editar);
   };
@@ -356,6 +435,78 @@ function filaProducto(p) {
       <div class="fila-texto"><strong>${esc(p.nombre)}</strong><small>${detalleFila(p)}</small></div>
       <label class="interruptor" title="Disponible"><input type="checkbox" data-disponible="${p.id}" ${p.disponible !== false ? "checked" : ""} aria-label="Disponible: ${esc(p.nombre)}" /><span></span></label>
     </div>`;
+}
+
+// ---------- Banners de promociones ----------
+// Fila horizontal arriba de los productos. En la carta salen como carrusel: imagen grande y poco texto al costado.
+function bloqueBanners() {
+  const bs = carta.banners || [];
+  return `<section class="banners-admin" aria-label="Banners de promociones">
+    <div class="banners-cab"><h2>Banners de promociones</h2><span>${bs.length}/${D.MAX_BANNERS}</span></div>
+    <div class="banners-fila">
+      ${bs.map((b) => `<button class="banner-mini ${b.activo === false ? "apagado" : ""}" data-banner="${b.id}" aria-label="Editar banner ${esc(b.titulo || "")}">
+        <img src="${esc(b.imagen)}" alt="" loading="lazy" decoding="async" />
+        <span>${esc(b.titulo || "Sin título")}${b.activo === false ? " · oculto" : ""}</span></button>`).join("")}
+      ${bs.length < D.MAX_BANNERS ? `<button class="banner-mini banner-nuevo" data-banner="">${I.mas}<span>Agregar banner</span></button>` : ""}
+    </div>
+  </section>`;
+}
+
+function editarBanner(id) {
+  carta.banners ||= [];
+  const original = id ? carta.banners.find((b) => b.id === id) : null;
+  const b = original ? structuredClone(original) : { id: D.nuevoId("b"), imagen: "", titulo: "", texto: "", productoId: "", activo: true };
+  const hoja = $("#hoja-editor"), cuerpo = $("#he-cuerpo"), pie = $("#he-pie");
+  const pintar = () => {
+    cuerpo.innerHTML = `
+      <div class="he-cabecera hoja-cabecera-arrastre">
+        <h2 class="titulo-l" id="he-titulo">${original ? "Editar banner" : "Nuevo banner"}</h2>
+        <button class="boton-icono" data-cerrar aria-label="Cerrar">${I.cerrar}</button>
+      </div>
+      <div class="he-cuerpo">
+        <label class="subir subir-banner ${b.imagen ? "tiene" : ""}">
+          ${b.imagen ? `<img src="${esc(b.imagen)}" alt="" />` : ""}
+          <span class="subir-texto">${I.foto}Imagen del banner<small class="texto-2" style="font-weight:500">Horizontal, por ejemplo 1200 × 600</small></span>
+          <input type="file" accept="image/*" aria-label="Imagen del banner" />
+        </label>
+        <label class="campo"><span>Título corto (opcional)</span><input class="entrada" data-b="titulo" value="${esc(b.titulo)}" maxlength="40" placeholder="Ej.: 2x1 los martes" /></label>
+        <label class="campo"><span>Texto (opcional)</span><input class="entrada" data-b="texto" value="${esc(b.texto)}" maxlength="90" placeholder="Ej.: Solo por delivery, hasta las 10 p. m." /></label>
+        <label class="campo"><span>Al tocarlo abre</span>
+          <select class="entrada" data-b="productoId"><option value="">Nada (solo aviso)</option>
+            ${carta.productos.map((p) => `<option value="${p.id}" ${p.id === b.productoId ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select></label>
+        <div class="fila-ajuste"><div><strong>Mostrar en la carta</strong><small>Apágalo para guardarlo sin que se vea</small></div>
+          <label class="interruptor"><input type="checkbox" data-b="activo" ${b.activo !== false ? "checked" : ""} aria-label="Mostrar en la carta" /><span></span></label></div>
+      </div>`;
+  };
+  pintar();
+  pie.innerHTML = `<div class="he-pie">
+    ${original ? `<button class="boton boton-borrar" data-borrar aria-label="Eliminar banner">${I.basura}</button>` : ""}
+    <button class="boton" data-guardar>${original ? "Guardar cambios" : "Agregar banner"}</button></div>`;
+  cuerpo.oninput = (e) => { const t = e.target; if (t.dataset.b && t.type !== "checkbox") b[t.dataset.b] = t.value; };
+  cuerpo.onchange = (e) => {
+    const t = e.target;
+    if (t.dataset.b === "activo") { b.activo = t.checked; vibrar(5); }
+    if (t.dataset.b === "productoId") b.productoId = t.value;
+    if (t.type === "file" && t.files[0]) subirA(t.closest(".subir"), t.files[0], (url) => { b.imagen = url; });
+  };
+  cuerpo.onclick = (e) => { if (e.target.closest("[data-cerrar]")) ctrl.cerrar(); };
+  conectarArrastre(cuerpo, (file, zona) => subirA(zona, file, (url) => { b.imagen = url; }));
+  pie.onclick = async (e) => {
+    if (e.target.closest("[data-borrar]")) {
+      if (!(await confirmar("¿Eliminar este banner?", "Se quitará de tu carta.", "Eliminar"))) return;
+      carta.banners = carta.banners.filter((x) => x.id !== original.id);
+      guardar(true); ctrl.cerrar(); pintarVista(true); aviso("Banner eliminado"); return;
+    }
+    if (!e.target.closest("[data-guardar]")) return;
+    if (cuerpo.querySelector(".subir.subiendo")) return aviso("Espera a que termine de subir la imagen", "error");
+    if (!b.imagen) { cuerpo.querySelector(".subir")?.classList.add("invalida"); vibrar([10, 40, 10]); return aviso("Sube la imagen del banner", "error"); }
+    b.titulo = b.titulo.trim(); b.texto = b.texto.trim();
+    if (original) Object.assign(original, b); else carta.banners.push(b);
+    guardar(true); vibrar(12); ctrl.cerrar(); pintarVista(true);
+    aviso(original ? "Banner guardado" : "Banner agregado");
+  };
+  cuerpo.scrollTop = 0;
+  const ctrl = abrirHoja(hoja);
 }
 
 // ---------- Editor de producto ----------
@@ -499,7 +650,8 @@ function editarProducto(id) {
     else if (precioNum < 0 || precioNum > 99999) errores.push(["[data-p=precio]", "Ese precio no es válido"]);
     else if (precioNum === 0 && !p.grupos.some((g) => g.obligatorio && g.opciones.some((o) => Number(o.precio) > 0)))
       errores.push(["[data-p=precio]", "El precio no puede ser 0. Si cambia según el tamaño, pon el precio más bajo."]);
-    if (!original && carta.productos.length >= D.MAX_PRODUCTOS) errores.push(["[data-p=nombre]", `Llegaste al máximo de ${D.MAX_PRODUCTOS} productos`]);
+    if (!original && carta.productos.length >= limite) errores.push(["[data-p=nombre]", limite < D.MAX_PRODUCTOS
+      ? `Tu plan permite ${limite} productos. Escríbenos para pasarte a un plan con más.` : `Llegaste al máximo de ${limite} productos`]);
     if (p.nombre && carta.productos.some((x) => x.id !== p.id && x.categoriaId === p.categoriaId && x.nombre.trim().toLowerCase() === p.nombre.toLowerCase()))
       errores.push(["[data-p=nombre]", "Ya tienes un producto con ese nombre en esta categoría"]);
     if (!carta.categorias.length) errores.push(["[data-p=categoriaId]", "Primero crea una categoría"]);
@@ -725,17 +877,47 @@ function vistaNegocio(v) {
   };
 }
 
+// ---------- Facturación (GNZ Facturador) ----------
+// Se activa solo desde Geinz. Si esta cuenta ya tiene facturador, entra con el mismo correo.
+let facturadores = null;
+async function vistaFacturacion(v) {
+  const urlFac = D.ES_LOCAL ? "/facturador/index.html" : "/facturador";
+  const tarjeta = (cuerpo) => `<section class="seccion-form" style="margin-top:0"><div class="tarjeta">${cuerpo}</div></section>`;
+  if (D.MODO_DEMO) {
+    v.innerHTML = tarjeta(`<h2 class="titulo-m">Boletas y facturas electrónicas</h2>
+      <p class="texto-2" style="margin:0">En una cuenta real, aquí aparece tu facturador cuando Geinz lo activa. Emites boletas y facturas válidas para SUNAT y las mandas por WhatsApp.</p>
+      <a class="boton boton-sec" href="${urlFac}" target="_blank" rel="noopener" style="text-decoration:none">Ver el facturador</a>`);
+    return;
+  }
+  if (facturadores === null) {
+    v.innerHTML = '<div class="cargando" style="min-height:160px"><div class="giro"></div></div>';
+    try { facturadores = await D.misFacturadores(); }
+    catch (e) { console.error(e); facturadores = []; }
+    if (vista !== "facturacion") return;
+  }
+  if (facturadores.length) {
+    v.innerHTML = tarjeta(`<div class="aviso-lic" style="margin:0"><div><strong>Tu facturador está activo</strong><span>Emite boletas y facturas electrónicas para SUNAT.</span></div></div>
+      ${facturadores.map((t) => `<div><strong>${esc(t.razon_social || t.nombre_comercial || t.tiendaId)}</strong>${t.ruc ? `<div class="texto-2 pequeno">RUC ${esc(t.ruc)}</div>` : ""}</div>`).join("")}
+      <a class="boton" href="${urlFac}" target="_blank" rel="noopener" style="text-decoration:none">${I.facturacion} Abrir facturador</a>
+      <p class="ayuda" style="margin:0">Entra con el mismo correo de tu carta: <b>${esc(usuario.email || "")}</b>.</p>`);
+    return;
+  }
+  v.innerHTML = tarjeta(`<h2 class="titulo-m">Emite boletas y facturas desde tu misma cuenta</h2>
+    <p class="texto-2" style="margin:0">Con el GNZ Facturador emites comprobantes electrónicos válidos para SUNAT y los mandas por WhatsApp en PDF. Entras con el mismo correo de tu carta. Lo activamos nosotros, desde <b>${soles(30)}</b> al mes.</p>
+    <a class="boton boton-wa" href="${waGeinz(`Hola Geinz, quiero activar el facturador para mi carta (${carta.slug})`)}" target="_blank" rel="noopener" style="text-decoration:none">${I.wa} Quiero activar el facturador</a>
+    <a class="boton boton-sec" href="${urlFac}" target="_blank" rel="noopener" style="text-decoration:none">Ver planes del facturador</a>`);
+}
+
 // ---------- Compartir ----------
 function vistaCompartir(v) {
-  const url = D.enlaceCarta(carta.slug);
+  const url = D.enlaceCarta(carta.slug, carta.dominio);
   const textoRedes = `🍽️ ¡Ya puedes pedir desde nuestra carta digital!\nMira los platos, elige y envíanos tu pedido por WhatsApp en segundos 👇\n${url}`;
   const sug = D.sugerencias(carta);
   v.innerHTML = `
     ${avisoPendientes()}
     ${!D.pendientes(carta).length && sug.length ? `<p class="sugerencias">💡 Para que se vea mejor: ${sug.map(esc).join(" · ")}.</p>` : ""}
     <div class="compartir-grid">
-      <div style="display:grid;gap:18px">
-        <div class="tarjeta" style="padding:18px;display:grid;gap:14px">
+        <div class="tarjeta c-enlace" style="padding:18px;display:grid;gap:14px">
           <h2 class="titulo-m">Tu enlace</h2>
           <div class="enlace-caja"><code>${esc(url.replace(/^https?:\/\//, ""))}</code><button class="boton boton-peq" data-copiar="${esc(url)}">Copiar</button></div>
           <div class="acciones-compartir">
@@ -744,17 +926,16 @@ function vistaCompartir(v) {
             <a class="accion" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${I.ojo}Abrir</a>
           </div>
         </div>
-        <div class="tarjeta" style="padding:18px;display:grid;gap:12px">
+        <div class="tarjeta c-redes" style="padding:18px;display:grid;gap:12px">
           <h2 class="titulo-m">Texto para tus redes</h2>
           <p class="texto-redes">${esc(textoRedes)}</p>
           <button class="boton boton-sec boton-peq" data-copiar="${esc(textoRedes)}" style="justify-self:start">${I.copiar} Copiar texto</button>
         </div>
-        <div class="tarjeta" style="padding:18px">
+        <div class="tarjeta c-vista" style="padding:18px">
           <h2 class="titulo-m" style="margin-bottom:12px">Así se ve</h2>
           <div class="vista-movil"><div class="telefono"><div class="telefono-ventana"><iframe src="${esc(url)}" title="Vista previa de tu carta" loading="lazy"></iframe></div></div></div>
         </div>
-      </div>
-      <div class="tarjeta qr-tarjeta">
+      <div class="tarjeta qr-tarjeta c-qr">
         <h2 class="titulo-m">Código QR</h2>
         <div class="qr-marco"><canvas id="qr" width="200" height="200" aria-label="Código QR de tu carta"></canvas></div>
         <p>Imprímelo para tus mesas, mostrador o volantes.</p>
@@ -785,15 +966,34 @@ function cargarLibQR() {
 }
 async function matrizQR(texto) {
   const qrcode = await cargarLibQR();
-  const q = qrcode(0, "M"); q.addData(texto); q.make(); return q;
+  // Corrección «H» (30 %): aguanta el logo de Geinz en el centro y se sigue leyendo.
+  const q = qrcode(0, "H"); q.addData(texto); q.make(); return q;
 }
-async function dibujarQR(texto, canvas = $("#qr"), lado = 200, margen = 0) {
-  const q = await matrizQR(texto), n = q.getModuleCount();
-  const ctx = canvas.getContext("2d"); canvas.width = canvas.height = lado;
-  const celda = (lado - margen * 2) / n;
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, lado, lado); ctx.fillStyle = "#111";
+let logoGeinz = null;
+const cargarLogoGeinz = () => (logoGeinz ||= new Promise((ok) => {
+  const img = new Image(); img.decoding = "async";
+  img.onload = () => ok(img); img.onerror = () => ok(null);
+  img.src = "/carta/img/geinz-192.png";
+}));
+// Dibuja el QR nítido (en píxeles reales de la pantalla) con el logo de Geinz al centro.
+async function dibujarQR(texto, canvas = $("#qr"), lado = 200, margen = 0, nitido = true) {
+  const [q, logo] = await Promise.all([matrizQR(texto), cargarLogoGeinz()]);
+  const n = q.getModuleCount();
+  const dpr = nitido ? Math.min(3, window.devicePixelRatio || 1) : 1;
+  const L = Math.round(lado * dpr), M = margen * dpr;
+  canvas.width = canvas.height = L;
+  const ctx = canvas.getContext("2d");
+  const celda = (L - M * 2) / n;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, L, L); ctx.fillStyle = "#111";
   for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col))
-    ctx.fillRect(Math.floor(margen + col * celda), Math.floor(margen + r * celda), Math.ceil(celda), Math.ceil(celda));
+    ctx.fillRect(Math.floor(M + col * celda), Math.floor(M + r * celda), Math.ceil(celda), Math.ceil(celda));
+  if (!logo) return;
+  // Hueco blanco redondeado + logo: ~22 % del lado, dentro de lo que la corrección H recupera.
+  const tam = Math.round((L - M * 2) * 0.22), borde = Math.max(4, Math.round(tam * 0.12));
+  const x = Math.round((L - tam) / 2), y = x;
+  const caja = (px, py, w, r) => { ctx.beginPath(); ctx.moveTo(px + r, py); ctx.arcTo(px + w, py, px + w, py + w, r); ctx.arcTo(px + w, py + w, px, py + w, r); ctx.arcTo(px, py + w, px, py, r); ctx.arcTo(px, py, px + w, py, r); ctx.closePath(); };
+  ctx.fillStyle = "#fff"; caja(x - borde, y - borde, tam + borde * 2, (tam + borde * 2) * 0.26); ctx.fill();
+  ctx.save(); caja(x, y, tam, tam * 0.24); ctx.clip(); ctx.drawImage(logo, x, y, tam, tam); ctx.restore();
 }
 async function bajarQR(url) {
   // Póster listo para imprimir: nombre del negocio + QR grande + llamado a la acción.
@@ -806,7 +1006,7 @@ async function bajarQR(url) {
   ctx.fillText(carta.nombre, W / 2, 210, W - 160);
   ctx.fillStyle = "#6e6e73"; ctx.font = "500 44px -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif";
   ctx.fillText("Escanea, mira la carta y pide por WhatsApp", W / 2, 290, W - 160);
-  const qc = document.createElement("canvas"); await dibujarQR(url, qc, 860, 0);
+  const qc = document.createElement("canvas"); await dibujarQR(url, qc, 860, 0, false);
   ctx.drawImage(qc, (W - 860) / 2, 380);
   ctx.fillStyle = "#1d1d1f"; ctx.font = "600 40px ui-monospace, Menlo, Consolas, monospace";
   ctx.fillText(url.replace(/^https?:\/\//, ""), W / 2, 1340, W - 160);

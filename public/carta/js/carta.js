@@ -1,5 +1,5 @@
 // Carta pública: ver productos, elegir variantes, armar el pedido y enviarlo por WhatsApp.
-import { obtenerCartaPublica, obtenerLicencia, licenciaVigente, enlaceCarta, whatsappValido, normalizarWhatsapp, hayEntrega } from "./datos.js";
+import { obtenerCartaPublica, obtenerLicencia, licenciaVigente, enlaceCarta, slugPorDominio, whatsappValido, normalizarWhatsapp, hayEntrega } from "./datos.js";
 import { $, $$, esc, dinero, abrirHoja, aviso, vibrar, aplicarColor, precioUnitario, precioDesde, reducirMovimiento } from "./nucleo.js";
 
 const ICONOS = {
@@ -13,11 +13,11 @@ const ICONOS = {
   cerrar: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   basura: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
-  wa: '<svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.2-1.4A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.1.8.83-3-.2-.31a8.2 8.2 0 1 1 6.97 3.84Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.64.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.33.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.7 2.7 0 0 0-.86 2.02c0 1.19.87 2.34.99 2.5.12.16 1.7 2.6 4.13 3.65 1.54.66 2.14.72 2.91.6.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.17-.47-.29Z"/></svg>',
+  wa: '<img class="logo-wa" src="/carta/img/whatsapp.webp" alt="" width="24" height="24" decoding="async" />',
 };
 
 // ---------- Estado ----------
-const slug = (location.pathname.match(/^\/c\/([^/?#]+)/)?.[1]) || new URLSearchParams(location.search).get("r") || "";
+let slug = (location.pathname.match(/^\/c\/([^/?#]+)/)?.[1]) || new URLSearchParams(location.search).get("r") || "";
 let carta = null;
 let pedido = [];
 const LS_PEDIDO = () => `geinz_pedido_${carta.slug}`;
@@ -31,6 +31,8 @@ const m = (n) => dinero(n, carta?.moneda || "S/");
 iniciar();
 async function iniciar() {
   const app = $("#app");
+  // Dominio propio del negocio (p. ej. polleriadonlucho.com): el slug sale del dominio.
+  if (!slug) { try { slug = (await slugPorDominio(location.hostname)) || ""; } catch (e) { console.error(e); } }
   if (!slug) return estadoPagina("🍽️", "Carta no encontrada", "Revisa el enlace que te compartieron.");
   try { carta = await obtenerCartaPublica(slug); }
   catch (e) { console.error(e); return estadoPagina("📶", "No pudimos cargar la carta", "Revisa tu conexión e inténtalo de nuevo.", true); }
@@ -58,7 +60,7 @@ function estadoPagina(emoji, titulo, texto, reintentar) {
   $("#app").removeAttribute("aria-busy");
 }
 
-const firmaGeinz = () => `<a href="https://geinz.app" target="_blank" rel="noopener"><span class="marca-geinz"><i></i></span>Carta digital por <b>Geinz</b></a>`;
+const firmaGeinz = () => `<a href="https://geinztech.com/carta" target="_blank" rel="noopener"><img class="marca-geinz" src="/carta/img/geinz-96.webp" alt="" width="18" height="18" loading="lazy" />Carta digital por <b>Geinz</b></a>`;
 
 function foto(src, alt, clase = "") {
   if (!src) return `<div class="foto foto-vacia ${clase}" aria-hidden="true">${esc((alt || "?").trim()[0] || "?").toUpperCase()}</div>`;
@@ -87,6 +89,7 @@ function pintarCarta() {
   const c = carta;
   const cats = c.categorias.filter((k) => c.productos.some((p) => p.categoriaId === k.id));
   const destacados = c.productos.filter((p) => p.destacado && p.disponible !== false);
+  const banners = (c.banners || []).filter((b) => b.activo !== false && b.imagen);
   const modos = [
     c.entrega?.delivery && `<span class="modo">${ICONOS.moto}Delivery</span>`,
     c.entrega?.recojo && `<span class="modo">${ICONOS.bolsa}Recojo</span>`,
@@ -118,6 +121,17 @@ function pintarCarta() {
       <input id="buscar" type="search" placeholder="Buscar en la carta" autocomplete="off" enterkeyhint="search" />
     </label>
     <div id="contenido">
+      ${banners.length ? `
+      <section class="seccion seccion-banners" id="sec-banners" aria-label="Promociones">
+        <div class="carrusel carrusel-banners">${banners.map((b, i) => {
+          const conTexto = b.titulo || b.texto;
+          const etiqueta = b.productoId && c.productos.some((p) => p.id === b.productoId) ? "button" : "div";
+          return `<${etiqueta} class="banner ${conTexto ? "" : "solo-imagen"}" ${etiqueta === "button" ? `data-producto="${b.productoId}"` : ""}>
+            ${conTexto ? `<div class="banner-texto">${b.titulo ? `<strong>${esc(b.titulo)}</strong>` : ""}${b.texto ? `<small>${esc(b.texto)}</small>` : ""}${etiqueta === "button" ? '<span class="banner-ver">Ver</span>' : ""}</div>` : ""}
+            <img class="banner-img" src="${esc(b.imagen)}" alt="${esc(b.titulo || "Promoción")}" ${i ? 'loading="lazy"' : ""} decoding="async" />
+          </${etiqueta}>`; }).join("")}
+        </div>
+      </section>` : ""}
       ${destacados.length ? `
       <section class="seccion" id="sec-destacados" data-nombre="Destacados">
         <div class="seccion-titulo"><h2 class="titulo-l">Destacados</h2></div>
@@ -237,8 +251,9 @@ function buscar(q) {
   const t = normalizar(q.trim());
   const vacio = $("#vacio-busqueda");
   $("#sec-destacados")?.toggleAttribute("hidden", !!t);
+  $("#sec-banners")?.toggleAttribute("hidden", !!t);
   let hay = 0;
-  $$(".seccion:not(#sec-destacados)").forEach((sec) => {
+  $$(".seccion:not(#sec-destacados):not(#sec-banners)").forEach((sec) => {
     let n = 0;
     sec.querySelectorAll(".producto").forEach((p) => { const ok = !t || p.dataset.buscar.includes(t); p.hidden = !ok; if (ok) n++; });
     sec.hidden = n === 0; hay += n;
@@ -248,7 +263,7 @@ function buscar(q) {
 }
 
 async function compartir() {
-  const url = enlaceCarta(carta.slug);
+  const url = enlaceCarta(carta.slug, carta.dominio);
   const datos = { title: carta.nombre, text: `Mira la carta de ${carta.nombre} y pide por WhatsApp 👇`, url };
   try {
     if (navigator.share) { await navigator.share(datos); return; }

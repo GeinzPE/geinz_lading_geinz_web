@@ -24,6 +24,11 @@ export const CARTA_DEMO = {
     { id: "c4", nombre: "Bebidas" },
     { id: "c5", nombre: "Postres" },
   ],
+  banners: [
+    { id: "b1", imagen: u("photo-1550547660-d9450f859349"), titulo: "2x1 en Smash Doble", texto: "Todos los martes, solo por delivery", productoId: "p2", activo: true },
+    { id: "b2", imagen: u("photo-1598103442097-8b74394b95c6"), titulo: "Pollo entero", texto: "Con papas y ensalada para 4", productoId: "p5", activo: true },
+    { id: "b3", imagen: u("photo-1555396273-367ea4eb4db5"), titulo: "Abrimos el domingo", texto: "De 12 m. a 10 p. m.", productoId: "", activo: true },
+  ],
   productos: [
     {
       id: "p1", categoriaId: "c1", destacado: true, disponible: true,

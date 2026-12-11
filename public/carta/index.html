@@ -3,70 +3,121 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Enlaces viejos del tipo /carta/?r=negocio siguen abriendo la carta del negocio -->
+  <script>
+    (function () {
+      var r = new URLSearchParams(location.search).get("r");
+      if (r) location.replace("/carta/ver" + (/^(localhost|127\.|\[::1\])/.test(location.host) ? ".html" : "") + "?r=" + encodeURIComponent(r));
+    })();
+  </script>
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-  <title>Carta digital · Geinz</title>
-  <meta name="description" content="Mira la carta y haz tu pedido por WhatsApp." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Carta digital con pedidos por WhatsApp · Geinz</title>
+  <meta name="description" content="Tu carta con fotos, precios y variantes. Tus clientes piden desde el celular y el pedido te llega ordenado a WhatsApp. Desde S/ 29.90 al mes." />
+  <link rel="icon" href="/carta/img/icono-192.png" />
+  <link rel="apple-touch-icon" href="/carta/img/icono-180.png" />
   <link rel="preconnect" href="https://firestore.googleapis.com" />
   <link rel="preconnect" href="https://www.gstatic.com" />
   <link rel="stylesheet" href="/carta/css/base.css" />
-  <link rel="stylesheet" href="/carta/css/carta.css" />
+  <link rel="stylesheet" href="/carta/css/inicio.css" />
 </head>
 <body>
-  <!-- Barra superior translúcida: aparece al bajar -->
-  <header class="barra-top" id="barra-top">
-    <div class="barra-top-fila">
-      <img class="barra-logo" id="barra-logo" alt="" />
-      <strong class="barra-nombre" id="barra-nombre"></strong>
-      <button class="boton-icono" id="btn-buscar-top" aria-label="Buscar">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <button class="boton-icono" id="btn-compartir-top" aria-label="Compartir carta">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-      </button>
-    </div>
-    <nav class="pestanas" id="pestanas" aria-label="Categorías"></nav>
+  <header class="top">
+    <a class="marca" href="/carta/" aria-label="Carta digital Geinz"><img class="marca-icono" src="/carta/img/geinz-96.webp" alt="" width="34" height="34" /><span>Geinz<small>Carta digital</small></span></a>
+    <nav class="top-nav" aria-label="Secciones">
+      <a href="#planes">Planes</a>
+      <a href="#facturacion">Facturación</a>
+      <a class="boton boton-peq" id="btn-entrar" href="/carta/login">Entrar</a>
+    </nav>
   </header>
 
-  <main id="app" aria-busy="true">
-    <!-- Esqueleto de carga -->
-    <div class="esqueleto">
-      <div class="esq esq-portada"></div>
-      <div class="esq-pad">
-        <div class="esq esq-logo"></div>
-        <div class="esq esq-linea" style="width:60%"></div>
-        <div class="esq esq-linea" style="width:85%"></div>
-        <div class="esq esq-fila"></div><div class="esq esq-fila"></div><div class="esq esq-fila"></div>
+  <main>
+    <section class="hero">
+      <div class="hero-texto">
+        <p class="chip">15 días de prueba gratis</p>
+        <h1>Tu carta digital.<br><span>Pedidos directo a tu WhatsApp.</span></h1>
+        <p class="hero-sub">Sube tus platos con foto, precio y variantes. Tus clientes eligen desde el celular y el pedido te llega ordenado, con total y forma de entrega.</p>
+        <div class="hero-acciones">
+          <a class="boton" id="cta-prueba" target="_blank" rel="noopener" href="#">Quiero mi carta</a>
+          <a class="boton boton-sec" id="cta-demo" href="/c/demo">Ver una carta de ejemplo</a>
+        </div>
+        <p class="hero-nota">Desde <b id="precio-desde">S/ 29.90</b> al mes · Sin instalar nada</p>
       </div>
-    </div>
+
+      <div class="telefono" aria-hidden="true">
+        <div class="tel-pantalla">
+          <div class="tel-portada"></div>
+          <div class="tel-logo">🍗</div>
+          <b class="tel-nombre">Pollería Don Lucho</b>
+          <small class="tel-meta">Abierto · Delivery y recojo</small>
+          <div class="tel-tabs"><span class="on">Pollos</span><span>Combos</span><span>Bebidas</span></div>
+          <div class="tel-item"><i class="f1"></i><div><b>1/4 de pollo</b><small>Con papas y ensalada</small><em>S/ 16.00</em></div></div>
+          <div class="tel-item"><i class="f2"></i><div><b>1/2 pollo familiar</b><small>Elige tus cremas</small><em>desde S/ 32.00</em></div></div>
+          <div class="tel-item"><i class="f3"></i><div><b>Chicha morada 1 L</b><small>Bien heladita</small><em>S/ 8.00</em></div></div>
+          <div class="tel-barra"><span>2</span>Pedir por WhatsApp<b>S/ 48.00</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2 class="sec-titulo">Así funciona</h2>
+      <div class="pasos">
+        <article class="paso"><span class="num">1</span><h3>Armas tu carta</h3><p>Desde tu celular: categorías, fotos, precios, tamaños y extras. Marcas agotado con un toque.</p></article>
+        <article class="paso"><span class="num">2</span><h3>Compartes tu enlace o QR</h3><p>En tu Instagram, Facebook, estados de WhatsApp o en las mesas del local.</p></article>
+        <article class="paso"><span class="num">3</span><h3>Te llega el pedido</h3><p>Listo para preparar: productos, variantes, notas, total, dirección y forma de pago.</p></article>
+      </div>
+    </section>
+
+    <section class="seccion" id="planes">
+      <h2 class="sec-titulo">Elige tu plan</h2>
+      <p class="sec-sub">Precio por mes. Todos empiezan con <b>15 días gratis</b>. La diferencia es cuántos productos puedes tener en tu carta.</p>
+      <div class="planes" id="planes-lista"></div>
+      <div class="incluye">
+        <h3>Todos los planes incluyen</h3>
+        <ul id="incluye-lista"></ul>
+      </div>
+    </section>
+
+    <section class="seccion" id="facturacion">
+      <div class="factura">
+        <div>
+          <p class="chip chip-azul">Adicional</p>
+          <h2>Emite boletas y facturas desde la misma cuenta</h2>
+          <p>Con el GNZ Facturador emites comprobantes electrónicos válidos para SUNAT y los mandas por WhatsApp en PDF. Entras con el mismo correo de tu carta. Lo activamos nosotros cuando lo contratas.</p>
+        </div>
+        <div class="factura-acciones">
+          <span class="factura-precio">desde <b>S/ 30</b> / mes</span>
+          <a class="boton boton-sec" href="/facturador">Ver planes del facturador</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2 class="sec-titulo">Preguntas frecuentes</h2>
+      <div class="faq">
+        <details><summary>¿Mis clientes tienen que descargar algo?</summary><p>No. Abren tu enlace o escanean el QR y ven la carta en el navegador del celular.</p></details>
+        <details><summary>¿Cobran comisión por pedido?</summary><p>No. Pagas solo tu plan mensual. El pedido te llega a tu WhatsApp y el cobro lo haces tú: Yape, Plin, efectivo o tarjeta.</p></details>
+        <details><summary>¿Qué pasa al terminar la prueba?</summary><p>Tu carta se pausa hasta que elijas un plan. Tus productos quedan guardados.</p></details>
+        <details><summary>¿Puedo cambiar de plan?</summary><p>Sí. Si necesitas más productos, te pasamos al plan siguiente.</p></details>
+      </div>
+    </section>
+
+    <section class="cierre">
+      <h2>Empieza hoy con 15 días gratis</h2>
+      <p>Escríbenos y te dejamos tu carta lista para que subas tus platos.</p>
+      <div class="hero-acciones">
+        <a class="boton boton-wa" id="cta-cierre" target="_blank" rel="noopener" href="#"><img class="logo-wa" src="/carta/img/whatsapp.webp" alt="" width="24" height="24" /> Escribir por WhatsApp</a>
+        <a class="boton boton-sec" href="/carta/login" id="btn-entrar-2">Ya tengo cuenta</a>
+      </div>
+    </section>
   </main>
 
-  <!-- Barra flotante del pedido -->
-  <button class="barra-pedido" id="barra-pedido" hidden>
-    <span class="bp-cantidad" id="bp-cantidad">0</span>
-    <span class="bp-texto">Ver pedido</span>
-    <span class="bp-total" id="bp-total"></span>
-  </button>
+  <footer class="pie">
+    <span>© Geinz · Carta digital</span>
+    <a href="/terminos_condiciones">Términos</a>
+    <a href="/politicas_privacidad">Privacidad</a>
+  </footer>
 
-  <!-- Hoja: producto -->
-  <div class="velo" hidden></div>
-  <section class="hoja hoja-producto" id="hoja-producto" role="dialog" aria-modal="true" aria-labelledby="hp-nombre" hidden>
-    <div class="hoja-asa" aria-hidden="true"></div>
-    <div class="hoja-cuerpo" id="hp-cuerpo"></div>
-    <footer class="hoja-pie" id="hp-pie"></footer>
-  </section>
-
-  <!-- Hoja: pedido -->
-  <div class="velo" hidden></div>
-  <section class="hoja hoja-pedido" id="hoja-pedido" role="dialog" aria-modal="true" aria-labelledby="hpe-titulo" hidden>
-    <div class="hoja-asa" aria-hidden="true"></div>
-    <div class="hoja-cuerpo" id="hpe-cuerpo"></div>
-    <footer class="hoja-pie" id="hpe-pie"></footer>
-  </section>
-
-  <script type="module" src="/carta/js/carta.js"></script>
+  <script type="module" src="/carta/js/inicio.js"></script>
 </body>
 </html>

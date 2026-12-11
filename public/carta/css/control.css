@@ -1,0 +1,67 @@
+/* Dashboard de Geinz (/carta/control) */
+.ctl { max-width: 1180px; margin: 0 auto; padding: 18px 20px 60px; }
+.ctl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0 18px; }
+.ctl-top-der { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ctl-top-der .cuenta { max-width: 220px; }
+
+.ctl-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.kpi { background: var(--superficie); border-radius: var(--r-m); padding: 14px 16px; box-shadow: var(--sombra-1); display: grid; gap: 2px; }
+.kpi span { font-size: 0.8125rem; color: var(--texto-2); font-weight: 600; }
+.kpi b { font-size: 1.6rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.kpi-alerta b { color: #e5352b; }
+
+.ctl-tabs { margin-bottom: 16px; max-width: 520px; }
+.ctl-filtros { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.ctl-filtros #buscar { flex: 1 1 260px; }
+.ctl-filtros select { flex: 0 0 170px; }
+
+.ctl-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.negocio { padding: 16px; display: grid; gap: 12px; align-content: start; }
+.neg-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.neg-nombre { display: block; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.neg-enlace { display: block; font-size: 0.8125rem; color: rgb(var(--marca-rgb)); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.estado { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.est-activa { background: rgba(0,195,137,.14); color: #008f64; }
+.est-prueba { background: rgba(10,132,255,.14); color: #0a6fd6; }
+.est-vencida { background: rgba(255,159,10,.16); color: #b36b00; }
+.est-suspendida { background: rgba(255,59,48,.14); color: #d92c22; }
+@media (prefers-color-scheme: dark) {
+  .est-activa { color: #35e0aa; } .est-prueba { color: #5eb0ff; } .est-vencida { color: #ffb340; } .est-suspendida { color: #ff6b61; }
+}
+.neg-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0; }
+.neg-datos div { min-width: 0; }
+.neg-datos dt { font-size: 0.75rem; color: var(--texto-3); font-weight: 600; }
+.neg-datos dd { margin: 0; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.neg-datos a { color: inherit; }
+.neg-notas { margin: 0; font-size: 0.8125rem; color: var(--texto-2); background: var(--superficie-2); padding: 8px 10px; border-radius: 10px; }
+.neg-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.neg-acciones .boton-peq { min-height: 34px; padding: 0 12px; font-size: 0.8125rem; }
+.entrada-peq { min-height: 34px; padding: 4px 10px; font-size: 0.875rem; }
+.neg-acciones select { flex: 1 1 160px; }
+.peligro-txt { color: var(--peligro); }
+.neg-hist summary { cursor: pointer; font-size: 0.8125rem; color: var(--texto-2); font-weight: 600; }
+.neg-hist ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.8125rem; }
+.neg-hist li span { color: var(--texto-3); margin-right: 8px; }
+
+.ctl-form { padding: 18px; display: grid; gap: 14px; }
+.ctl-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+
+.planes-tabla { display: grid; gap: 8px; overflow-x: auto; }
+.pt-cab, .pt-fila { display: grid; grid-template-columns: 100px 120px 90px 90px 70px minmax(200px, 1fr) 76px 56px 36px; gap: 8px; align-items: center; min-width: 900px; }
+.pt-cab span { font-size: 0.75rem; color: var(--texto-3); font-weight: 700; }
+.pt-check { display: grid; place-items: center; }
+.pt-check input { width: 20px; height: 20px; accent-color: var(--marca); }
+
+.clave-caja { margin: 0 18px 14px; padding: 12px; border-radius: 12px; background: var(--superficie-2); white-space: pre-wrap; font: 0.8125rem/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; user-select: text; }
+.alerta-velo .alerta { width: min(380px, 100%); }
+
+@media (max-width: 420px) { .ctl-lista { grid-template-columns: 1fr; } .neg-datos { grid-template-columns: 1fr; } }
+
+/* Dominio propio */
+.dominio-caja { width: min(440px, 100%) !important; text-align: left; }
+.dom-cuerpo { padding: 0 18px 10px; display: grid; gap: 12px; }
+.dom-estado { display: grid; gap: 6px; font-size: 0.875rem; }
+.dom-estado:empty { display: none; }
+.dom-ns { padding: 10px 12px; border-radius: 10px; background: var(--superficie-2); line-height: 1.7; }
+.dom-ns code { font: 600 0.875rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; user-select: all; }
+.dom-botones { display: flex; flex-wrap: wrap; gap: 8px; }
